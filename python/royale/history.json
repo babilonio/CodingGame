@@ -1,0 +1,90 @@
+[
+  {
+    "game_id": 947218170,
+    "options": "seed=123",
+    "opponent": 1860410,
+    "seat": 0,
+    "scores": [
+      81.0,
+      0.0
+    ],
+    "turns": 76
+  },
+  {
+    "game_id": 947218077,
+    "options": "seed=17",
+    "opponent": 1860410,
+    "seat": 0,
+    "scores": [
+      72.0,
+      0.0
+    ],
+    "turns": 75
+  },
+  {
+    "game_id": 947218250,
+    "options": "seed=2026",
+    "opponent": 1860410,
+    "seat": 0,
+    "scores": [
+      29.0,
+      0.0
+    ],
+    "turns": 115
+  },
+  {
+    "game_id": 947218032,
+    "options": "seed=42",
+    "opponent": 1860410,
+    "seat": 0,
+    "scores": [
+      80.0,
+      0.0
+    ],
+    "turns": 82
+  },
+  {
+    "game_id": 947218224,
+    "options": "seed=777",
+    "opponent": 1860410,
+    "seat": 0,
+    "scores": [
+      86.0,
+      0.0
+    ],
+    "turns": 64
+  },
+  {
+    "game_id": 947218444,
+    "options": "seed=42",
+    "opponent": 2052694,
+    "seat": 0,
+    "scores": [
+      91.0,
+      0.0
+    ],
+    "turns": 88
+  },
+  {
+    "game_id": 947218405,
+    "options": "seed=42",
+    "opponent": 4297370,
+    "seat": 0,
+    "scores": [
+      90.0,
+      5.0
+    ],
+    "turns": 250
+  },
+  {
+    "game_id": 947218379,
+    "options": "seed=42",
+    "opponent": 4496607,
+    "seat": 0,
+    "scores": [
+      90.0,
+      0.0
+    ],
+    "turns": 106
+  }
+]

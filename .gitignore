@@ -1,0 +1,8 @@
+/tmp/
+/.codex/
+/build/
+/runs/
+/dist/
+__pycache__/
+*.pyc
+.env
