@@ -15,6 +15,10 @@ Start with a game to see how it plays. Open the factory to see how we test it.
 
 Run `python3 factory/portal/server.py` from a trusted clone with Python 3.12+ and open [the local dashboard](http://127.0.0.1:3000/). Switch games to inspect tickets, individual runs, contracts, test replays and ranked results. The dashboard runs the current local **master** revision.
 
+## Phase 3.2 · First reviewed candidate
+
+[Troll Farm TF-001](products/troll_farm/experiments/TF-001.md) tested an alternate drop-off after repeated blocked moves. The candidate won four of six selected test games against three for the original. One losing margin grew. The experiment is isolated from the default build and awaits a human release decision.
+
 ## Phase 3.1 · Track experiments
 
 Open [Troll Farm tickets](http://127.0.0.1:3000/?product=troll_farm#tickets) or [Code Royale tickets](http://127.0.0.1:3000/?product=code_royale#tickets) on a running local portal. The first experiment is [TF-001](products/troll_farm/tickets.json), a repeated blocked move in a two-point loss. [CR-002](products/code_royale/tickets.json) follows up on early queen deaths.

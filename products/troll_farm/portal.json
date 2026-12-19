@@ -8,9 +8,9 @@
   "protocol": "The C++17 bot plans worker actions, reserves seeds and checks the stock left for training. It sends one line of orders per turn.",
   "scenarios": "Generated Silver maps and named examples cover worker capacity, training, mining and planting across turns.",
   "evidence": {
-    "title": "Official referee comparison",
-    "metrics": [["Test games", "4"], ["Turns compared", "573"], ["Differences", "0"]],
-    "note": "C++ matched the Python reference on both seats. The 129–278 loss had 32 blocked moves. The 192–120 win had two. These were test replays, separate from the ranked submission.",
-    "links": [["Replay evidence", "referee.md"], ["Replay targets", "history.json"]]
+    "title": "TF-001 · Delivery experiment",
+    "metrics": [["Paired games", "6"], ["Baseline wins", "3"], ["Candidate wins", "4"]],
+    "note": "The alternate drop-off turned a 159–161 loss into a 207–161 win. A separate loss got worse. These are selected test games. The ranked C++ bot is unchanged.",
+    "links": [["Review", "experiments/TF-001.md"], ["Paired results", "experiments/TF-001.paired.json"], ["Port parity", "referee.md"]]
   }
 }

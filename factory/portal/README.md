@@ -16,6 +16,10 @@ Open [the local portal](http://127.0.0.1:3000/). Use the product selector to swi
 - **Arena** optionally reads CodinGame progress and current battles using `~/.config/codingame/token` with read access. When the page is visible, the feed refreshes about every 75 seconds. It checks the submission ID on every page, skips entries without the account marker and labels old snapshots as cached.
 - **Project story** and the evidence panels describe past milestones. Add a `portal.json` beside each product's adapter to describe the game, its contracts and the links to its evidence. Restart the server after changing product metadata or the server code. Pull changes into the trusted checkout to update the local branch.
 
+## Publish a reviewed experiment
+
+Place the public result from the paired evaluator in `products/<product>/experiments/<ID>.paired.json` and the matching review in `<ID>.md`. Use a ticket ID such as TF-001. Restart the server to load the results. Tickets show the paired scores in our seat order and link to each test game. Publish only reviewed summaries. The full contents of these summary files are served to viewers. Keep raw reports, credentials and private scenarios outside the product tree.
+
 ## Private Cloud preview
 
 Use `--preview` only behind an authenticated gateway. It binds the HTTP listener to all interfaces. When the preview runtime lacks network access, use `--preview --cached` with one separate `python3 factory/portal/server.py --collect` process in the network-enabled owner session. The collector reads only after a recent page view. The preview can restart on wake independently. If the reader stopped, start it again to refresh the cached rankings. The check runner works offline.

@@ -2,6 +2,8 @@
 
 [Game](https://www.codingame.com/multiplayer/bot-programming/spring-challenge-2026-troll-farm) · [C++ bot](bot.cpp) · [Python reference](../../legacy/troll_farm.py) · [Shared factory](../../factory/README.md)
 
+[TF-001 · Candidate and six-pair review](experiments/TF-001.md) describes the optional delivery change, how to build it and why the ranked source remains in place.
+
 ## Where to start
 
 The bot reads a fixed grid followed by two inventories, trees and trolls each turn. The C++ bot precomputes shortest paths, reserves planting targets across turns, chooses one action per worker, then considers training with the remaining stock. It writes one flushed line of commands. The first turn permits 1,000 ms and later turns 50 ms.

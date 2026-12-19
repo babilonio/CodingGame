@@ -68,12 +68,20 @@ Across all 120 games, the median number of blocked moves was 35 in losses and th
 
 The Tickets tab gives each experiment an owner, evidence, acceptance criteria and a history. TF-001 comes first, followed by CR-002. Run checks from a ticket to connect its results to an exact revision. Work stays in the queue until someone changes its status. A restart preserves the history and marks interrupted checks inconclusive.
 
+## Phase 3.2 · The first reviewed candidate
+
+TF-001 followed a blocked worker through two diagnostic replays. The candidate tries another drop-off after two consecutive returns without progress. A separate reviewer rebuilt both versions and identified a risk when another troll moves through the alternative cell. TF-002 tracks that case.
+
+We then compared the two bots in six pairs of fresh Silver tests. The 159–161 loss turned into a **207–161 win**. The longest block fell from 287 turns to two. The other long block fell from 271 to seven. The candidate won four games against the baseline’s three. One loss got worse when the bot switched exits just as the first one cleared.
+
+The only changed outcome was a game used to design the fix. A larger sample chosen without seeing results would give us a better basis for a release. The candidate remains separate from the ranked bot. Open TF-001 in Tickets to compare the replays.
+
 ## Today · What is actually automated
 
 The factory can build and validate the checked-in master revision on demand. The dashboard reads saved reports and shows each new local stage as it runs. Select any of the five stages to inspect its command and latest result. Run checks builds a temporary copy and uses 1,000 synthetic turns per mode. The larger 11,000-turn evaluation is preserved in the validation reports. CodinGame schedules ranked matches independently. Nothing on this page submits code, launches an online test or changes the IDE.
 
 For Code Royale, the next useful experiment is to trace the queen’s health and first enemy contact in early losses, then decide whether a specific defensive change deserves a fresh, matched comparison. Replaying only losses to estimate strength would bias the result.
 
-The next step in **Phase 3** is to take one ticket through investigation, implementation and independent review. **Phase 4** would use battle evidence to propose and prioritize tickets. **Phase 5** would preserve lessons across runs. **Phase 6** would compare ways of operating the factory using defects caught, false alarms, time, cost and human interventions.
+The first **Phase 3** experiment used manual coordination. Automating assignment and review remains future work. **Phase 4** would use battle evidence to propose and prioritize tickets. **Phase 5** would preserve lessons across runs. **Phase 6** would compare ways of operating the factory using defects caught, false alarms, time, cost and human interventions.
 
 The five-hour Codex allowance is not exposed here, so there is no verified percentage-based spending control. No all-day agent scheduler is active.
