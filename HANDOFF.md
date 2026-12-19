@@ -29,7 +29,7 @@ Recheck live progress, league rules and the current submission before an online 
 
 | Product | Published ranked source | Baseline / Released status | What to preserve |
 | --- | --- | --- | --- |
-| [Code Royale](products/code_royale/README.md) | [42047344.cpp](products/code_royale/releases/42047344.cpp) · CR-002 | [Bronze 227/2,327](products/code_royale/history/arena.json) · 39W–21L, rating 23.19 (was 853/2,327, 17.55; boss 27.43) | The default [bot.cpp](products/code_royale/bot.cpp) is the older `42040767` parity baseline. Compare CR-003 against `42047344.cpp`. |
+| [Code Royale](products/code_royale/README.md) | [42047344.cpp](products/code_royale/releases/42047344.cpp) · CR-002 | [Bronze 237/2,327](products/code_royale/history/arena.json) · 39W–21L, rating 23.05 (was 853/2,327, 17.55; boss 27.43) | The default [bot.cpp](products/code_royale/bot.cpp) is the older `42040767` parity baseline. Compare CR-003 against `42047344.cpp`. |
 | [Troll Farm](products/troll_farm/README.md) | [42045743.cpp](products/troll_farm/releases/42045743.cpp) · TF-001 | [Silver 288/726](products/troll_farm/history/arena.json) · 68 wins, 54 losses | The default [bot.cpp](products/troll_farm/bot.cpp) is the older 42044367 parity baseline. Use the released version for the next strength comparison. |
 
 The old handover's `python.royale` module was replaced by `products.code_royale`. The current shared code is under [factory/](factory/). Keep [legacy/](legacy/) frozen. Verify the exact submitted sources offline with the following commands.
