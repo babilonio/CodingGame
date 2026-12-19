@@ -107,3 +107,22 @@ class TicketTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.queue.create("one", spec(), "")
         self.assertEqual(self.queue.snapshot(), [])
+
+    def test_published_events_restore_once_and_preserve_local_progress(self):
+        for product, key in [("one", "A-1"), ("two", "B-1")]:
+            folder = self.root / "products" / product
+            (folder / "history").mkdir(parents=True)
+            (folder / "tickets.json").write_text(json.dumps([spec(key)]))
+            self.queue.create(product, spec(key), "tester")
+        self.queue.update("one", "A-1", "start", "Alex")
+        self.queue.update("two", "B-1", "note", "Chris", "evidence")
+        self.queue.update("one", "A-1", "review", "Alex", "Ready")
+        for item in self.queue.snapshot():
+            archive = self.root / "products" / item["product"] / "history" / "tickets.json"
+            archive.write_text(json.dumps({item["id"]: item["events"][::-1]}))
+        self.path = self.root / "clone" / "db"
+        clone = self.open()
+        self.assertEqual(clone.snapshot(), self.queue.snapshot())
+        clone.update("one", "A-1", "complete", "Chris", "Tested")
+        self.assertEqual(self.open().snapshot(key="A-1")[0]["state"], "done")
+        self.assertEqual(len(self.open().snapshot(key="A-1")[0]["events"]), 4)

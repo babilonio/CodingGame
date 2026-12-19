@@ -8,6 +8,12 @@ python3 factory/portal/server.py
 
 Open [the local portal](http://127.0.0.1:3000/). Use the product selector to switch games. Direct links accept the product directory name in `?product=`, followed by `#overview`, `#tickets`, `#history`, `#arena` or `#story`. The built-in server has no authentication. Keep the loopback binding on a personal computer.
 
+## Explore the Git snapshot
+
+Start with `python3 factory/portal/server.py --cached` to use the portal without credentials or network access. Each product’s `history/` directory holds its published ticket events, portal checks, report summaries and a dated arena snapshot with opponent names removed. The [Code Royale archive](../../products/code_royale/history/) and [Troll Farm archive](../../products/troll_farm/history/) also contain earlier match summaries.
+
+The portal loads the archived checks and summaries from `history/portal.json`. Local records take precedence for the same ID. The Arena tab labels the archived snapshot as cached until a local snapshot is available. The [queue](../README.md#phase-31--ticket-queue) restores published events on its first start. Work after that stays local until a new snapshot is published.
+
 ## What changes live
 
 - **Run checks** resolves the current local `master` commit, extracts it to a temporary directory, builds the selected bot and runs port, strategy, test and mutation checks. The five stages never submit code. Run details record the commit. The overview only shows a result for the current revision. History retains earlier revisions.

@@ -2,7 +2,9 @@
 
 [Game](https://www.codingame.com/multiplayer/bot-programming/spring-challenge-2026-troll-farm) · [C++ bot](bot.cpp) · [Python reference](../../legacy/troll_farm.py) · [Shared factory](../../factory/README.md)
 
-**Ranked C++ submission 42045743** uses [TF-001](experiments/TF-001.md). Run `python3 -m products.troll_farm.experiments.tf001` to regenerate the submitted file at `build/troll_farm/tf001.cpp`. The default `bot.cpp` stays at the earlier version for port parity checks.
+**[Ranked C++ submission 42045743](releases/42045743.cpp)** uses [TF-001](experiments/TF-001.md). Run `python3 -m products.troll_farm.experiments.tf001` to regenerate the submitted file at `build/troll_farm/tf001.cpp`. The default `bot.cpp` stays at the earlier version for port parity checks.
+
+The [published Silver snapshot](history/arena.json) records 68 wins and 54 losses across 122 battles. [Earlier ranked games](history/42044367.csv) and [referee comparisons](history/referee.json) are kept separately.
 
 ## Where to start
 

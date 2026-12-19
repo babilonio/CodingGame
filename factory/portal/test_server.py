@@ -149,3 +149,20 @@ class TicketPortalTests(unittest.TestCase):
         self.assertEqual(post(start), 200)
         self.assertEqual(post(start), 409)
         self.assertEqual(post(dict(action="create", item=dict(self.item, id="B-1"))), 200)
+
+    def test_archive_fills_empty_clone_and_local_records_win(self):
+        folder = self.root / "products" / "one" / "history"
+        folder.mkdir(parents=True)
+        run = dict(id="run-12", product="one", state="PASS", steps=[])
+        row = dict(id="example", time=5, note="archived")
+        (folder / "portal.json").write_text(json.dumps(dict(runs=[run], reports=[row])))
+        with patch.object(server, "REPO", self.root):
+            state = server.state("one")
+            self.assertEqual(state["runs"], [run])
+            self.assertEqual(state["history"], [row])
+            server.save_run(dict(run, state="FAIL"))
+            local = dict(row, note="local")
+            with patch.object(server, "offline_reports", return_value=[local]):
+                state = server.state("one")
+                self.assertEqual(state["history"], [local])
+                self.assertEqual([r["state"] for r in state["runs"]], ["FAIL"])

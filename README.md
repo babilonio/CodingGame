@@ -15,6 +15,18 @@ Start with a game to see how it plays. Open the factory to see how we test it.
 
 Run `python3 factory/portal/server.py` from a trusted clone with Python 3.12+ and open [the local dashboard](http://127.0.0.1:3000/). Switch games to inspect tickets, individual runs, contracts, test replays and ranked results. The dashboard runs the current local **master** revision.
 
+## Tickets and portal history
+
+A fresh clone opens with the published ticket states, notes, linked checks and cached arena results. The [portal source](factory/portal/) includes the server and [web interface](factory/portal/public/). Run `python3 factory/portal/server.py --cached` to explore this snapshot offline.
+
+| Ticket | Published state | Details | History |
+| --- | --- | --- | --- |
+| [TF-001](products/troll_farm/experiments/TF-001.md) | Done | Stop repeated blocked moves · [Ranked C++ source](products/troll_farm/releases/42045743.cpp) | [Events](products/troll_farm/history/tickets.json) · [Checks](products/troll_farm/history/portal.json) |
+| [CR-002](products/code_royale/tickets.json) | Queued | Trace early queen deaths in Bronze | [Events](products/code_royale/history/tickets.json) · [Checks](products/code_royale/history/portal.json) |
+| [TF-002](products/troll_farm/tickets.json) | Queued | Check incoming traffic at alternate drop-offs | [Events](products/troll_farm/history/tickets.json) |
+
+[Code Royale arena snapshot](products/code_royale/history/arena.json) · [Troll Farm arena snapshot](products/troll_farm/history/arena.json)
+
 ## Phase 3.2 · First reviewed candidate
 
 [Troll Farm TF-001](products/troll_farm/experiments/TF-001.md) tested an alternate drop-off after repeated blocked moves. The candidate won four of six selected test games against three for the original. One losing margin grew. The tested C++ version entered Silver as ranked submission **42045743**. The default build preserves the port for parity checks. Run `python3 -m products.troll_farm.experiments.tf001` to reproduce the ranked version.

@@ -301,12 +301,17 @@ def read_arena(product):
     if not ping.exists() or now - ping.stat().st_mtime > 3:
         ping.touch()
     latest = read(folder / "arena.json")
+    archived = latest is None
+    if archived:
+        latest = read(REPO / "products" / product / "history" / "arena.json")
     meta = read(folder / "reader.json", {})
     due = now >= max(retry_after, meta.get("next", 0))
     if due and "--cached" not in sys.argv and not refresh_lock.locked():
         threading.Thread(target=update_arena, args=(product,), daemon=True).start()
     refreshing = due or meta.get("attempt", 0) > meta.get("finished", 0)
-    stale = bool(meta.get("failed")) or (latest is not None and now - latest["time"] > 105)
+    stale = bool(meta.get("failed")) or (
+        latest is not None and (archived or now - latest["time"] > 105)
+    )
     return dict(snapshot=latest, refreshing=refreshing, stale=stale)
 
 
@@ -410,20 +415,20 @@ def start_run(product, ticket=None, version=None):
 
 def state(product):
     a = read_arena(product)
-    rows = offline_reports(product)
+    archive = read(REPO / "products" / product / "history" / "portal.json", {})
+    # A local copy of a report or check supersedes the archived copy with the same ID.
+    rows = {r["id"]: r for r in archive.get("reports", [])}
+    rows.update((r["id"], r) for r in offline_reports(product))
     sha = revision()
     with LOCK:
         items = queue.snapshot(product)
-        runs = [
-            r
-            for f in sorted((DATA / product).glob("run-*.json"), reverse=True)[:100]
-            if (r := read(f))
-        ]
-        # Keep older linked checks accessible even after they leave the recent runs list.
+        saved = {r["id"]: r for r in archive.get("runs", [])}
+        files = {path.stem: path for path in (DATA / product).glob("run-*.json")}
         linked = {event["run"] for item in items for event in item["events"] if event["run"]}
-        for key in linked.difference(r["id"] for r in runs):
-            if re.fullmatch(r"run-[0-9]+", key):
-                record = read(DATA / product / (key + ".json"))
+        runs = []
+        for index, key in enumerate(sorted(saved.keys() | files.keys(), reverse=True)):
+            if index < 100 or key in linked:
+                record = read(files[key], saved.get(key)) if key in files else saved[key]
                 if record:
                     runs.append(record)
         for r in runs:
@@ -438,7 +443,7 @@ def state(product):
         tickets=items,
         arena=a,
         runs=runs,
-        history=sorted(rows, key=lambda x: x["time"], reverse=True)[:200],
+        history=sorted(rows.values(), key=lambda x: x["time"], reverse=True)[:200],
         now=time.time(),
         cooldown=remain,
         sha=sha,

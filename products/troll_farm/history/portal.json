@@ -1,0 +1,900 @@
+{
+  "runs": [
+    {
+      "id": "run-1797695891465376579",
+      "time": 1797695891.4653783,
+      "state": "PASS",
+      "sha": "e6b57cdf0978683ac23c31f374528fc181b76228",
+      "product": "troll_farm",
+      "steps": [
+        {
+          "state": "PASS",
+          "start": 1797695891.486474,
+          "end": 1797695892.9299607,
+          "note": "C++17 · 66.4 KiB"
+        },
+        {
+          "state": "PASS",
+          "start": 1797695892.9302592,
+          "end": 1797695893.6926157,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797695893.6929104,
+          "end": 1797695894.017254,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797695894.0176814,
+          "end": 1797695896.9490597,
+          "note": "27 tests passed · 9 shared + 18 product"
+        },
+        {
+          "state": "PASS",
+          "start": 1797695896.9493465,
+          "end": 1797695903.8875933,
+          "note": "4 defects detected"
+        }
+      ],
+      "end": 1797695903.8889275
+    },
+    {
+      "id": "run-1797696062736738351",
+      "time": 1797696062.7367408,
+      "state": "PASS",
+      "sha": "e6b57cdf0978683ac23c31f374528fc181b76228",
+      "product": "troll_farm",
+      "steps": [
+        {
+          "state": "PASS",
+          "start": 1797696062.7521448,
+          "end": 1797696064.4040368,
+          "note": "C++17 · 66.4 KiB"
+        },
+        {
+          "state": "PASS",
+          "start": 1797696064.4044292,
+          "end": 1797696065.1562717,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797696065.1567142,
+          "end": 1797696065.4449267,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797696065.4453282,
+          "end": 1797696068.320948,
+          "note": "27 tests passed · 9 shared + 18 product"
+        },
+        {
+          "state": "PASS",
+          "start": 1797696068.3212242,
+          "end": 1797696074.71929,
+          "note": "4 defects detected"
+        }
+      ],
+      "end": 1797696074.7207453
+    },
+    {
+      "id": "run-1797703832660303633",
+      "time": 1797703832.6603062,
+      "state": "PASS",
+      "sha": "e6033f96a16e1444450e28526a0df9591e4eb3a0",
+      "product": "troll_farm",
+      "steps": [
+        {
+          "state": "PASS",
+          "start": 1797703832.7064955,
+          "end": 1797703834.301854,
+          "note": "C++17 · 66.4 KiB"
+        },
+        {
+          "state": "PASS",
+          "start": 1797703834.3020635,
+          "end": 1797703835.196325,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797703835.1967335,
+          "end": 1797703835.4762664,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797703835.4766603,
+          "end": 1797703838.4487896,
+          "note": "33 tests passed · 15 shared + 18 product"
+        },
+        {
+          "state": "PASS",
+          "start": 1797703838.4490535,
+          "end": 1797703844.533013,
+          "note": "4 defects detected"
+        }
+      ],
+      "ticket": "TF-001",
+      "end": 1797703844.5343347
+    },
+    {
+      "id": "run-1797707462555492929",
+      "time": 1797707462.5554945,
+      "state": "PASS",
+      "sha": "833340b433df7bac4597641aa05aa558d575d7eb",
+      "product": "troll_farm",
+      "steps": [
+        {
+          "state": "PASS",
+          "start": 1797707462.6072123,
+          "end": 1797707464.5522442,
+          "note": "C++17 · 66.4 KiB"
+        },
+        {
+          "state": "PASS",
+          "start": 1797707464.5526483,
+          "end": 1797707465.3420143,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797707465.3423407,
+          "end": 1797707465.6328263,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797707465.6332254,
+          "end": 1797707470.2870405,
+          "note": "44 tests passed · 15 shared + 29 product"
+        },
+        {
+          "state": "PASS",
+          "start": 1797707470.2873461,
+          "end": 1797707476.5856392,
+          "note": "4 defects detected"
+        }
+      ],
+      "ticket": "TF-001",
+      "end": 1797707476.5872495
+    },
+    {
+      "id": "run-1797707630412820837",
+      "time": 1797707630.4128225,
+      "state": "PASS",
+      "sha": "04c05808fb2d9fb85889bb215453620eb3385038",
+      "product": "troll_farm",
+      "steps": [
+        {
+          "state": "PASS",
+          "start": 1797707630.4531236,
+          "end": 1797707632.140952,
+          "note": "C++17 · 66.4 KiB"
+        },
+        {
+          "state": "PASS",
+          "start": 1797707632.1412914,
+          "end": 1797707632.871214,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797707632.8718874,
+          "end": 1797707633.1673007,
+          "note": "12 cases · 1,000 turns"
+        },
+        {
+          "state": "PASS",
+          "start": 1797707633.1677334,
+          "end": 1797707637.9097023,
+          "note": "44 tests passed · 15 shared + 29 product"
+        },
+        {
+          "state": "PASS",
+          "start": 1797707637.9101334,
+          "end": 1797707644.4607542,
+          "note": "4 defects detected"
+        }
+      ],
+      "ticket": "TF-001",
+      "end": 1797707644.462214
+    }
+  ],
+  "reports": [
+    {
+      "id": "interactive-20261219T154056.630178Z",
+      "label": "Port parity",
+      "note": "1,000 turns · seed 42",
+      "state": "PASS",
+      "time": 1797694856.630178,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 1000,
+        "First reply": "1.406 ms",
+        "Slowest later reply": "0.283 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T154056.925745Z",
+      "label": "Strategy check",
+      "note": "1,000 turns · seed 42",
+      "state": "PASS",
+      "time": 1797694856.925745,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 1000,
+        "First reply": "2.273 ms",
+        "Slowest later reply": "0.65 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T154104.031240Z",
+      "label": "Strategy check",
+      "note": "100 turns · seed 42",
+      "state": "PASS",
+      "time": 1797694864.03124,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 100,
+        "First reply": "1.256 ms",
+        "Slowest later reply": "0.358 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T154106.609838Z",
+      "label": "Missing flush",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797694866.609838,
+      "details": {
+        "Candidate SHA-256": "fc44db437c763b446d59e56af8725788d4cfae1a629ea02a134416063052f376",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T154107.748560Z",
+      "label": "Ignore capacity",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797694867.74856,
+      "details": {
+        "Candidate SHA-256": "94363c959f1918a44c4dc7c486ad1b2f1ebecff468b71432a091229eb68b35b2",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T154109.007542Z",
+      "label": "Free training",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797694869.007542,
+      "details": {
+        "Candidate SHA-256": "bb3e7c9886b61c27ae436c186e77abeeb85bbd2c3a473506b0e875e7b7d73025",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T154110.202957Z",
+      "label": "Forget seed",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797694870.202957,
+      "details": {
+        "Candidate SHA-256": "7d0a80aee68b8b71522adf465003a3ee3e6b7fd866b2f8c8986635fa2af6c7f1",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T154114.335934Z",
+      "label": "Port parity",
+      "note": "10,000 turns · seed 995",
+      "state": "PASS",
+      "time": 1797694874.335934,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 995,
+        "Requested turns": 10000,
+        "First reply": "1.94 ms",
+        "Slowest later reply": "0.839 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T154116.274443Z",
+      "label": "Strategy check",
+      "note": "10,000 turns · seed 995",
+      "state": "PASS",
+      "time": 1797694876.274443,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 995,
+        "Requested turns": 10000,
+        "First reply": "3.554 ms",
+        "Slowest later reply": "0.487 ms"
+      }
+    },
+    {
+      "id": "local-20261219T154117.742258Z",
+      "label": "Benchmark",
+      "note": "1,000 turns · 0 differences",
+      "state": "COMPLETE",
+      "time": 1797694877.742258,
+      "details": {
+        "Seed": 42,
+        "Input SHA-256": "58ec94a7e24db13e7bd92a01ad7ef1e4b6b17b2ca618a39e81df4fc9f28497b3",
+        "C++ / candidate median": "22.378 ms",
+        "Python median": "244.608 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T154320.480492Z",
+      "label": "Private scenarios",
+      "note": "6 of 6 cases passed",
+      "state": "PASS",
+      "time": 1797695000.480492,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 987,
+        "Requested turns": 100,
+        "First reply": "1.31 ms",
+        "Slowest later reply": "0.104 ms",
+        "Suite SHA-256": "6d17fd89eb0601c1dcc527fe02f9486364d7960e06b55f6acde43c86e9c49569"
+      }
+    },
+    {
+      "id": "interactive-20261219T154457.505074Z",
+      "label": "Port parity",
+      "note": "1,000 turns · seed 42",
+      "state": "PASS",
+      "time": 1797695097.505074,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 1000,
+        "First reply": "1.599 ms",
+        "Slowest later reply": "0.264 ms"
+      }
+    },
+    {
+      "id": "local-20261219T154457.914324Z",
+      "label": "Batch comparison",
+      "note": "1,000 turns · 0 differences",
+      "state": "COMPLETE",
+      "time": 1797695097.914324,
+      "details": {
+        "Seed": 42,
+        "Input SHA-256": "58ec94a7e24db13e7bd92a01ad7ef1e4b6b17b2ca618a39e81df4fc9f28497b3",
+        "C++ / candidate median": "26.800 ms",
+        "Python median": "272.632 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T154458.196556Z",
+      "label": "Strategy check",
+      "note": "1,000 turns · seed 42",
+      "state": "PASS",
+      "time": 1797695098.196556,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 1000,
+        "First reply": "1.771 ms",
+        "Slowest later reply": "0.682 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T154458.314075Z",
+      "label": "Strategy check",
+      "note": "100 turns · seed 42",
+      "state": "PASS",
+      "time": 1797695098.314075,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 100,
+        "First reply": "1.38 ms",
+        "Slowest later reply": "0.229 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T154500.720149Z",
+      "label": "missing flush",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797695100.720149,
+      "details": {
+        "Candidate SHA-256": "fc44db437c763b446d59e56af8725788d4cfae1a629ea02a134416063052f376",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T154502.017752Z",
+      "label": "ignore capacity",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797695102.017752,
+      "details": {
+        "Candidate SHA-256": "822d3f7ac5e5ca6b999bf6bfb54090d336d252329f3fc8241277e60dea77934c",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T154503.396707Z",
+      "label": "free training",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797695103.396707,
+      "details": {
+        "Candidate SHA-256": "bb3e7c9886b61c27ae436c186e77abeeb85bbd2c3a473506b0e875e7b7d73025",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T154504.715146Z",
+      "label": "forget seed",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797695104.715146,
+      "details": {
+        "Candidate SHA-256": "7d0a80aee68b8b71522adf465003a3ee3e6b7fd866b2f8c8986635fa2af6c7f1",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "replay-20261219T154823.545614Z",
+      "label": "Online replay",
+      "note": "C++ · 129–278 · 273 turns",
+      "state": "COMPLETE",
+      "time": 1797695303.545614,
+      "details": {
+        "Test game": 947598619,
+        "Original": 941940623,
+        "Seat": 0,
+        "Source SHA-256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9"
+      }
+    },
+    {
+      "id": "replay-20261219T154845.757343Z",
+      "label": "Online replay",
+      "note": "Python3 · 129–278 · 273 turns",
+      "state": "COMPLETE",
+      "time": 1797695325.757343,
+      "details": {
+        "Test game": 947598710,
+        "Original": 941940623,
+        "Seat": 0,
+        "Source SHA-256": "fd59a7293928b506e85ff88eeda9410dbc85e80d32b3273929c67c70e9c88735"
+      }
+    },
+    {
+      "id": "replay-20261219T154903.118175Z",
+      "label": "Online replay",
+      "note": "Python3 · 192–120 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797695343.118175,
+      "details": {
+        "Test game": 947598796,
+        "Original": 933840321,
+        "Seat": 1,
+        "Source SHA-256": "fd59a7293928b506e85ff88eeda9410dbc85e80d32b3273929c67c70e9c88735"
+      }
+    },
+    {
+      "id": "replay-20261219T154925.975996Z",
+      "label": "Online replay",
+      "note": "C++ · 192–120 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797695365.975996,
+      "details": {
+        "Test game": 947598856,
+        "Original": 933840321,
+        "Seat": 1,
+        "Source SHA-256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9"
+      }
+    },
+    {
+      "id": "interactive-20261219T180959.046018Z",
+      "label": "Port parity",
+      "note": "1,000 turns · seed 42",
+      "state": "PASS",
+      "time": 1797703799.046018,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 1000,
+        "First reply": "1.378 ms",
+        "Slowest later reply": "0.147 ms"
+      }
+    },
+    {
+      "id": "local-20261219T180959.401543Z",
+      "label": "Batch comparison",
+      "note": "1,000 turns · 0 differences",
+      "state": "COMPLETE",
+      "time": 1797703799.401543,
+      "details": {
+        "Seed": 42,
+        "Input SHA-256": "58ec94a7e24db13e7bd92a01ad7ef1e4b6b17b2ca618a39e81df4fc9f28497b3",
+        "C++ / candidate median": "19.579 ms",
+        "Python median": "231.946 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T180959.666489Z",
+      "label": "Strategy check",
+      "note": "1,000 turns · seed 42",
+      "state": "PASS",
+      "time": 1797703799.666489,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 1000,
+        "First reply": "1.697 ms",
+        "Slowest later reply": "0.145 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T180959.773237Z",
+      "label": "Strategy check",
+      "note": "100 turns · seed 42",
+      "state": "PASS",
+      "time": 1797703799.773237,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 100,
+        "First reply": "1.099 ms",
+        "Slowest later reply": "0.197 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T181002.050994Z",
+      "label": "missing flush",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797703802.050994,
+      "details": {
+        "Candidate SHA-256": "fc44db437c763b446d59e56af8725788d4cfae1a629ea02a134416063052f376",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T181003.216106Z",
+      "label": "ignore capacity",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797703803.216106,
+      "details": {
+        "Candidate SHA-256": "822d3f7ac5e5ca6b999bf6bfb54090d336d252329f3fc8241277e60dea77934c",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T181004.659699Z",
+      "label": "free training",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797703804.659699,
+      "details": {
+        "Candidate SHA-256": "bb3e7c9886b61c27ae436c186e77abeeb85bbd2c3a473506b0e875e7b7d73025",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T181005.846701Z",
+      "label": "forget seed",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797703805.846701,
+      "details": {
+        "Candidate SHA-256": "7d0a80aee68b8b71522adf465003a3ee3e6b7fd866b2f8c8986635fa2af6c7f1",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T190459.358336Z",
+      "label": "Strategy check",
+      "note": "11,000 turns · seed 995",
+      "state": "PASS",
+      "time": 1797707099.358336,
+      "details": {
+        "Candidate SHA-256": "9b79734531266c0a34f77386b06044c1045b0de33984df2d343b2108542aa305",
+        "Seed": 995,
+        "Requested turns": 11000,
+        "First reply": "1.906 ms",
+        "Slowest later reply": "2.079 ms"
+      }
+    },
+    {
+      "id": "replay-20261219T190545.508797Z",
+      "label": "Online replay",
+      "note": "C++ · 159–161 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707145.508797,
+      "details": {
+        "Test game": 947675247,
+        "Original": 947602935,
+        "Seat": 0,
+        "Source SHA-256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9"
+      }
+    },
+    {
+      "id": "replay-20261219T190603.506016Z",
+      "label": "Online replay",
+      "note": "C++ · 207–161 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707163.506016,
+      "details": {
+        "Test game": 947675311,
+        "Original": 947602935,
+        "Seat": 0,
+        "Source SHA-256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007"
+      }
+    },
+    {
+      "id": "replay-20261219T190619.874462Z",
+      "label": "Online replay",
+      "note": "C++ · 239–99 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707179.874462,
+      "details": {
+        "Test game": 947675397,
+        "Original": 947604085,
+        "Seat": 0,
+        "Source SHA-256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007"
+      }
+    },
+    {
+      "id": "replay-20261219T190638.719069Z",
+      "label": "Online replay",
+      "note": "C++ · 149–99 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707198.719069,
+      "details": {
+        "Test game": 947675456,
+        "Original": 947604085,
+        "Seat": 0,
+        "Source SHA-256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9"
+      }
+    },
+    {
+      "id": "replay-20261219T190653.637061Z",
+      "label": "Online replay",
+      "note": "C++ · 147–142 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707213.637061,
+      "details": {
+        "Test game": 947675579,
+        "Original": 947602937,
+        "Seat": 1,
+        "Source SHA-256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9"
+      }
+    },
+    {
+      "id": "replay-20261219T190708.348133Z",
+      "label": "Online replay",
+      "note": "C++ · 147–142 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707228.348133,
+      "details": {
+        "Test game": 947675614,
+        "Original": 947602937,
+        "Seat": 1,
+        "Source SHA-256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007"
+      }
+    },
+    {
+      "id": "replay-20261219T190729.185939Z",
+      "label": "Online replay",
+      "note": "C++ · 242–148 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707249.185939,
+      "details": {
+        "Test game": 947675708,
+        "Original": 947602936,
+        "Seat": 0,
+        "Source SHA-256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007"
+      }
+    },
+    {
+      "id": "replay-20261219T190748.466624Z",
+      "label": "Online replay",
+      "note": "C++ · 186–151 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707268.466624,
+      "details": {
+        "Test game": 947675900,
+        "Original": 947602936,
+        "Seat": 0,
+        "Source SHA-256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9"
+      }
+    },
+    {
+      "id": "replay-20261219T190808.927748Z",
+      "label": "Online replay",
+      "note": "C++ · 106–108 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707288.927748,
+      "details": {
+        "Test game": 947676040,
+        "Original": 947602931,
+        "Seat": 1,
+        "Source SHA-256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9"
+      }
+    },
+    {
+      "id": "replay-20261219T190828.751077Z",
+      "label": "Online replay",
+      "note": "C++ · 102–109 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707308.751077,
+      "details": {
+        "Test game": 947676112,
+        "Original": 947602931,
+        "Seat": 1,
+        "Source SHA-256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007"
+      }
+    },
+    {
+      "id": "replay-20261219T190847.225529Z",
+      "label": "Online replay",
+      "note": "C++ · 199–207 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707327.225529,
+      "details": {
+        "Test game": 947676296,
+        "Original": 947602933,
+        "Seat": 0,
+        "Source SHA-256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007"
+      }
+    },
+    {
+      "id": "replay-20261219T190903.367235Z",
+      "label": "Online replay",
+      "note": "C++ · 199–207 · 300 turns",
+      "state": "COMPLETE",
+      "time": 1797707343.367235,
+      "details": {
+        "Test game": 947676394,
+        "Original": 947602933,
+        "Seat": 0,
+        "Source SHA-256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9"
+      }
+    },
+    {
+      "id": "paired-20261219T190903.382574Z",
+      "label": "Paired evaluation",
+      "note": "6 complete pairs",
+      "state": "PASS",
+      "time": 1797707343.382574,
+      "details": {
+        "Improved": 1,
+        "Unchanged": 5,
+        "Worsened": 0,
+        "Mean gain": "+0.167 match points",
+        "Minimum gain": 0.1
+      }
+    },
+    {
+      "id": "interactive-20261219T190938.041687Z",
+      "label": "Port parity",
+      "note": "1,000 turns · seed 42",
+      "state": "PASS",
+      "time": 1797707378.041687,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 1000,
+        "First reply": "1.392 ms",
+        "Slowest later reply": "0.186 ms"
+      }
+    },
+    {
+      "id": "local-20261219T190938.430729Z",
+      "label": "Batch comparison",
+      "note": "1,000 turns · 0 differences",
+      "state": "COMPLETE",
+      "time": 1797707378.430729,
+      "details": {
+        "Seed": 42,
+        "Input SHA-256": "58ec94a7e24db13e7bd92a01ad7ef1e4b6b17b2ca618a39e81df4fc9f28497b3",
+        "C++ / candidate median": "20.889 ms",
+        "Python median": "258.668 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T190938.692530Z",
+      "label": "Strategy check",
+      "note": "1,000 turns · seed 42",
+      "state": "PASS",
+      "time": 1797707378.69253,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 1000,
+        "First reply": "1.454 ms",
+        "Slowest later reply": "0.185 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T190938.832084Z",
+      "label": "Strategy check",
+      "note": "100 turns · seed 42",
+      "state": "PASS",
+      "time": 1797707378.832084,
+      "details": {
+        "Candidate SHA-256": "ff87ab16f48ca6b435eb8ff3afde8da28c9a81372f3c6b0164fb57bd22adccfe",
+        "Seed": 42,
+        "Requested turns": 100,
+        "First reply": "1.383 ms",
+        "Slowest later reply": "0.124 ms"
+      }
+    },
+    {
+      "id": "interactive-20261219T190941.013767Z",
+      "label": "missing flush",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797707381.013767,
+      "details": {
+        "Candidate SHA-256": "fc44db437c763b446d59e56af8725788d4cfae1a629ea02a134416063052f376",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T190942.226215Z",
+      "label": "ignore capacity",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797707382.226215,
+      "details": {
+        "Candidate SHA-256": "822d3f7ac5e5ca6b999bf6bfb54090d336d252329f3fc8241277e60dea77934c",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T190943.402599Z",
+      "label": "free training",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797707383.402599,
+      "details": {
+        "Candidate SHA-256": "bb3e7c9886b61c27ae436c186e77abeeb85bbd2c3a473506b0e875e7b7d73025",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    },
+    {
+      "id": "interactive-20261219T190944.686850Z",
+      "label": "forget seed",
+      "note": "Deliberate defect · strategy screen",
+      "state": "DETECTED",
+      "time": 1797707384.68685,
+      "details": {
+        "Candidate SHA-256": "7d0a80aee68b8b71522adf465003a3ee3e6b7fd866b2f8c8986635fa2af6c7f1",
+        "Seed": 42,
+        "Requested turns": 100
+      }
+    }
+  ]
+}

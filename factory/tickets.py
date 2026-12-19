@@ -82,11 +82,26 @@ class Queue:
                 run TEXT UNIQUE, sha TEXT)"""
             )
             db.execute("CREATE INDEX IF NOT EXISTS timeline ON events(ticket, seq)")
+            fresh = db.execute("SELECT 1 FROM tickets LIMIT 1").fetchone() is None
+            seeds = []
             for product in sorted(self.products):
-                source = ROOT / "products" / product / "tickets.json"
+                folder = ROOT / "products" / product
+                source = folder / "tickets.json"
+                archive = folder / "history" / "tickets.json"
+                history = json.loads(archive.read_bytes()) if fresh and archive.exists() else {}
                 if source.exists():
                     for spec in json.loads(source.read_text()):
-                        self._create(db, product, validate(spec), "factory", seed=True)
+                        item = validate(spec)
+                        events = history.pop(item["id"], None)
+                        seeds.append((product, item, events))
+                if history:
+                    raise ValueError(f"Unknown ticket in {archive}")
+
+            # Preserve the global event sequence before assigning IDs to new seeds.
+            for product, item, events in sorted(
+                seeds, key=lambda row: row[2][0]["seq"] if row[2] else float("inf")
+            ):
+                self._create(db, product, item, "factory", seed=True, events=events)
 
     @contextmanager
     def transaction(self, write=True):
@@ -106,7 +121,7 @@ class Queue:
         )
         return key
 
-    def _create(self, db, product, item, actor, seed=False):
+    def _create(self, db, product, item, actor, seed=False, events=None):
         if product not in self.products:
             raise ValueError("Unknown product.")
         key = item["id"]
@@ -119,7 +134,34 @@ class Queue:
             "INSERT INTO tickets VALUES(?,?,?,?)",
             (key, product, item["priority"], json.dumps(item)),
         )
-        return self._append(db, key, "create", "queued", actor)
+        if events is None:
+            return self._append(db, key, "create", "queued", actor)
+        previous = 0
+        state = None
+        for event in events:
+            action = event["action"]
+            if state is None:
+                expected = "queued" if action == "create" else None
+            elif action in ("note", "check"):
+                expected = state
+            else:
+                expected = TRANSITIONS[state].get(action)
+            if (
+                event["ticket"] != key
+                or event["seq"] <= previous
+                or not expected
+                or event["state"] != expected
+            ):
+                raise ValueError(f"Invalid event history for {key}")
+            previous, state = event["seq"], expected
+            db.execute(
+                """INSERT INTO events(seq,ticket,time,action,state,actor,owner,note,run,sha)
+                   VALUES(:seq,:ticket,:time,:action,:state,:actor,:owner,:note,:run,:sha)""",
+                event,
+            )
+        if not previous:
+            raise ValueError(f"Empty event history for {key}")
+        return key
 
     def create(self, product, item, actor):
         with self.transaction() as db:

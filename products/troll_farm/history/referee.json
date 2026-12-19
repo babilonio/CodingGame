@@ -1,0 +1,153 @@
+{
+  "revision": "f7fe612",
+  "plan": {
+    "rules": "Silver:599223d4f3ed4a946e6e105b7a04414469265864bf367e3521e94848e667c576",
+    "product": "spring-challenge-2026-troll-farm",
+    "purpose": "port parity",
+    "baseline_sha256": "fd59a7293928b506e85ff88eeda9410dbc85e80d32b3273929c67c70e9c88735",
+    "candidate_sha256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9",
+    "targets": [
+      {
+        "game_id": 941940623,
+        "options": "seed=-3266326062477598700",
+        "opponent": 6997944,
+        "seat": 0,
+        "scores": [
+          129.0,
+          278.0
+        ],
+        "turns": 273
+      },
+      {
+        "game_id": 933840321,
+        "options": "seed=4150520640102387700",
+        "opponent": 6950439,
+        "seat": 1,
+        "scores": [
+          120.0,
+          192.0
+        ],
+        "turns": 300
+      }
+    ],
+    "order": [
+      [
+        "cpp",
+        "python"
+      ],
+      [
+        "python",
+        "cpp"
+      ]
+    ],
+    "criteria": "For each pair require complete valid reports with same opponent, seat, options, rules, all own commands and final scores. No claim of improvement."
+  },
+  "results": [
+    {
+      "target": {
+        "game_id": 941940623,
+        "options": "seed=-3266326062477598700",
+        "opponent": 6997944,
+        "seat": 0,
+        "scores": [
+          129.0,
+          278.0
+        ],
+        "turns": 273
+      },
+      "runs": {
+        "cpp": {
+          "game_id": 947598619,
+          "scores": [
+            129.0,
+            278.0
+          ],
+          "turns": 273,
+          "result": "lost",
+          "margin_change": 0.0,
+          "failed_orders": 32,
+          "blocked_moves": 32,
+          "our_score": 129.0,
+          "opponent_score": 278.0,
+          "report_sha256": "80a873e75a426963d9efa405aa6d39799d5803d7eb8c7b06b489b12c395d9ee7",
+          "historical_command_differences": 0
+        },
+        "python": {
+          "game_id": 947598710,
+          "scores": [
+            129.0,
+            278.0
+          ],
+          "turns": 273,
+          "result": "lost",
+          "margin_change": 0.0,
+          "failed_orders": 32,
+          "blocked_moves": 32,
+          "our_score": 129.0,
+          "opponent_score": 278.0,
+          "report_sha256": "3edda4e98b32b265f0b6a9d7f6f96f98c3f9c5ea6ec941fc28a063d46b5f37da",
+          "historical_command_differences": 0
+        }
+      },
+      "our_command_differences": 0,
+      "our_first_difference": null,
+      "opponent_command_differences": 0,
+      "opponent_first_difference": null,
+      "score_match": true,
+      "parity": true
+    },
+    {
+      "target": {
+        "game_id": 933840321,
+        "options": "seed=4150520640102387700",
+        "opponent": 6950439,
+        "seat": 1,
+        "scores": [
+          120.0,
+          192.0
+        ],
+        "turns": 300
+      },
+      "runs": {
+        "python": {
+          "game_id": 947598796,
+          "scores": [
+            120.0,
+            192.0
+          ],
+          "turns": 300,
+          "result": "won",
+          "margin_change": 0.0,
+          "failed_orders": 2,
+          "blocked_moves": 2,
+          "our_score": 192.0,
+          "opponent_score": 120.0,
+          "report_sha256": "4bbc8bb5d22f7f403a2ffcd626421b8e508a6c3a3000aea3c3eb9bea591c0c15",
+          "historical_command_differences": 0
+        },
+        "cpp": {
+          "game_id": 947598856,
+          "scores": [
+            120.0,
+            192.0
+          ],
+          "turns": 300,
+          "result": "won",
+          "margin_change": 0.0,
+          "failed_orders": 2,
+          "blocked_moves": 2,
+          "our_score": 192.0,
+          "opponent_score": 120.0,
+          "report_sha256": "6bad85a198e13db27a650bf20b7ad2aafaa48ba315ebecc2cad35164898b133e",
+          "historical_command_differences": 0
+        }
+      },
+      "our_command_differences": 0,
+      "our_first_difference": null,
+      "opponent_command_differences": 0,
+      "opponent_first_difference": null,
+      "score_match": true,
+      "parity": true
+    }
+  ]
+}

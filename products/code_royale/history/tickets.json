@@ -1,0 +1,52 @@
+{
+  "CR-002": [
+    {
+      "seq": 1,
+      "ticket": "CR-002",
+      "time": 1797703554.2482176,
+      "action": "create",
+      "state": "queued",
+      "actor": "factory",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 5,
+      "ticket": "CR-002",
+      "time": 1797703851.0297916,
+      "action": "check",
+      "state": "queued",
+      "actor": "portal",
+      "owner": null,
+      "note": "",
+      "run": "run-1797703851027758984",
+      "sha": "e6033f96a16e1444450e28526a0df9591e4eb3a0"
+    },
+    {
+      "seq": 15,
+      "ticket": "CR-002",
+      "time": 1797707483.250863,
+      "action": "check",
+      "state": "queued",
+      "actor": "portal",
+      "owner": null,
+      "note": "",
+      "run": "run-1797707483247777597",
+      "sha": "833340b433df7bac4597641aa05aa558d575d7eb"
+    },
+    {
+      "seq": 18,
+      "ticket": "CR-002",
+      "time": 1797707650.7631025,
+      "action": "check",
+      "state": "queued",
+      "actor": "portal",
+      "owner": null,
+      "note": "",
+      "run": "run-1797707650760021985",
+      "sha": "04c05808fb2d9fb85889bb215453620eb3385038"
+    }
+  ]
+}
