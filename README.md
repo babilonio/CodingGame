@@ -1,5 +1,7 @@
 # Game bot factory
 
+**Taking over this project?** Start with the [agent handoff](HANDOFF.md), then read the [factory specification](factory/SPEC.md) and [implementation plan with coverage](factory/IMPLEMENTATION_PLAN.md).
+
 Start with a game to see how it plays. Open the factory to see how we test it.
 
 | Folder | What belongs here | Start here |

@@ -1,5 +1,7 @@
 # Shared factory
 
+[Agent handoff](../HANDOFF.md) · [Specification](SPEC.md) · [Implementation plan and coverage](IMPLEMENTATION_PLAN.md)
+
 This directory contains no game rules. Each product passes its own adapter to [the command line](cli.py). The factory calls that adapter to generate inputs and interpret decisions. A game can change its rules without changing the runner.
 
 ## Follow one check
@@ -39,15 +41,15 @@ Use **Tickets** in the [portal](portal/README.md) or run the CLI from the reposi
 
 ```sh
 python3 -m factory.tickets list
-python3 -m factory.tickets show TF-001
-python3 -m factory.tickets --product troll_farm --actor Alex next
-python3 -m factory.tickets --actor Alex update TF-001 note "Compare deliveries in both linked games."
+python3 -m factory.tickets show CR-002
+python3 -m factory.tickets --product code_royale --actor Alex next
+python3 -m factory.tickets --actor Alex update CR-002 note "Compare early losses with wins from the same seat."
 ```
 
 - **Create.** The portal accepts an ID, priority, title, evidence and acceptance criteria. The CLI accepts one JSON object with `python3 -m factory.tickets --product troll_farm create /path/to/ticket.json`. Use an object from [this example](../products/troll_farm/tickets.json) and assign a unique ID. Optional replay IDs link to CodinGame.
 - **Claim.** `next` chooses P1 before P2 before P3, breaking ties by creation order. Omit the product to claim across games. A SQLite write transaction prevents two callers from claiming the same ticket. Actor labels are self-reported.
 - **Track.** Use `update ID ACTION "reason"` with the actions shown by `show ID`. The usual path is `start → review → complete`. Reviewers can use `revise`. Use `block` to record an obstacle, `requeue` to release ownership and `reopen` to queue a completed ticket again. A note is required for every change except starting work. Pass `--version N` after the note to reject edits against a stale snapshot. The portal sends the version automatically.
-- **Verify.** Run checks from a ticket to record a baseline or a candidate. The event records a run ID and the Git SHA. Inspect the five results in the portal or read `runs/portal/<product>/<run-id>.json`. A pass leaves the ticket state unchanged. Record the review and the verified submission ID separately.
+- **Verify.** Run checks from a ticket to record the local master revision. Test experimental candidates separately with the CLI. The event records a run ID and the Git SHA. Inspect the five results in the portal or read `runs/portal/<product>/<run-id>.json`. A pass leaves the ticket state unchanged. Record the review and the verified submission ID separately.
 - **Resume.** State and owner come from the newest event. Restarting keeps unfinished work visible. Use the evidence and notes to continue or requeue it. No worker starts automatically. Interrupted checks appear as inconclusive and can be rerun.
 
 The service imports new IDs from each product’s optional `tickets.json` array when it starts. An empty database also restores the reviewed events from each product’s `history/tickets.json`. Events retain their global sequence numbers so linked checks, timestamps and ownership survive a fresh clone. An existing queue keeps its own history when you pull.

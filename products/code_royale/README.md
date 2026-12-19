@@ -69,7 +69,9 @@ environments when isolation is required. A shared checkout provides no security 
 CR-001 remains a useful example. Both current programs choose the same barracks order
 in `safe` and `under-attack`. The latter can change in strategy mode. Before changing
 the policy, verify that the suspected behavior occurs in actual matches. Reserve fresh
-games for assessment and require human approval before an arena release.
+games for assessment. The owner has granted standing authorization for ranked releases
+of these bots. Follow the [validation and release procedure](../../factory/SPEC.md#validation-and-release).
+See [CR-002](../../HANDOFF.md#next-assignment--cr-002) for the next investigation.
 
 ## Optional CodinGame access
 
