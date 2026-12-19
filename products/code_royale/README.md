@@ -66,12 +66,7 @@ reviewer control. See [private scenario checks](docs/holdout.md) and
 [paired replay screening](docs/paired.md). Use separate credentials and execution
 environments when isolation is required. A shared checkout provides no security boundary.
 
-CR-001 remains a useful example. Both current programs choose the same barracks order
-in `safe` and `under-attack`. The latter can change in strategy mode. Before changing
-the policy, verify that the suspected behavior occurs in actual matches. Reserve fresh
-games for assessment. The owner has granted standing authorization for ranked releases
-of these bots. Follow the [validation and release procedure](../../factory/SPEC.md#validation-and-release).
-See [CR-002](../../HANDOFF.md#next-assignment--cr-002) for the next investigation.
+CR-002 shipped an isolated survival and defense improvement ([CR-002.md](experiments/CR-002.md), ranked C++ submission `42047344`, [42047344.cpp](releases/42047344.cpp)) via the Phase 3.3 bounded job runner, passing an unseen 8-pair screen at `+0.375` mean gain (5W–3L vs. 2W–6L, 0 worsened, 0 faults). The default [bot.cpp](bot.cpp) stays frozen for port parity. Run `python3 -m products.code_royale.experiments.cr002` to reproduce `42047344.cpp`. See [CR-003](tickets.json) and [HANDOFF.md](../../HANDOFF.md) for the next Bronze → Silver iteration.
 
 ## Optional CodinGame access
 

@@ -1,0 +1,362 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "pairs": [
+    {
+      "game_id": 947356749,
+      "options": "seed=895154466",
+      "seat": 0,
+      "opponent": 4525434,
+      "baseline": {
+        "game_id": 947730334,
+        "result": "lost",
+        "scores": [
+          0.0,
+          31.0
+        ],
+        "turns": 74,
+        "report_sha256": "b2b0a5011e0ed509ef0135c439451e279bbfde8860a4225e8d08f252560a060e",
+        "metrics": {
+          "own_hp": 0.0,
+          "enemy_hp": 31.0,
+          "early_death": true,
+          "moves": 0,
+          "towers": 36,
+          "mines": 37
+        }
+      },
+      "candidate": {
+        "game_id": 947730427,
+        "result": "won",
+        "scores": [
+          31.0,
+          0.0
+        ],
+        "turns": 129,
+        "report_sha256": "4afa4395cc33967191fb5eebd5366a96f42ccd58d95ee30fc216a0a00b1d588f",
+        "metrics": {
+          "own_hp": 31.0,
+          "enemy_hp": 0.0,
+          "early_death": false,
+          "moves": 31,
+          "towers": 24,
+          "mines": 73
+        }
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 947356748,
+      "options": "seed=596714424",
+      "seat": 1,
+      "opponent": 6563949,
+      "baseline": {
+        "game_id": 947730608,
+        "result": "lost",
+        "scores": [
+          5.0,
+          0.0
+        ],
+        "turns": 44,
+        "report_sha256": "f28a64fa828cc359f31505675ef7413cdd39961d33ae5777e6f3a635d046f6d1",
+        "metrics": {
+          "own_hp": 0.0,
+          "enemy_hp": 5.0,
+          "early_death": true,
+          "moves": 0,
+          "towers": 22,
+          "mines": 21
+        }
+      },
+      "candidate": {
+        "game_id": 947730565,
+        "result": "won",
+        "scores": [
+          2.0,
+          13.0
+        ],
+        "turns": 250,
+        "report_sha256": "423711dd6271e3fba827339e3f3a326f8095b26419a753d12a4d345c3a23e1e4",
+        "metrics": {
+          "own_hp": 13.0,
+          "enemy_hp": 2.0,
+          "early_death": false,
+          "moves": 41,
+          "towers": 45,
+          "mines": 163
+        }
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 947356750,
+      "options": "seed=451452192",
+      "seat": 0,
+      "opponent": 3386008,
+      "baseline": {
+        "game_id": 947730646,
+        "result": "won",
+        "scores": [
+          32.0,
+          0.0
+        ],
+        "turns": 65,
+        "report_sha256": "882f6614b06bc8b4b88e84448adac5fb3b6f13f40c52c3f5bf14ca558eedc783",
+        "metrics": {
+          "own_hp": 32.0,
+          "enemy_hp": 0.0,
+          "early_death": false,
+          "moves": 0,
+          "towers": 37,
+          "mines": 27
+        }
+      },
+      "candidate": {
+        "game_id": 947730675,
+        "result": "won",
+        "scores": [
+          31.0,
+          0.0
+        ],
+        "turns": 66,
+        "report_sha256": "a89b5d1d9f1b55477327f6f2c69f36ed7e5b6081edf166d40de63ed1662973eb",
+        "metrics": {
+          "own_hp": 31.0,
+          "enemy_hp": 0.0,
+          "early_death": false,
+          "moves": 16,
+          "towers": 18,
+          "mines": 31
+        }
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 947366644,
+      "options": "seed=268128953",
+      "seat": 1,
+      "opponent": 2233069,
+      "baseline": {
+        "game_id": 947730860,
+        "result": "won",
+        "scores": [
+          0.0,
+          10.0
+        ],
+        "turns": 61,
+        "report_sha256": "27d9f19d4d159af1b6e203567d5f74506bc1e61a4a5b6424819d47a271a9ec81",
+        "metrics": {
+          "own_hp": 10.0,
+          "enemy_hp": 0.0,
+          "early_death": false,
+          "moves": 0,
+          "towers": 29,
+          "mines": 30
+        }
+      },
+      "candidate": {
+        "game_id": 947730776,
+        "result": "won",
+        "scores": [
+          0.0,
+          27.0
+        ],
+        "turns": 59,
+        "report_sha256": "9a6ad8f126b52f91fa9f691ee121271894b8d86bec9a4db072279a20b041bb68",
+        "metrics": {
+          "own_hp": 27.0,
+          "enemy_hp": 0.0,
+          "early_death": false,
+          "moves": 12,
+          "towers": 17,
+          "mines": 28
+        }
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 947363047,
+      "options": "seed=288291646",
+      "seat": 0,
+      "opponent": 3465575,
+      "baseline": {
+        "game_id": 947731028,
+        "result": "lost",
+        "scores": [
+          64.0,
+          73.0
+        ],
+        "turns": 250,
+        "report_sha256": "e3afcdd25cbd5a089d063beec416fc2d42e5435ae8f4f2d7ac99994e4ec29026",
+        "metrics": {
+          "own_hp": 64.0,
+          "enemy_hp": 73.0,
+          "early_death": false,
+          "moves": 0,
+          "towers": 119,
+          "mines": 130
+        }
+      },
+      "candidate": {
+        "game_id": 947731135,
+        "result": "won",
+        "scores": [
+          75.0,
+          0.0
+        ],
+        "turns": 132,
+        "report_sha256": "6ece3ca09e6ac544cc1c331c05b3a4c93c5ebc3df7453d1f3f62090d35a1fecf",
+        "metrics": {
+          "own_hp": 75.0,
+          "enemy_hp": 0.0,
+          "early_death": false,
+          "moves": 4,
+          "towers": 79,
+          "mines": 43
+        }
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 947356751,
+      "options": "seed=431310561",
+      "seat": 1,
+      "opponent": 2692378,
+      "baseline": {
+        "game_id": 947731397,
+        "result": "lost",
+        "scores": [
+          44.0,
+          0.0
+        ],
+        "turns": 52,
+        "report_sha256": "4ee9440907c7f74f9f407032dcec8a83fb77dbf1ee236957a14de47c31eabd65",
+        "metrics": {
+          "own_hp": 0.0,
+          "enemy_hp": 44.0,
+          "early_death": true,
+          "moves": 0,
+          "towers": 34,
+          "mines": 17
+        }
+      },
+      "candidate": {
+        "game_id": 947731265,
+        "result": "lost",
+        "scores": [
+          57.0,
+          0.0
+        ],
+        "turns": 79,
+        "report_sha256": "7a17a0d9ef258ff2ac0ed6c3dcca2e60b48059c4bd9d09092a8db075e345758d",
+        "metrics": {
+          "own_hp": 0.0,
+          "enemy_hp": 57.0,
+          "early_death": true,
+          "moves": 47,
+          "towers": 14,
+          "mines": 17
+        }
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 100101,
+      "options": "seed=101",
+      "seat": 0,
+      "opponent": 1870318,
+      "baseline": {
+        "game_id": 947731430,
+        "result": "lost",
+        "scores": [
+          0.0,
+          48.0
+        ],
+        "turns": 218,
+        "report_sha256": "f8fa2cd90fd7c01ee836d58aa2ebcfb7737faa9cc698881c7464e38474976abb",
+        "metrics": {
+          "own_hp": 0.0,
+          "enemy_hp": 48.0,
+          "early_death": false,
+          "moves": 0,
+          "towers": 96,
+          "mines": 121
+        }
+      },
+      "candidate": {
+        "game_id": 947731544,
+        "result": "lost",
+        "scores": [
+          0.0,
+          59.0
+        ],
+        "turns": 89,
+        "report_sha256": "cb61a9ba5db8029d479a21dd257c8a82b49084b08c9ee94165e76970bedce9ed",
+        "metrics": {
+          "own_hp": 0.0,
+          "enemy_hp": 59.0,
+          "early_death": true,
+          "moves": 40,
+          "towers": 17,
+          "mines": 31
+        }
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 100202,
+      "options": "seed=202",
+      "seat": 0,
+      "opponent": 1870318,
+      "baseline": {
+        "game_id": 947731646,
+        "result": "lost",
+        "scores": [
+          5.0,
+          46.0
+        ],
+        "turns": 250,
+        "report_sha256": "7f26a2d57963efd1333debaf55bc64843c452142b7b480d02795a0f0d7205dff",
+        "metrics": {
+          "own_hp": 5.0,
+          "enemy_hp": 46.0,
+          "early_death": false,
+          "moves": 0,
+          "towers": 85,
+          "mines": 164
+        }
+      },
+      "candidate": {
+        "game_id": 947731598,
+        "result": "lost",
+        "scores": [
+          21.0,
+          62.0
+        ],
+        "turns": 250,
+        "report_sha256": "917153005abc50db7f1c58ca6b9e92179c2d1a01c00e989de44b8a0f6226b4ee",
+        "metrics": {
+          "own_hp": 21.0,
+          "enemy_hp": 62.0,
+          "early_death": false,
+          "moves": 50,
+          "towers": 54,
+          "mines": 136
+        }
+      },
+      "gain": 0
+    }
+  ],
+  "complete": 8,
+  "improved": 3,
+  "unchanged": 5,
+  "worsened": 0,
+  "mean_gain": 0.375,
+  "policy": {
+    "rules": "Bronze:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+    "baseline_sha256": "c08e5e0bb52e343f0784afbc0baae5e80fcbc46ca69f730e4958ef1b01575290",
+    "candidate_sha256": "b3af6832ea1cc2831c96f3872e8f99e23bf5768777fabd467ab270ef15cb5508",
+    "min_pairs": 8,
+    "min_gain": 0.125
+  }
+}

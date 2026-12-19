@@ -55,3 +55,20 @@ python3 -m factory.tickets --actor Alex update CR-002 note "Compare early losses
 The service imports new IDs from each product’s optional `tickets.json` array when it starts. An empty database also restores the reviewed events from each product’s `history/tickets.json`. Events retain their global sequence numbers so linked checks, timestamps and ownership survive a fresh clone. An existing queue keeps its own history when you pull.
 
 Git contains a snapshot. Later local edits stay in `runs/factory/tickets.sqlite3` and local check files stay in `runs/portal/`. Back up both together while services are stopped to move unpublished work to another workspace. Review notes and report summaries for sensitive data before publishing a new snapshot.
+
+## Phase 3.3 · Bounded single-ticket job runner
+
+[job.py](job.py) keeps bounded execution state (`jobs`, `job_events`, `external_ops`) separate from ticket workflow state inside `runs/factory/tickets.sqlite3`. It enforces exclusive per-ticket claims (blocking new jobs while an earlier job is live or blocked awaiting reconciliation), actor/lease fencing, explicit budgets (`max_attempts`, `max_seconds`, `max_games`, `max_submits`), frozen artifact digest binding, independent reviewer separation (`reviewer != actor` and `reviewer != frozen_by`), and crash-safe release reconciliation with byte-for-byte SHA-256 readback.
+
+```sh
+python3 -m factory.job --actor coordinator start CR-003 --max-games 16 --max-submits 1
+python3 -m factory.job --actor coordinator freeze <job_id> build/code_royale/cr003.cpp build/code_royale/cr003
+python3 -m factory.job --actor coordinator verify <job_id> --count 5000 --seed 995
+python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json --dry-run
+python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json
+python3 -m factory.job --actor Reviewer review <job_id> --verdict approved "Verified diff and paired reports."
+python3 -m factory.job --actor coordinator release <job_id> --authorized --dry-run
+python3 -m factory.job --actor coordinator release <job_id> --authorized
+```
+
+Unattended execution (`--unattended`) is rejected while `cost_meter` is `"unknown"`. For releases, `job.py` prefers `~/.config/codingame/submit-token` over `~/.config/codingame/token`, confirms `GET /me`, verifies the live rules fingerprint and `/limits`, persists pending submit intent before `POST /submissions`, reconciles timeouts via `GET /submissions` before retrying, and verifies exact source readback before completing.

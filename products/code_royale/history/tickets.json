@@ -47,6 +47,104 @@
       "note": "",
       "run": "run-1797707650760021985",
       "sha": "04c05808fb2d9fb85889bb215453620eb3385038"
+    },
+    {
+      "seq": 19,
+      "ticket": "CR-002",
+      "time": 1797716376.5083601,
+      "action": "start",
+      "state": "active",
+      "actor": "gpt-6.1-sol",
+      "owner": "gpt-6.1-sol",
+      "note": "Investigate early queen deaths at 7307817. Keep the port frozen and require independent review.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 20,
+      "ticket": "CR-002",
+      "time": 1797717371.282495,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "gpt-6.1-sol",
+      "note": "Continuing CR-002 on 7307817. Verified offline suite (16 shared, 33 CR, 29 TF, 7 portal tests pass) and Bronze rules f6e907bb. Running instrumented diagnostic replays on 947228060, 947227524 (losses) and 947228029, 947228052 (wins); keeping stderr private and diagnostic games out of evaluation.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 21,
+      "ticket": "CR-002",
+      "time": 1797717511.4809718,
+      "action": "note",
+      "state": "active",
+      "actor": "investigator",
+      "owner": "gpt-6.1-sol",
+      "note": "Diagnostic replays (6 games, exact command/score parity): 947228060 (seat 1, init HP 25, loss T41 0-5), 947227524 (seat 1, init HP 50, loss T42 0-48), 947227810 (seat 0, init HP 35, loss T48 0-10), 947228029 (seat 1, init HP 45, win T57 25-0), 947228052 (seat 0, init HP 30, win T51 15-0), and Boss seed=77 (seat 0, loss T215 0-47). Root cause is NOT solely low starting HP (947227524 started at 50 HP): in 100% of knight-contact turns across all 6 games, danger mode (<420) keeps the queen stationary spamming BUILD TOWER on a single tower (even when healthy/maxed) and sometimes walks into oncoming knights instead of kiting/retreating behind towers. Next: implement Phase 3.3 bounded job runner and run CR-002 candidate through it.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 22,
+      "ticket": "CR-002",
+      "time": 1797718198.7087886,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "gpt-6.1-sol",
+      "note": "Frozen isolated candidate b3af6832 (binary dd2c0f5b) passed 5,000 strategy turns and 38 Code Royale unit tests via bounded job job-1797717708272357709. Predeclared 8-pair outcome-blind plan a63d66e9 (min_pairs=8, min_gain=+0.125): 6 lowest eligible 42040767 games across both seats and both outcomes + 2 unseen Bronze Boss seeds (101, 202), zero overlap with diagnostics.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 23,
+      "ticket": "CR-002",
+      "time": 1797718906.5746326,
+      "action": "review",
+      "state": "review",
+      "actor": "coordinator",
+      "owner": "gpt-6.1-sol",
+      "note": "8-pair unseen evaluation PASSED at +0.375 mean gain (5W-3L vs baseline 2W-6L; 3 improved, 5 unchanged, 0 worsened, 0 faults) via bounded job job-1797717708272357709. Rescued early deaths 947356749 (0-31->31-0) and 947356748 (0-5->13-2) plus 947363047 (64-73->75-0). Regression noted on Bronze Boss seed=101 (T89 vs T218). Ready for independent review.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 24,
+      "ticket": "CR-002",
+      "time": 1797718906.625817,
+      "action": "note",
+      "state": "review",
+      "actor": "Reviewer",
+      "owner": "gpt-6.1-sol",
+      "note": "Independent review approved b3af6832 for Bronze release with follow-up CR-003. Verified all 16 unseen paired report hashes, seats, options, alternating order and zero faults. Phase 3.3 job runner re-check also approved after fixing blocked-job exclusivity, readback durability and fencing.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 25,
+      "ticket": "CR-002",
+      "time": 1797718945.7113612,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "gpt-6.1-sol",
+      "note": "Released to Bronze as ranked C++ submission 42047344 via bounded job job-1797717708272357709, replacing 42040767. Verified readback SHA-256 b3af6832 matches reviewed candidate. 8-pair unseen evaluation passed at +0.375 mean gain (5W-3L vs 2W-6L, 0 worsened, 0 faults). Follow-up CR-003 tracks the out-of-umbrella kiting spiral (Boss seed=101 T89, 947356751 T79), Giant-saving deadlock on low/zero income and home-anchor flip.",
+      "run": null,
+      "sha": null
+    }
+  ],
+  "CR-003": [
+    {
+      "seq": 26,
+      "ticket": "CR-003",
+      "time": 1797718962.920838,
+      "action": "create",
+      "state": "queued",
+      "actor": "Reviewer",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
     }
   ]
 }

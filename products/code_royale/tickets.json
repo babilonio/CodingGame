@@ -5,6 +5,20 @@
     "title": "Trace early queen deaths in Bronze",
     "evidence": "The queen died by turn 100 in 11 of the first 18 Bronze losses on submission 42038298. Two losses ended on turns 41 and 42. The bot ignores starting health, which varies from 25 to 100. Ranked logs alone cannot establish the cause.",
     "criteria": "Trace initial health, first enemy contact and queen orders in both early losses and comparable wins. Identify a reproducible decision to protect or document why no change is warranted.",
-    "replays": [947228060, 947227524]
+    "replays": [
+      947228060,
+      947227524
+    ]
+  },
+  {
+    "id": "CR-003",
+    "priority": 1,
+    "title": "Fix out-of-umbrella kiting spiral and giant-saving stall to beat Bronze Boss",
+    "evidence": "Independent audit of CR-002 (42047344) found an out-of-umbrella kiting death spiral: shouldKite triggers whenever minKnightDist < 220 regardless of tower coverage, causing 40 consecutive MOVE turns on Bronze Boss seed=101 (loss T89 0-59 vs baseline T218 0-48) and 47 consecutive MOVE turns on 947356751 (loss T79 0-57). Also identified a Giant-saving deadlock when income drops to 0 with 80<=gold<140, stateless home-anchor flipping if the enemy queen crosses behind ours, and a 1400-point tower-umbrella step cliff.",
+    "criteria": "Add unit tests reproducing the out-of-umbrella kiting spiral, zero-income Giant deadlock and home-anchor flip. Compare an isolated candidate against 42047344 on a fresh unseen paired sample including Bronze Boss seeds across both early-death and 250-turn scenarios. Require independent review before release.",
+    "replays": [
+      947731544,
+      947731265
+    ]
   }
 ]

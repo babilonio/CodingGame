@@ -2,11 +2,11 @@
 
 [Agent handoff](../HANDOFF.md) · [Factory specification](SPEC.md) · [Project history](portal/public/story.md)
 
-**Current position at [dd937fa](https://github.com/babilonio/CodingGame/commit/dd937fa)** — Phases 0–2 are operational for two products. Phase 3 has a working queue and one manually coordinated release. The next engineering milestone is to automate a single ticket with independent checks and bounded resource use. Phases 4–6 have some inputs available and no autonomous feedback loop.
+**Current position after CR-002 and Phase 3.3 job runner** — Phases 0–2 are operational for two products. Phase 3 now includes a durable ticket queue, two end-to-end reviewed releases (TF-001 in Troll Farm, CR-002 in Code Royale), and a bounded single-ticket job runner ([job.py](job.py)) exercised live on CR-002 (submission `42047344`). Phases 4–6 have some inputs available and no autonomous feedback loop.
 
 ## Coverage matrix
 
-This assessment splits the original seven phases into **22 verifiable outcomes**. **11 are complete, 6 partial and 5 planned.** Complete means demonstrated for the stated scope. Partial means an executable component or recorded manual process exists but the stated outcome has missing pieces. Planned means the capability has no working implementation. Each row counts once. These counts measure capability coverage, with no weighting for engineering effort. They do not measure test line coverage or predict remaining time.
+This assessment splits the original seven phases into **22 verifiable outcomes**. **14 are complete, 5 partial and 3 planned.** Complete means demonstrated for the stated scope. Partial means an executable component or recorded manual process exists but the stated outcome has missing pieces. Planned means the capability has no working implementation. Each row counts once. These counts measure capability coverage, with no weighting for engineering effort. They do not measure test line coverage or predict remaining time.
 
 | ID | Outcome | Status | Evidence or missing work |
 | --- | --- | --- | --- |
@@ -21,11 +21,11 @@ This assessment splits the original seven phases into **22 verifiable outcomes**
 | 2.4 | Screen paired evidence offline | Complete | [FACT-003](https://github.com/babilonio/CodingGame/commit/5d20977), [paired tests](../products/code_royale/tests/test_paired.py) and [real results](../products/troll_farm/experiments/TF-001.paired.json). |
 | 3.1 | Durable work queue, portal and restart history | Complete | [Tickets](tickets.py), [portal](portal/README.md), [restore tests](tests/test_tickets.py). One local queue per checkout. |
 | 3.2 | Demonstrate one end-to-end reviewed release | Complete | [TF-001](../products/troll_farm/experiments/TF-001.md) reached ranked submission 42045743. Coordination and submission were manual. |
-| 3.3a | Automatically claim, execute and resume a job | Partial | Atomic claim and history exist. No worker loop, lease, heartbeat or resume decision. |
-| 3.3b | Dispatch independent implementation and review agents | Planned | Humans or an interactive coordinator assign roles. No programmatic role dispatcher. |
-| 3.3c | Evaluate the frozen candidate throughout the pipeline | Partial | Candidate checks, private cases and paired evaluator exist separately. Portal and mutation checks target the default source. |
-| 3.3d | Enforce objective budgets and stop limits | Planned | API quota checks and subprocess timeouts exist. No shared job budget, inference accounting or scheduler. |
-| 3.3e | Release, reconcile and publish automatically | Partial | Manual API submission, readback and Git snapshots succeeded. No automated release or snapshot publisher. |
+| 3.3a | Automatically claim, execute and resume a job | Complete | [job.py](job.py) and [test_job.py](tests/test_job.py) add separate SQLite job state, exclusive claims (including blocked-job guards), leases, heartbeats, pending-op reconciliation and resume; exercised live on CR-002 (`job-1797717708272357709`). |
+| 3.3b | Dispatch independent implementation and review agents | Partial | [job.py](job.py) enforces `reviewer != actor` and `reviewer != frozen_by` and binds review to frozen candidate/manifest digests; independent read-only reviewers audited CR-002 and `job.py`. No unattended dispatcher yet. |
+| 3.3c | Evaluate the frozen candidate throughout the pipeline | Complete | [job.py](job.py) freezes source and binary SHA-256 digests, runs strategy verification, executes alternating paired plans, verifies manifest/disk hashes before review and release; proven on CR-002 (`b3af6832`). |
+| 3.3d | Enforce objective budgets and stop limits | Complete | [job.py](job.py) enforces atomic attempt, elapsed-time, game and submit reservations in SQLite, explicit stop requests, and fail-closed refusal of unattended runs when `cost_meter` is `"unknown"`. Verified concurrently in [test_job.py](tests/test_job.py) and live on CR-002 (16/20 games, 1/1 submits). |
+| 3.3e | Release, reconcile and publish automatically | Partial | [job.py](job.py) automates `GET /me`, rules/quota checks, pre-submit intent, timeout reconciliation and byte-for-byte readback (proven on submission `42047344`). Git handoff snapshot publication remains manual. |
 | 4.1 | Collect and attribute post-release evidence | Partial | [Arena reader](portal/server.py) and [traffic metrics](../products/troll_farm/experiments/traffic.py) exist. Continuous ingestion and cross-release attribution are missing. |
 | 4.2 | Generate and prioritize tickets from evidence | Planned | Current [Code Royale](../products/code_royale/tickets.json) and [Troll Farm](../products/troll_farm/tickets.json) tickets were written manually. |
 | 5.1 | Retrieve reviewed lessons for new work | Partial | Notes, tests and reports preserve decisions. No retrieval by context, provenance or rules version. |

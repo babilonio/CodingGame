@@ -24,10 +24,15 @@ A fresh clone opens with the published ticket states, notes, linked checks and c
 | Ticket | Published state | Details | History |
 | --- | --- | --- | --- |
 | [TF-001](products/troll_farm/experiments/TF-001.md) | Done | Stop repeated blocked moves · [Ranked C++ source](products/troll_farm/releases/42045743.cpp) | [Events](products/troll_farm/history/tickets.json) · [Checks](products/troll_farm/history/portal.json) |
-| [CR-002](products/code_royale/tickets.json) | Queued | Trace early queen deaths in Bronze | [Events](products/code_royale/history/tickets.json) · [Checks](products/code_royale/history/portal.json) |
+| [CR-002](products/code_royale/experiments/CR-002.md) | Done | Queen survival, tower crossfire and anti-turtle siege · [Ranked C++ source](products/code_royale/releases/42047344.cpp) | [Events](products/code_royale/history/tickets.json) · [Checks](products/code_royale/history/portal.json) |
+| [CR-003](products/code_royale/tickets.json) | Queued | Fix out-of-umbrella kiting spiral and giant-saving stall to beat Bronze Boss | [Events](products/code_royale/history/tickets.json) |
 | [TF-002](products/troll_farm/tickets.json) | Queued | Check incoming traffic at alternate drop-offs | [Events](products/troll_farm/history/tickets.json) |
 
 [Code Royale arena snapshot](products/code_royale/history/arena.json) · [Troll Farm arena snapshot](products/troll_farm/history/arena.json)
+
+## Phase 3.3 · Bounded job automation and CR-002 release
+
+[factory/job.py](factory/job.py) automates one bounded single-ticket lifecycle (`start`, `freeze`, `verify`, `run-plan`, `review`, `release`, `resume`, `stop`) with SQLite exclusivity, lease fencing, explicit game/submit budgets, independent reviewer binding, and readback-verified release reconciliation. [Code Royale CR-002](products/code_royale/experiments/CR-002.md) ran end-to-end through this runner: its isolated candidate passed 5,000 strategy turns and an unseen 8-pair screen (`+0.375` mean gain, 5W–3L vs. 2W–6L, 0 worsened, 0 faults) and shipped to Bronze as ranked C++ submission **42047344**. Run `python3 -m products.code_royale.experiments.cr002` to reproduce the released source.
 
 ## Phase 3.2 · First reviewed candidate
 
