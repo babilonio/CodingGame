@@ -1,33 +1,42 @@
 PYTHON ?= python3
 CXX ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -Wpedantic
-.PHONY: all build test verify verify-port strategy mutations benchmark history
-all: verify
+PRODUCTS := $(sort $(notdir $(patsubst %/bot.cpp,%,$(wildcard products/*/bot.cpp))))
+PRODUCT ?= code_royale
+ifeq ($(filter $(PRODUCTS),$(PRODUCT)),)
+$(error Unknown PRODUCT. Choose one of $(PRODUCTS))
+endif
+BOT := build/$(PRODUCT)/bot
+CLI := $(PYTHON) -m products.$(PRODUCT)
 
-build: build/bot
-build/bot: royale/bot.cpp Makefile
-	mkdir -p build
+.PHONY: all build test verify verify-port strategy mutations benchmark history phase2 check-all
+all: verify
+build: $(BOT)
+
+build/%/bot: products/%/bot.cpp Makefile
+	mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) $< -o $@
 
 test: build
-	$(PYTHON) -m unittest discover -s python/tests -bv
+	$(PYTHON) -m unittest discover -s factory/tests -v
+	$(PYTHON) -m unittest discover -s products/$(PRODUCT)/tests -v
 
-verify: verify-port
+verify verify-port: test
+	$(CLI) check --mode port
+	$(CLI) compare --strict
 
-verify-port: build
-	$(PYTHON) -m python.royale check --mode port
-	$(MAKE) test
-	$(PYTHON) -m python.royale compare --strict
-
-strategy: build
-	$(PYTHON) -m python.royale check --mode strategy
-	$(MAKE) test
+strategy: test
+	$(CLI) check --mode strategy
 
 mutations: build
-	CXX="$(CXX)" CXXFLAGS="$(CXXFLAGS)" $(PYTHON) -m python.royale.mutations
+	CXX="$(CXX)" CXXFLAGS="$(CXXFLAGS)" $(CLI) mutations
 
 benchmark: build
-	$(PYTHON) -m python.royale benchmark
+	$(CLI) benchmark
 
 history:
-	$(PYTHON) -m python.royale history
+	$(CLI) history
+
+phase2: verify strategy mutations
+check-all:
+	@set -e; for product in $(PRODUCTS); do $(MAKE) PRODUCT=$$product phase2; done
