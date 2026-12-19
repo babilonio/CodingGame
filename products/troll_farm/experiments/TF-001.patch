@@ -1,0 +1,73 @@
+--- a/bot.cpp
++++ b/bot.cpp
+@@ -343,4 +343,51 @@
+     }
+
++    struct Return {
++        int turn, from, exit, stalled;
++    };
++    map<int, Return> returns;
++
++    // A worker still at its starting point after a return order made no progress.
++    // Count only consecutive trips to the same exit. Seed deliveries bypass this.
++    void returning(const Troll &t, int back) {
++        auto &r = returns[t.id];
++        int stalled = r.turn == turn-1 && r.from == t.pos && r.exit == back
++                      && r.turn > 0 ? r.stalled + 1 : 0;
++        r = {turn, t.pos, back, stalled};
++    }
++
++    void relieve(map<int,string> &actions) {
++        for (const auto &t : units) {
++            if (t.owner || !returns.count(t.id)) continue;
++            auto &r = returns.at(t.id);
++            if (r.turn != turn || r.stalled < 2 || dist(t.pos,r.exit) > t.speed) continue;
++            // Keep the affected carrier's original exit if a teammate can yield it.
++            // Only redirect a return, never a harvest, planting trip or DROP.
++            auto redirect = [&](const Troll &u) {
++                if (u.owner || !returns.count(u.id)) return false;
++                auto &other = returns.at(u.id);
++                if (other.turn != turn || other.exit != r.exit) return false;
++                for (int p : edges[home]) {
++                    if (p == r.exit || dist(u.pos,p) > u.speed || (targeted.count(p) && targeted.at(p) > 0)) continue;
++                    bool busy = any_of(units.begin(), units.end(),
++                        [p](const Troll &v){ return !v.owner && v.pos == p; });
++                    if (busy) continue;
++                    --targeted.at(other.exit);
++                    actions[u.id] = moveTo(u,p);
++                    other.exit = p;
++                    other.stalled = 0;
++                    return true;
++                }
++                return false;
++            };
++            bool occupiedExit = any_of(units.begin(), units.end(),
++                [&](const Troll &u){ return !u.owner && u.pos == r.exit; });
++            if (!occupiedExit && targeted.at(r.exit) < 2) continue;
++            if (redirect(t)) continue;
++            for (const auto &u : units)
++                if (u.id != t.id && redirect(u)) break;
++        }
++    }
++
+     string decide(const Troll &t) {
+         string action = plant(t);
+@@ -358,4 +405,5 @@
+         if (t.load()) {
+             if (manhattan(t.pos,home) <= 1) return "DROP " + id;
++            returning(t,back);
+             return moveTo(t,back);
+         }
+@@ -369,8 +417,11 @@
+
+     string orders() {
++        map<int,string> actions;
++        for (const auto &t : units) if (!t.owner) actions[t.id] = decide(t);
++        relieve(actions);
+         string line;
+         for (const auto &t : units) if (!t.owner) {
+             if (!line.empty()) line += ";";
+-            line += decide(t);
++            line += actions.at(t.id);
+         }
+         string training = train();
