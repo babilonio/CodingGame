@@ -47,6 +47,9 @@ class EvidenceTests(unittest.TestCase):
         result = json.loads((path / "TF-001.paired.json").read_bytes())
         self.assertEqual(digest(adapter.SOURCE.read_bytes()), plan["baseline_sha256"])
         self.assertEqual(digest(materialize()), plan["candidate_sha256"])
+        release = json.loads((adapter.HERE / "portal.json").read_bytes())["release"]
+        if release["ticket"] == "TF-001":
+            self.assertEqual(release["sha256"], plan["candidate_sha256"])
         for key, value in result["policy"].items():
             self.assertEqual(plan[key], value)
         self.assertEqual(len(result["pairs"]), plan["min_pairs"])

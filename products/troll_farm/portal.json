@@ -7,10 +7,16 @@
   "mutations": "The variants omit flushing, ignore capacity, underprice training or forget a seed reservation.",
   "protocol": "The C++17 bot plans worker actions, reserves seeds and checks the stock left for training. It sends one line of orders per turn.",
   "scenarios": "Generated Silver maps and named examples cover worker capacity, training, mining and planting across turns.",
+  "release": {
+    "ticket": "TF-001",
+    "submission": 42045743,
+    "previous": 42044367,
+    "sha256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007"
+  },
   "evidence": {
-    "title": "TF-001 · Delivery experiment",
+    "title": "TF-001 · Ranked submission 42045743",
     "metrics": [["Paired games", "6"], ["Baseline wins", "3"], ["Candidate wins", "4"]],
-    "note": "The alternate drop-off turned a 159–161 loss into a 207–161 win. A separate loss got worse. These are selected test games. The ranked C++ bot is unchanged.",
+    "note": "The alternate drop-off turned a 159–161 loss into a 207–161 win. A separate loss got worse. These six pairs were selected tests. Open Arena for the ranked results.",
     "links": [["Review", "experiments/TF-001.md"], ["Paired results", "experiments/TF-001.paired.json"], ["Port parity", "referee.md"]]
   }
 }

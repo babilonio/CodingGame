@@ -4,7 +4,7 @@
 
 We set out to build a repeatable way to investigate a problem, change software, test it independently and decide whether the evidence justifies a release. Code Royale gives us a small C++ product and an external referee. The longer-term test is whether the same process helps a team working in a large legacy C++ repository with proprietary scripting, Jira tickets and existing QA practices.
 
-In this experiment a strategy issue plays the role of a Jira ticket. Game rules define requirements, replays provide regression cases, a bot submission is a release and battle logs show what happened after release. Promotion adds requirements to a working product. The long-term goal is to give the factory a measurable objective and a budget, then let it propose, implement and verify changes for human approval.
+In this experiment a strategy issue plays the role of a Jira ticket. Game rules define requirements, replays provide regression cases, a bot submission is a release and battle logs show what happened after release. Promotion adds requirements to a working product. The long-term goal is to give the factory a measurable objective and a budget, then let it propose, implement and verify changes under the owner’s release instructions.
 
 ## 2016–2018 · The original puzzle collection
 
@@ -74,7 +74,7 @@ TF-001 followed a blocked worker through two diagnostic replays. The candidate t
 
 We then compared the two bots in six pairs of fresh Silver tests. The 159–161 loss turned into a **207–161 win**. The longest block fell from 287 turns to two. The other long block fell from 271 to seven. The candidate won four games against the baseline’s three. One loss got worse when the bot switched exits just as the first one cleared.
 
-The only changed outcome was a game used to design the fix. A larger sample chosen without seeing results would give us a better basis for a release. The candidate remains separate from the ranked bot. Open TF-001 in Tickets to compare the replays.
+The only changed outcome was a game used to design the fix. A larger sample chosen without seeing results would give us a better basis for a release. CodinGame accepted the reviewed candidate as Silver submission **42045743**. We fetched the submitted C++ code and confirmed that it matched the tested source byte for byte. Open TF-001 in Tickets to compare the replays.
 
 ## Today · What is actually automated
 

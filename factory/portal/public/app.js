@@ -120,7 +120,7 @@ function configure() {
       "crown",
       "amber",
       "Release and feedback",
-      "A human approves a submission. CodinGame schedules battles. The portal reads the scores and links to replays. Test replays stay separate from the ranked bot.",
+      "An authorized ranked submission starts a new set of battles scheduled by CodinGame. The portal reads the scores and links to replays. Test replays stay separate from the ranked bot.",
       "factory/replay.py",
       "Replay analysis",
     ],
@@ -375,6 +375,11 @@ function comparison(id) {
   const evaluation = game.evaluations?.[id];
   if (!evaluation) return "";
   const { verdict, pairs, improved, unchanged, worsened, mean_gain } = evaluation;
+  const release = game.release;
+  const ranked =
+    release?.ticket === id && release.sha256 === evaluation.policy?.candidate_sha256
+      ? `Submitted as #${esc(release.submission)}. ${link("arena", "Current arena")}`
+      : "";
   const score = (run, seat) =>
     href(
       "https://www.codingame.com/replay/" + Number(run.game_id),
@@ -384,7 +389,7 @@ function comparison(id) {
   <div class="compare-summary">${esc(improved)} improved · ${esc(unchanged)} unchanged · ${esc(worsened)} worse <span class="sub">by match outcome</span></div>
   <table><thead><tr><th>Original</th><th>Baseline</th><th>Candidate</th></tr></thead>
   <tbody>${pairs.map((p) => `<tr><td>${esc(p.game_id)}</td><td>${score(p.baseline, p.seat)}</td><td>${score(p.candidate, p.seat)}</td></tr>`).join("")}</tbody></table>
-  <p class="sub">Our score comes first. Select a score to watch the replay. Mean gain ${Number(mean_gain).toFixed(3)} match points on these selected games. Release requires approval.</p></section>`;
+  <p class="sub">Our score comes first. Select a score to watch the replay. Mean gain ${Number(mean_gain).toFixed(3)} match points on these selected games. ${ranked}</p></section>`;
 }
 function ticketsView() {
   const t = data.tickets.find((t) => t.id === selected) || data.tickets[0];

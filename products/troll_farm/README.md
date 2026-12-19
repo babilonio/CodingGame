@@ -2,7 +2,7 @@
 
 [Game](https://www.codingame.com/multiplayer/bot-programming/spring-challenge-2026-troll-farm) · [C++ bot](bot.cpp) · [Python reference](../../legacy/troll_farm.py) · [Shared factory](../../factory/README.md)
 
-[TF-001 · Candidate and six-pair review](experiments/TF-001.md) describes the optional delivery change, how to build it and why the ranked source remains in place.
+**Ranked C++ submission 42045743** uses [TF-001](experiments/TF-001.md). Run `python3 -m products.troll_farm.experiments.tf001` to regenerate the submitted file at `build/troll_farm/tf001.cpp`. The default `bot.cpp` stays at the earlier version for port parity checks.
 
 ## Where to start
 

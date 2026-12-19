@@ -7,7 +7,7 @@ Start with a game to see how it plays. Open the factory to see how we test it.
 | [legacy/](legacy/) | Archived puzzle solutions and frozen Python references | [Inventory](legacy/README.md) |
 | [factory/](factory/) | Shared Python tools for running bots, comparing versions and checking evidence | [Pipeline and adapter guide](factory/README.md) |
 | [products/code_royale/](products/code_royale/) | Code Royale C++ bot, strategy rules, map, examples and tests | [Guide](products/code_royale/README.md) · [Bot](products/code_royale/bot.cpp) |
-| [products/troll_farm/](products/troll_farm/) | Troll Farm C++ bot, Silver rules, decision examples, replay history and tests | [Guide](products/troll_farm/README.md) · [Bot](products/troll_farm/bot.cpp) |
+| [products/troll_farm/](products/troll_farm/) | Troll Farm C++ bot, Silver rules, decision examples, replay history and tests | [Ranked version](products/troll_farm/experiments/TF-001.md) · [Baseline](products/troll_farm/bot.cpp) |
 
 ## Explore the portal
 
@@ -17,7 +17,7 @@ Run `python3 factory/portal/server.py` from a trusted clone with Python 3.12+ an
 
 ## Phase 3.2 · First reviewed candidate
 
-[Troll Farm TF-001](products/troll_farm/experiments/TF-001.md) tested an alternate drop-off after repeated blocked moves. The candidate won four of six selected test games against three for the original. One losing margin grew. The experiment is isolated from the default build and awaits a human release decision.
+[Troll Farm TF-001](products/troll_farm/experiments/TF-001.md) tested an alternate drop-off after repeated blocked moves. The candidate won four of six selected test games against three for the original. One losing margin grew. The tested C++ version entered Silver as ranked submission **42045743**. The default build preserves the port for parity checks. Run `python3 -m products.troll_farm.experiments.tf001` to reproduce the ranked version.
 
 ## Phase 3.1 · Track experiments
 
@@ -59,4 +59,4 @@ An example shows a single decision. A probe reproduces the relevant earlier turn
 
 ## Current scope
 
-Both products support the Phase 2 checks. Private reviewer cases and paired comparisons run on demand. Online tests require explicit access and an `--online` argument. These tools cannot submit ranked code or edit the CodinGame IDE. Release decisions stay with the owner. Phase 3.1 tracks work and offline checks. Scheduling agents remains future work.
+Both products support the Phase 2 checks. Private reviewer cases and paired comparisons run on demand. Online tests require explicit access and an `--online` argument. These tools cannot submit ranked code or edit the CodinGame IDE. The owner has granted standing authorization for ranked submissions to the bots in this project. The portal remains read-only toward CodinGame. Phase 3.1 tracks work and offline checks. Scheduling agents remains future work.
