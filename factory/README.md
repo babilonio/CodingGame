@@ -32,3 +32,22 @@ Create `products/<name>/` with a self-contained `bot.cpp`, an adapter, an entry 
 | `MUTATIONS`, `summarize` | Define deliberate defects and validate game-specific replay results |
 
 Run `make PRODUCT=<name> phase2` and then `make check-all`. The current paired evaluator handles two-player games. Extend only the parts that a new protocol actually needs.
+
+## Phase 3.1 · Ticket queue
+
+Use **Tickets** in the [portal](portal/README.md) or run the CLI from the repository root. Both use the same local database. The commands below list work, inspect one ticket, claim the highest priority queued item and add a note. The last two change local state.
+
+```sh
+python3 -m factory.tickets list
+python3 -m factory.tickets show TF-001
+python3 -m factory.tickets --product troll_farm --actor Alex next
+python3 -m factory.tickets --actor Alex update TF-001 note "Compare deliveries in both linked games."
+```
+
+- **Create.** The portal accepts an ID, priority, title, evidence and acceptance criteria. The CLI accepts one JSON object with `python3 -m factory.tickets --product troll_farm create /path/to/ticket.json`. Use an object from [this example](../products/troll_farm/tickets.json) and assign a unique ID. Optional replay IDs link to CodinGame.
+- **Claim.** `next` chooses P1 before P2 before P3, breaking ties by creation order. Omit the product to claim across games. A SQLite write transaction prevents two callers from claiming the same ticket. Actor labels are self-reported.
+- **Track.** Use `update ID ACTION "reason"` with the actions shown by `show ID`. The usual path is `start → review → complete`. Reviewers can use `revise`. Use `block` to record an obstacle, `requeue` to release ownership and `reopen` to queue a completed ticket again. A note is required for every change except starting work. Pass `--version N` after the note to reject edits against a stale snapshot. The portal sends the version automatically.
+- **Verify.** Run checks from a ticket to record a baseline or a candidate. The event records a run ID and the Git SHA. Inspect the five results in the portal or read `runs/portal/<product>/<run-id>.json`. A pass leaves the ticket state unchanged. Review and release are human decisions.
+- **Resume.** State and owner come from the newest event. Restarting keeps unfinished work visible. Use the evidence and notes to continue or requeue it. No worker starts automatically. Interrupted checks appear as inconclusive and can be rerun.
+
+The service imports new IDs from each product’s optional `tickets.json` array when it starts. Existing ticket definitions and history stay intact. The starter files travel with Git. The private database at `runs/factory/tickets.sqlite3`, locally created tickets and linked run files stay in the checkout. Back up both the database and `runs/portal/` together while the services are stopped to move history to another workspace.

@@ -1,0 +1,254 @@
+"""Private, per-checkout work queue. Run python3 -m factory.tickets --help."""
+
+import argparse
+from contextlib import closing, contextmanager
+import json
+from pathlib import Path
+import re
+import sqlite3
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+DATABASE = ROOT / "runs" / "factory" / "tickets.sqlite3"
+PRODUCTS = {p.parent.name for p in (ROOT / "products").glob("*/bot.cpp")}
+TRANSITIONS = {
+    "queued": {"start": "active", "block": "blocked"},
+    "active": {"review": "review", "block": "blocked", "requeue": "queued"},
+    "review": {"complete": "done", "revise": "active", "block": "blocked"},
+    "blocked": {"requeue": "queued"},
+    "done": {"reopen": "queued"},
+}
+
+
+class Conflict(ValueError):
+    """The selected ticket is no longer available for the requested action."""
+
+
+def field(value, name, limit):
+    if not isinstance(value, str) or not 1 <= len(value.strip()) <= limit:
+        raise ValueError(f"{name} requires 1–{limit} characters.")
+    return value.strip()
+
+
+def validate(item):
+    if not isinstance(item, dict) or item.keys() - {
+        "id",
+        "title",
+        "priority",
+        "criteria",
+        "evidence",
+        "replays",
+    }:
+        raise ValueError("Invalid ticket fields.")
+    key = field(item.get("id"), "ID", 24)
+    if not re.fullmatch(r"[A-Z][A-Z0-9]*-[0-9]+", key):
+        raise ValueError("Use an ID such as ABC-001.")
+    priority = item.get("priority", 2)
+    if type(priority) is not int or priority not in (1, 2, 3):
+        raise ValueError("Choose priority 1, 2 or 3.")
+    replays = item.get("replays", [])
+    if (
+        not isinstance(replays, list)
+        or len(replays) > 10
+        or any(type(i) is not int or not 0 < i < 2**53 for i in replays)
+    ):
+        raise ValueError("Invalid replay IDs.")
+    return dict(
+        id=key,
+        priority=priority,
+        title=field(item.get("title"), "Title", 120),
+        evidence=field(item.get("evidence"), "Evidence", 2000),
+        criteria=field(item.get("criteria"), "Acceptance criteria", 2000),
+        replays=replays,
+    )
+
+
+class Queue:
+    def __init__(self, path=DATABASE, products=PRODUCTS):
+        self.path = Path(path)
+        self.products = frozenset(products)
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with self.transaction() as db:
+            db.execute(
+                """CREATE TABLE IF NOT EXISTS tickets(
+                id TEXT PRIMARY KEY, product TEXT NOT NULL, priority INTEGER NOT NULL,
+                spec TEXT NOT NULL)"""
+            )
+            db.execute(
+                """CREATE TABLE IF NOT EXISTS events(
+                seq INTEGER PRIMARY KEY, ticket TEXT NOT NULL REFERENCES tickets(id),
+                time REAL NOT NULL, action TEXT NOT NULL, state TEXT NOT NULL,
+                actor TEXT NOT NULL, owner TEXT, note TEXT NOT NULL,
+                run TEXT UNIQUE, sha TEXT)"""
+            )
+            db.execute("CREATE INDEX IF NOT EXISTS timeline ON events(ticket, seq)")
+            for product in sorted(self.products):
+                source = ROOT / "products" / product / "tickets.json"
+                if source.exists():
+                    for spec in json.loads(source.read_text()):
+                        self._create(db, product, validate(spec), "factory", seed=True)
+
+    @contextmanager
+    def transaction(self, write=True):
+        with closing(sqlite3.connect(self.path, timeout=10)) as db, db:
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA foreign_keys=ON")
+            # Reserve the writer before selecting the next ticket or checking a version.
+            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            yield db
+
+    @staticmethod
+    def _append(db, key, action, state, actor, owner=None, note="", run=None, sha=None):
+        db.execute(
+            """INSERT INTO events(ticket,time,action,state,actor,owner,note,run,sha)
+                     VALUES(?,?,?,?,?,?,?,?,?)""",
+            (key, time.time(), action, state, field(actor, "Actor", 60), owner, note, run, sha),
+        )
+        return key
+
+    def _create(self, db, product, item, actor, seed=False):
+        if product not in self.products:
+            raise ValueError("Unknown product.")
+        key = item["id"]
+        existing = db.execute("SELECT product FROM tickets WHERE id=?", (key,)).fetchone()
+        if existing:
+            if seed and existing["product"] == product:
+                return key
+            raise Conflict("Ticket ID already exists.")
+        db.execute(
+            "INSERT INTO tickets VALUES(?,?,?,?)",
+            (key, product, item["priority"], json.dumps(item)),
+        )
+        return self._append(db, key, "create", "queued", actor)
+
+    def create(self, product, item, actor):
+        with self.transaction() as db:
+            return self._create(db, product, validate(item), actor)
+
+    @staticmethod
+    def _rows(db, product=None, key=None):
+        rows = db.execute(
+            """SELECT t.product,t.spec,e.state,e.owner,e.seq AS version
+            FROM tickets t JOIN events e ON e.seq=(SELECT max(seq) FROM events WHERE ticket=t.id)
+            WHERE (? IS NULL OR t.product=?) AND (? IS NULL OR t.id=?)
+            ORDER BY CASE e.state WHEN 'active' THEN 0 WHEN 'review' THEN 1
+            WHEN 'queued' THEN 2 WHEN 'blocked' THEN 3 ELSE 4 END,t.priority,t.rowid""",
+            (product, product, key, key),
+        )
+        return [
+            dict(
+                json.loads(r["spec"]),
+                product=r["product"],
+                state=r["state"],
+                owner=r["owner"],
+                version=r["version"],
+            )
+            for r in rows
+        ]
+
+    def snapshot(self, product=None, key=None):
+        with self.transaction(write=False) as db:
+            items = self._rows(db, product, key)
+            for item in items:
+                item["actions"] = list(TRANSITIONS[item["state"]])
+                item["events"] = [
+                    dict(row)
+                    for row in db.execute(
+                        "SELECT * FROM events WHERE ticket=? ORDER BY seq DESC", (item["id"],)
+                    )
+                ]
+            return items
+
+    def start_next(self, actor, product=None):
+        with self.transaction() as db:
+            for item in self._rows(db, product):
+                if item["state"] == "queued":
+                    return self._append(
+                        db, item["id"], "start", "active", actor, field(actor, "Actor", 60)
+                    )
+            raise Conflict("No queued tickets.")
+
+    def update(self, product, key, action, actor, note="", version=None, *, run=None):
+        key = field(key, "ID", 24)
+        action = field(action, "Action", 20)
+        with self.transaction() as db:
+            rows = self._rows(db, product, key)
+            if not rows:
+                raise ValueError("Unknown ticket for this product.")
+            item = rows[0]
+            if version is not None and (type(version) is not int or item["version"] != version):
+                raise Conflict("Ticket changed. Refresh and retry.")
+            state, owner = item["state"], item["owner"]
+            if run is not None:
+                if action != "check" or run["product"] != product or run["ticket"] != key:
+                    raise ValueError("Run does not match ticket.")
+                return self._append(
+                    db, key, action, state, actor, owner, run=run["id"], sha=run["sha"]
+                )
+            if action != "note":
+                if action not in TRANSITIONS[state]:
+                    raise Conflict("Action unavailable in this state.")
+                state = TRANSITIONS[state][action]
+                if action == "start":
+                    owner = field(actor, "Actor", 60)
+                if state == "queued":
+                    owner = None
+            if action != "start" or note != "":
+                note = field(note, "Note", 2000)
+            return self._append(db, key, action, state, actor, owner, note)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--product", choices=sorted(PRODUCTS))
+    parser.add_argument("--actor", default="cli")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("list")
+    sub.add_parser("next", help="Claim the first queued ticket")
+    sub.add_parser("show").add_argument("id")
+    create = sub.add_parser("create")
+    create.add_argument("file", type=Path, help="A single JSON ticket object")
+    change = sub.add_parser("update")
+    change.add_argument("id")
+    change.add_argument("action", choices=sorted({"note"}.union(*TRANSITIONS.values())))
+    change.add_argument("note", nargs="?", default="")
+    change.add_argument("--version", type=int)
+    args = parser.parse_args()
+    queue = Queue()
+    try:
+        if args.command == "list":
+            for t in queue.snapshot(args.product):
+                print(
+                    f"{t['id']}  P{t['priority']}  {t['product']}  {t['state']}  {t['owner'] or '-'}  {t['title']}"
+                )
+            return
+        if args.command == "next":
+            print(queue.start_next(args.actor, args.product))
+        elif args.command == "create":
+            if not args.product:
+                parser.error("--product is required to create a ticket")
+            print(queue.create(args.product, json.loads(args.file.read_text()), args.actor))
+        else:
+            rows = queue.snapshot(args.product, args.id)
+            if not rows:
+                parser.error("Unknown ticket")
+            item = rows[0]
+            if args.command == "show":
+                print(json.dumps(item, indent=2, ensure_ascii=False))
+            else:
+                print(
+                    queue.update(
+                        item["product"],
+                        args.id,
+                        args.action,
+                        args.actor,
+                        args.note,
+                        item["version"] if args.version is None else args.version,
+                    )
+                )
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

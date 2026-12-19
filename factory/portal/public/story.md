@@ -56,7 +56,17 @@ The Troll Farm IDE source matched Python submission 40728240. The ranked endpoin
 
 ## Four official Silver test games
 
-We ran Python and C++ on the same two maps, in both player seats. All **573 replies matched**. Both versions lost 129–278 in 273 turns and won 192–120 in 300 turns. The losing game had 32 blocked moves and the winning game had two. Two games cannot establish a cause, but they suggest checking how trolls choose paths when they compete for a cell. We left the ranked Python bot and the IDE unchanged.
+We ran Python and C++ on the same two maps, in both player seats. All **573 replies matched**. Both versions lost 129–278 in 273 turns and won 192–120 in 300 turns. The losing game had 32 blocked moves and the winning game had two. Two games cannot establish a cause, but they suggest checking how trolls choose paths when they compete for a cell. These four tests left the ranked Python bot and the IDE unchanged.
+
+## Silver · A two-point loss
+
+After approval, C++ submission **42044367** finished 120 ranked Troll Farm games with **63 wins, 55 losses and two draws**. In the 159–161 loss in game 947602935, troll 0 repeated the same blocked move for 287 turns. We also won a game with a 271-turn block.
+
+Across all 120 games, the median number of blocked moves was 35 in losses and three in wins. A single troll was blocked at least 20 times in a row in 13 losses and four wins. TF-001 asks whether another legal route could preserve deliveries. The association alone cannot tell us how many games a change would win.
+
+## Phase 3.1 · A queue that survives restarts
+
+The Tickets tab gives each experiment an owner, evidence, acceptance criteria and a history. TF-001 comes first, followed by CR-002. Run checks from a ticket to connect its results to an exact revision. Work stays in the queue until someone changes its status. A restart preserves the history and marks interrupted checks inconclusive.
 
 ## Today · What is actually automated
 
@@ -64,6 +74,6 @@ The factory can build and validate the checked-in master revision on demand. The
 
 For Code Royale, the next useful experiment is to trace the queen’s health and first enemy contact in early losses, then decide whether a specific defensive change deserves a fresh, matched comparison. Replaying only losses to estimate strength would bias the result.
 
-**Phase 3** would take one ticket through investigation, implementation and independent review, with a persistent queue and recovery after interruptions. **Phase 4** would use battle evidence to propose and prioritize tickets. **Phase 5** would preserve lessons across runs. **Phase 6** would compare ways of operating the factory using defects caught, false alarms, time, cost and human interventions.
+The next step in **Phase 3** is to take one ticket through investigation, implementation and independent review. **Phase 4** would use battle evidence to propose and prioritize tickets. **Phase 5** would preserve lessons across runs. **Phase 6** would compare ways of operating the factory using defects caught, false alarms, time, cost and human interventions.
 
 The five-hour Codex allowance is not exposed here, so there is no verified percentage-based spending control. No all-day agent scheduler is active.

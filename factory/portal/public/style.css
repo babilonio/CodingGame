@@ -1295,3 +1295,150 @@ dialog h2 {
     overflow-wrap: anywhere;
   }
 }
+
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 30%) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.work-grid .row,
+.work-grid .flex,
+.work-summary {
+  flex-wrap: wrap;
+}
+.work-grid,
+.work-summary {
+  overflow-wrap: anywhere;
+}
+.work-summary .link {
+  flex-shrink: 0;
+}
+.work-item {
+  width: 100%;
+  display: grid;
+  gap: 9px;
+  padding: 17px 22px;
+  border-top: 1px solid var(--border);
+}
+.work-item:hover {
+  background: var(--bg);
+}
+.work-item[aria-pressed="true"] {
+  background: #effaf5;
+  box-shadow: inset 4px 0 var(--green);
+}
+.work-grid .sha {
+  color: var(--green);
+}
+.brief,
+.work-actions {
+  border-top: 1px solid var(--border);
+  padding: 22px 24px;
+}
+.brief h2 {
+  font-size: 23px;
+}
+.brief h3 {
+  margin: 20px 0 5px;
+}
+.brief p,
+.timeline p {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  color: #425853;
+}
+.brief .flex:not(:empty) {
+  margin-top: 12px;
+  gap: 15px;
+}
+.work-actions {
+  padding-block: 16px;
+  background: #fcfdfc;
+}
+.timeline {
+  margin: 0 24px 24px;
+  padding-left: 9px;
+  list-style: none;
+}
+.timeline li {
+  position: relative;
+  padding: 0 0 22px 22px;
+  border-left: 1px solid var(--border);
+}
+.timeline li:last-child {
+  padding-bottom: 0;
+  border-color: transparent;
+}
+.timeline li:before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 6px;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  background: #abc4ba;
+  box-shadow: 0 0 0 4px white;
+}
+.timeline li:first-child:before {
+  background: var(--green);
+}
+.timeline .row {
+  gap: 4px 10px;
+}
+.timeline .result,
+.timeline p {
+  margin-top: 7px;
+}
+#editor label {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+#editor :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  font: inherit;
+  font-weight: 400;
+  border-radius: 7px;
+  border: 1px solid #b6c8c0;
+  color: var(--ink);
+  resize: vertical;
+}
+#editor [role="alert"]:not(:empty) {
+  color: #b82e22;
+  margin-bottom: 12px;
+}
+@media (max-width: 900px) {
+  .nav-extra {
+    display: none;
+  }
+  .work-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 670px) {
+  .brief,
+  .work-actions,
+  .work-item {
+    padding: 16px;
+  }
+  .brief h2 {
+    font-size: 20px;
+  }
+  .timeline {
+    margin: 0 16px 16px;
+  }
+  .work-grid .head {
+    padding: 16px;
+  }
+}
+@media (max-width: 370px) {
+  nav a {
+    font-size: 12px;
+  }
+}

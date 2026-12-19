@@ -1,0 +1,10 @@
+[
+  {
+    "id": "TF-001",
+    "priority": 1,
+    "title": "Stop trolls repeating blocked moves",
+    "evidence": "In Silver game 947602935 we lost 159–161. Troll 0 repeated MOVE 0 6 1 from turn 14 to 300, blocked 287 times in a row. Across submission 42044367 the median was 35 blocked moves in losses and 3 in wins. We also won game 947604085 despite a 271-turn block.",
+    "criteria": "Reproduce the stall and test a legal alternative. Measure the longest blocked streak and deliveries in both examples. Protect harvesting, planting and training. Require fresh matched games before claiming a strength gain.",
+    "replays": [947602935, 947604085]
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "CR-002",
+    "priority": 2,
+    "title": "Trace early queen deaths in Bronze",
+    "evidence": "The queen died by turn 100 in 11 of the first 18 Bronze losses on submission 42038298. Two losses ended on turns 41 and 42. The bot ignores starting health, which varies from 25 to 100. Ranked logs alone cannot establish the cause.",
+    "criteria": "Trace initial health, first enemy contact and queen orders in both early losses and comparable wins. Identify a reproducible decision to protect or document why no change is warranted.",
+    "replays": [947228060, 947227524]
+  }
+]

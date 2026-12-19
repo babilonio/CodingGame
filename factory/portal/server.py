@@ -22,6 +22,10 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+if not __package__:
+    sys.path.insert(0, str(REPO))
+from factory import tickets
+
 DATA = REPO / "runs" / "portal"
 BRANCH = "master"
 PRODUCTS = {
@@ -366,12 +370,12 @@ def execute_run(run):
             cooldown = time.monotonic() + 5
 
 
-def start_run(product):
+def start_run(product, ticket=None, version=None):
     global active
     with LOCK:
         if active or cooldown > time.monotonic():
             return False
-        active = dict(
+        run = dict(
             id=f"run-{time.time_ns()}",
             time=time.time(),
             state="RUNNING",
@@ -379,7 +383,11 @@ def start_run(product):
             product=product,
             steps=[dict(state="WAITING") for c in commands(product)],
         )
-        save_run(active)
+        if ticket is not None:
+            run["ticket"] = ticket
+            queue.update(product, ticket, "check", "portal", version=version, run=run)
+        save_run(run)
+        active = run
         threading.Thread(target=execute_run, args=(active,), daemon=True).start()
     return True
 
@@ -389,11 +397,19 @@ def state(product):
     rows = offline_reports(product)
     sha = revision()
     with LOCK:
+        items = queue.snapshot(product)
         runs = [
             r
             for f in sorted((DATA / product).glob("run-*.json"), reverse=True)[:100]
             if (r := read(f))
         ]
+        # Keep older linked checks accessible even after they leave the recent runs list.
+        linked = {event["run"] for item in items for event in item["events"] if event["run"]}
+        for key in linked.difference(r["id"] for r in runs):
+            if re.fullmatch(r"run-[0-9]+", key):
+                record = read(DATA / product / (key + ".json"))
+                if record:
+                    runs.append(record)
         for r in runs:
             if r["state"] == "RUNNING" and (not active or r["id"] != active["id"]):
                 r["state"] = "INCONCLUSIVE"
@@ -403,6 +419,7 @@ def state(product):
         remain = max(0, cooldown - time.monotonic())
         running = active and active["product"]
     return dict(
+        tickets=items,
         arena=a,
         runs=runs,
         history=sorted(rows, key=lambda x: x["time"], reverse=True)[:200],
@@ -462,15 +479,53 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404, b"{}")
 
     def do_POST(self):
+        path = self.path.partition("?")[0]
+        action = {"/api/check": "offline-check", "/api/tickets": "ticket"}.get(path)
         if (
-            self.path.partition("?")[0] != "/api/check"
+            not action
             or self.product() not in PRODUCTS
-            or self.headers.get("X-Factory-Action") != "offline-check"
+            or self.headers.get("X-Factory-Action") != action
             or self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"
-            or self.headers.get("Content-Length", "0") != "0"
+            or self.headers.get("Transfer-Encoding")
         ):
             return self.reply(403, b"{}")
-        self.reply(202 if start_run(self.product()) else 409, b"{}")
+        try:
+            if action == "offline-check":
+                if self.headers.get("Content-Length", "0") != "0":
+                    return self.reply(403, b"{}")
+                return self.reply(202 if start_run(self.product()) else 409, b"{}")
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 32768 or self.headers.get_content_type() != "application/json":
+                return self.reply(400, b"{}")
+            payload = json.loads(self.rfile.read(size))
+            if not isinstance(payload, dict):
+                raise ValueError("Expected a JSON object.")
+            product = self.product()
+            if payload.get("action") == "create":
+                if set(payload) != {"action", "item"}:
+                    raise ValueError("Expected a ticket.")
+                queue.create(product, payload["item"], "portal")
+            else:
+                key = payload.get("id")
+                version = payload.get("version")
+                if (
+                    not isinstance(key, str)
+                    or type(version) is not int
+                    or payload.keys() - {"action", "id", "version", "note"}
+                ):
+                    raise ValueError("Expected a ticket ID and version.")
+                if payload.get("action") == "check":
+                    return self.reply(202 if start_run(product, key, version) else 409, b"{}")
+                queue.update(
+                    product, key, payload.get("action"), "portal", payload.get("note", ""), version
+                )
+        except tickets.Conflict as exc:
+            return self.reply(409, json.dumps({"error": str(exc)}).encode())
+        except (json.JSONDecodeError, UnicodeError, RecursionError):
+            return self.reply(400, b"{}")
+        except ValueError as exc:
+            return self.reply(400, json.dumps({"error": str(exc)}).encode())
+        self.reply(200, b"{}")
 
 
 def collect():
@@ -489,5 +544,6 @@ if __name__ == "__main__":
     if "--collect" in sys.argv:
         collect()
     else:
+        queue = tickets.Queue()
         address = "0.0.0.0" if "--preview" in sys.argv else "127.0.0.1"
         ThreadingHTTPServer((address, 3000), Handler).serve_forever()

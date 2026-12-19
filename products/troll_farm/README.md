@@ -37,7 +37,9 @@ For a private review, record the digest from `sha256sum build/troll_farm/bot` in
 
 [Four official test replays](referee.md) compared the Python reference with the C++ port. All 573 replies and both final scores matched.
 
-On 19 December 2026 the IDE Python source matched submission 40728240. Its original SHA-256 was `4d67aabae565e39146834cc8800bf492c4682ba1ccdb06a93b44938293c70e9e`. The local reference adds clean shutdown on end of input. The progress endpoint reported a different submission, 40649521. Its source endpoint returned 404, so the recorded games cannot establish source parity with the active ranked bot.
+On 19 December 2026 the IDE Python source matched submission 40728240. Its original SHA-256 was `4d67aabae565e39146834cc8800bf492c4682ba1ccdb06a93b44938293c70e9e`. The local reference adds clean shutdown on end of input. The progress endpoint reported a different submission, 40649521. Its source endpoint returned 404, so the recorded games cannot establish source parity with that earlier ranked bot.
+
+The subsequent C++ submission 42044367 completed 120 Silver games with 63 wins, 55 losses and two draws. [TF-001](tickets.json) investigates repeated blocked moves using [two contrasting games](referee.md#ranked-follow-up).
 
 A game can end before turn 300 with two positive scores. The replay reader checks the final ranking, seat, opponent, options and complete action pairs. Game 941940623 ended 129–278 after 273 turns. Use historical games to select test conditions. Comparing strategies requires fresh paired evidence.
 

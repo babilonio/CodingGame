@@ -1,0 +1,109 @@
+"""No live database, product data, subprocesses or network needed."""
+
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from factory import tickets
+
+
+def spec(key="A-001", priority=2):
+    return dict(
+        id=key, priority=priority, title="Compare moves", evidence="Game 1", criteria="Repeatable"
+    )
+
+
+class TicketTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.path = self.root / "private" / "db"
+        root = patch.object(tickets, "ROOT", self.root)
+        root.start()
+        self.addCleanup(root.stop)
+        self.queue = self.open()
+
+    def open(self):
+        return tickets.Queue(self.path, ["one", "two"])
+
+    def test_seed_once_and_recover_active_owner(self):
+        folder = self.root / "products" / "one"
+        folder.mkdir(parents=True)
+        (folder / "tickets.json").write_text(json.dumps([spec()]))
+        self.open().start_next("Alex")
+        (item,) = self.open().snapshot()
+        self.assertEqual((item["owner"], item["state"]), ("Alex", "active"))
+        self.assertEqual([e["action"] for e in item["events"]], ["start", "create"])
+
+    def test_product_isolation_and_global_priority(self):
+        for product, key, priority in [
+            ("one", "A-1", 3),
+            ("two", "B-1", 1),
+            ("one", "A-3", 2),
+            ("one", "A-2", 2),
+        ]:
+            self.queue.create(product, spec(key, priority), "Alex")
+        self.assertEqual(self.queue.start_next("Alex"), "B-1")
+        self.assertEqual(self.queue.start_next("Alex", "one"), "A-3")
+        self.assertEqual(self.queue.start_next("Alex"), "A-2")
+        self.assertEqual(len(self.queue.snapshot("two")), 1)
+        with self.assertRaises(ValueError):
+            self.queue.update("two", "A-1", "start", "Alex")
+        with self.assertRaises(tickets.Conflict):
+            self.queue.create("two", spec("A-1"), "Alex")
+
+    def test_concurrent_claim_is_exclusive(self):
+        self.queue.create("one", spec(), "Alex")
+
+        def claim(name):
+            try:
+                return self.queue.start_next(name)
+            except tickets.Conflict:
+                return None
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            outcomes = list(pool.map(claim, ["A", "B", "C", "D"]))
+        self.assertCountEqual(outcomes, ["A-001", None, None, None])
+        self.assertEqual(len(self.queue.snapshot()[0]["events"]), 2)
+
+    def test_reject_stale_edits_and_skipped_review(self):
+        key = self.queue.create("one", spec(), "Alex")
+        before = self.queue.snapshot()[0]["version"]
+        self.queue.update("one", key, "start", "Alex", version=before)
+        with self.assertRaises(tickets.Conflict):
+            self.queue.update("one", key, "note", "Chris", "stale", before)
+        with self.assertRaises(tickets.Conflict):
+            self.queue.update("one", key, "complete", "Alex", "skipped review")
+        with self.assertRaises(ValueError):
+            self.queue.update("one", key, "block", "Alex", " ")
+        self.assertEqual(len(self.queue.snapshot()[0]["events"]), 2)
+
+    def test_full_lifecycle_and_notes(self):
+        key = self.queue.create("one", spec(), "Alex")
+        actions = "start note block requeue start review revise review complete reopen".split()
+        for action in actions:
+            self.queue.update("one", key, action, "Alex", note="Reason for " + action)
+        (item,) = self.open().snapshot()
+        self.assertIsNone(item["owner"])
+        self.assertEqual(item["state"], "queued")
+        self.assertEqual([e["action"] for e in reversed(item["events"])], ["create", *actions])
+        self.assertEqual(item["events"][1]["note"], "Reason for complete")
+
+    def test_invalid_input_leaves_no_partial_record(self):
+        for change in [
+            dict(id="../escape"),
+            dict(title=None),
+            dict(priority=True),
+            dict(replays=["host"]),
+            dict(command="make"),
+            dict(criteria="a" * 2001),
+        ]:
+            with self.assertRaises(ValueError):
+                self.queue.create("one", dict(spec(), **change), "Alex")
+        with self.assertRaises(ValueError):
+            self.queue.create("one", spec(), "")
+        self.assertEqual(self.queue.snapshot(), [])

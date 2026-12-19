@@ -69,3 +69,83 @@ class PortalTests(unittest.TestCase):
             self.assertIn("20–10", rows[0]["note"])
             self.assertNotIn("private transcript", str(rows))
             self.assertFalse(server.offline_reports("two"))
+
+
+class TicketPortalTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.queue = server.tickets.Queue(self.root / "db", ["one", "two"])
+        self.item = dict(id="A-1", title="Review", evidence="Game", criteria="Compare")
+        self.queue.create("one", self.item, "tester")
+        (self.root / "one").mkdir()
+        for name, value in dict(
+            DATA=self.root,
+            PRODUCTS={"one": {}, "two": {}},
+            queue=self.queue,
+            active=None,
+            cooldown=0,
+            revision=lambda: "abcd",
+            read_arena=lambda product: {},
+            offline_reports=lambda product: [],
+        ).items():
+            context = patch.object(server, name, value, create=True)
+            context.start()
+            self.addCleanup(context.stop)
+
+    def test_interrupted_check_keeps_ticket_and_revision_beyond_recent_history(self):
+        with patch.object(server.threading, "Thread") as thread:
+            with self.assertRaises(ValueError):
+                server.start_run("two", "A-1", 1)
+            thread.assert_not_called()
+            self.assertTrue(server.start_run("one", "A-1", 1))
+            self.assertFalse(server.start_run("one", "A-1", 1))
+            thread.assert_called_once()
+        run = server.active
+        run["steps"][0]["state"] = "RUNNING"
+        server.save_run(run)
+        server.active = None
+        server.queue = server.tickets.Queue(self.root / "db", ["one", "two"])
+        for n in range(100):
+            server.save_run(dict(id=f"run-99{n:018d}", product="one", state="PASS"))
+        state = server.state("one")
+        event = state["tickets"][0]["events"][0]
+        self.assertEqual((event["run"], event["sha"]), (run["id"], "abcd"))
+        last = state["runs"][-1]
+        self.assertEqual(last["ticket"], "A-1")
+        self.assertEqual(last["state"], "INCONCLUSIVE")
+        self.assertEqual(last["steps"][0]["state"], "INCONCLUSIVE")
+        self.assertEqual(state["tickets"][0]["state"], "queued")
+
+    def test_ticket_api_is_scoped_and_versioned(self):
+        import io
+        from unittest.mock import Mock
+
+        def post(data, site="same-origin", header="ticket", product="one"):
+            handler = object.__new__(server.Handler)
+            handler.path = "/api/tickets?product=" + product
+            body = json.dumps(data).encode()
+            handler.rfile = io.BytesIO(body)
+            handler.headers = server.Handler.MessageClass()
+            for k, v in {
+                "X-Factory-Action": header,
+                "Sec-Fetch-Site": site,
+                "Content-Type": "application/json",
+                "Content-Length": str(len(body)),
+            }.items():
+                handler.headers[k] = v
+            handler.reply = Mock()
+            handler.do_POST()
+            return handler.reply.call_args.args[0]
+
+        start = dict(action="start", id="A-1", version=1)
+        self.assertEqual(post(start, site="cross-site"), 403)
+        self.assertEqual(post(start, header="offline-check"), 403)
+        self.assertEqual(post(start, product="two"), 400)
+        self.assertEqual(post(dict(start, version=None)), 400)
+        self.assertEqual(post(dict(start, command="make")), 400)
+        self.assertEqual(post(dict(start, note="x" * 33000)), 400)
+        self.assertEqual(post(start), 200)
+        self.assertEqual(post(start), 409)
+        self.assertEqual(post(dict(action="create", item=dict(self.item, id="B-1"))), 200)

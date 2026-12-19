@@ -192,7 +192,9 @@ let data,
   toastTimer,
   viewSig = "";
 function page() {
-  return ["arena", "history", "story"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  return ["arena", "history", "story", "tickets"].includes(location.hash.slice(1))
+    ? location.hash.slice(1)
+    : "overview";
 }
 function ago(t) {
   const age = Math.max(0, Math.round(data.now - t));
@@ -212,9 +214,9 @@ function notify(msg) {
 function head(title, sub, buttons = "") {
   return `<div class="title"><div><h1>${title}</h1><p>${sub}</p></div><div class="actions">${buttons}</div></div>`;
 }
-function runButton() {
+function runButton(key = "") {
   const running = data.running === data.product;
-  return `<button id="run" class="btn" ${data.running || busy || offline || data.cooldown ? "disabled" : ""} title="Run five offline stages on the verified revision">${icon(running ? "refresh" : "play", 16)}${running ? "Running…" : data.running ? "Other game running" : busy ? "Starting…" : data.cooldown ? "Run again shortly" : "Run checks"}</button>`;
+  return `<button id="run" data-ticket="${esc(key)}" class="btn" ${data.running || busy || offline || data.cooldown ? "disabled" : ""} title="Run five offline stages on the verified revision">${icon(running ? "refresh" : "play", 16)}${running ? "Running…" : data.running ? "Other game running" : busy ? "Starting…" : data.cooldown ? "Run again shortly" : "Run checks"}</button>`;
 }
 function pipeline() {
   const run = data.runs.find((r) => r.sha === data.sha),
@@ -228,7 +230,7 @@ function history() {
   const runs = data.runs.map((r) => ({
     ...r,
     label: "Validation pipeline",
-    note: `${r.steps.filter((s) => s.state === "PASS").length} of 5 stages passed · ${r.sha.slice(0, 7)}${r.end ? " · " + duration(r.end - r.time) : ""}`,
+    note: `${r.ticket ? r.ticket + " · " : ""}${r.steps.filter((s) => s.state === "PASS").length} of 5 stages passed · ${r.sha.slice(0, 7)}${r.end ? " · " + duration(r.end - r.time) : ""}`,
   }));
   const events = runs.flatMap((r) =>
     r.steps.flatMap((s, i) =>
@@ -322,6 +324,120 @@ function arena(full = false) {
  ${full ? `<div class="section">${kv("Rating", a.score)}${kv("League boss rating", a.boss)}${kv("Overall rank", fmt(a.rank) + " of " + fmt(a.total))}${kv("Last arena update", date(a.time))}</div><p class="caption">The strip shows up to 60 recent games in game ID order. Select a battle for its replay. Totals cover all battles marked as yours for this submission. ${a.excluded ? fmt(a.excluded) + " older entries without a player marker are excluded. " : ""} Win rate includes draws in completed battles. Rankings can change while games are pending.</p>` : ""}</div></section>
  ${full ? `<section class="card section"><div class="row head"><h2>Ranked battles</h2><select id="battlefilter" aria-label="Filter battles">${["all", "win", "loss", "draw", "pending"].map((k) => `<option value="${k}" ${k === battleFilter ? "selected" : ""}>${names[k] || "All outcomes"}</option>`).join("")}</select></div>${list.map((g) => `<button data-detail="game-${g.id}" class="battle" style="width:100%">${pill(g.result)}<strong>${esc(g.opponent)}</strong><span class="time">${g.time ? date(Date.parse(g.time) / 1000) : "In queue"}</span><span class="flex sha">#${g.id} ${icon("right", 14)}</span></button>`).join("") || '<p class="loading">No matches for this filter.</p>'}</section>` : ""}`;
 }
+let selected = "";
+const statusLabel = {
+  queued: "Queued",
+  active: "In progress",
+  review: "In review",
+  blocked: "Blocked",
+  done: "Done",
+};
+const actionLabel = {
+  create: "New ticket",
+  start: "Start work",
+  review: "Request review",
+  complete: "Mark done",
+  block: "Block",
+  revise: "Request changes",
+  reopen: "Reopen",
+  requeue: "Return to queue",
+  note: "Add note",
+};
+const eventLabel = {
+  create: "Ticket created",
+  start: "Work started",
+  review: "Review requested",
+  complete: "Marked done",
+  block: "Blocked",
+  revise: "Changes requested",
+  reopen: "Reopened",
+  requeue: "Returned to queue",
+  note: "Note added",
+  check: "Offline checks",
+};
+const statusBadge = (t) =>
+  `<span class="pill ${{ queued: "WAITING", active: "RUNNING", review: "RUNNING", blocked: "FAIL", done: "PASS" }[t.state]}">${statusLabel[t.state]}</span>`;
+function ticketSummary() {
+  const open = data.tickets.filter((t) => t.state !== "done");
+  const first = open[0];
+  return `<section class="section card head row work-summary"><div class="flex"><span class="tile">${icon("list", 19)}</span><div><h2>${first ? esc(first.id) + " · " + esc(first.title) : "No open tickets"}</h2><span class="sub">${first ? statusLabel[first.state] + " · P" + first.priority + " · " : ""}${open.length} open</span></div></div>${link("tickets", "View tickets")}</section>`;
+}
+function ticketEvent(e) {
+  const r = e.run && data.runs.find((r) => r.id === e.run && r.ticket === e.ticket && r.sha === e.sha);
+  const output = !e.run
+    ? ""
+    : r
+      ? `<button class="link result" data-detail="${esc(r.id)}">${pill(r.state)} ${esc(r.sha.slice(0, 7))} ${icon("right")}</button>`
+      : `<span class="muted">Report unavailable · ${esc(e.sha.slice(0, 7))}</span>`;
+  return `<li><div class="row"><strong>${eventLabel[e.action]}</strong><span class="sub">${date(e.time)} · ${esc(e.actor)}</span></div>${e.note ? `<p>${esc(e.note)}</p>` : ""}${output}</li>`;
+}
+function ticketsView() {
+  const t = data.tickets.find((t) => t.id === selected) || data.tickets[0];
+  if (!t)
+    return '<section class="card loading">No tickets for this product. Create one to start tracking work.</section>';
+  selected = t.id;
+  const list = data.tickets
+    .map(
+      (item) =>
+        `<button class="work-item" data-pick="${esc(item.id)}" aria-pressed="${item.id === selected}"><span class="row"><b class="sha">${esc(item.id)} · P${item.priority}</b>${statusBadge(item)}</span><strong>${esc(item.title)}</strong></button>`,
+    )
+    .join("");
+  return `<div class="work-grid"><aside class="card"><div class="row head"><h2>${esc(game.name)}</h2><span class="muted">${data.tickets.length} total</span></div>${list}</aside>
+ <div class="work-body"><section class="card"><div class="row head"><div class="flex"><span class="sha">${esc(t.id)}</span>${statusBadge(t)}<span class="sub">P${t.priority} · ${esc(t.owner || "Unassigned")}</span></div>${runButton(t.id)}</div>
+ <div class="brief"><h2>${esc(t.title)}</h2><h3>Evidence</h3><p>${esc(t.evidence)}</p>
+ <div class="flex">${t.replays.map((id) => href("https://www.codingame.com/replay/" + id, "Replay " + id)).join("")}</div>
+ <h3>Acceptance criteria</h3><p>${esc(t.criteria)}</p></div>
+ <div class="flex work-actions">${[...t.actions, "note"].map((a, i) => `<button data-action="${a}" class="btn ${i ? "light" : ""}" ${offline ? "disabled" : ""}>${actionLabel[a]}</button>`).join("")}</div></section>
+ <section class="card section"><div class="row head"><h2>Execution history</h2><span class="sub">Newest first</span></div><ol class="timeline">${t.events.map(ticketEvent).join("")}</ol></section></div></div>`;
+}
+async function postTicket(payload) {
+  const response = await fetch("/api/tickets" + query, {
+    method: "POST",
+    headers: { "X-Factory-Action": "ticket", "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw Error((await response.json()).error || "Unable to save. Refresh and retry.");
+}
+function editTicket(action) {
+  const t = data.tickets.find((t) => t.id === selected);
+  const create = action === "create";
+  const dialog = $("#editor");
+  dialog.innerHTML = `<form><span class="sub">${esc(game.name)}${create ? "" : " · " + esc(t.id)}</span><h2>${actionLabel[action]}</h2>${
+    create
+      ? `
+ <label>Ticket ID<input required name="id" maxlength="24" placeholder="ABC-001" pattern="[A-Z][A-Z0-9]*-[0-9]+"></label>
+ <label>Priority<select name="priority"><option value="1">P1 · High</option><option value="2" selected>P2 · Normal</option><option value="3">P3 · Low</option></select></label>
+ <label>Title<input required name="title" maxlength="120"></label>
+ <label>Evidence<textarea required name="evidence" maxlength="2000"></textarea></label>
+ <label>Acceptance criteria<textarea required name="criteria" maxlength="2000"></textarea></label>`
+      : `<p>${esc(t.title)}</p><label>${action === "start" ? "Note (optional)" : "Note"}<textarea name="note" rows="4" maxlength="2000" ${action === "start" ? "" : "required"}></textarea></label>`
+  }
+ <p class="sub">Saved in this workspace. Ticket updates never launch agents or submit code.</p>
+ <div role="alert"></div><div class="flex"><button type="submit" class="btn">${create ? "Create ticket" : actionLabel[action]}</button><button type="button" class="btn light">Cancel</button></div></form>`;
+  const form = dialog.querySelector("form");
+  form.querySelector("[type=button]").onclick = () => dialog.close();
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    const payload = create
+      ? { action, item: { ...values, priority: Number(values.priority) } }
+      : { action, id: t.id, version: t.version, note: values.note };
+    const submit = form.querySelector("[type=submit]");
+    submit.disabled = true;
+    try {
+      await postTicket(payload);
+      selected = create ? values.id.trim() : t.id;
+      dialog.close();
+      notify("Ticket saved");
+      await refresh();
+    } catch (error) {
+      form.querySelector("[role=alert]").textContent = error.message;
+      submit.disabled = false;
+    }
+  };
+  dialog.showModal();
+}
+
 function story() {
   const blocks = storyText.trim().split("\n## ").slice(1);
   return `<article class="card story">${blocks
@@ -347,6 +463,7 @@ function render(force = false) {
     tab,
     data.sha,
     data.running,
+    data.tickets.map((t) => t.version),
     data.runs.length,
     data.runs[0]?.state,
     data.runs[0]?.steps.map((s) => s.state),
@@ -375,7 +492,7 @@ function render(force = false) {
     html =
       head(
         "Factory overview",
-        'Phase 2 <span class="mobilecut"> &nbsp; / &nbsp; C++17 bot &nbsp;·&nbsp; Python validation</span>',
+        'Phase 3.1 <span class="mobilecut"> &nbsp; / &nbsp; C++17 bot &nbsp;·&nbsp; Python validation</span>',
         live + runButton(),
       ) +
       pipeline() +
@@ -383,8 +500,16 @@ function render(force = false) {
       activity() +
       arena() +
       "</div>" +
+      ticketSummary() +
       evidence() +
       guide();
+  if (tab === "tickets")
+    html =
+      head(
+        "Ticket queue",
+        "Work is started manually. Checks run offline on master.",
+        live + `<button class="btn" data-action="create" ${offline ? "disabled" : ""}>+ New ticket</button>`,
+      ) + ticketsView();
   if (tab === "history")
     html =
       head("Run history", esc(game.name) + " · Local runs and saved reports", runButton()) + activity(true);
@@ -437,8 +562,12 @@ function show(id) {
       "<h2>Validation pipeline</h2><p>Offline run · " +
       date(r.time) +
       " Madrid</p>" +
+      (r.ticket ? kv("Ticket", r.ticket) : "") +
       r.steps.map((s, i) => kv(stages[i][0], s.note || names[s.state])).join("") +
-      kv("Elapsed", r.end ? duration(r.end - r.time) : "In progress") +
+      kv(
+        "Elapsed",
+        r.end ? duration(r.end - r.time) : r.state === "RUNNING" ? "In progress" : "Interrupted",
+      ) +
       href(repo + "/commit/" + r.sha, "Revision " + r.sha.slice(0, 7));
   } else if (row) {
     html =
@@ -493,15 +622,27 @@ document.addEventListener("click", async (e) => {
   const target = e.target.closest("[data-detail]");
   if (target) show(target.dataset.detail);
   if (e.target.closest("#close") || e.target === $("#detail")) $("#detail").close();
-  if (e.target.closest("#run") && !busy) {
+  const pick = e.target.closest("[data-pick]");
+  if (pick) {
+    selected = pick.dataset.pick;
+    render(true);
+  }
+  const action = e.target.closest("[data-action]");
+  if (action) editTicket(action.dataset.action);
+  const run = e.target.closest("#run");
+  if (run && !busy) {
+    const t = data.tickets.find((t) => t.id === run.dataset.ticket);
     busy = true;
     render(true);
     try {
-      const r = await fetch("/api/check" + query, {
-        method: "POST",
-        headers: { "X-Factory-Action": "offline-check" },
-      });
-      if (!r.ok) throw Error();
+      if (t) await postTicket({ action: "check", id: t.id, version: t.version });
+      else {
+        const r = await fetch("/api/check" + query, {
+          method: "POST",
+          headers: { "X-Factory-Action": "offline-check" },
+        });
+        if (!r.ok) throw Error();
+      }
       notify("Running offline checks · no arena submission");
     } catch {
       notify("Unable to start checks. Refresh the page and try again.");
@@ -511,12 +652,14 @@ document.addEventListener("click", async (e) => {
   }
 });
 document.addEventListener("change", (e) => {
+  if (e.target.closest("#editor")) return;
   if (e.target.id === "filter") filter = e.target.value;
   if (e.target.id === "battlefilter") battleFilter = e.target.value;
   render(true);
 });
 window.addEventListener("hashchange", () => {
   $("#detail").close();
+  $("#editor").close();
   render(true);
   window.scrollTo(0, 0);
 });
