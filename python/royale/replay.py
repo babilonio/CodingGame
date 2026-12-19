@@ -6,7 +6,7 @@ from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.error import HTTPError
 
 from python.factory.runner import digest, save_report
-from .local import ROOT
+from .local import ROOT, responses
 
 API = "https://www.codingame.com/api/v1"
 HISTORY = json.loads(Path(__file__).with_name("history.json").read_text())
@@ -25,7 +25,8 @@ def request(path, payload=None):
     headers = {"Authorization": "Bearer " + token.read_text().strip(),
                "Content-Type": "application/json"}
     body = json.dumps(payload).encode() if payload is not None else None
-    req = Request(API + path + "?wait=30&format=json", data=body, headers=headers)
+    query = "?wait=30&format=json" if "/test-games" in path else ""
+    req = Request(API + path + query, data=body, headers=headers)
     try:
         with build_opener(NoRedirect()).open(req, timeout=45) as response:
             return json.load(response)
@@ -58,30 +59,78 @@ def test_game(payload, send=request):
     raise RuntimeError("Polling limit exceeded")
 
 
-def summarize(log, original):
+def verify_identity(log, original):
     seat = original["seat"]
-    agents = {a["index"]: a for a in log["agents"]}
-    if (len(agents) != 2 or not agents[seat].get("me") or
+    agents = log["agents"]
+    if (type(seat) is not int or seat not in (0, 1) or len(agents) != 2 or
+            any(type(a["index"]) is not int for a in agents) or
+            {a["index"] for a in agents} != {0, 1}):
+        raise ValueError("Invalid replay seats")
+    agents = {a["index"]: a for a in agents}
+    if (agents[seat].get("me") is not True or agents[1 - seat].get("me") or
             agents[1 - seat]["agent_id"] != original["opponent"] or
             log["game_options"] != original["options"]):
         raise ValueError("Seat, opponent or game options differ from the recorded match")
+
+
+def summarize(log, original):
+    verify_identity(log, original)
+    seat = original["seat"]
     scores = log["scores"]
-    ours = [f for f in log["frames"] if f.get("agent") == seat]
-    if not ours or "fail_cause" in log or any("error" in f for f in ours) or min(scores) < 0:
-        raise ValueError("Replay has a failure or incomplete trace. Inspect the saved response.")
+    if ("fail_cause" in log or len(scores) != 2 or
+            any(type(s) not in (int, float) or not 0 <= s <= 100 for s in scores)):
+        raise ValueError("Replay has a failure or invalid scores")
+    frames = log["frames"]
+    turns = (len(frames) - 1) // 2
+    if not 1 <= turns <= 250 or len(frames) != 2 * turns + 1:
+        raise ValueError("Replay has incomplete turns")
+    # The referee emits an initial frame, then one frame per seat in order.
+    for index, frame in enumerate(frames):
+        if type(frame.get("frame")) is not int or frame["frame"] != index or "error" in frame:
+            raise ValueError("Replay contains a missing or failed frame")
+        if index == 0:
+            if "agent" in frame:
+                raise ValueError("Expected initial referee frame")
+            continue
+        actor = frame.get("agent")
+        output = frame.get("stdout")
+        if (type(actor) is not int or actor != (index - 1) % 2 or
+                not isinstance(output, str) or not output.strip()):
+            raise ValueError("Replay has an incomplete player frame")
+        if actor == seat:
+            responses(output.splitlines(), 1)
+    if turns < 250 and min(scores) > 0:
+        raise ValueError("Replay ends before a terminal result")
     margin = scores[seat] - scores[1 - seat]
     previous = original["scores"]
-    return {"game_id": log["game_id"], "scores": scores, "turns": len(ours),
+    return {"game_id": log["game_id"], "scores": scores, "turns": turns,
             "result": "won" if margin > 0 else "lost" if margin < 0 else "draw",
             "margin_change": margin - (previous[seat] - previous[1 - seat])}
+
+
+def rules():
+    puzzle = request("/puzzles/code-royale")
+    tag = puzzle["league"] + ":" + digest(puzzle["statement"].encode())
+    return tag, puzzle["limits"]["requests"]["remaining"]
 
 
 def replay(game_id, version):
     original = next(row for row in HISTORY if row["game_id"] == game_id)
     language, source = SOURCES[version]
     code = source.read_text()
-    response = test_game({"language": language, "code": code, "replay_game_id": game_id})
     report = {"kind": "test-game", "original": original, "language": language,
-              "sha256": digest(code.encode()), "response": response}
-    print("Report", save_report(ROOT / "runs", "replay", report))
-    print(json.dumps(summarize(response["log"], original), indent=2))
+              "sha256": digest(code.encode())}
+    try:
+        report["rules"], remaining = rules()
+        if remaining < 2:
+            raise RuntimeError("Insufficient request quota to start and poll a replay")
+        response = test_game({"language": language, "code": code, "replay_game_id": game_id})
+        report["response"] = response
+        report["summary"] = summarize(response["log"], original)
+    except Exception as exc:
+        # Keep server messages, credentials and arbitrary response bodies out of errors.
+        report["failure"] = type(exc).__name__
+        raise
+    finally:
+        print("Report", save_report(ROOT / "runs", "replay", report))
+    print(json.dumps(report["summary"], indent=2))

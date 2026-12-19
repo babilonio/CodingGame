@@ -6,18 +6,18 @@ import unittest
 from unittest.mock import patch
 
 from python.factory.runner import compare, execute, save_report
-from python.royale.local import CANDIDATE, REFERENCE, command, responses
+from python.royale.local import REFERENCE, command, responses
 from python.royale.scenarios import examples, probes
-from python.royale.replay import HISTORY, summarize, test_game as run_game
+from python.royale.replay import HISTORY, replay, summarize, test_game as run_game
 
 
 class ProtocolTests(unittest.TestCase):
-    def test_examples(self):
+    def test_reference_examples(self):
+        # The port gate separately checks candidate parity on all 14 cases.
         for label, data, expected in examples():
-            for path in [REFERENCE, CANDIDATE]:
-                with self.subTest(case=label, program=path.name):
-                    output, _ = execute(command(path), data)
-                    self.assertEqual(responses(output, 1), [expected])
+            with self.subTest(case=label):
+                output, _ = execute(command(REFERENCE), data)
+                self.assertEqual(responses(output, 1), [expected])
 
     def test_seed(self):
         self.assertEqual(list(probes(3, 10)), list(probes(3, 10)))
@@ -25,6 +25,7 @@ class ProtocolTests(unittest.TestCase):
 
     def test_reject_bad_output(self):
         for output in [[], ["WAIT"], ["RUN", "TRAIN"], ["WAIT", "TRAIN -1"],
+                       ["WAIT", "TRAIN ١"],
                        ["BUILD 1", "TRAIN"], ["WAIT", "TRAIN", "debug"]]:
             with self.subTest(output=output), self.assertRaises(ValueError):
                 responses(output, 1)
@@ -54,7 +55,9 @@ class ReplayTests(unittest.TestCase):
         self.log = dict(game_id=123, game_options=self.original["options"],
                         agents=[{"index": 0, "me": True},
                                 {"index": 1, "agent_id": self.original["opponent"]}],
-                        scores=[50, 0], frames=[{"agent": 0, "stdout": "WAIT\nTRAIN"}])
+                        scores=[50, 0], frames=[{"frame": 0},
+                                                {"frame": 1, "agent": 0, "stdout": "WAIT\nTRAIN"},
+                                                {"frame": 2, "agent": 1, "stdout": "WAIT\nTRAIN"}])
 
     def test_result(self):
         self.assertEqual(summarize(self.log, self.original)["margin_change"], -31)
@@ -64,9 +67,36 @@ class ReplayTests(unittest.TestCase):
     def test_incomparable_or_failed_game(self):
         for changes in [dict(game_options="seed=9"), dict(scores=[-1, 0]),
                         dict(fail_cause="TIMEOUT"), dict(frames=[]),
-                        dict(frames=[{"agent": 0, "error": {}}])]:
+                        dict(frames=[{"agent": 0, "error": {}}]),
+                        dict(frames=[{"frame": 0}, {"frame": 1, "agent": 0}, self.log["frames"][2]]),
+                        dict(scores=[5, 6]),
+                        dict(frames=self.log["frames"][:1]),
+                        dict(scores=[float("nan"), 0]),
+                        dict(frames=[{"frame": 0}, {"frame": 1, "agent": 0, "stdout": "WAIT"},
+                                     self.log["frames"][2]])]:
             with self.assertRaises(ValueError):
                 summarize(dict(self.log, **changes), self.original)
+
+    @patch("python.royale.replay.save_report")
+    @patch("python.royale.replay.test_game")
+    @patch("python.royale.replay.request")
+    def test_replay_preflight(self, get, play, save):
+        get.return_value = {"league": "Bronze", "statement": "rules",
+                            "limits": {"requests": {"remaining": 1}}}
+        with self.assertRaisesRegex(RuntimeError, "quota"):
+            replay(self.original["game_id"], "cpp")
+        play.assert_not_called()
+        failed = save.call_args.args[-1]
+        self.assertIn("failure", failed)
+        self.assertNotIn("code", failed)
+        get.return_value["limits"]["requests"]["remaining"] = 10
+        play.return_value = {"status": "done", "log": self.log}
+        replay(self.original["game_id"], "cpp")
+        play.assert_called_once()
+        self.assertEqual(set(play.call_args.args[0]), {"code", "language", "replay_game_id"})
+        report = save.call_args.args[-1]
+        self.assertRegex(report["rules"], "^Bronze:[0-9a-f]{64}$")
+        self.assertEqual(report["summary"]["result"], "won")
 
     @patch("python.royale.replay.time.sleep")
     def test_poll_only_once(self, sleep):

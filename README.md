@@ -1,86 +1,97 @@
 # CodingGame
-Puzzles from www.codingame.com
 
-The original Python solutions are in [python/legacy](python/legacy/). The original C++ solution remains in [GhostInTheCell.cpp](GhostInTheCell.cpp).
+Code Royale is the first product for a small software validation project.
+The C++17 candidate lives in [royale/bot.cpp](royale/bot.cpp). The original
+[Python reference](python/code_royale.py) preserves historical behavior.
+The [older Python solutions](python/legacy/) and [Ghost in the Cell](GhostInTheCell.cpp)
+are independent of these checks.
 
-## Software factory playground · Code Royale
+## Local verification
 
-A local test bench for changing a bot, reproducing its decisions and comparing revisions.
-The initial C++17 implementation preserves the behavior of the original Python bot.
-The reference is in `python/code_royale.py` and the candidate is in `royale/bot.cpp`.
-All Python code, including the test runner and game adapter, lives under `python/`.
+Run from the checkout root on Linux with Python 3.10+, GNU Make and a C++17 compiler.
+Only the Python standard library is needed. The Make targets work offline.
+Run trusted programs only. Candidates run with your local permissions.
 
-## Start here
+| Command | What it checks |
+| --- | --- |
+| `make verify` or `make verify-port` | Historical parity. Checks both programs on live pipes, runs the test suite, then compares a batch of 1,000 decisions against Python. |
+| `make strategy` | Candidate behavior. Checks protected decisions, order preconditions and repeatability, then runs the suite. Allows a changed response to `under-attack`. |
+| `make mutations` | Runs the control, compiles four temporary C++ variants and checks that each fails for the expected reason. |
+| `make benchmark` | Five paired batches in alternating order. Reports median wall time including startup and I/O. |
+| `make history` | Lists eight historical replay targets. No source hash is available for those games. |
 
-Use Linux with Python 3.10+, GNU Make, Git and a C++17 compiler. The Python code uses
-only the standard library. Run from the repository root.
+Use `make build` to refresh `build/bot` before invoking the CLI directly.
+`check`, `compare`, `benchmark`, `case` and `probe` accept `--candidate PATH`
+for another trusted executable or Python file.
 
 ```sh
-make verify
-make benchmark
+make build
+python3 -m python.royale check --mode strategy --seed 995 --count 10000
+python3 -m python.royale compare --seed 995 --count 10000
+python3 -m python.royale probe 42 --seed 995
 python3 -m python.royale case under-attack
-make history
+python3 -m python.royale case safe
 ```
 
-| Command | Evidence |
-| --- | --- |
-| `make build` | Compiles `royale/bot.cpp` to `build/bot` with warnings enabled. |
-| `make test` | Exercises both bots against 14 named examples, plus runner and replay tests. |
-| `make verify` | Runs tests and fails if any of 1,000 seeded decisions differ from Python. |
-| `make benchmark` | Runs five paired batches with alternating order. Prints median wall time including startup and I/O. |
-| `python3 -m python.royale compare --seed 995 --count 10000` | Records differences without rejecting intentional strategy changes. Add `--strict` to fail on differences. |
-| `python3 -m python.royale probe 42 --seed 42` | Prints the synthetic state at zero-based index 42 and both decisions, replaying the input prefix. |
-| `make history` | Lists the eight archived results without contacting CodinGame. |
+`compare` records all changed decisions. Add `--strict` to fail on a difference.
+`probe` feeds the entire input prefix up to the zero-based index, then prints the
+selected input and decisions. `case` shows the historical expectation for inspection.
 
-`compare`, `benchmark`, `case` and `probe` accept `--candidate PATH` for another executable or Python file.
-Use trusted code only. The runner executes locally with your permissions and a ten-second batch timeout.
-Run `make build` after changing the default bot before invoking the Python CLI directly.
+## What a pass establishes
 
-Comparison reports in `runs/` record the seed, input and program SHA-256 hashes, timings,
-and every changed command. Reproduce a difference with the same revision, Python version,
-seed and index. Input hashes should agree across equivalent full batches.
-Timing is a local throughput measurement. It cannot certify CodinGame turn deadlines.
+[The interactive runner](python/factory/interactive.py) sends one request at a time
+and waits for the specified number of flushed lines. It drains stderr, bounds output
+and checks shutdown. The [game adapter](python/royale/checks.py) requires two lines
+within 1,000 ms on the first turn and 50 ms thereafter. Local wall time includes
+process startup on turn one, pipe I/O and scheduler delays. Arena timing can differ.
 
-## What the evidence covers
+- Port mode requires the original 14 decisions and agreement on the synthetic stream.
+- Strategy mode checks 16 fixed decisions, including three mirrored low-HP scenarios.
+  It also checks the unpinned `under-attack` decision for validity and repeatability.
+  A candidate must repeat its decisions on a second run.
+- Both modes check a three-turn training sequence covering affordability and cooldown.
+  They check site IDs, duplicate training orders, ownership, readiness and total cost.
+  A distant BUILD can move the queen. Some legal-looking orders may still be ineffective.
+- [Synthetic snapshots](python/royale/scenarios.py) share one recorded map. They can
+  be physically unreachable and do not evolve in response to actions. A deterministic
+  strategy can pass while playing poorly. Use a referee for performance claims.
 
-- `python/factory/runner.py` runs programs, compares ordered outputs and saves JSON evidence independently of the game.
-- `python/royale/scenarios.py` describes policy examples and synthetic snapshots. Map geometry comes from a saved seed-42 debug trace. The opening is reconstructed with unknown deposits.
-- Random snapshots stress the decision code. They can contain physically unreachable combinations and do not evolve in response to actions. The protocol checks cover command shape and line counts. A referee is still needed to verify legality and game strength.
-- `python/royale/history.json` contains only match IDs, options, opponent IDs, seats, scores and turn counts from five boss and three player logs. The logs do not establish an exact source hash. The archive is a set of replay targets, not a measured result for the C++ port.
+Private JSON evidence is written to `runs/`. Interactive reports record program and
+input hashes, timings, seed, Python version, decisions for public examples and the
+verdict. Batch reports include changed commands. Preserve the tested revision and
+build flags alongside the reports. Reproduce with the same Python version, program
+hash, seed and count. The `check` and `paired` CLI commands return 0 for PASS, 1 for
+FAIL and 2 for INCONCLUSIVE. Only PASS warrants further evaluation.
 
-## Optional online test
+## Independent validation
 
-The only online command sends the selected source to one CodinGame test game.
-It requires access to www.codingame.com and a valid token in `~/.config/codingame/token`
-for the account that played the original match. Each command consumes one test-game start.
-No submission, IDE edits or account changes are implemented.
+Freeze the candidate before evaluation. Keep the validator and expected results under
+reviewer control. See [private scenario checks](docs/holdout.md) and
+[paired replay screening](docs/paired.md). Use separate credentials and execution
+environments when isolation is required. A shared checkout provides no security boundary.
+
+CR-001 remains a useful example. Both current programs choose the same barracks order
+in `safe` and `under-attack`. The latter can change in strategy mode. Before changing
+the policy, verify that the suspected behavior occurs in actual matches. Reserve fresh
+games for assessment and require human approval before an arena release.
+
+## Optional CodinGame access
+
+Only `rules` and `replay` access the network. Both require an explicit `--online`
+and a token in `~/.config/codingame/token`. Never commit tokens or raw logs.
 
 ```sh
-python3 -m python.royale replay 947218250 --version python --online
+python3 -m python.royale rules --online
 python3 -m python.royale replay 947218250 --version cpp --online
 ```
 
-Use the **two fresh results** for a paired comparison. The displayed margin change
-compares each run with the historical result. The adapter checks seats, opponent and
-game options and saves the response under `runs/`. Keep that directory private.
-Opponents can become ineligible after promotion. On failure check the API hint and
-remaining quota before starting another game. If a call times out, a test may still
-be in progress. No requests are automatically resubmitted.
+`rules` uses read access and prints the current league and a SHA-256 digest of the
+authenticated statement. A change to the statement or its language changes the digest.
+`replay` also requires play permission. It reads the rules, then sends one source file
+for one test game. Select `--version python` for the reference. The adapter verifies the
+seat, opponent, options, trace and scores. The displayed historical margin is descriptive.
+Use two fresh reports for comparisons. The commands cannot submit or edit IDE code.
 
-## First experiment · CR-001
-
-**Hypothesis.** When no knight barracks remain and a hostile knight is nearby,
-the queen may survive longer by sheltering at a friendly tower before rebuilding.
-
-1. Run `python3 -m python.royale case under-attack` and compare with `case safe`.
-   Both currently target the distant barracks site. This is a characterization of the existing policy.
-2. On a branch, change the C++ decision priority. Keep the Python reference fixed.
-   Add a candidate-specific expectation for the changed case, preserve the safe opening,
-   and inspect the decision differences with `compare` and `probe`.
-3. Compare fresh reference and candidate games on identical seats, seeds and opponents.
-   Record failures, queen HP and wins separately. Reserve unseen games for validation.
-   Treat a small or inconclusive sample as insufficient evidence to release.
-
-The current strict check is a porting check. Once a strategy intentionally diverges,
-replace blanket parity with agreed behavioral checks before using it as a release criterion.
-Independent validation and autonomous ticket handling are future work.
+Run only one test game at a time. Historical opponents can become ineligible after
+promotion. A timed-out request may have started a game. Check its status and the
+remaining quota before starting another. There is no automatic resubmission.
