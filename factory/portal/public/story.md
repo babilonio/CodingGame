@@ -1,0 +1,69 @@
+# Bot Factory · Project story
+
+## The purpose of the factory
+
+We set out to build a repeatable way to investigate a problem, change software, test it independently and decide whether the evidence justifies a release. Code Royale gives us a small C++ product and an external referee. The longer-term test is whether the same process helps a team working in a large legacy C++ repository with proprietary scripting, Jira tickets and existing QA practices.
+
+In this experiment a strategy issue plays the role of a Jira ticket. Game rules define requirements, replays provide regression cases, a bot submission is a release and battle logs show what happened after release. Promotion adds requirements to a working product. The long-term goal is to give the factory a measurable objective and a budget, then let it propose, implement and verify changes for human approval.
+
+## 2016–2018 · The original puzzle collection
+
+The CodingGame repository began in October 2016. Early work included Python puzzles and Ghost in the Cell in C++. In 2018, Babilonio progressed from Wood 3 to Wood 1 in Code Royale. The Python bot used simple priorities for barracks, mines, towers, fleeing danger and training knights. It became the reference for later comparisons.
+
+## 18 December 2026 · Phases 0 and 1
+
+We kept the legacy solutions and ported Code Royale to C++17. Make builds the bot. Python runs programs, generates controlled inputs, compares decisions and saves evidence. The reusable process runner lives apart from the game rules. The initial suite passed 10 tests, 14 named examples and 11,000 synthetic decisions with no differences from Python.
+
+We moved the work into Codex Cloud and reproduced the baseline from the GitHub checkout at 088d153. A clean checkout lets a reviewer repeat an experiment without relying on the original working directory.
+
+The first live replay reproduced the historical seed-2026 victory, 29–0 in 115 turns. The C++ submission 42038298 reached Bronze. Our first saved snapshot contained 60 Wood 1 wins and a Bronze record of 42 wins and 18 losses. That snapshot is historical. The Arena tab reads the current submission separately.
+
+## The first hypothesis failed a reality check
+
+CR-001 proposed defending before rebuilding missing barracks. In the two-site example, the queen left a friendly tower despite a knight nearby. The behavior was reproducible. It also appeared very rarely in our synthetic data. Only 12 of 11,000 turns included both a missing barracks and a knight within 420 units.
+
+We compared the commands in all 60 Bronze games, covering 5,962 turns. **Every barracks order belonged to the opening sequence.** The proposed rebuild behavior could not explain these losses. We kept the example as a validation case and deferred the strategy change.
+
+Fifteen of the 18 losses ended with the queen destroyed, including 11 by turn 100. The other three ended at the turn limit with less health. Bronze randomizes starting health from 25 to 100. The bot reads health but ignores it when choosing actions. CR-002 asks whether that contributes to early deaths. Ranked logs lack the full state needed to answer this.
+
+## 19 December · Phase 2 tested the tests
+
+An early experiment exposed a serious blind spot. Removing the C++ output flush left every batch comparison green. With stdin open, the bot returned no bytes for 1.5 seconds. A real opponent waits for the response before the next turn. Batch execution hid the problem by closing the stream.
+
+**FACT-001** added a bounded interactive runner. It checks each reply while the program is still running. The Code Royale adapter allows 1,000 ms on the first turn and 50 ms thereafter. It records errors and enforces output limits.
+
+**FACT-002** separated exact port parity from strategy checks. Protected examples guard important behavior. The under-attack decision may change if orders remain valid and repeatable. A three-turn training sequence catches a candidate that only plays the opening. A reviewer can supply additional private cases against a frozen executable.
+
+**FACT-003** added offline paired evaluation. It checks source hashes, rules, seats, opponents and game options before comparing two fresh replays. A win earns one point and a draw earns half a point. Missing or mismatched evidence is inconclusive. An attributable candidate fault fails. A passing screen still needs judgment about sample size and a human release decision.
+
+## Independent reviewers can make mistakes too
+
+We divided the work between implementation and independent review. The two reviewers supplied their own edge cases and checked the same frozen candidate. They shared a machine, so the independence came from who designed the tests. The saved reports record the evidence those agents produced. A report is a record of finished work and does not imply a reviewer is currently running.
+
+The first private review failed on the ordering of two affordable barracks. Checking the distances to the enemy queen showed that the expected order was reversed. One expectation changed, the candidate stayed fixed, and the corrected eight cases passed. A second reviewer supplied six fresh cases that passed on the first run. We preserve the first failure separately from the corrected rerun.
+
+The clean checkout passed **42 tests**. Both validation modes passed 11,000 synthetic turns each. All four temporary defects were detected. A deliberately different defensive choice passed strategy mode and failed port parity, as intended. A five-batch benchmark measured 57.524 ms in Python and 11.126 ms in C++ per 1,000 turns. That is about 5.2× faster locally. It does not predict arena strength.
+
+## The second ranked run
+
+We pushed three commits to factory/phase-2-validation on GitHub, ending at 5d20977. The bot itself stayed unchanged. After the first ranking finished, a new submission was explicitly requested. Submission 42040767 used byte-identical C++ code. The new run finished in Bronze with **38 wins, 21 losses and 1 draw** across 60 battles, a 63.3% win rate. At the end of the run the bot ranked 853rd of 2,327 in Bronze and 1,557th of 6,366 overall. Game 947356757 ended 55–0 after 146 turns. A different score or rank on this run can reflect opponents, maps and starting conditions. The IDE retains the original Python code.
+
+## A second product · Troll Farm
+
+We moved the archived bots and puzzles to **legacy/**, the reusable Python tools to **factory/** and the two C++17 bots to **products/**. All three are on **master**. Each game supplies its own input format, move checks, examples, deliberate defects and replay rules. The two products share the same execution and evidence tools.
+
+The Troll Farm IDE source matched Python submission 40728240. The ranked endpoint reported another ID, 40649521, whose source could not be retrieved. We used the IDE copy as the reference and added a clean exit for local tests. The C++ port matched all 11,000 synthetic decisions. A clean export of the two products passed **60 distinct tests**, including nine shared tests. Each product caught all four of its deliberately broken variants.
+
+## Four official Silver test games
+
+We ran Python and C++ on the same two maps, in both player seats. All **573 replies matched**. Both versions lost 129–278 in 273 turns and won 192–120 in 300 turns. The losing game had 32 blocked moves and the winning game had two. Two games cannot establish a cause, but they suggest checking how trolls choose paths when they compete for a cell. We left the ranked Python bot and the IDE unchanged.
+
+## Today · What is actually automated
+
+The factory can build and validate the checked-in master revision on demand. The dashboard reads saved reports and shows each new local stage as it runs. Select any of the five stages to inspect its command and latest result. Run checks builds a temporary copy and uses 1,000 synthetic turns per mode. The larger 11,000-turn evaluation is preserved in the validation reports. CodinGame schedules ranked matches independently. Nothing on this page submits code, launches an online test or changes the IDE.
+
+For Code Royale, the next useful experiment is to trace the queen’s health and first enemy contact in early losses, then decide whether a specific defensive change deserves a fresh, matched comparison. Replaying only losses to estimate strength would bias the result.
+
+**Phase 3** would take one ticket through investigation, implementation and independent review, with a persistent queue and recovery after interruptions. **Phase 4** would use battle evidence to propose and prioritize tickets. **Phase 5** would preserve lessons across runs. **Phase 6** would compare ways of operating the factory using defects caught, false alarms, time, cost and human interventions.
+
+The five-hour Codex allowance is not exposed here, so there is no verified percentage-based spending control. No all-day agent scheduler is active.

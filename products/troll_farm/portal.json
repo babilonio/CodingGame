@@ -1,0 +1,16 @@
+{
+  "name": "Troll Farm",
+  "id": "spring-challenge-2026-troll-farm",
+  "icon": "layers",
+  "port": "Compare the C++ bot with the archived Python strategy across 12 examples, a four-turn planting sequence and seeded games of up to 300 turns.",
+  "strategy": "Check one action per troll, available stock, training costs and planned seed use. Ten decisions are fixed. Two allow a different legal action.",
+  "mutations": "The variants omit flushing, ignore capacity, underprice training or forget a seed reservation.",
+  "protocol": "The C++17 bot plans worker actions, reserves seeds and checks the stock left for training. It sends one line of orders per turn.",
+  "scenarios": "Generated Silver maps and named examples cover worker capacity, training, mining and planting across turns.",
+  "evidence": {
+    "title": "Official referee comparison",
+    "metrics": [["Test games", "4"], ["Turns compared", "573"], ["Differences", "0"]],
+    "note": "C++ matched the Python reference on both seats. The 129–278 loss had 32 blocked moves. The 192–120 win had two. These were test replays, separate from the ranked submission.",
+    "links": [["Replay evidence", "referee.md"], ["Replay targets", "history.json"]]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Code Royale",
+  "id": "code-royale",
+  "icon": "crown",
+  "port": "The bot and its archived Python reference must agree on 14 examples, a three-turn training sequence and every seeded snapshot.",
+  "strategy": "Check the training budget and target sites. Sixteen examples have fixed outcomes. The under-attack case permits a different valid order.",
+  "mutations": "The variants omit flushing, overprice a knight, move the danger boundary or repeat a stale decision.",
+  "protocol": "Each turn the C++17 bot writes a queen order and a training order. The archived Python bot supplies the reference decisions.",
+  "scenarios": "Named examples and a fixed map exercise threat distances, site choices and the training budget.",
+  "evidence": {
+    "title": "Bronze match review",
+    "metrics": [["Ranked games", "60"], ["Turns reviewed", "5,962"], ["Early queen deaths", "11"]],
+    "note": "In the first Bronze run, 15 of 18 losses ended with the queen destroyed. Eleven occurred by turn 100. Every barracks order came during the opening, so we deferred the proposed rebuild change.",
+    "links": [["Protected decisions", "contracts.py"], ["Replay targets", "history.json"]]
+  }
+}

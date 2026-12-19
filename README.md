@@ -9,6 +9,12 @@ Start with a game to see how it plays. Open the factory to see how we test it.
 | [products/code_royale/](products/code_royale/) | Code Royale C++ bot, strategy rules, map, examples and tests | [Guide](products/code_royale/README.md) · [Bot](products/code_royale/bot.cpp) |
 | [products/troll_farm/](products/troll_farm/) | Troll Farm C++ bot, Silver rules, decision examples, replay history and tests | [Guide](products/troll_farm/README.md) · [Bot](products/troll_farm/bot.cpp) |
 
+## Explore the portal
+
+[Portal setup and controls](factory/portal/README.md) · [Project history](factory/portal/public/story.md) · [Troll Farm referee comparison](products/troll_farm/referee.md)
+
+Run `python3 factory/portal/server.py` from a trusted clone with Python 3.12+ and open [the local dashboard](http://127.0.0.1:3000/). Switch games to inspect individual runs, contracts, test replays and ranked results. The dashboard runs the current local **master** revision.
+
 ## Run the factory
 
 Use Linux, Python 3.10 or later, Git, GNU Make and a C++17 compiler. The checks use the Python standard library. Run from this directory. Use trusted candidates because they inherit your local permissions.

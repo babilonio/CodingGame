@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bot Factory · Products</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/art.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#overview"
+          ><img src="/favicon.svg" width="35" height="35" alt="" />Bot Factory</a
+        >
+        <nav aria-label="Main">
+          <a href="#overview">Overview</a><a href="#history">Run history</a><a href="#arena">Arena</a
+          ><a href="#story">Project story</a>
+        </nav>
+        <div class="account">
+          <a
+            href="https://github.com/babilonio/CodingGame/tree/master"
+            target="_blank"
+            rel="noopener"
+            class="gh"
+            aria-label="GitHub repository"
+            title="GitHub repository"
+            ><svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.97.1-.75.4-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.74 0-1.27.45-2.3 1.2-3.11-.12-.3-.52-1.48.11-3.08 0 0 .99-.32 3.19 1.19a11.2 11.2 0 0 1 5.78 0c2.21-1.51 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.08.75.81 1.19 1.84 1.19 3.11 0 4.46-2.71 5.44-5.3 5.73.42.37.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"
+              /></svg
+          ></a>
+          <span class="avatar">B</span><strong>Babilonio</strong>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="main"><div class="loading">Connecting to the factory…</div></main>
+    <footer class="wrap">
+      <span id="sync" role="status">Connecting…</span><span>Bot Factory &nbsp; / &nbsp; Europe/Madrid</span>
+    </footer>
+    <dialog id="detail">
+      <div id="body"></div>
+      <button id="close" aria-label="Close">×</button>
+    </dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>
