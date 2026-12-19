@@ -1,0 +1,111 @@
+{
+  "rules": "Silver:599223d4f3ed4a946e6e105b7a04414469265864bf367e3521e94848e667c576",
+  "baseline_sha256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9",
+  "candidate_sha256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007",
+  "min_pairs": 6,
+  "min_gain": 0.1,
+  "pairs": [
+    {
+      "game_id": 947602935,
+      "options": "seed=4192177160459836400",
+      "seat": 0,
+      "opponent": 6480441,
+      "scores": [
+        159.0,
+        161.0
+      ],
+      "turns": 300,
+      "baseline": "runs/troll_farm/TF-001/947602935-baseline.json",
+      "candidate": "runs/troll_farm/TF-001/947602935-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 947604085,
+      "options": "seed=-2361589324243339300",
+      "seat": 0,
+      "opponent": 6480571,
+      "scores": [
+        149.0,
+        99.0
+      ],
+      "turns": 300,
+      "baseline": "runs/troll_farm/TF-001/947604085-baseline.json",
+      "candidate": "runs/troll_farm/TF-001/947604085-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 947602937,
+      "options": "seed=7539009320782607000",
+      "seat": 1,
+      "opponent": 6479697,
+      "scores": [
+        142.0,
+        147.0
+      ],
+      "turns": 300,
+      "baseline": "runs/troll_farm/TF-001/947602937-baseline.json",
+      "candidate": "runs/troll_farm/TF-001/947602937-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 947602936,
+      "options": "seed=1688760965002144800",
+      "seat": 0,
+      "opponent": 6480598,
+      "scores": [
+        186.0,
+        151.0
+      ],
+      "turns": 300,
+      "baseline": "runs/troll_farm/TF-001/947602936-baseline.json",
+      "candidate": "runs/troll_farm/TF-001/947602936-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 947602931,
+      "options": "seed=2095895901893211100",
+      "seat": 1,
+      "opponent": 6480261,
+      "scores": [
+        108.0,
+        106.0
+      ],
+      "turns": 300,
+      "baseline": "runs/troll_farm/TF-001/947602931-baseline.json",
+      "candidate": "runs/troll_farm/TF-001/947602931-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 947602933,
+      "options": "seed=919892626864742400",
+      "seat": 0,
+      "opponent": 6480683,
+      "scores": [
+        199.0,
+        207.0
+      ],
+      "turns": 300,
+      "baseline": "runs/troll_farm/TF-001/947602933-baseline.json",
+      "candidate": "runs/troll_farm/TF-001/947602933-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    }
+  ]
+}

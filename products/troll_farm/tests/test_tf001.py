@@ -94,6 +94,17 @@ class ReturnTraffic(unittest.TestCase):
         busy = turn(CARRIER, PICKER, trees=[RIPE], rivals=[troll(7, 0, uid=1, owner=1)])
         self.assertEqual(self.play([HARVEST, BANK, busy])[-1], "MOVE 0 7 0;HARVEST 2")
 
+    def test_alternate_exit_occupied_or_targeted_by_friend(self):
+        for friend, trees in [
+            (troll(7, 0, uid=4, skills=WALK, load=APPLE), [RIPE]),
+            (troll(8, 0, uid=4, skills=WALK), [RIPE, ("APPLE", 7, 0, 4, 12, 2, 1)]),
+        ]:
+            busy = turn(CARRIER, PICKER, friend, trees=trees)
+            states = [HARVEST, BANK, busy]
+            old = self.play(states, baseline=True)
+            self.assertIn(old[-1].split(";")[-1], ("DROP 4", "MOVE 4 7 0"))
+            self.assertEqual(self.play(states), old)
+
     def test_strategy_contracts_including_planting_and_training(self):
         result = check(adapter, self.variant, "strategy", 300, 995, self.folder)
         self.assertEqual(result["verdict"], "PASS")

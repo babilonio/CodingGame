@@ -5,6 +5,19 @@
     "title": "Stop trolls repeating blocked moves",
     "evidence": "In Silver game 947602935 we lost 159–161. Troll 0 repeated MOVE 0 6 1 from turn 14 to 300, blocked 287 times in a row. Across submission 42044367 the median was 35 blocked moves in losses and 3 in wins. We also won game 947604085 despite a 271-turn block.",
     "criteria": "Reproduce the stall and test a legal alternative. Measure the longest blocked streak and deliveries in both examples. Protect harvesting, planting and training. Require fresh matched games before claiming a strength gain.",
-    "replays": [947602935, 947604085]
+    "replays": [
+      947602935,
+      947604085
+    ]
+  },
+  {
+    "id": "TF-002",
+    "priority": 3,
+    "title": "Check incoming traffic at alternate drop-offs",
+    "evidence": "Independent review of TF-001 found a possible collision. A speed-one worker at (6,0) moving toward (8,0) can land at (7,0) while a loaded worker redirects there. The candidate checks current occupants and explicit destinations. The referee resolves simultaneous movement.",
+    "criteria": "Reproduce the two competing orders, then verify the actual landing under the Silver rules. Compare a reservation for predicted landings against TF-001. Recheck deliveries and stalls on both target maps and on fresh games without selecting by outcome.",
+    "replays": [
+      947602935
+    ]
   }
 ]

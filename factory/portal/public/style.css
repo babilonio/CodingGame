@@ -1442,3 +1442,44 @@ dialog h2 {
     font-size: 12px;
   }
 }
+
+.comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.comparison th,
+.comparison td {
+  text-align: left;
+  padding: 10px 24px;
+  border-block: 1px solid var(--border);
+}
+.comparison th {
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--muted);
+}
+.comparison .compare-summary {
+  padding: 0 24px 18px;
+}
+.comparison p {
+  padding: 16px 24px;
+}
+@media (max-width: 670px) {
+  .comparison th,
+  .comparison td {
+    font-size: 12px;
+    padding: 10px 6px;
+  }
+  .comparison .compare-summary,
+  .comparison p {
+    padding-inline: 16px;
+  }
+  .comparison .link {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .comparison td .icon {
+    display: none;
+  }
+}

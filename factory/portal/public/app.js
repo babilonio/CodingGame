@@ -371,6 +371,21 @@ function ticketEvent(e) {
       : `<span class="muted">Report unavailable · ${esc(e.sha.slice(0, 7))}</span>`;
   return `<li><div class="row"><strong>${eventLabel[e.action]}</strong><span class="sub">${date(e.time)} · ${esc(e.actor)}</span></div>${e.note ? `<p>${esc(e.note)}</p>` : ""}${output}</li>`;
 }
+function comparison(id) {
+  const evaluation = game.evaluations?.[id];
+  if (!evaluation) return "";
+  const { verdict, pairs, improved, unchanged, worsened, mean_gain } = evaluation;
+  const score = (run, seat) =>
+    href(
+      "https://www.codingame.com/replay/" + Number(run.game_id),
+      esc(run.scores[seat]) + "–" + esc(run.scores[1 - seat]),
+    );
+  return `<section class="section card comparison"><div class="row head"><div class="flex"><h2>Paired test games</h2>${pill(verdict)}</div>${source("products/" + data.product + "/experiments/" + id + ".md", "Read review")}</div>
+  <div class="compare-summary">${esc(improved)} improved · ${esc(unchanged)} unchanged · ${esc(worsened)} worse <span class="sub">by match outcome</span></div>
+  <table><thead><tr><th>Original</th><th>Baseline</th><th>Candidate</th></tr></thead>
+  <tbody>${pairs.map((p) => `<tr><td>${esc(p.game_id)}</td><td>${score(p.baseline, p.seat)}</td><td>${score(p.candidate, p.seat)}</td></tr>`).join("")}</tbody></table>
+  <p class="sub">Our score comes first. Select a score to watch the replay. Mean gain ${Number(mean_gain).toFixed(3)} match points on these selected games. Release requires approval.</p></section>`;
+}
 function ticketsView() {
   const t = data.tickets.find((t) => t.id === selected) || data.tickets[0];
   if (!t)
@@ -388,6 +403,7 @@ function ticketsView() {
  <div class="flex">${t.replays.map((id) => href("https://www.codingame.com/replay/" + id, "Replay " + id)).join("")}</div>
  <h3>Acceptance criteria</h3><p>${esc(t.criteria)}</p></div>
  <div class="flex work-actions">${[...t.actions, "note"].map((a, i) => `<button data-action="${a}" class="btn ${i ? "light" : ""}" ${offline ? "disabled" : ""}>${actionLabel[a]}</button>`).join("")}</div></section>
+ ${comparison(t.id)}
  <section class="card section"><div class="row head"><h2>Execution history</h2><span class="sub">Newest first</span></div><ol class="timeline">${t.events.map(ticketEvent).join("")}</ol></section></div></div>`;
 }
 async function postTicket(payload) {
@@ -492,7 +508,7 @@ function render(force = false) {
     html =
       head(
         "Factory overview",
-        'Phase 3.1 <span class="mobilecut"> &nbsp; / &nbsp; C++17 bot &nbsp;·&nbsp; Python validation</span>',
+        'Phase 3.2 <span class="mobilecut"> &nbsp; / &nbsp; C++17 bot &nbsp;·&nbsp; Python validation</span>',
         live + runButton(),
       ) +
       pipeline() +

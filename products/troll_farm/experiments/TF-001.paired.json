@@ -1,0 +1,306 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "pairs": [
+    {
+      "game_id": 947602935,
+      "options": "seed=4192177160459836400",
+      "seat": 0,
+      "opponent": 6480441,
+      "baseline": {
+        "game_id": 947675247,
+        "result": "lost",
+        "scores": [
+          159.0,
+          161.0
+        ],
+        "turns": 300,
+        "report_sha256": "f7c64e814e2663d1cccf5b19852a0329e5542febac31a105e89e1bc2aeaa8010",
+        "traffic": {
+          "blocked": 289,
+          "longest": 287,
+          "drops": 146,
+          "items": 146,
+          "harvested": 148,
+          "planted": 3,
+          "trained": 1,
+          "other_failures": 0
+        }
+      },
+      "candidate": {
+        "game_id": 947675311,
+        "result": "won",
+        "scores": [
+          207.0,
+          161.0
+        ],
+        "turns": 300,
+        "report_sha256": "96810e31afd836625f904657ea380a52517c2efb8fe2859a4351dd5ed8d4f6c6",
+        "traffic": {
+          "blocked": 98,
+          "longest": 2,
+          "drops": 194,
+          "items": 194,
+          "harvested": 195,
+          "planted": 3,
+          "trained": 1,
+          "other_failures": 0
+        }
+      },
+      "gain": 1,
+      "first_changed_order": 16
+    },
+    {
+      "game_id": 947604085,
+      "options": "seed=-2361589324243339300",
+      "seat": 0,
+      "opponent": 6480571,
+      "baseline": {
+        "game_id": 947675456,
+        "result": "won",
+        "scores": [
+          149.0,
+          99.0
+        ],
+        "turns": 300,
+        "report_sha256": "b8330b81bc7f3791a71010497749d7669e65983edd41ebe2533402cd7ea10317",
+        "traffic": {
+          "blocked": 280,
+          "longest": 271,
+          "drops": 142,
+          "items": 144,
+          "harvested": 144,
+          "planted": 3,
+          "trained": 2,
+          "other_failures": 0
+        }
+      },
+      "candidate": {
+        "game_id": 947675397,
+        "result": "won",
+        "scores": [
+          239.0,
+          99.0
+        ],
+        "turns": 300,
+        "report_sha256": "71a6bc6db4991712b452367b69c79dc8930063edd38f3045c4b790ba0a64969f",
+        "traffic": {
+          "blocked": 100,
+          "longest": 7,
+          "drops": 187,
+          "items": 234,
+          "harvested": 189,
+          "planted": 3,
+          "trained": 2,
+          "other_failures": 0
+        }
+      },
+      "gain": 0,
+      "first_changed_order": 33
+    },
+    {
+      "game_id": 947602937,
+      "options": "seed=7539009320782607000",
+      "seat": 1,
+      "opponent": 6479697,
+      "baseline": {
+        "game_id": 947675579,
+        "result": "won",
+        "scores": [
+          142.0,
+          147.0
+        ],
+        "turns": 300,
+        "report_sha256": "d9079ede7bd9f08743816e93a77d3fefd43ec0a3dd5de7baf0b39c89b54c4423",
+        "traffic": {
+          "blocked": 0,
+          "longest": 0,
+          "drops": 95,
+          "items": 142,
+          "harvested": 97,
+          "planted": 3,
+          "trained": 1,
+          "other_failures": 0
+        }
+      },
+      "candidate": {
+        "game_id": 947675614,
+        "result": "won",
+        "scores": [
+          142.0,
+          147.0
+        ],
+        "turns": 300,
+        "report_sha256": "7f70b2935e38a2fbf81184701edac1a787eb878679168a8c2934052500404e5e",
+        "traffic": {
+          "blocked": 0,
+          "longest": 0,
+          "drops": 95,
+          "items": 142,
+          "harvested": 97,
+          "planted": 3,
+          "trained": 1,
+          "other_failures": 0
+        }
+      },
+      "gain": 0,
+      "first_changed_order": null
+    },
+    {
+      "game_id": 947602936,
+      "options": "seed=1688760965002144800",
+      "seat": 0,
+      "opponent": 6480598,
+      "baseline": {
+        "game_id": 947675900,
+        "result": "won",
+        "scores": [
+          186.0,
+          151.0
+        ],
+        "turns": 300,
+        "report_sha256": "ee4ba18aa49e81bdedf2fb3560776bf739547b6fb1c8fe697350c15e2d9f9276",
+        "traffic": {
+          "blocked": 176,
+          "longest": 7,
+          "drops": 137,
+          "items": 181,
+          "harvested": 149,
+          "planted": 4,
+          "trained": 2,
+          "other_failures": 1
+        }
+      },
+      "candidate": {
+        "game_id": 947675708,
+        "result": "won",
+        "scores": [
+          242.0,
+          148.0
+        ],
+        "turns": 300,
+        "report_sha256": "ebab7a8207e80fa0ebdd07707431b04ef69781130b4cc72e8ec6a9958e1f1602",
+        "traffic": {
+          "blocked": 61,
+          "longest": 2,
+          "drops": 178,
+          "items": 237,
+          "harvested": 187,
+          "planted": 4,
+          "trained": 2,
+          "other_failures": 1
+        }
+      },
+      "gain": 0,
+      "first_changed_order": 45
+    },
+    {
+      "game_id": 947602931,
+      "options": "seed=2095895901893211100",
+      "seat": 1,
+      "opponent": 6480261,
+      "baseline": {
+        "game_id": 947676040,
+        "result": "lost",
+        "scores": [
+          108.0,
+          106.0
+        ],
+        "turns": 300,
+        "report_sha256": "5891e232b101cc413ffed91023d8da9f248e4e0b4b47639ae9363947b4d8af16",
+        "traffic": {
+          "blocked": 14,
+          "longest": 2,
+          "drops": 94,
+          "items": 94,
+          "harvested": 95,
+          "planted": 1,
+          "trained": 1,
+          "other_failures": 0
+        }
+      },
+      "candidate": {
+        "game_id": 947676112,
+        "result": "lost",
+        "scores": [
+          109.0,
+          102.0
+        ],
+        "turns": 300,
+        "report_sha256": "2bf738f209d553353bef6f31fab05f861a191a262b8e1286ebe45f76cb240817",
+        "traffic": {
+          "blocked": 16,
+          "longest": 5,
+          "drops": 90,
+          "items": 90,
+          "harvested": 90,
+          "planted": 1,
+          "trained": 1,
+          "other_failures": 0
+        }
+      },
+      "gain": 0,
+      "first_changed_order": 30
+    },
+    {
+      "game_id": 947602933,
+      "options": "seed=919892626864742400",
+      "seat": 0,
+      "opponent": 6480683,
+      "baseline": {
+        "game_id": 947676394,
+        "result": "lost",
+        "scores": [
+          199.0,
+          207.0
+        ],
+        "turns": 300,
+        "report_sha256": "5c599ecd024eb0b3d9b7f02bfbce76e4aed64f5655cd7d1d99118a9aea34f546",
+        "traffic": {
+          "blocked": 49,
+          "longest": 5,
+          "drops": 197,
+          "items": 197,
+          "harvested": 197,
+          "planted": 3,
+          "trained": 2,
+          "other_failures": 0
+        }
+      },
+      "candidate": {
+        "game_id": 947676296,
+        "result": "lost",
+        "scores": [
+          199.0,
+          207.0
+        ],
+        "turns": 300,
+        "report_sha256": "2fbe4b641b62d8368ec6cdc95e71cb32bd4545593ad0b2f46c946d51df235a9e",
+        "traffic": {
+          "blocked": 49,
+          "longest": 5,
+          "drops": 197,
+          "items": 197,
+          "harvested": 197,
+          "planted": 3,
+          "trained": 2,
+          "other_failures": 0
+        }
+      },
+      "gain": 0,
+      "first_changed_order": null
+    }
+  ],
+  "complete": 6,
+  "improved": 1,
+  "unchanged": 5,
+  "worsened": 0,
+  "mean_gain": 0.16666666666666666,
+  "policy": {
+    "rules": "Silver:599223d4f3ed4a946e6e105b7a04414469265864bf367e3521e94848e667c576",
+    "baseline_sha256": "e0d0402d28478c7f5e3931f995390461d9c5388180e5175741ccd8b0b84107c9",
+    "candidate_sha256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007",
+    "min_pairs": 6,
+    "min_gain": 0.1
+  }
+}

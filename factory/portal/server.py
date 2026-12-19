@@ -33,6 +33,14 @@ PRODUCTS = {
     for p in sorted((REPO / "products").glob("*/portal.json"))
     if re.fullmatch("[a-z][a-z0-9_]*", p.parent.name)
 }
+# Only published summaries from the product tree can appear on a ticket.
+# The unredacted replay reports under runs/ remain private.
+for product, metadata in PRODUCTS.items():
+    metadata["evaluations"] = {
+        file.name.split(".")[0]: json.loads(file.read_bytes())
+        for file in sorted((REPO / "products" / product / "experiments").glob("*.paired.json"))
+        if re.fullmatch(r"[A-Z][A-Z0-9]*-[0-9]+[.]paired[.]json", file.name)
+    }
 DEFAULT = next(iter(PRODUCTS))
 
 
@@ -144,6 +152,14 @@ def offline_reports(product):
                         )
                 elif kind == "paired":
                     label, note = "Paired evaluation", f"{r.get('complete',0)} complete pairs"
+                    if r.get("mean_gain") is not None:
+                        detail = {
+                            "Improved": r["improved"],
+                            "Unchanged": r["unchanged"],
+                            "Worsened": r["worsened"],
+                            "Mean gain": f"{r['mean_gain']:+.3f} match points",
+                            "Minimum gain": r["policy"]["min_gain"],
+                        }
                 elif kind == "test-game":
                     label, note = "Online replay", "Test game"
                     state = "COMPLETE" if r.get("summary") else "INCONCLUSIVE"

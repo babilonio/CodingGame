@@ -8,17 +8,21 @@ import tempfile
 from .. import adapter
 
 
-def build(directory):
-    directory = Path(directory).resolve()
-    directory.mkdir(exist_ok=True, parents=True)
-    source = directory / "tf001.cpp"
-    binary = directory / "tf001"
+def materialize():
     patch = Path(__file__).resolve().with_name("TF-001.patch")
     with tempfile.TemporaryDirectory() as temp:
         copy = Path(temp) / "bot.cpp"
         copy.write_bytes(adapter.SOURCE.read_bytes())
         subprocess.run(["git", "apply", "--no-index", patch], cwd=temp, check=True)
-        source.write_bytes(copy.read_bytes())
+        return copy.read_bytes()
+
+
+def build(directory):
+    directory = Path(directory).resolve()
+    directory.mkdir(exist_ok=True, parents=True)
+    source = directory / "tf001.cpp"
+    binary = directory / "tf001"
+    source.write_bytes(materialize())
     subprocess.run(
         [
             os.environ.get("CXX", "g++"),
