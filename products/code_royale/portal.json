@@ -8,15 +8,15 @@
   "protocol": "Each turn the C++17 bot writes a queen order and a training order. The archived Python bot supplies the reference decisions.",
   "scenarios": "Named examples and a fixed map exercise threat distances, site choices and the training budget.",
   "release": {
-    "ticket": "CR-002",
-    "submission": 42047344,
-    "previous": 42040767,
-    "sha256": "b3af6832ea1cc2831c96f3872e8f99e23bf5768777fabd467ab270ef15cb5508"
+    "ticket": "CR-003",
+    "submission": 42051591,
+    "previous": 42047344,
+    "sha256": "f922371ba8dcdeefc0089373041b155f22c9f83695722b6cea4db4b08569a3f5"
   },
   "evidence": {
-    "title": "CR-002 · Ranked submission 42047344",
-    "metrics": [["Paired games", "8"], ["Baseline wins", "2"], ["Candidate wins", "5"]],
-    "note": "Tower-anchored kiting, overlapping 3–4 tower crossfire and anti-turtle siege rescued two Bronze early deaths and passed an unseen 8-pair screen (+0.375 mean gain, 0 worsened, 0 faults). Ranked Bronze climbed from 853/2,327 (17.55) to 237/2,327 (23.05). Follow-up CR-003 tracks the Boss seed=101 kiting spiral.",
-    "links": [["Review", "experiments/CR-002.md"], ["Paired results", "experiments/CR-002.paired.json"], ["Protected decisions", "contracts.py"]]
+    "title": "CR-003 · Ranked submission 42051591",
+    "metrics": [["Paired games", "8"], ["Baseline wins", "2"], ["Candidate wins", "4"]],
+    "note": "Forced uncovered retreat, smooth tower coverage, persistent targets, Giant hysteresis and P0/P2 review fixes passed a fresh unseen 8-pair screen (+0.25 mean gain, 2–0 unseen Princess Boss sweep, early deaths 4→1, 0 faults) and received independent Astra 6.3 High approval. Ranked placement in Bronze is in progress; follow-up CR-004 tracks stale Knight commitment and 947735139.",
+    "links": [["Review", "experiments/CR-003.md"], ["Paired results", "experiments/CR-003.paired.json"], ["Protected decisions", "contracts.py"]]
   }
 }

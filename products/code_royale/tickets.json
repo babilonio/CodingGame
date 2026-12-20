@@ -20,5 +20,16 @@
       947731544,
       947731265
     ]
+  },
+  {
+    "id": "CR-004",
+    "priority": 2,
+    "title": "Fix stale Knight commitment, sustained-pressure offense, and 947735139/947735254 regressions",
+    "evidence": "Independent review of CR-003 v3 (42051591) found non-blocking P2/P3 follow-ups: (1) committed 2nd BARRACKS-KNIGHT at line 439 survives loss of the 1st barracks and all income with gold<80, bypassing the line 610 funding guard; (2) 947735139 regressed 56-0 W T87 -> 0-29 L T241 (MOVE 7->123, trains 9->5, zero training after T70, final 30 turns MOVE); (3) 947735254 remained an early loss 0-33 T97 -> 0-37 T99 (MOVE 44->51, trains 7->4, max MOVE streak 21->26); (4) v2 diagnostics/screen noted offensive margin contraction on 947735032 (+35->+11) and sustained-pressure loss on Boss seed=404 (-12->-11).",
+    "criteria": "Add regression tests reproducing the stale Knight commitment (gold=42, income=0, knightBarracks==0 after losing the 1st barracks) plus 947735139 and 947735254 decision dynamics. Compare an isolated candidate against 42051591.cpp on a fresh unseen cohort including Princess Boss seeds, recording the pre-play plan SHA-256 before run-plan and preserving CR-003 Boss/survival gains. Require independent review before release.",
+    "replays": [
+      947924291,
+      947923640
+    ]
   }
 ]

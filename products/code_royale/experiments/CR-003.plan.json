@@ -1,0 +1,139 @@
+{
+  "rules": "Bronze:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+  "baseline_sha256": "b3af6832ea1cc2831c96f3872e8f99e23bf5768777fabd467ab270ef15cb5508",
+  "candidate_sha256": "f922371ba8dcdeefc0089373041b155f22c9f83695722b6cea4db4b08569a3f5",
+  "min_pairs": 8,
+  "min_gain": 0.125,
+  "pairs": [
+    {
+      "game_id": 947735373,
+      "options": "seed=464594065",
+      "seat": 0,
+      "opponent": 3401184,
+      "scores": [
+        0.0,
+        14.0
+      ],
+      "baseline": "runs/code_royale/CR-003/947735373-baseline.json",
+      "candidate": "runs/code_royale/CR-003/947735373-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 947735254,
+      "options": "seed=480943704",
+      "seat": 1,
+      "opponent": 2690370,
+      "scores": [
+        33.0,
+        0.0
+      ],
+      "baseline": "runs/code_royale/CR-003/947735254-baseline.json",
+      "candidate": "runs/code_royale/CR-003/947735254-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 947735732,
+      "options": "seed=52032296",
+      "seat": 0,
+      "opponent": 1880046,
+      "scores": [
+        0.0,
+        72.0
+      ],
+      "baseline": "runs/code_royale/CR-003/947735732-baseline.json",
+      "candidate": "runs/code_royale/CR-003/947735732-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 947735125,
+      "options": "seed=660125412",
+      "seat": 1,
+      "opponent": 6861417,
+      "scores": [
+        25.0,
+        0.0
+      ],
+      "baseline": "runs/code_royale/CR-003/947735125-baseline.json",
+      "candidate": "runs/code_royale/CR-003/947735125-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 947735139,
+      "options": "seed=13587559",
+      "seat": 0,
+      "opponent": 2083323,
+      "scores": [
+        56.0,
+        0.0
+      ],
+      "baseline": "runs/code_royale/CR-003/947735139-baseline.json",
+      "candidate": "runs/code_royale/CR-003/947735139-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 947735034,
+      "options": "seed=485363001",
+      "seat": 1,
+      "opponent": 3509798,
+      "scores": [
+        0.0,
+        33.0
+      ],
+      "baseline": "runs/code_royale/CR-003/947735034-baseline.json",
+      "candidate": "runs/code_royale/CR-003/947735034-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 100505,
+      "options": "seed=505",
+      "seat": 0,
+      "opponent": 1870318,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "baseline": "runs/code_royale/CR-003/100505-baseline.json",
+      "candidate": "runs/code_royale/CR-003/100505-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "mode": "match"
+    },
+    {
+      "game_id": 100606,
+      "options": "seed=606",
+      "seat": 0,
+      "opponent": 1870318,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "baseline": "runs/code_royale/CR-003/100606-baseline.json",
+      "candidate": "runs/code_royale/CR-003/100606-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "mode": "match"
+    }
+  ]
+}

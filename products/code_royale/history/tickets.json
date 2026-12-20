@@ -145,6 +145,128 @@
       "note": "",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 27,
+      "ticket": "CR-003",
+      "time": 1797753502.1515362,
+      "action": "start",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Started bounded job job-1797753502151070683-5bfd8413 at 75ae88d",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 28,
+      "ticket": "CR-003",
+      "time": 1797753517.5651984,
+      "action": "note",
+      "state": "active",
+      "actor": "investigator",
+      "owner": "coordinator",
+      "note": "CR-003 v1 passed 13 unit tests and 5,000 strategy turns; instrumented traces on already-seen Boss seed=101 (947918423) and seed=202 (947918463) confirmed forced uncovered retreat eliminated wall-fleeing and exposed 5 root causes: flat hits/pressure clamping causing 36-turn center pin, missed Giant training when Boss converted tower 4->3, enemy-half forward barracks walk, unfunded zero-income/sub-80g barracks rebuild suicide, and cross-map mine walks + tower decay. CR-003 v2 (24302164) fixed all 5, passed 16 unit tests / 54 CR tests / 5,000 strategy turns, and turned diagnostics around: boss_101 T89(0-59)->T221(0-46), boss_202 T250(21-62 L)->T250(57-50 W, maxMove 25->8), 947356751 T79(0-57 L)->T226(43-0 W). Preparing unseen 8-pair evaluation.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 29,
+      "ticket": "CR-003",
+      "time": 1797753820.5541434,
+      "action": "review",
+      "state": "review",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "CR-003 v2 (24302164) PASSED predeclared 8-pair unseen screen via job-1797753502151070683-5bfd8413: +0.375 mean gain (5W-3L vs 2W-6L; 3 improved, 5 unchanged, 0 worsened, 0 faults). Early deaths fell 2->0 (947735147 0-31->50-11 W, 947735117 0-10->25-0 W), unseen Princess Boss seed=303 flipped 3-43 L->54-0 W T206, seed=404 44-56 L->27-38 L. Ready for independent Astra 6.3 High review.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 30,
+      "ticket": "CR-003",
+      "time": 1797754161.6198308,
+      "action": "note",
+      "state": "review",
+      "actor": "gpt-6.3-astra",
+      "owner": "coordinator",
+      "note": "Independent review (gpt-6.3-astra high) returned changes_requested on v2 (24302164): P0 reproducible SIGSEGV (exit 139 / UBSan) when sole critical tower hits stall=6 blacklist; P2 stale committed BARRACKS-GIANT after conditions clear. v2 8-pair screen (+0.375, 5W-3L, Boss 303 win) verified valid for 24302164 only.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 31,
+      "ticket": "CR-003",
+      "time": 1797754161.7310379,
+      "action": "revise",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Fixing P0 critical-tower stall SIGSEGV and P2 stale committed BARRACKS-GIANT found by Astra 6.3 High review before fresh unseen evaluation.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 32,
+      "ticket": "CR-003",
+      "time": 1797754322.9410272,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "CR-003 v3 pre-play plan frozen (job job-1797754269907590471-a8de849b, candidate f922371b, binary 9f456d07, baseline b3af6832, min_pairs=8, min_gain=+0.125, preplay_plan_sha256=f66674bb586971865ccc507a1d0ab55ebbcfcbfde07665b573c3e78f223b6567): 947735373(seed=464594065,s0,opp=3401184,early75), 947735254(seed=480943704,s1,opp=2690370,early97), 947735732(seed=52032296,s0,opp=1880046,longest-unused-s0-loss-T94; zero unused s0 losses >100 in >=947735000), 947735125(seed=660125412,s1,opp=6861417,long124), 947735139(seed=13587559,s0,opp=2083323,win87), 947735034(seed=485363001,s1,opp=3509798,win66), 100505(seed=505,s0,opp=1870318,match), 100606(seed=606,s0,opp=1870318,match). Zero overlap with v2 cohort or diagnostics.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 33,
+      "ticket": "CR-003",
+      "time": 1797754793.3069522,
+      "action": "review",
+      "state": "review",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "CR-003 v3 (f922371b) PASSED all predeclared gates on fresh 8-pair unseen screen (job-1797754269907590471-a8de849b, preplay SHA f66674bb): +0.25 mean gain (4W-4L vs 2W-6L; 3 improved, 4 unchanged, 1 worsened, 0 faults). Swept unseen Princess Boss 2-0 (seed=505 0-65 L->75-0 W T160, seed=606 0-50 L->40-18 W T250). Early deaths fell 4->1. Ladder pairs neutral 2W-4L vs 2W-4L (1 regression: 947735139 56-0 W->0-29 L T241). Ready for fresh independent Astra 6.3 High review.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 34,
+      "ticket": "CR-003",
+      "time": 1797755046.8879216,
+      "action": "note",
+      "state": "review",
+      "actor": "gpt-6.3-astra",
+      "owner": "coordinator",
+      "note": "Independent review (gpt-6.3-astra high) approved CR-003 v3 (f922371b) for Bronze release. Verified P0/P2/P3 fixes, ASan/UBSan, 18/18 unit tests, 5,000 strategy turns, pre-play digest f66674bb, and all 16 fresh unseen replays (+0.25, 2-0 Boss sweep, early deaths 4->1, 0 faults). Non-blocking P2/P3 findings queued for CR-004.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 35,
+      "ticket": "CR-003",
+      "time": 1797755061.9012332,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Released to Bronze as ranked C++ submission 42051591 via job-1797754269907590471-a8de849b, replacing 42047344. Readback SHA-256 f922371b matched byte-for-byte. Fresh 8-pair unseen screen passed (+0.25 mean gain, 4W-4L vs 2W-6L, 2-0 unseen Princess Boss sweep, early deaths 4->1, 0 faults). Approved by gpt-6.3-astra (high). Follow-ups queued in CR-004.",
+      "run": null,
+      "sha": null
+    }
+  ],
+  "CR-004": [
+    {
+      "seq": 36,
+      "ticket": "CR-004",
+      "time": 1797755074.010639,
+      "action": "create",
+      "state": "queued",
+      "actor": "gpt-6.3-astra",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
     }
   ]
 }
