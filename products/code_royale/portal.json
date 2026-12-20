@@ -7,10 +7,16 @@
   "mutations": "The variants omit flushing, overprice a knight, move the danger boundary or repeat a stale decision.",
   "protocol": "Each turn the C++17 bot writes a queen order and a training order. The archived Python bot supplies the reference decisions.",
   "scenarios": "Named examples and a fixed map exercise threat distances, site choices and the training budget.",
+  "release": {
+    "ticket": "CR-002",
+    "submission": 42047344,
+    "previous": 42040767,
+    "sha256": "b3af6832ea1cc2831c96f3872e8f99e23bf5768777fabd467ab270ef15cb5508"
+  },
   "evidence": {
-    "title": "Bronze match review",
-    "metrics": [["Ranked games", "60"], ["Turns reviewed", "5,962"], ["Early queen deaths", "11"]],
-    "note": "In the first Bronze run, 15 of 18 losses ended with the queen destroyed. Eleven occurred by turn 100. Every barracks order came during the opening, so we deferred the proposed rebuild change.",
-    "links": [["Protected decisions", "contracts.py"], ["Replay targets", "history.json"]]
+    "title": "CR-002 · Ranked submission 42047344",
+    "metrics": [["Paired games", "8"], ["Baseline wins", "2"], ["Candidate wins", "5"]],
+    "note": "Tower-anchored kiting, overlapping 3–4 tower crossfire and anti-turtle siege rescued two Bronze early deaths and passed an unseen 8-pair screen (+0.375 mean gain, 0 worsened, 0 faults). Ranked Bronze climbed from 853/2,327 (17.55) to 237/2,327 (23.05). Follow-up CR-003 tracks the Boss seed=101 kiting spiral.",
+    "links": [["Review", "experiments/CR-002.md"], ["Paired results", "experiments/CR-002.paired.json"], ["Protected decisions", "contracts.py"]]
   }
 }

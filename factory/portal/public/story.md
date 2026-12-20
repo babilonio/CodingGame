@@ -76,12 +76,20 @@ We then compared the two bots in six pairs of fresh Silver tests. The 159–161 
 
 The only changed outcome was a game used to design the fix. A larger sample chosen without seeing results would give us a better basis for a release. CodinGame accepted the reviewed candidate as Silver submission **42045743**. We fetched the submitted C++ code and confirmed that it matched the tested source byte for byte. Open TF-001 in Tickets to compare the replays.
 
+## Phase 3.3 · Bounded job runner and CR-002
+
+Six instrumented diagnostic replays on Code Royale (exact stdout and score parity, excluded from evaluation) established why the queen died early in Bronze: on **100% of knight-contact turns**, danger mode held the queen stationary issuing `BUILD TOWER` on a single tower while multiple knights surrounded her. Low starting HP alone did not explain the losses (`947227524` started at 50 HP).
+
+To run CR-002 systematically, we added a reusable bounded single-ticket job runner (`factory/job.py`, 10 unit tests) with separate SQLite execution state, exclusive per-ticket claims, actor/lease fencing, atomic game/submit budgets, frozen digest verification, alternating paired-plan execution, independent reviewer separation and readback-verified release reconciliation. Both the CR-002 candidate and `factory/job.py` passed independent read-only audits (including fixing blocked-job exclusivity and readback durability before release).
+
+On an unseen 8-pair evaluation (six lowest eligible `42040767` games across both seats and outcomes plus two unseen Bronze Boss seeds), the isolated CR-002 candidate passed at **+0.375 mean match-point gain** (**5 wins, 3 losses** against **2 wins, 6 losses** for the baseline; 0 worsened, 0 faults; **5W–1L** on Bronze ladder pairs). The job runner submitted the reviewed C++ source as Bronze submission **42047344** and confirmed a byte-for-byte SHA-256 readback match. Finished Bronze rank climbed from **853/2,327 (17.55)** to **237/2,327 (23.05, 39W–21L)**. Independent review queued **CR-003** (P1) to fix an out-of-umbrella kiting spiral observed on Boss `seed=101` (T89) and `947356751` (T79), a zero-income Giant-saving deadlock, stateless home-anchor flipping and a tower-umbrella scoring cliff.
+
 ## Today · What is actually automated
 
-The factory can build and validate the checked-in master revision on demand. The dashboard reads saved reports and shows each new local stage as it runs. Select any of the five stages to inspect its command and latest result. Run checks builds a temporary copy and uses 1,000 synthetic turns per mode. The larger 11,000-turn evaluation is preserved in the validation reports. CodinGame schedules ranked matches independently. Nothing on this page submits code, launches an online test or changes the IDE.
+The factory can build and validate the checked-in master revision on demand, and `python3 -m factory.job` runs one bounded ticket lifecycle (`start`, `freeze`, `verify`, `run-plan`, `review`, `release`, `resume`, `stop`) with crash-safe reconciliation and explicit game/submit budgets. The dashboard reads saved reports, shows each new local stage as it runs and links reviewed releases and paired comparisons on tickets. Nothing on the web page submits code, launches an online test or changes the IDE.
 
-For Code Royale, the next useful experiment is to trace the queen’s health and first enemy contact in early losses, then decide whether a specific defensive change deserves a fresh, matched comparison. Replaying only losses to estimate strength would bias the result.
+For Code Royale, **CR-003** is queued at P1 against `42047344.cpp` to fix the four audited regressions and close the remaining 4.38 rating gap to Princess Boss (27.43) for Silver promotion. For Troll Farm, **TF-002** remains queued at P3.
 
-The first **Phase 3** experiment used manual coordination. Automating assignment and review remains future work. **Phase 4** would use battle evidence to propose and prioritize tickets. **Phase 5** would preserve lessons across runs. **Phase 6** would compare ways of operating the factory using defects caught, false alarms, time, cost and human interventions.
+**Phase 3.3b/3.3e** (automated snapshot publication and unattended role dispatch) remain partial. **Phase 4** would use battle evidence to propose and prioritize tickets. **Phase 5** would preserve lessons across runs. **Phase 6** would compare ways of operating the factory using defects caught, false alarms, time, cost and human interventions.
 
-The five-hour Codex allowance is not exposed here, so there is no verified percentage-based spending control. No all-day agent scheduler is active.
+The five-hour allowance is not exposed here, so `factory/job.py` reports `cost_meter` as `"unknown"` and refuses `--unattended` execution until an enforceable spending control exists. No all-day agent scheduler is active.
