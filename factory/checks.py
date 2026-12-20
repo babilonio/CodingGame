@@ -70,7 +70,18 @@ def _check_holdout(product, path, cases, report):
         report["passed"] += 1
 
 
-def check(product, candidate, mode, count, seed, directory=None, *, holdout=None, mutation=None):
+def check(
+    product,
+    candidate,
+    mode,
+    count,
+    seed,
+    directory=None,
+    *,
+    holdout=None,
+    holdout_candidate_sha=None,
+    mutation=None,
+):
     """Port checks compare both programs. Strategy checks repeat the same candidate."""
     if mode not in ("port", "strategy") or not 1 <= count <= 100000:
         raise ValueError("Invalid mode or turn count")
@@ -92,7 +103,10 @@ def check(product, candidate, mode, count, seed, directory=None, *, holdout=None
             raise OSError("Candidate changed between runs")
         if holdout is not None:
             report["holdout"] = {}
-            cases = load_cases(holdout, report["candidate"]["sha256"], report["holdout"], product.parse_case)
+            expected_holdout_sha = holdout_candidate_sha or report["candidate"]["sha256"]
+            cases = load_cases(holdout, expected_holdout_sha, report["holdout"], product.parse_case)
+            if holdout_candidate_sha is not None:
+                report["holdout"]["pinned_sha256"] = expected_holdout_sha
         results = []
         for label, path in programs.items():
             report["stage"] = label

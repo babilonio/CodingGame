@@ -84,6 +84,76 @@ def summarize(log, original):
     return two_player_summary(log, original, 250, responses, check_result)
 
 
+def analyze_battle(log, seat):
+    """Extract compact per-battle Code Royale action metrics without retaining raw frames."""
+    if seat not in (0, 1) or not isinstance(log.get("frames"), list):
+        raise ValueError("Invalid log or seat for battle analysis")
+    scores = log["scores"]
+    own_score, enemy_score = float(scores[seat]), float(scores[1 - seat])
+    moves = max_move_streak = streak = towers = mines = barracks = trains = turns = 0
+    for frame in log["frames"]:
+        if frame.get("agent") != seat:
+            continue
+        turns += 1
+        lines = (frame.get("stdout") or "").splitlines()
+        if not lines:
+            streak = 0
+            continue
+        action = lines[0].strip()
+        train = lines[1].strip() if len(lines) > 1 else "TRAIN"
+        if action.startswith("MOVE"):
+            moves += 1
+            streak += 1
+            if streak > max_move_streak:
+                max_move_streak = streak
+        else:
+            streak = 0
+            if action.endswith(" TOWER"):
+                towers += 1
+            elif action.endswith(" MINE"):
+                mines += 1
+            elif "BARRACKS-" in action:
+                barracks += 1
+        if train != "TRAIN" and train.startswith("TRAIN "):
+            trains += 1
+    if own_score < 0 and enemy_score < 0:
+        ending = "mutual fault"
+    elif own_score < 0:
+        ending = "own fault"
+    elif enemy_score < 0:
+        ending = "opponent fault"
+    elif own_score == 0 and enemy_score == 0:
+        ending = "mutual destruction"
+    elif enemy_score == 0 and own_score > 0:
+        ending = "enemy queen destroyed"
+    elif own_score == 0 and enemy_score > 0:
+        ending = "queen destroyed"
+    else:
+        ending = "HP at turn limit"
+    return {
+        "early_death": bool(own_score == 0 and enemy_score > 0 and turns <= 100),
+        "moves": moves,
+        "max_move_streak": max_move_streak,
+        "towers": towers,
+        "mines": mines,
+        "barracks": barracks,
+        "trains": trains,
+        "ending": ending,
+    }
+
+
+def analyze_csv_row(row):
+    """Extract compact metrics from one historical Code Royale CSV row."""
+    result = row["result"].strip()
+    own_score = float(row["own_score"])
+    turns = int(row["own_turns"])
+    ending = (row.get("ending") or "").strip()
+    metrics = {"early_death": bool(result == "loss" and own_score == 0 and turns <= 100)}
+    if ending:
+        metrics["ending"] = ending
+    return metrics
+
+
 # Require a specific failure so a broken build or unrelated crash cannot count.
 MUTATIONS = [
     ("missing flush", "<< endl;", r"<< '\n';", "turn 0: Response deadline"),

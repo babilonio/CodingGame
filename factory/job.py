@@ -8,16 +8,32 @@ import argparse
 from contextlib import closing, contextmanager
 import importlib
 import json
+import os
 from pathlib import Path
 import secrets
 import sqlite3
 import subprocess
+import tempfile
 import time
+from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener
 
 from factory import checks, paired, replay, tickets
-from factory.runner import digest, save_report
+from factory.runner import digest, save_report_with_digest
+
+RESERVED_OP_KEYS = frozenset(
+    {
+        "target",
+        "role",
+        "source_sha256",
+        "cohort_sha256",
+        "rules",
+        "report_sha256",
+        "provenance_verified",
+    }
+)
+SERVER_VERIFIED_OP_KEYS = frozenset({"report_sha256", "provenance_verified"})
 
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE = tickets.DATABASE
@@ -115,22 +131,152 @@ def _validate_budget(overrides=None):
     return budget
 
 
+def _quota_windows(raw, label):
+    if isinstance(raw, dict):
+        return [raw]
+    if isinstance(raw, list) and raw:
+        return raw
+    raise JobError(f"Missing {label} quota windows in /limits response")
+
+
 def _check_submit_quota(limits):
     if not isinstance(limits, dict):
         raise JobError("Malformed /limits response")
-    submit_windows = limits.get("submits")
-    if not isinstance(submit_windows, list) or not submit_windows:
-        raise JobError("Missing submits quota windows in /limits response")
+    submit_windows = _quota_windows(limits.get("submits"), "submits")
     for window in submit_windows:
         if not isinstance(window, dict) or type(window.get("remaining")) is not int:
             raise JobError("Malformed submit quota window in /limits response")
         if window["remaining"] < 1:
             raise BudgetExceeded("CodinGame submit quota exhausted")
-    req_info = limits.get("limits", {}).get("requests") if isinstance(limits.get("limits"), dict) else None
-    if not isinstance(req_info, dict) or type(req_info.get("remaining")) is not int:
+    rem = replay._requests_remaining(limits)
+    if rem is None:
         raise JobError("Missing request quota in /limits response")
-    if req_info["remaining"] < 4:
+    if rem < 4:
         raise BudgetExceeded("CodinGame request quota too low for release and readback")
+
+
+def _check_test_game_quota(limits, missing):
+    if not isinstance(limits, dict):
+        raise JobError("Malformed /limits response")
+    windows = _quota_windows(limits.get("test_games"), "test_games")
+    for window in windows:
+        if (
+            not isinstance(window, dict)
+            or type(window.get("remaining")) is not int
+            or type(window.get("window_seconds")) is not int
+            or window["window_seconds"] <= 0
+        ):
+            raise JobError("Malformed test_games quota window in /limits response")
+        name = window.get("name", f"{window['window_seconds']}s")
+        reset = window.get("resets_in_seconds", "unknown")
+        if window["window_seconds"] >= 300 and window["remaining"] < missing:
+            raise BudgetExceeded(
+                f"Insufficient CodinGame quota in {name}: {window['remaining']} remaining, "
+                f"{missing} required (resets in {reset}s)"
+            )
+        if window["window_seconds"] < 300 and window["remaining"] < 1:
+            raise BudgetExceeded(
+                f"CodinGame quota exhausted in {name}: 0 remaining (resets in {reset}s)"
+            )
+    rem = replay._requests_remaining(limits)
+    if rem is None:
+        raise JobError("Missing request quota in /limits response")
+    if rem < 2:
+        raise BudgetExceeded("CodinGame request quota too low for test game execution")
+
+
+def _check_returned_limits(limits, remaining_missing):
+    if remaining_missing < 1:
+        return
+    if not isinstance(limits, dict):
+        raise JobError("Missing or malformed request quota in test-game response")
+    req_rem = replay._requests_remaining(limits)
+    if req_rem is None:
+        raise JobError("Missing or malformed request quota in test-game response")
+    if req_rem < 2:
+        raise BudgetExceeded(
+            f"CodinGame request quota too low for next test game: {req_rem} remaining"
+        )
+    if "test_games" in limits:
+        _check_test_game_quota({"test_games": limits["test_games"], "limits": limits}, remaining_missing)
+    for key, val in limits.items():
+        if key == "test_games" or not key.startswith("test_games"):
+            continue
+        if not isinstance(val, dict) or type(val.get("remaining")) is not int:
+            raise JobError(f"Malformed quota window {key} in test-game response")
+        rem = val["remaining"]
+        reset = val.get("resets_in_seconds", "unknown")
+        if "window_seconds" in val:
+            win_s = val["window_seconds"]
+            if type(win_s) is not int or win_s <= 0:
+                raise JobError(f"Malformed quota window {key} in test-game response")
+        else:
+            win_s = None
+        is_short = (type(win_s) is int and win_s < 300) or key == "test_games_1m"
+        if rem < 1:
+            raise BudgetExceeded(
+                f"CodinGame quota exhausted in {key}: 0 remaining (resets in {reset}s)"
+            )
+        if not is_short and rem < remaining_missing:
+            raise BudgetExceeded(
+                f"Insufficient CodinGame quota in {key}: {rem} remaining, "
+                f"{remaining_missing} required (resets in {reset}s)"
+            )
+
+
+def _atomic_write_json(path, payload):
+    dest = Path(path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(payload, indent=2) + "\n"
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=dest.parent,
+            prefix=f".{dest.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as tmp:
+            tmp_path = Path(tmp.name)
+            tmp.write(text)
+        os.replace(tmp_path, dest)
+    except BaseException:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def _cohort_pairs(manifest):
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("pairs"), list):
+        raise JobError("Malformed paired manifest: expected object with pairs list")
+    pairs = []
+    for pair in manifest["pairs"]:
+        if not isinstance(pair, dict):
+            raise JobError("Malformed paired manifest entry")
+        item = {
+            "game_id": pair["game_id"],
+            "options": pair["options"],
+            "seat": pair["seat"],
+            "opponent": pair["opponent"],
+            "scores": pair.get("scores", [0.0, 0.0]),
+        }
+        if pair.get("mode"):
+            item["mode"] = pair["mode"]
+        pairs.append(item)
+    return pairs
+
+
+def _cohort_digest(manifest):
+    payload = {
+        "rules": manifest.get("rules"),
+        "baseline_sha256": manifest.get("baseline_sha256"),
+        "candidate_sha256": manifest.get("candidate_sha256"),
+        "min_pairs": manifest.get("min_pairs"),
+        "min_gain": manifest.get("min_gain"),
+        "pairs": _cohort_pairs(manifest),
+    }
+    return digest(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
 
 
 class JobStore:
@@ -450,6 +596,70 @@ class JobStore:
                 return {"action": "resumed", "job": job, "pending_ops": []}
         raise BudgetExceeded(stop_error)
 
+    @staticmethod
+    def _implementers(job):
+        art = job["artifacts"]
+        src_sha = art.get("candidate_source_sha256")
+        hist = (art.get("candidate_history") or {}).get(src_sha) or {}
+        names = [job["actor"], art.get("frozen_by")]
+        names.extend(art.get("implementers") or [])
+        names.extend(hist.get("implementers") or [])
+        return {name for name in names if name}
+
+    def _assert_release_ready(self, job, *, expected_src_sha=None, expected_rules=None):
+        art = job["artifacts"]
+        src_sha = art.get("candidate_source_sha256")
+        bin_sha = art.get("candidate_binary_sha256")
+        if not src_sha or not bin_sha:
+            raise JobError("No frozen candidate artifacts to release")
+        if expected_src_sha is not None and src_sha != expected_src_sha:
+            raise JobError("Frozen candidate changed before release reservation")
+        strat = art.get("strategy_check") or {}
+        if (
+            strat.get("verdict") != "PASS"
+            or strat.get("binary_sha256") != bin_sha
+            or strat.get("source_sha256") != src_sha
+        ):
+            raise JobError("Frozen candidate has not passed strategy verification")
+        san = art.get("sanitizer_check")
+        if san is not None and (san.get("verdict") != "PASS" or san.get("source_sha256") != src_sha):
+            raise JobError("Frozen candidate has not passed sanitizer verification")
+        preplay = art.get("preplay_plan")
+        if not isinstance(preplay, dict):
+            raise JobError("Frozen candidate lacks a recorded pre-play cohort freeze")
+        preplay_rules = preplay.get("rules")
+        preplay_cohort = preplay.get("cohort_sha256")
+        if (
+            not isinstance(preplay_rules, str)
+            or not preplay_rules.strip()
+            or not isinstance(preplay_cohort, str)
+            or not preplay_cohort.strip()
+            or preplay.get("candidate_sha256") != src_sha
+        ):
+            raise JobError("Pre-play cohort freeze is incomplete or mismatched")
+        ev = art.get("paired_evaluation") or {}
+        if ev.get("verdict") != "PASS" or ev.get("candidate_sha256") != src_sha:
+            raise JobError("Frozen candidate has not passed paired evaluation")
+        if ev.get("preplay_cohort_sha256") != preplay_cohort:
+            raise JobError("Paired evaluation cohort does not match pre-play freeze")
+        ev_rules = ev.get("rules")
+        if not isinstance(ev_rules, str) or not ev_rules.strip() or ev_rules != preplay_rules:
+            raise JobError("Paired evaluation rules do not match pre-play freeze")
+        if expected_rules is not None and ev_rules != expected_rules:
+            raise JobError("Rules changed relative to reviewed paired evidence")
+        rev = art.get("review") or {}
+        if (
+            rev.get("verdict") != "approved"
+            or rev.get("reviewer") in self._implementers(job)
+            or rev.get("candidate_source_sha256") != src_sha
+            or rev.get("candidate_binary_sha256") != bin_sha
+            or rev.get("paired_manifest_sha256") != ev.get("manifest_sha256")
+            or rev.get("paired_cohort_sha256") != preplay_cohort
+            or rev.get("rules") != ev_rules
+        ):
+            raise JobError("Frozen candidate lacks an independent approved review of its paired evidence")
+        return src_sha, ev_rules, rev
+
     def freeze_candidate(self, job_id, actor, source_path, binary_path, now=None):
         actor = tickets.field(actor, "Actor", 60)
         source = Path(source_path).resolve()
@@ -460,14 +670,43 @@ class JobStore:
         with self.transaction() as db:
             job = self._get(db, job_id)
             self._check_admissible(job, ts, actor=actor)
+            art = job["artifacts"]
+            prev_src = art.get("candidate_source_sha256")
+            prev_bin = art.get("candidate_binary_sha256")
+            same_source = prev_src == src_sha
+            same_binary = prev_bin == bin_sha
+            history = art.setdefault("candidate_history", {})
+            if prev_src:
+                prev_hist = history.setdefault(prev_src, {})
+                for key in ("preplay_plan", "sanitizer_check"):
+                    if key in art and key not in prev_hist:
+                        prev_hist[key] = art[key]
+                prev_impl = prev_hist.setdefault("implementers", [])
+                for existing_actor in [art.get("frozen_by"), *(art.get("implementers") or [])]:
+                    if existing_actor and existing_actor not in prev_impl:
+                        prev_impl.append(existing_actor)
+            hist = history.setdefault(src_sha, {})
+            impls = hist.setdefault("implementers", [])
+            if actor not in impls:
+                impls.append(actor)
             job["stage"] = "implement"
-            job["artifacts"]["candidate_source"] = str(source)
-            job["artifacts"]["candidate_source_sha256"] = src_sha
-            job["artifacts"]["candidate_binary"] = str(binary)
-            job["artifacts"]["candidate_binary_sha256"] = bin_sha
-            job["artifacts"]["frozen_by"] = actor
-            for stale in ("strategy_check", "paired_evaluation", "review", "release"):
-                job["artifacts"].pop(stale, None)
+            art["candidate_source"] = str(source)
+            art["candidate_source_sha256"] = src_sha
+            art["candidate_binary"] = str(binary)
+            art["candidate_binary_sha256"] = bin_sha
+            art["frozen_by"] = impls[0]
+            art["implementers"] = list(impls)
+            if "preplay_plan" in hist:
+                art["preplay_plan"] = hist["preplay_plan"]
+            else:
+                art.pop("preplay_plan", None)
+            if "sanitizer_check" in hist:
+                art["sanitizer_check"] = hist["sanitizer_check"]
+            else:
+                art.pop("sanitizer_check", None)
+            if not (same_source and same_binary):
+                for stale in ("strategy_check", "paired_evaluation", "review", "release"):
+                    art.pop(stale, None)
             self._save(db, job, ts)
             self._log(
                 db,
@@ -479,8 +718,27 @@ class JobStore:
             )
             return job
 
-    def verify_candidate(self, job_id, actor, product=None, *, count=1000, seed=42, holdout=None, now=None):
+    @staticmethod
+    def _assert_verify_current(job, verify_id):
+        active = job["artifacts"].get("active_verify_id")
+        if active != verify_id:
+            raise Conflict(f"Verification {verify_id} superseded by {active}")
+
+    def verify_candidate(
+        self,
+        job_id,
+        actor,
+        product=None,
+        *,
+        count=1000,
+        seed=42,
+        holdout=None,
+        sanitize=False,
+        sanitize_count=None,
+        now=None,
+    ):
         ts = time.time() if now is None else now
+        verify_id = _new_id("ver")
         with self.transaction(write=False) as db:
             job = self._get(db, job_id)
             self._check_admissible(job, ts, actor=actor)
@@ -496,11 +754,195 @@ class JobStore:
             if digest(binary.read_bytes()) != bin_sha:
                 raise JobError("Candidate binary changed after freeze")
             prod = product or load_product(job["product"])
-        report = checks.check(prod, binary, "strategy", count, seed, holdout=holdout)
+        with self.transaction() as db:
+            job = self._get(db, job_id)
+            self._check_admissible(job, ts, actor=actor)
+            job["stage"] = "verify"
+            job["artifacts"]["active_verify_id"] = verify_id
+            job["artifacts"]["strategy_check"] = {
+                "verdict": "PENDING",
+                "verify_id": verify_id,
+                "binary_sha256": bin_sha,
+                "source_sha256": src_sha,
+                "count": count,
+                "seed": seed,
+            }
+            self._save(db, job, ts)
+            self._log(db, job_id, actor, "stage", {"stage": "verify", "verdict": "PENDING", "verify_id": verify_id}, ts)
+        try:
+            report = checks.check(prod, binary, "strategy", count, seed, holdout=holdout)
+        except BaseException as exc:
+            err_ts = time.time() if now is None else now
+            superseded = None
+            try:
+                with self.transaction() as db:
+                    job = self._get(db, job_id)
+                    self._check_admissible(job, err_ts, actor=actor, check_lease=False)
+                    self._assert_verify_current(job, verify_id)
+                    job["stage"] = "verify"
+                    job["artifacts"]["strategy_check"] = {
+                        "verdict": "FAIL",
+                        "verify_id": verify_id,
+                        "binary_sha256": bin_sha,
+                        "source_sha256": src_sha,
+                        "count": count,
+                        "seed": seed,
+                        "error": type(exc).__name__,
+                        "reason": str(exc),
+                    }
+                    self._save(db, job, err_ts)
+                    self._log(
+                        db,
+                        job_id,
+                        actor,
+                        "stage",
+                        {"stage": "verify", "verdict": "FAIL", "verify_id": verify_id, "error": type(exc).__name__},
+                        err_ts,
+                    )
+            except Conflict as conflict:
+                superseded = conflict
+            except Exception:
+                pass
+            if superseded is not None and not isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                raise superseded from exc
+            raise
+        san_report = None
+        san_meta = None
+        if sanitize:
+            san_count = min(count, 1000) if sanitize_count is None else sanitize_count
+            if type(san_count) is not int or san_count < 1:
+                raise JobError("sanitize_count must be a positive integer")
+            if digest(source.read_bytes()) != src_sha:
+                raise JobError("Candidate source changed before sanitizer verification")
+            pending_ts = time.time() if now is None else now
+            pending_meta = {
+                "verdict": "PENDING",
+                "verify_id": verify_id,
+                "source_sha256": src_sha,
+                "count": san_count,
+                "seed": seed,
+            }
+            with self.transaction() as db:
+                job = self._get(db, job_id)
+                self._check_admissible(job, pending_ts, actor=actor)
+                self._assert_verify_current(job, verify_id)
+                job["stage"] = "verify"
+                job["artifacts"]["strategy_check"] = {
+                    "verdict": report["verdict"],
+                    "verify_id": verify_id,
+                    "binary_sha256": report["candidate"]["sha256"],
+                    "source_sha256": src_sha,
+                    "count": count,
+                    "seed": seed,
+                    "holdout_sha256": report.get("holdout", {}).get("sha256"),
+                }
+                job["artifacts"]["sanitizer_check"] = pending_meta
+                job["artifacts"].setdefault("candidate_history", {}).setdefault(src_sha, {})["sanitizer_check"] = pending_meta
+                self._save(db, job, pending_ts)
+                self._log(
+                    db,
+                    job_id,
+                    actor,
+                    "stage",
+                    {"stage": "sanitize", "verdict": "PENDING", "verify_id": verify_id, "count": san_count},
+                    pending_ts,
+                )
+            san_bin_sha = None
+            try:
+                with tempfile.TemporaryDirectory(prefix="cg-san-") as tmpdir:
+                    san_bin = Path(tmpdir) / "candidate_san"
+                    cmd = [
+                        "g++",
+                        "-std=c++17",
+                        "-O1",
+                        "-g",
+                        "-Wall",
+                        "-Wextra",
+                        "-Wpedantic",
+                        "-fsanitize=address,undefined",
+                        "-fno-sanitize-recover=all",
+                        "-fno-omit-frame-pointer",
+                        str(source),
+                        "-o",
+                        str(san_bin),
+                    ]
+                    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+                    if proc.returncode != 0:
+                        raise JobError(f"Sanitizer build failed (exit {proc.returncode})")
+                    san_bin_sha = digest(san_bin.read_bytes())
+                    san_report = checks.check(
+                        prod,
+                        san_bin,
+                        "strategy",
+                        san_count,
+                        seed,
+                        holdout=holdout,
+                        holdout_candidate_sha=bin_sha if holdout is not None else None,
+                    )
+                    san_meta = {
+                        "verdict": san_report["verdict"],
+                        "verify_id": verify_id,
+                        "binary_sha256": san_report["candidate"]["sha256"],
+                        "source_sha256": src_sha,
+                        "count": san_count,
+                        "seed": seed,
+                        "holdout_sha256": san_report.get("holdout", {}).get("sha256"),
+                    }
+            except BaseException as exc:
+                err_ts = time.time() if now is None else now
+                fail_meta = {
+                    "verdict": "FAIL",
+                    "verify_id": verify_id,
+                    "source_sha256": src_sha,
+                    "count": san_count,
+                    "seed": seed,
+                    "error": type(exc).__name__,
+                    "reason": str(exc),
+                }
+                if san_bin_sha is not None:
+                    fail_meta["binary_sha256"] = san_bin_sha
+                superseded = None
+                try:
+                    with self.transaction() as db:
+                        job = self._get(db, job_id)
+                        self._check_admissible(job, err_ts, actor=actor, check_lease=False)
+                        self._assert_verify_current(job, verify_id)
+                        job["stage"] = "verify"
+                        job["artifacts"]["strategy_check"] = {
+                            "verdict": report["verdict"],
+                            "verify_id": verify_id,
+                            "binary_sha256": report["candidate"]["sha256"],
+                            "source_sha256": src_sha,
+                            "count": count,
+                            "seed": seed,
+                            "holdout_sha256": report.get("holdout", {}).get("sha256"),
+                        }
+                        job["artifacts"]["sanitizer_check"] = fail_meta
+                        job["artifacts"].setdefault("candidate_history", {}).setdefault(src_sha, {})["sanitizer_check"] = fail_meta
+                        self._save(db, job, err_ts)
+                        self._log(
+                            db,
+                            job_id,
+                            actor,
+                            "stage",
+                            {"stage": "sanitize", "verdict": "FAIL", "verify_id": verify_id, "error": type(exc).__name__},
+                            err_ts,
+                        )
+                except Conflict as conflict:
+                    superseded = conflict
+                except Exception:
+                    pass
+                if superseded is not None and not isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                    raise superseded from exc
+                if isinstance(exc, (KeyboardInterrupt, SystemExit, JobError)):
+                    raise
+                raise JobError(f"Sanitizer check failed ({type(exc).__name__}): {exc}") from exc
+            report["sanitizer"] = san_report
         ts2 = time.time() if now is None else now
         with self.transaction() as db:
             job = self._get(db, job_id)
             self._check_admissible(job, ts2, actor=actor)
+            self._assert_verify_current(job, verify_id)
             if (
                 job["artifacts"].get("candidate_source_sha256") != src_sha
                 or job["artifacts"].get("candidate_binary_sha256") != bin_sha
@@ -511,24 +953,80 @@ class JobStore:
             job["stage"] = "verify"
             job["artifacts"]["strategy_check"] = {
                 "verdict": report["verdict"],
+                "verify_id": verify_id,
                 "binary_sha256": report["candidate"]["sha256"],
                 "source_sha256": src_sha,
                 "count": count,
                 "seed": seed,
                 "holdout_sha256": report.get("holdout", {}).get("sha256"),
             }
+            self._log(db, job_id, actor, "stage", {"stage": "verify", "verdict": report["verdict"], "verify_id": verify_id}, ts2)
+            if san_meta is not None:
+                job["artifacts"]["sanitizer_check"] = san_meta
+                job["artifacts"].setdefault("candidate_history", {}).setdefault(src_sha, {})["sanitizer_check"] = san_meta
+                self._log(
+                    db,
+                    job_id,
+                    actor,
+                    "stage",
+                    {"stage": "sanitize", "verdict": san_meta["verdict"], "verify_id": verify_id, "count": san_meta["count"]},
+                    ts2,
+                )
             self._save(db, job, ts2)
-            self._log(db, job_id, actor, "stage", {"stage": "verify", "verdict": report["verdict"]}, ts2)
             return report
 
-    def reserve_external(self, job_id, actor, kind, op_key, payload, now=None):
+    def reserve_external(self, job_id, actor, kind, op_key, payload, now=None, *, validator=None):
         if kind not in ("test_game", "submit"):
             raise JobError(f"Unsupported external op kind: {kind}")
+        if not isinstance(payload, dict):
+            raise JobError("External operation payload must be a dict")
+        payload = dict(payload)
+        forbidden = sorted(SERVER_VERIFIED_OP_KEYS & set(payload))
+        if forbidden:
+            raise JobError(
+                f"Reservation payload cannot set server-verified provenance fields: {forbidden}"
+            )
         ts = time.time() if now is None else now
         op_id = _new_id("op")
         with self.transaction() as db:
             job = self._get(db, job_id)
             self._check_admissible(job, ts, actor=actor)
+            if validator is not None:
+                validator(job)
+            if kind == "test_game" and isinstance(payload, dict) and payload.get("cohort_sha256") is not None:
+                cohort_sha = payload["cohort_sha256"]
+                preplay = job["artifacts"].get("preplay_plan")
+                if not isinstance(preplay, dict) or preplay.get("cohort_sha256") != cohort_sha:
+                    raise JobError("Test game reservation does not match recorded pre-play cohort freeze")
+                role = payload.get("role")
+                if role not in ("baseline", "candidate"):
+                    raise JobError("Test game reservation has invalid role")
+                if payload.get("source_sha256") != preplay.get(f"{role}_sha256"):
+                    raise JobError("Test game reservation source digest does not match pre-play freeze")
+                tgt = payload.get("target") or {}
+                if not any(
+                    p.get("game_id") == tgt.get("game_id")
+                    and p.get("seat") == tgt.get("seat")
+                    and p.get("opponent") == tgt.get("opponent")
+                    and p.get("options") == tgt.get("options")
+                    for p in preplay.get("pairs", [])
+                ):
+                    raise JobError("Test game target is not part of recorded pre-play cohort")
+                prior_ops = db.execute(
+                    "SELECT payload FROM external_ops WHERE job_id=? AND kind='test_game'",
+                    (job_id,),
+                ).fetchall()
+                for prev_row in prior_ops:
+                    prev_p = json.loads(prev_row["payload"])
+                    prev_t = prev_p.get("target") or {}
+                    if (
+                        prev_t.get("game_id") == tgt.get("game_id")
+                        and prev_p.get("role") == role
+                        and prev_p.get("source_sha256") == payload.get("source_sha256")
+                    ):
+                        raise Conflict(
+                            f"Duplicate test game reservation for game {tgt.get('game_id')} ({role})"
+                        )
             pending = db.execute(
                 "SELECT op_key FROM external_ops WHERE job_id=? AND kind=? AND state='pending'",
                 (job_id, kind),
@@ -570,9 +1068,12 @@ class JobStore:
                 (ts, json.dumps(payload), op_id),
             )
 
-    def complete_external(self, job_id, actor, op_id, state, detail, *, count_usage=None, now=None):
+    def _finalize_external(self, job_id, actor, op_id, state, detail, *, count_usage=None, now=None):
         if state not in ("completed", "failed", "reconciled"):
             raise JobError(f"Invalid external op completion state: {state}")
+        if not isinstance(detail, dict):
+            raise JobError("Completion detail must be a dict")
+        detail = dict(detail)
         ts = time.time() if now is None else now
         with self.transaction() as db:
             job = self._get(db, job_id)
@@ -604,6 +1105,17 @@ class JobStore:
             )
             return job
 
+    def complete_external(self, job_id, actor, op_id, state, detail, *, count_usage=None, now=None):
+        if not isinstance(detail, dict):
+            raise JobError("Completion detail must be a dict")
+        detail = dict(detail)
+        forbidden = sorted(RESERVED_OP_KEYS & set(detail))
+        if forbidden:
+            raise JobError(f"Completion detail cannot override reserved provenance fields: {forbidden}")
+        return self._finalize_external(
+            job_id, actor, op_id, state, detail, count_usage=count_usage, now=now
+        )
+
     def run_test_game(
         self,
         job_id,
@@ -614,6 +1126,10 @@ class JobStore:
         source_path,
         *,
         language="C++",
+        cohort_sha256=None,
+        expected_rules=None,
+        expected_sha256=None,
+        expected_sources=None,
         send=replay.request,
         dry_run=False,
     ):
@@ -621,6 +1137,11 @@ class JobStore:
         if role not in ("baseline", "candidate"):
             raise JobError("role must be 'baseline' or 'candidate'")
         code, src_sha = _read_source_utf8(source_path)
+        if expected_sha256 is not None and src_sha != expected_sha256:
+            raise JobError(f"{role.capitalize()} source changed on disk before test game")
+        for r_name, (r_path, r_sha) in (expected_sources or {}).items():
+            if digest(Path(r_path).resolve().read_bytes()) != r_sha:
+                raise JobError(f"{r_name.capitalize()} source changed on disk before test game")
         with self.transaction(write=False) as db:
             job = self._get(db, job_id)
             self._check_admissible(job, time.time(), actor=actor)
@@ -633,15 +1154,62 @@ class JobStore:
         # Check read-only rules & request quota BEFORE reserving a game slot.
         puzzle = send(f"/puzzles/{product.ID}")
         rules_tag = puzzle["league"] + ":" + digest(puzzle["statement"].encode())
-        if puzzle["limits"]["requests"]["remaining"] < 2:
+        if expected_rules is not None and rules_tag != expected_rules:
+            self.block(
+                job_id,
+                actor,
+                f"Rules changed before game reservation: {rules_tag} != {expected_rules}",
+            )
+            raise JobError("Rules changed during paired plan execution")
+        rem = replay._requests_remaining(puzzle.get("limits"))
+        if rem is None:
+            raise JobError("Missing or malformed request quota in /puzzles response")
+        if rem < 2:
             raise BudgetExceeded("Insufficient request quota to start and poll a test game")
+
+        def _check_before_reserve(fresh_job):
+            frozen_cand_path = fresh_job["artifacts"].get("candidate_source")
+            frozen_cand_sha = fresh_job["artifacts"].get("candidate_source_sha256")
+            if frozen_cand_path and frozen_cand_sha:
+                resolved_frozen = Path(frozen_cand_path).resolve()
+                if not resolved_frozen.is_file() or digest(resolved_frozen.read_bytes()) != frozen_cand_sha:
+                    raise JobError("Frozen candidate source changed on disk before reservation")
+                if role == "candidate" and resolved_frozen != Path(source_path).resolve():
+                    raise JobError("Frozen candidate path changed before reservation")
+                if (
+                    expected_sources
+                    and "candidate" in expected_sources
+                    and Path(expected_sources["candidate"][0]).resolve() != resolved_frozen
+                ):
+                    raise JobError("Frozen candidate path changed before reservation")
+            if cohort_sha256 is not None:
+                preplay = fresh_job["artifacts"].get("preplay_plan")
+                if not isinstance(preplay, dict) or preplay.get("cohort_sha256") != cohort_sha256:
+                    raise JobError("Test game reservation does not match recorded pre-play cohort freeze")
+                if fresh_job["artifacts"].get("candidate_source_sha256") != preplay.get("candidate_sha256"):
+                    raise JobError("Frozen candidate does not match recorded pre-play cohort freeze")
+            if role == "candidate" and fresh_job["artifacts"].get("candidate_source_sha256") != src_sha:
+                raise JobError("Candidate source digest does not match frozen job artifact")
+            if expected_sha256 is not None and digest(Path(source_path).resolve().read_bytes()) != expected_sha256:
+                raise JobError(f"{role.capitalize()} source changed on disk before reservation")
+            for r_name, (r_path, r_sha) in (expected_sources or {}).items():
+                if digest(Path(r_path).resolve().read_bytes()) != r_sha:
+                    raise JobError(f"{r_name.capitalize()} source changed on disk before reservation")
 
         op_id = self.reserve_external(
             job_id,
             actor,
             "test_game",
             op_key,
-            {"target": target, "role": role, "source_sha256": src_sha, "language": language, "rules": rules_tag},
+            {
+                "target": target,
+                "role": role,
+                "source_sha256": src_sha,
+                "language": language,
+                "rules": rules_tag,
+                "cohort_sha256": cohort_sha256,
+            },
+            validator=_check_before_reserve,
         )
         report = {
             "kind": "test-game",
@@ -663,19 +1231,41 @@ class JobStore:
                 payload = {"language": language, "code": code, "replay_game_id": target["game_id"]}
             response = replay.test_game(product, payload, send=send)
             report["response"] = response
-            report["summary"] = product.summarize(response["log"], target)
-            path = save_report(product.RUNS, "replay", report)
-            self.complete_external(
-                job_id,
-                actor,
-                op_id,
-                "completed",
-                {"remote_game_id": report["summary"]["game_id"], "report": str(path)},
-            )
-            return {"report_path": str(path), "summary": report["summary"], "rules": rules_tag}
+            candidate_fault = False
+            log = response.get("log")
+            seat = target.get("seat")
+            if role == "candidate" and isinstance(log, dict) and type(seat) is int and seat in (0, 1):
+                replay.verify_identity(log, target)
+                game_id = log.get("game_id")
+                if type(game_id) is int and game_id >= 1 and replay.is_candidate_fault(log, seat):
+                    candidate_fault = True
+                    report["summary"] = {
+                        "game_id": game_id,
+                        "scores": log.get("scores"),
+                        "result": "fault",
+                        "fault": True,
+                    }
+            if not candidate_fault:
+                report["summary"] = product.summarize(response["log"], target)
+            path, report_sha = save_report_with_digest(product.RUNS, "replay", report)
+            detail = {
+                "remote_game_id": report["summary"]["game_id"],
+                "report": str(path),
+                "report_sha256": report_sha,
+                "provenance_verified": True,
+            }
+            if candidate_fault:
+                detail["candidate_fault"] = True
+            self._finalize_external(job_id, actor, op_id, "completed", detail)
+            return {
+                "report_path": str(path),
+                "summary": report["summary"],
+                "rules": rules_tag,
+                "limits": response.get("limits"),
+            }
         except Exception as exc:
             report["failure"] = type(exc).__name__
-            path = save_report(product.RUNS, "replay", report)
+            path, _ = save_report_with_digest(product.RUNS, "replay", report)
             # Keep pending on ambiguous/timeout/polling errors so resume requires reconciliation;
             # only finalize as failed on explicit client-side validation errors (HTTP 400/404 or ValueError).
             msg = str(exc)
@@ -683,7 +1273,7 @@ class JobStore:
                 code_str in msg for code_str in ("HTTP 400", "HTTP 403", "HTTP 404", "HTTP 409")
             )
             if definite_reject:
-                self.complete_external(
+                self._finalize_external(
                     job_id, actor, op_id, "failed", {"error": type(exc).__name__, "report": str(path)}
                 )
             else:
@@ -707,12 +1297,16 @@ class JobStore:
         *,
         language="C++",
         delay_seconds=1.5,
+        check_limits=True,
         send=replay.request,
         dry_run=False,
     ):
         """Execute missing games in a predeclared paired plan in alternating order, then screen."""
         plan_file = Path(plan_path).resolve()
-        plan = json.loads(plan_file.read_text())
+        raw_plan = plan_file.read_bytes()
+        raw_sha = digest(raw_plan)
+        plan = json.loads(raw_plan)
+        cohort_pairs = _cohort_pairs(plan)
         base_path = Path(baseline_source).resolve()
         base_sha = digest(base_path.read_bytes())
         with self.transaction(write=False) as db:
@@ -720,19 +1314,129 @@ class JobStore:
             self._check_admissible(job, time.time(), actor=actor)
             cand_path = Path(job["artifacts"]["candidate_source"]).resolve()
             cand_sha = job["artifacts"]["candidate_source_sha256"]
+            existing_preplay = job["artifacts"].get("preplay_plan")
         if plan.get("baseline_sha256") != base_sha or plan.get("candidate_sha256") != cand_sha:
             raise JobError("Plan source hashes do not match baseline and frozen candidate")
+        if digest(cand_path.read_bytes()) != cand_sha:
+            raise JobError("Candidate source changed on disk before paired plan")
+        missing = sum(
+            1
+            for p in plan["pairs"]
+            for r in ("baseline", "candidate")
+            if not (p.get(r) and Path(p[r]).is_file())
+        )
         if dry_run:
-            missing = sum(
-                1 for p in plan["pairs"] for r in ("baseline", "candidate") if not p.get(r)
+            cohort_sha = _cohort_digest(plan)
+            return {
+                "dry_run": True,
+                "missing_games": missing,
+                "pairs": len(plan["pairs"]),
+                "cohort_sha256": cohort_sha,
+            }
+        if existing_preplay is None and any(
+            p.get(role) for p in plan["pairs"] for role in ("baseline", "candidate")
+        ):
+            raise JobError("Cannot freeze pre-play plan with pre-populated report paths")
+        if isinstance(plan.get("rules"), str) and plan["rules"].strip():
+            try:
+                paired._check_plan(plan)
+            except ValueError as exc:
+                raise JobError(f"Invalid paired plan: {exc}") from exc
+            if len(plan["pairs"]) < plan["min_pairs"]:
+                raise JobError(
+                    f"Invalid paired plan: {len(plan['pairs'])} pairs fewer than min_pairs {plan['min_pairs']}"
+                )
+        if missing > 0 and check_limits:
+            limits = send(f"/limits?puzzle={product.ID}")
+            _check_test_game_quota(limits, missing)
+        if missing > 0:
+            puzzle = send(f"/puzzles/{product.ID}")
+            rem = replay._requests_remaining(puzzle.get("limits"))
+            if rem is None:
+                raise JobError("Missing or malformed request quota in /puzzles response")
+            if rem < 2:
+                raise BudgetExceeded("Insufficient request quota to read rules fingerprint")
+            live_rules = puzzle["league"] + ":" + digest(puzzle["statement"].encode())
+            if isinstance(plan.get("rules"), str) and plan["rules"].strip():
+                if plan["rules"] != live_rules:
+                    raise JobError(
+                        f"Plan rules {plan['rules']} do not match live rules {live_rules}"
+                    )
+            else:
+                plan["rules"] = live_rules
+                _atomic_write_json(plan_file, plan)
+                raw_plan = plan_file.read_bytes()
+                raw_sha = digest(raw_plan)
+        try:
+            paired._check_plan(plan)
+        except ValueError as exc:
+            raise JobError(f"Invalid paired plan: {exc}") from exc
+        if len(plan["pairs"]) < plan["min_pairs"]:
+            raise JobError(
+                f"Invalid paired plan: {len(plan['pairs'])} pairs fewer than min_pairs {plan['min_pairs']}"
             )
-            return {"dry_run": True, "missing_games": missing, "pairs": len(plan["pairs"])}
+        if digest(base_path.read_bytes()) != base_sha:
+            raise JobError("Baseline source changed on disk before paired plan freeze")
+        if digest(cand_path.read_bytes()) != cand_sha:
+            raise JobError("Candidate source changed on disk before paired plan freeze")
+        cohort_sha = _cohort_digest(plan)
+        if existing_preplay is not None:
+            if existing_preplay.get("rules") != plan["rules"]:
+                raise JobError("Paired plan rules do not match pre-play freeze")
+            if existing_preplay.get("cohort_sha256") != cohort_sha:
+                raise JobError("Paired plan cohort does not match pre-play freeze")
+        if existing_preplay is None:
+            recorded_at_ts = time.time()
+            recorded_at = datetime.now(timezone.utc).isoformat()
+            preplay = {
+                "cohort_sha256": cohort_sha,
+                "raw_sha256": raw_sha,
+                "rules": plan["rules"],
+                "pairs": cohort_pairs,
+                "min_pairs": plan.get("min_pairs"),
+                "min_gain": plan.get("min_gain"),
+                "baseline_sha256": base_sha,
+                "candidate_sha256": cand_sha,
+                "recorded_at": recorded_at,
+                "recorded_at_ts": recorded_at_ts,
+            }
+            with self.transaction() as db:
+                job = self._get(db, job_id)
+                self._check_admissible(job, time.time(), actor=actor)
+                if (
+                    job["artifacts"].get("candidate_source_sha256") != cand_sha
+                    or Path(job["artifacts"]["candidate_source"]).resolve() != cand_path
+                ):
+                    raise JobError("Frozen candidate changed before paired plan freeze")
+                if digest(base_path.read_bytes()) != base_sha:
+                    raise JobError("Baseline source changed on disk before paired plan freeze")
+                if digest(cand_path.read_bytes()) != cand_sha:
+                    raise JobError("Candidate source changed on disk before paired plan freeze")
+                prior = job["artifacts"].get("preplay_plan")
+                if prior is not None:
+                    if prior.get("rules") != plan["rules"] or prior.get("cohort_sha256") != cohort_sha:
+                        raise JobError("Paired plan cohort does not match pre-play freeze")
+                else:
+                    job["artifacts"]["preplay_plan"] = preplay
+                    job["artifacts"].setdefault("candidate_history", {}).setdefault(cand_sha, {})["preplay_plan"] = preplay
+                    self._save(db, job)
+                    self._log(
+                        db,
+                        job_id,
+                        actor,
+                        "preplay_plan",
+                        {
+                            "cohort_sha256": cohort_sha,
+                            "raw_sha256": raw_sha,
+                            "pairs": len(cohort_pairs),
+                            "rules": plan["rules"],
+                        },
+                    )
 
         def _write_plan():
-            tmp = plan_file.with_suffix(plan_file.suffix + ".tmp")
-            tmp.write_text(json.dumps(plan, indent=2) + "\n")
-            tmp.replace(plan_file)
+            _atomic_write_json(plan_file, plan)
 
+        remaining_missing = missing
         sources = {"baseline": base_path, "candidate": cand_path}
         for index, pair in enumerate(plan["pairs"]):
             order = ("baseline", "candidate") if index % 2 == 0 else ("candidate", "baseline")
@@ -757,44 +1461,138 @@ class JobStore:
                     role,
                     sources[role],
                     language=language,
+                    cohort_sha256=cohort_sha,
+                    expected_rules=plan["rules"],
+                    expected_sha256=base_sha if role == "baseline" else cand_sha,
+                    expected_sources={
+                        "baseline": (base_path, base_sha),
+                        "candidate": (cand_path, cand_sha),
+                    },
                     send=send,
                 )
-                if plan.get("rules") and res["rules"] != plan["rules"]:
+                if res["rules"] != plan["rules"]:
                     self.block(
                         job_id,
                         actor,
                         f"Rules changed mid-plan: {res['rules']} != {plan['rules']}",
                     )
                     raise JobError("Rules changed during paired plan execution")
-                plan["rules"] = res["rules"]
                 pair[role] = res["report_path"]
                 _write_plan()
+                remaining_missing -= 1
+                if remaining_missing > 0:
+                    _check_returned_limits(res.get("limits"), remaining_missing)
                 if delay_seconds > 0:
                     time.sleep(delay_seconds)
         return self.evaluate_paired(job_id, actor, product, plan_file)
+
+    def _verify_paired_provenance(self, db, job_id, manifest, preplay, result=None, preloaded=None):
+        cohort_sha = preplay.get("cohort_sha256")
+        freeze_ts = preplay.get("recorded_at_ts", 0)
+        ops = db.execute(
+            "SELECT created_at, payload FROM external_ops WHERE job_id=? AND kind='test_game' AND state='completed'",
+            (job_id,),
+        ).fetchall()
+        provenance = {}
+        for row in ops:
+            if freeze_ts and row["created_at"] < freeze_ts:
+                continue
+            payload = json.loads(row["payload"])
+            if payload.get("cohort_sha256") != cohort_sha:
+                continue
+            if payload.get("provenance_verified") is not True:
+                continue
+            tgt = payload.get("target") or {}
+            gid = tgt.get("game_id")
+            role = payload.get("role")
+            src = payload.get("source_sha256")
+            if gid is not None and role and src:
+                provenance[(gid, role, src)] = payload.get("report_sha256")
+        loaded = {} if preloaded is None else dict(preloaded)
+        for pair in manifest.get("pairs", []):
+            gid = pair["game_id"]
+            for role in ("baseline", "candidate"):
+                path_str = pair.get(role)
+                if not path_str:
+                    continue
+                src_sha = manifest.get(f"{role}_sha256")
+                expected_sha = provenance.get((gid, role, src_sha))
+                if not expected_sha:
+                    raise JobError(
+                        f"Paired report for game {gid} ({role}) lacks completed cohort provenance from this job"
+                    )
+                if (gid, role) in loaded:
+                    raw = loaded[(gid, role)]
+                else:
+                    report_path = Path(path_str)
+                    if not report_path.is_file():
+                        raise JobError(
+                            f"Paired report for game {gid} ({role}) lacks completed cohort provenance from this job"
+                        )
+                    raw = report_path.read_bytes()
+                    loaded[(gid, role)] = raw
+                if digest(raw) != expected_sha:
+                    raise JobError(
+                        f"Paired report for game {gid} ({role}) does not match recorded provenance digest"
+                    )
+        if result is not None:
+            for pair in result.get("pairs", []):
+                gid = pair["game_id"]
+                for role in ("baseline", "candidate"):
+                    if role not in pair:
+                        continue
+                    src_sha = manifest.get(f"{role}_sha256")
+                    expected_sha = provenance.get((gid, role, src_sha))
+                    if not expected_sha or expected_sha != pair[role].get("report_sha256"):
+                        raise JobError(
+                            f"Paired report for game {gid} ({role}) lacks completed cohort provenance from this job"
+                        )
+        return loaded
 
     def evaluate_paired(self, job_id, actor, product, manifest_path):
         manifest_file = Path(manifest_path).resolve()
         raw = manifest_file.read_bytes()
         manifest = json.loads(raw)
+        cohort_sha = _cohort_digest(manifest)
         with self.transaction(write=False) as db:
             job = self._get(db, job_id)
             self._check_admissible(job, time.time(), actor=actor)
             frozen_src = job["artifacts"].get("candidate_source_sha256")
             if not frozen_src or manifest.get("candidate_sha256") != frozen_src:
                 raise JobError("Paired manifest candidate_sha256 does not match frozen candidate")
+            preplay = job["artifacts"].get("preplay_plan")
+            if not isinstance(preplay, dict):
+                raise JobError("Cannot evaluate paired manifest without a recorded pre-play cohort freeze")
+            if manifest.get("rules") != preplay.get("rules"):
+                raise JobError("Paired manifest rules do not match pre-play freeze")
+            if cohort_sha != preplay.get("cohort_sha256"):
+                raise JobError("Paired manifest cohort does not match pre-play freeze")
+            preloaded = self._verify_paired_provenance(db, job_id, manifest, preplay)
         result = {"kind": "paired", "product": product.ID, "manifest_sha256": digest(raw)}
-        result.update(paired.evaluate(product, manifest))
-        report_path = save_report(product.RUNS, "paired", result)
+        result.update(paired.evaluate(product, manifest, preloaded=preloaded))
+        report_path, report_sha = save_report_with_digest(product.RUNS, "paired", result)
         with self.transaction() as db:
             job = self._get(db, job_id)
             self._check_admissible(job, time.time(), actor=actor)
+            preplay = job["artifacts"].get("preplay_plan")
+            if not isinstance(preplay, dict):
+                raise JobError("Cannot evaluate paired manifest without a recorded pre-play cohort freeze")
+            if manifest.get("rules") != preplay.get("rules") or (
+                result.get("policy", {}).get("rules") not in (None, preplay.get("rules"))
+            ):
+                raise JobError("Paired manifest rules do not match pre-play freeze")
+            if cohort_sha != preplay.get("cohort_sha256"):
+                raise JobError("Paired manifest cohort does not match pre-play freeze")
+            self._verify_paired_provenance(db, job_id, manifest, preplay, result, preloaded=preloaded)
             job["stage"] = "evaluate"
             job["artifacts"]["paired_evaluation"] = {
                 "verdict": result["verdict"],
                 "manifest": str(manifest_file),
                 "manifest_sha256": result["manifest_sha256"],
+                "cohort_sha256": cohort_sha,
+                "preplay_cohort_sha256": preplay["cohort_sha256"],
                 "report": str(report_path),
+                "report_sha256": report_sha,
                 "rules": result.get("policy", {}).get("rules"),
                 "candidate_sha256": result.get("policy", {}).get("candidate_sha256"),
                 "baseline_sha256": result.get("policy", {}).get("baseline_sha256"),
@@ -821,13 +1619,15 @@ class JobStore:
             job = self._get(db, job_id)
             self._check_admissible(job, ts, check_lease=False)
             art = job["artifacts"]
-            if reviewer in (job["actor"], art.get("frozen_by")):
+            if reviewer in self._implementers(job):
                 raise JobError("Independent reviewer must differ from the job actor and implementer")
             src_sha = art.get("candidate_source_sha256")
             bin_sha = art.get("candidate_binary_sha256")
             if not src_sha or not bin_sha:
                 raise JobError("Cannot review a job without frozen candidate digests")
             strat = art.get("strategy_check") or {}
+            san = art.get("sanitizer_check")
+            preplay = art.get("preplay_plan")
             ev = art.get("paired_evaluation") or {}
             if verdict == "approved":
                 if (
@@ -836,8 +1636,23 @@ class JobStore:
                     or strat.get("binary_sha256") != bin_sha
                 ):
                     raise JobError("Cannot approve review before strategy verification passes")
+                if san is not None and (
+                    san.get("verdict") != "PASS" or san.get("source_sha256") != src_sha
+                ):
+                    raise JobError("Cannot approve review when sanitizer verification has not passed")
+                if not isinstance(preplay, dict) or not (
+                    isinstance(preplay.get("rules"), str)
+                    and preplay["rules"].strip()
+                    and isinstance(preplay.get("cohort_sha256"), str)
+                    and preplay.get("candidate_sha256") == src_sha
+                ):
+                    raise JobError("Cannot approve review without a matching pre-play cohort freeze")
                 if ev.get("verdict") != "PASS" or ev.get("candidate_sha256") != src_sha:
                     raise JobError("Cannot approve review before paired evaluation passes")
+                if ev.get("preplay_cohort_sha256") != preplay["cohort_sha256"]:
+                    raise JobError("Cannot approve review when paired cohort does not match pre-play freeze")
+                if ev.get("rules") != preplay["rules"]:
+                    raise JobError("Cannot approve review when paired rules do not match pre-play freeze")
             job["stage"] = "review"
             art["review"] = {
                 "reviewer": reviewer,
@@ -847,6 +1662,8 @@ class JobStore:
                 "candidate_source_sha256": src_sha,
                 "candidate_binary_sha256": bin_sha,
                 "paired_manifest_sha256": ev.get("manifest_sha256"),
+                "paired_cohort_sha256": preplay.get("cohort_sha256") if isinstance(preplay, dict) else None,
+                "rules": ev.get("rules"),
             }
             self._save(db, job, ts)
             self._log(db, job_id, reviewer, "review", {"verdict": verdict, "note": note}, ts)
@@ -869,34 +1686,8 @@ class JobStore:
         with self.transaction(write=False) as db:
             job = self._get(db, job_id)
             self._check_admissible(job, time.time(), actor=actor)
-            art = job["artifacts"]
-            src_sha = art.get("candidate_source_sha256")
-            bin_sha = art.get("candidate_binary_sha256")
-            strat = art.get("strategy_check") or {}
-            ev = art.get("paired_evaluation") or {}
-            rev = art.get("review") or {}
-            if not src_sha or not bin_sha:
-                raise JobError("No frozen candidate artifacts to release")
-            if (
-                strat.get("verdict") != "PASS"
-                or strat.get("binary_sha256") != bin_sha
-                or strat.get("source_sha256") != src_sha
-            ):
-                raise JobError("Frozen candidate has not passed strategy verification")
-            if ev.get("verdict") != "PASS" or ev.get("candidate_sha256") != src_sha:
-                raise JobError("Frozen candidate has not passed paired evaluation")
-            expected_rules = ev.get("rules")
-            if not isinstance(expected_rules, str) or not expected_rules.strip():
-                raise JobError("Paired evaluation is missing a verified rules fingerprint")
-            if (
-                rev.get("verdict") != "approved"
-                or rev.get("reviewer") in (job["actor"], art.get("frozen_by"))
-                or rev.get("candidate_source_sha256") != src_sha
-                or rev.get("candidate_binary_sha256") != bin_sha
-                or rev.get("paired_manifest_sha256") != ev.get("manifest_sha256")
-            ):
-                raise JobError("Frozen candidate lacks an independent approved review of its paired evidence")
-            code, disk_sha = _read_source_utf8(art["candidate_source"])
+            src_sha, expected_rules, rev = self._assert_release_ready(job)
+            code, disk_sha = _read_source_utf8(job["artifacts"]["candidate_source"])
             if disk_sha != src_sha:
                 raise JobError("Candidate source changed on disk before release")
 
@@ -923,6 +1714,14 @@ class JobStore:
         subs = send(f"/puzzles/{product.ID}/submissions").get("submissions", [])
         previous_id = subs[0]["submission_id"] if subs else None
 
+        def _revalidate_before_reserve(fresh_job):
+            self._assert_release_ready(
+                fresh_job, expected_src_sha=src_sha, expected_rules=live_rules
+            )
+            _, latest_disk_sha = _read_source_utf8(fresh_job["artifacts"]["candidate_source"])
+            if latest_disk_sha != src_sha:
+                raise JobError("Candidate source changed on disk before release reservation")
+
         op_key = f"{job_id}:submit:{src_sha}"
         op_id = self.reserve_external(
             job_id,
@@ -936,6 +1735,7 @@ class JobStore:
                 "previous_submission_id": previous_id,
                 "rules": live_rules,
             },
+            validator=_revalidate_before_reserve,
         )
         try:
             posted = send(
@@ -1080,6 +1880,8 @@ def main():
     ver.add_argument("--count", type=int, default=1000)
     ver.add_argument("--seed", type=int, default=42)
     ver.add_argument("--holdout", type=Path)
+    ver.add_argument("--sanitize", action="store_true")
+    ver.add_argument("--sanitize-count", type=int)
 
     ev = sub.add_parser("paired")
     ev.add_argument("job_id")
@@ -1089,6 +1891,7 @@ def main():
     rp.add_argument("job_id")
     rp.add_argument("plan", type=Path)
     rp.add_argument("--baseline", type=Path)
+    rp.add_argument("--skip-limits-check", action="store_true")
     rp.add_argument("--dry-run", action="store_true")
 
     rev = sub.add_parser("review")
@@ -1141,7 +1944,20 @@ def main():
         elif args.command == "freeze":
             print(json.dumps(store.freeze_candidate(args.job_id, args.actor, args.source, args.binary), indent=2))
         elif args.command == "verify":
-            print(json.dumps(store.verify_candidate(args.job_id, args.actor, count=args.count, seed=args.seed, holdout=args.holdout), indent=2))
+            print(
+                json.dumps(
+                    store.verify_candidate(
+                        args.job_id,
+                        args.actor,
+                        count=args.count,
+                        seed=args.seed,
+                        holdout=args.holdout,
+                        sanitize=args.sanitize,
+                        sanitize_count=args.sanitize_count,
+                    ),
+                    indent=2,
+                )
+            )
         elif args.command == "paired":
             job = store.get(args.job_id)
             result, path = store.evaluate_paired(args.job_id, args.actor, load_product(job["product"]), args.manifest)
@@ -1155,6 +1971,7 @@ def main():
                 prod,
                 args.plan,
                 args.baseline or prod.SOURCE,
+                check_limits=not args.skip_limits_check,
                 dry_run=args.dry_run,
             )
             if args.dry_run:

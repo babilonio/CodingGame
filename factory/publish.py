@@ -1,0 +1,712 @@
+"""Automated publishing, redaction and repository hygiene checks (Phase 3.3e).
+
+Dependency-free helper for exporting ticket histories, sanitizing paired
+evaluation artifacts, snapshotting settled arena rankings, and blocking
+private paths, raw logs, opponent nicknames or live credentials from Git.
+Run `python3 -m factory.publish --help`.
+"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+from factory import job as job_mod, tickets
+from factory.portal import server as portal_server
+from factory.runner import digest, path_lock
+
+ROOT = Path(__file__).resolve().parents[1]
+EVENT_COLS = ("seq", "ticket", "time", "action", "state", "actor", "owner", "note", "run", "sha")
+HOME_PATH_RE = re.compile(r"(?:/home/|/Users/)[A-Za-z0-9._-]+|C:\\+Users\\+[A-Za-z0-9._-]+")
+BEARER_TOKEN_RE = re.compile(r"Bearer\s+[A-Za-z0-9._~+/=-]{8,}")
+RAW_LOG_KEY_RE = re.compile(r'"(?:frames|stdout|stderr|log)"\s*:')
+PUBLISHED_JSON_RE = re.compile(r"^products/.+\.json$")
+ARENA_JSON_RE = re.compile(r"^products/[^/]+/history/arena\.json$")
+PAIRED_OR_PLAN_RE = re.compile(r"^products/[^/]+/experiments/.+\.(?:paired|plan)\.json$")
+FORBIDDEN_JSON_KEYS = frozenset({"frames", "stdout", "stderr", "nickname", "log"})
+FORBIDDEN_METRIC_KEYS = frozenset({"nickname", "opponent", "frames", "stdout", "stderr", "log"})
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+SQLITE_MAGIC = b"SQLite format 3\x00"
+FORBIDDEN_SUFFIXES = (
+    ".sqlite3",
+    ".sqlite3-wal",
+    ".sqlite3-shm",
+    ".sqlite3-journal",
+    ".sqlite-journal",
+    ".db-journal",
+)
+TOKEN_FILES = ("token", "play-token", "submit-token")
+
+
+class HygieneError(ValueError):
+    """Published artifact or staged file violated privacy, redaction or safety rules."""
+
+
+def _atomic_write_json(path, payload):
+    dest = Path(path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(payload, indent=2, allow_nan=False) + "\n"
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=dest.parent,
+            prefix=f".{dest.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as tmp:
+            tmp_path = Path(tmp.name)
+            tmp.write(text)
+        os.replace(tmp_path, dest)
+    except BaseException:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+        raise
+    return text
+
+
+def _load_live_secrets():
+    base = Path.home() / ".config" / "codingame"
+    secrets = []
+    for name in TOKEN_FILES:
+        path = base / name
+        if path.is_file():
+            try:
+                value = path.read_text(encoding="utf-8").strip()
+            except OSError:
+                continue
+            if len(value) >= 8:
+                secrets.append(value)
+    return secrets
+
+
+def _rel_posix(path, repo_root):
+    root = Path(repo_root).resolve()
+    p = Path(path)
+    if p.is_absolute():
+        try:
+            return p.resolve().relative_to(root).as_posix()
+        except ValueError:
+            return p.as_posix()
+    return p.as_posix().lstrip("./")
+
+
+def _check_path_rule(rel):
+    if rel.startswith("runs/") or rel.startswith("build/"):
+        return f"{rel}: forbidden generated directory"
+    if rel.endswith(FORBIDDEN_SUFFIXES):
+        return f"{rel}: forbidden SQLite database file"
+    return None
+
+
+def _walk_json_hygiene(rel, node, *, secrets, forbidden_names, issues):
+    if isinstance(node, dict):
+        for key, val in node.items():
+            if key in FORBIDDEN_JSON_KEYS:
+                issues.append(f"{rel}: contains forbidden JSON key {key!r}")
+            if isinstance(key, str):
+                _walk_json_hygiene(rel, key, secrets=secrets, forbidden_names=forbidden_names, issues=issues)
+            _walk_json_hygiene(rel, val, secrets=secrets, forbidden_names=forbidden_names, issues=issues)
+    elif isinstance(node, list):
+        for item in node:
+            _walk_json_hygiene(rel, item, secrets=secrets, forbidden_names=forbidden_names, issues=issues)
+    elif isinstance(node, str):
+        if HOME_PATH_RE.search(node):
+            issues.append(f"{rel}: contains absolute user-home path in JSON string")
+        if BEARER_TOKEN_RE.search(node):
+            issues.append(f"{rel}: contains auth-header token in JSON string")
+        if RAW_LOG_KEY_RE.search(node):
+            issues.append(f"{rel}: contains serialized replay field in JSON string")
+        for secret in secrets:
+            if secret in node:
+                issues.append(f"{rel}: contains live credential in JSON string")
+                break
+        for name in forbidden_names:
+            if name and name in node:
+                issues.append(f"{rel}: contains forbidden opponent name in JSON string")
+                break
+
+
+def _check_json_hygiene(rel, text, *, secrets, forbidden_names):
+    issues = []
+
+    def _no_dups(pairs):
+        obj = {}
+        for key, val in pairs:
+            if key in obj:
+                issues.append(f"{rel}: contains duplicate JSON key")
+            obj[key] = val
+        return obj
+
+    try:
+        data = json.loads(text, object_pairs_hook=_no_dups)
+    except ValueError:
+        return [f"{rel}: invalid published JSON"]
+    _walk_json_hygiene(rel, data, secrets=secrets, forbidden_names=forbidden_names, issues=issues)
+    if ARENA_JSON_RE.match(rel):
+        games = data.get("games") if isinstance(data, dict) else None
+        if not isinstance(games, list) or any(
+            not isinstance(g, dict) or g.get("opponent") != "Opponent" for g in games
+        ):
+            issues.append(f"{rel}: arena snapshot contains non-anonymized opponent")
+    if PAIRED_OR_PLAN_RE.match(rel):
+        pairs = data.get("pairs") if isinstance(data, dict) else None
+        if not isinstance(pairs, list) or any(
+            not isinstance(p, dict) or type(p.get("opponent")) is not int for p in pairs
+        ):
+            issues.append(f"{rel}: paired/plan artifact contains non-integer opponent")
+    # Deduplicate while preserving order.
+    return list(dict.fromkeys(issues))
+
+
+def _check_text_hygiene(rel, text, *, secrets, forbidden_names):
+    issues = []
+    if HOME_PATH_RE.search(text):
+        issues.append(f"{rel}: contains absolute user-home path")
+    if BEARER_TOKEN_RE.search(text):
+        issues.append(f"{rel}: contains auth-header token")
+    for secret in secrets:
+        if secret in text:
+            issues.append(f"{rel}: contains live credential")
+            break
+    if PUBLISHED_JSON_RE.match(rel):
+        if RAW_LOG_KEY_RE.search(text):
+            issues.append(f"{rel}: contains raw replay field")
+        issues.extend(_check_json_hygiene(rel, text, secrets=secrets, forbidden_names=forbidden_names))
+    for name in forbidden_names:
+        if name and name in text:
+            issues.append(f"{rel}: contains forbidden opponent name")
+            break
+    return list(dict.fromkeys(issues))
+
+
+def check_hygiene(paths=None, *, staged=False, repo_root=ROOT, forbidden_names=()):
+    """Verify paths and contents against private-artifact and secret leakage rules."""
+    root = Path(repo_root).resolve()
+    secrets = _load_live_secrets()
+    names = tuple(n for n in forbidden_names if isinstance(n, str) and n)
+    entries = []
+    if staged:
+        listed = subprocess.check_output(
+            ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
+            cwd=root,
+        )
+        for raw in listed.split(b"\0"):
+            if not raw:
+                continue
+            rel = raw.decode("utf-8")
+            blob = subprocess.check_output(["git", "show", f":{rel}"], cwd=root)
+            entries.append((rel, blob))
+    elif paths is not None:
+        for item in paths:
+            p = Path(item)
+            full = p if p.is_absolute() else root / p
+            rel = _rel_posix(full, root)
+            entries.append((rel, full.read_bytes() if full.is_file() else b""))
+    else:
+        listed = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
+        for raw in listed.split(b"\0"):
+            if not raw:
+                continue
+            rel = raw.decode("utf-8")
+            full = root / rel
+            if full.is_file():
+                entries.append((rel, full.read_bytes()))
+
+    issues = []
+    for rel, blob in entries:
+        path_issue = _check_path_rule(rel)
+        if path_issue:
+            issues.append(path_issue)
+            continue
+        if blob.startswith(SQLITE_MAGIC):
+            issues.append(f"{rel}: forbidden SQLite database file")
+            continue
+        if PUBLISHED_JSON_RE.match(rel):
+            if b"\x00" in blob:
+                issues.append(f"{rel}: published JSON must be valid UTF-8")
+                continue
+            try:
+                text = blob.decode("utf-8")
+            except UnicodeDecodeError:
+                issues.append(f"{rel}: published JSON must be valid UTF-8")
+                continue
+            issues.extend(_check_text_hygiene(rel, text, secrets=secrets, forbidden_names=names))
+            continue
+        if b"\x00" in blob:
+            # Skip binary blobs after checking secret bytes.
+            for secret in secrets:
+                if secret.encode("utf-8") in blob:
+                    issues.append(f"{rel}: contains live credential")
+                    break
+            continue
+        text = blob.decode("utf-8", errors="ignore")
+        issues.extend(_check_text_hygiene(rel, text, secrets=secrets, forbidden_names=names))
+    if issues:
+        raise HygieneError("Hygiene check failed:\n- " + "\n- ".join(issues))
+    return {"checked": len(entries), "issues": []}
+
+
+def _snapshot_summary(queue, product):
+    return {
+        row["id"]: (row["state"], row["owner"], row["version"])
+        for row in queue.snapshot(product)
+    }
+
+
+def _verify_restore(product, exported, expected, repo_root):
+    root = Path(repo_root).resolve()
+    source_path = root / "products" / product / "tickets.json"
+    if not source_path.is_file():
+        raise HygieneError(f"Missing ticket seed file {source_path}")
+    specs = json.loads(source_path.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory(prefix="cg-restore-") as tmpdir:
+        tmp_db = Path(tmpdir) / "tickets.sqlite3"
+        queue = tickets.Queue(tmp_db, products=())
+        queue.products = frozenset({product})
+        history = {k: list(v) for k, v in exported.items()}
+        seeds = []
+        for spec in specs:
+            item = tickets.validate(spec)
+            events = history.pop(item["id"], None)
+            seeds.append((product, item, events))
+        if history:
+            raise HygieneError(f"Export contains unknown tickets: {sorted(history)}")
+        with queue.transaction() as db:
+            for prod, item, events in sorted(
+                seeds, key=lambda row: row[2][0]["seq"] if row[2] else float("inf")
+            ):
+                queue._create(db, prod, item, "factory", seed=True, events=events)
+        restored = _snapshot_summary(queue, product)
+    if restored != expected:
+        raise HygieneError(
+            f"Ticket restore mismatch for {product}: expected {expected}, restored {restored}"
+        )
+
+
+def export_tickets(product, *, db_path=tickets.DATABASE, out_path=None, repo_root=ROOT):
+    """Export product ticket history in ascending global seq and verify clean SQLite restore."""
+    if product not in tickets.PRODUCTS:
+        raise HygieneError(f"Unknown product: {product}")
+    root = Path(repo_root).resolve()
+    dest = Path(out_path) if out_path is not None else root / "products" / product / "history" / "tickets.json"
+    source_queue = tickets.Queue(db_path, products=())
+    source_queue.products = frozenset({product})
+    exported = {}
+    with source_queue.transaction(write=False) as db:
+        expected = {
+            row["id"]: (row["state"], row["owner"], row["version"])
+            for row in source_queue._rows(db, product=product)
+        }
+        rows = db.execute(
+            """SELECT e.seq, e.ticket, e.time, e.action, e.state, e.actor, e.owner, e.note, e.run, e.sha
+               FROM events e JOIN tickets t ON t.id = e.ticket
+               WHERE t.product = ? ORDER BY e.seq ASC""",
+            (product,),
+        ).fetchall()
+    for row in rows:
+        item = {col: row[col] for col in EVENT_COLS}
+        exported.setdefault(item["ticket"], []).append(item)
+    _verify_restore(product, exported, expected, root)
+    rel = _rel_posix(dest, root)
+    text = json.dumps(exported, indent=2, allow_nan=False) + "\n"
+    issues = _check_text_hygiene(rel, text, secrets=_load_live_secrets(), forbidden_names=())
+    if issues:
+        raise HygieneError("Exported ticket history failed hygiene:\n- " + "\n- ".join(issues))
+    _atomic_write_json(dest, exported)
+    return {"path": str(dest), "tickets": len(exported), "events": len(rows), "restored": True}
+
+
+def _sanitize_side(side):
+    if not isinstance(side, dict):
+        raise HygieneError("Paired report side entry must be an object")
+    gid = side.get("game_id")
+    if type(gid) is not int or gid <= 0:
+        raise HygieneError("Paired report side entry has invalid game_id")
+    result = side.get("result")
+    if result not in ("won", "lost", "draw"):
+        raise HygieneError("Paired report side entry has invalid result")
+    scores = side.get("scores")
+    if (
+        not isinstance(scores, list)
+        or len(scores) != 2
+        or any(type(v) not in (int, float) for v in scores)
+    ):
+        raise HygieneError("Paired report side entry has invalid scores")
+    turns = side.get("turns")
+    if type(turns) is not int or turns <= 0:
+        raise HygieneError("Paired report side entry has invalid turns")
+    sha = side.get("report_sha256")
+    if not isinstance(sha, str) or not SHA256_RE.match(sha):
+        raise HygieneError("Paired report side entry has invalid report_sha256")
+    out = {
+        "game_id": gid,
+        "result": result,
+        "scores": list(scores),
+        "turns": turns,
+        "report_sha256": sha,
+    }
+    if "metrics" in side:
+        metrics = side["metrics"]
+        if not isinstance(metrics, dict):
+            raise HygieneError("Paired report metrics must be a flat object")
+        clean_metrics = {}
+        for key, val in metrics.items():
+            if not isinstance(key, str) or key in FORBIDDEN_METRIC_KEYS:
+                raise HygieneError("Paired report contains forbidden metric key")
+            if type(val) not in (bool, int, float, str):
+                raise HygieneError("Paired report metric value must be a scalar")
+            clean_metrics[key] = val
+        out["metrics"] = clean_metrics
+    return out
+
+
+def _sanitize_paired_objects(
+    product_mod,
+    plan,
+    report,
+    *,
+    ticket_id,
+    out_paired,
+    out_plan,
+    product=None,
+    repo_root=ROOT,
+):
+    """Write redacted paired evaluation and relative plan files from already-loaded objects."""
+    root = Path(repo_root).resolve()
+    prod_name = product or product_mod.RUNS.name
+    if report.get("verdict") not in ("PASS", "FAIL", "INCONCLUSIVE"):
+        raise HygieneError("Paired report has invalid verdict")
+    policy = report.get("policy")
+    if not isinstance(policy, dict):
+        raise HygieneError("Paired report is missing policy object")
+    for key in ("rules", "baseline_sha256", "candidate_sha256", "min_pairs", "min_gain"):
+        if policy.get(key) != plan.get(key):
+            raise HygieneError(f"Paired report policy mismatch on {key!r}")
+    plan_pairs = plan.get("pairs")
+    report_pairs = report.get("pairs")
+    if not isinstance(plan_pairs, list) or not isinstance(report_pairs, list):
+        raise HygieneError("Paired plan or report is missing pairs list")
+    if len(plan_pairs) != len(report_pairs):
+        raise HygieneError("Paired plan and report pair counts do not match")
+
+    clean_pairs = []
+    for plan_pair, row in zip(plan_pairs, report_pairs, strict=True):
+        if not isinstance(plan_pair, dict) or not isinstance(row, dict):
+            raise HygieneError("Paired plan/report entry must be an object")
+        for key in ("game_id", "options", "seat", "opponent"):
+            if plan_pair.get(key) != row.get(key):
+                raise HygieneError(f"Paired plan/report mismatch on {key!r}")
+        if type(row.get("game_id")) is not int or row["game_id"] <= 0:
+            raise HygieneError("Paired pair has invalid game_id")
+        if type(row.get("seat")) is not int or row["seat"] not in (0, 1):
+            raise HygieneError("Paired pair has invalid seat")
+        if type(row.get("opponent")) is not int:
+            raise HygieneError("Paired pair opponent must be a numeric agent ID")
+        entry = {
+            "game_id": row["game_id"],
+            "options": row["options"],
+            "seat": row["seat"],
+            "opponent": row["opponent"],
+        }
+        if plan_pair.get("mode"):
+            entry["mode"] = plan_pair["mode"]
+        for role in ("baseline", "candidate"):
+            if role in row and row[role] is not None:
+                entry[role] = _sanitize_side(row[role])
+        if "gain" in row:
+            entry["gain"] = row["gain"]
+        clean_pairs.append(entry)
+
+    clean_paired = {
+        "verdict": report["verdict"],
+        "reasons": list(report.get("reasons", [])),
+        "pairs": clean_pairs,
+        "complete": report.get("complete"),
+        "improved": report.get("improved"),
+        "unchanged": report.get("unchanged"),
+        "worsened": report.get("worsened"),
+        "mean_gain": report.get("mean_gain"),
+        "policy": dict(report.get("policy", {})),
+    }
+
+    clean_plan_pairs = []
+    for index, pair in enumerate(plan_pairs):
+        gid = pair["game_id"]
+        entry = {
+            "game_id": gid,
+            "options": pair["options"],
+            "seat": pair["seat"],
+            "opponent": pair["opponent"],
+            "scores": pair.get("scores", [0.0, 0.0]),
+        }
+        if pair.get("mode"):
+            entry["mode"] = pair["mode"]
+        entry["baseline"] = f"runs/{prod_name}/{ticket_id}/{gid}-baseline.json"
+        entry["candidate"] = f"runs/{prod_name}/{ticket_id}/{gid}-candidate.json"
+        entry["order"] = (
+            list(pair["order"])
+            if isinstance(pair.get("order"), list)
+            else (["baseline", "candidate"] if index % 2 == 0 else ["candidate", "baseline"])
+        )
+        clean_plan_pairs.append(entry)
+
+    clean_plan = {
+        "rules": plan.get("rules"),
+        "baseline_sha256": plan.get("baseline_sha256"),
+        "candidate_sha256": plan.get("candidate_sha256"),
+        "min_pairs": plan.get("min_pairs"),
+        "min_gain": plan.get("min_gain"),
+        "pairs": clean_plan_pairs,
+    }
+
+    secrets = _load_live_secrets()
+    for dest, payload in ((out_paired, clean_paired), (out_plan, clean_plan)):
+        rel = _rel_posix(dest, root)
+        text = json.dumps(payload, indent=2, allow_nan=False) + "\n"
+        issues = _check_text_hygiene(rel, text, secrets=secrets, forbidden_names=())
+        if issues:
+            raise HygieneError("Sanitized paired artifact failed hygiene:\n- " + "\n- ".join(issues))
+    _atomic_write_json(out_paired, clean_paired)
+    _atomic_write_json(out_plan, clean_plan)
+    return {
+        "paired_path": str(out_paired),
+        "plan_path": str(out_plan),
+        "pairs": len(clean_pairs),
+        "verdict": clean_paired["verdict"],
+    }
+
+
+def sanitize_paired(
+    product_mod,
+    plan_path,
+    paired_report_path,
+    *,
+    ticket_id,
+    out_paired,
+    out_plan,
+    product=None,
+    repo_root=ROOT,
+):
+    """Write redacted paired evaluation and relative plan files matching published schema."""
+    plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+    report = json.loads(Path(paired_report_path).read_text(encoding="utf-8"))
+    return _sanitize_paired_objects(
+        product_mod,
+        plan,
+        report,
+        ticket_id=ticket_id,
+        out_paired=out_paired,
+        out_plan=out_plan,
+        product=product,
+        repo_root=repo_root,
+    )
+
+
+def snapshot_arena(
+    product,
+    *,
+    out_path=None,
+    fetch=None,
+    anonymize=True,
+    allow_in_progress=False,
+    repo_root=ROOT,
+):
+    """Fetch, optionally anonymize, and safely store the product arena snapshot."""
+    if product not in portal_server.PRODUCTS:
+        raise HygieneError(f"Unknown product: {product}")
+    root = Path(repo_root).resolve()
+    dest = Path(out_path) if out_path is not None else root / "products" / product / "history" / "arena.json"
+    snap = portal_server.arena_snapshot(product, reader=fetch)
+    if anonymize:
+        for game in snap.get("games", []):
+            game["opponent"] = "Opponent"
+        if not all(g.get("opponent") == "Opponent" for g in snap.get("games", [])):
+            raise HygieneError("Arena snapshot anonymization invariant failed")
+    rel = _rel_posix(dest, root)
+    text = json.dumps(snap, indent=2, allow_nan=False) + "\n"
+    issues = _check_text_hygiene(rel, text, secrets=_load_live_secrets(), forbidden_names=())
+    if issues:
+        raise HygieneError("Arena snapshot failed hygiene:\n- " + "\n- ".join(issues))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with path_lock(dest):
+        if dest.is_file():
+            existing = json.loads(dest.read_text(encoding="utf-8"))
+            old_sid = existing.get("submission_id")
+            new_sid = snap.get("submission_id")
+            if type(old_sid) is int and type(new_sid) is int and new_sid < old_sid:
+                raise HygieneError(
+                    f"Refusing to overwrite submission {old_sid} arena snapshot with older {new_sid}"
+                )
+            if (
+                existing.get("in_progress") is False
+                and snap.get("in_progress") is True
+                and not allow_in_progress
+            ):
+                raise HygieneError(
+                    "Refusing to overwrite settled arena snapshot with in-progress snapshot"
+                )
+        _atomic_write_json(dest, snap)
+    return {
+        "path": str(dest),
+        "submission_id": snap.get("submission_id"),
+        "league": snap.get("league"),
+        "league_rank": snap.get("league_rank"),
+        "league_total": snap.get("league_total"),
+        "score": snap.get("score"),
+        "boss": snap.get("boss"),
+        "in_progress": snap.get("in_progress"),
+        "percentage": snap.get("percentage"),
+        "games": len(snap.get("games", [])),
+        "anonymized": anonymize,
+    }
+
+
+def publish_job(
+    job_id,
+    *,
+    db_path=tickets.DATABASE,
+    repo_root=ROOT,
+    include_arena=False,
+    allow_in_progress=False,
+    fetch_arena=None,
+):
+    """Publish redacted paired evaluation artifacts and verified ticket history for a job."""
+    root = Path(repo_root).resolve()
+    store = job_mod.JobStore(db_path)
+    record = store.get(job_id)
+    product = record["product"]
+    ticket_id = record["ticket_id"]
+    ev = record["artifacts"].get("paired_evaluation")
+    if not isinstance(ev, dict) or not ev.get("manifest") or not ev.get("report"):
+        raise HygieneError(f"Job {job_id} has no paired_evaluation artifacts to publish")
+    manifest_raw = Path(ev["manifest"]).read_bytes()
+    manifest_sha = digest(manifest_raw)
+    if ev.get("manifest_sha256") != manifest_sha:
+        raise HygieneError("Paired manifest digest does not match job evaluation record")
+    report_raw = Path(ev["report"]).read_bytes()
+    report_sha = digest(report_raw)
+    if not ev.get("report_sha256") or ev["report_sha256"] != report_sha:
+        raise HygieneError("Paired report digest does not match job evaluation record")
+    manifest_data = json.loads(manifest_raw)
+    report_data = json.loads(report_raw)
+    if report_data.get("manifest_sha256") != ev.get("manifest_sha256"):
+        raise HygieneError("Paired report manifest_sha256 does not match job evaluation record")
+    if report_data.get("verdict") != ev.get("verdict"):
+        raise HygieneError("Paired report verdict does not match job evaluation record")
+    if report_data.get("complete") != ev.get("complete"):
+        raise HygieneError("Paired report completeness does not match job evaluation record")
+    if report_data.get("mean_gain") != ev.get("mean_gain"):
+        raise HygieneError("Paired report mean_gain does not match job evaluation record")
+    if (report_data.get("policy") or {}).get("rules") != ev.get("rules"):
+        raise HygieneError("Paired report rules do not match job evaluation record")
+    if ev.get("candidate_sha256") != record["artifacts"].get("candidate_source_sha256"):
+        raise HygieneError("Paired evaluation candidate digest does not match frozen candidate")
+    preplay = record["artifacts"].get("preplay_plan")
+    if isinstance(preplay, dict):
+        if ev.get("preplay_cohort_sha256") != preplay.get("cohort_sha256"):
+            raise HygieneError("Paired evaluation preplay cohort does not match recorded freeze")
+        if job_mod._cohort_digest(manifest_data) != preplay.get("cohort_sha256"):
+            raise HygieneError("Paired manifest cohort does not match recorded pre-play freeze")
+    prod_mod = job_mod.load_product(product)
+    exp_dir = root / "products" / product / "experiments"
+    paired_res = _sanitize_paired_objects(
+        prod_mod,
+        manifest_data,
+        report_data,
+        ticket_id=ticket_id,
+        out_paired=exp_dir / f"{ticket_id}.paired.json",
+        out_plan=exp_dir / f"{ticket_id}.plan.json",
+        product=product,
+        repo_root=root,
+    )
+    ticket_res = export_tickets(product, db_path=db_path, repo_root=root)
+    result = {"job_id": job_id, "ticket": ticket_id, "paired": paired_res, "tickets": ticket_res}
+    if include_arena:
+        result["arena"] = snapshot_arena(
+            product, fetch=fetch_arena, allow_in_progress=allow_in_progress, repo_root=root
+        )
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    tk = sub.add_parser("tickets")
+    tk.add_argument("product", choices=sorted(tickets.PRODUCTS))
+    tk.add_argument("--db", type=Path, default=tickets.DATABASE)
+    tk.add_argument("--out", type=Path)
+
+    ar = sub.add_parser("arena")
+    ar.add_argument("product", choices=sorted(portal_server.PRODUCTS))
+    ar.add_argument("--out", type=Path)
+    ar.add_argument("--allow-in-progress", action="store_true")
+    ar.add_argument("--keep-names", action="store_true")
+
+    pr = sub.add_parser("paired")
+    pr.add_argument("product", choices=sorted(tickets.PRODUCTS))
+    pr.add_argument("ticket_id")
+    pr.add_argument("plan", type=Path)
+    pr.add_argument("paired_report", type=Path)
+    pr.add_argument("--out-paired", type=Path)
+    pr.add_argument("--out-plan", type=Path)
+
+    hy = sub.add_parser("hygiene")
+    hy.add_argument("paths", nargs="*")
+    hy.add_argument("--staged", action="store_true")
+    hy.add_argument("--forbidden-name", action="append", default=[])
+
+    jb = sub.add_parser("job")
+    jb.add_argument("job_id")
+    jb.add_argument("--db", type=Path, default=tickets.DATABASE)
+    jb.add_argument("--include-arena", action="store_true")
+    jb.add_argument("--allow-in-progress", action="store_true")
+
+    args = parser.parse_args()
+    try:
+        if args.command == "tickets":
+            out = export_tickets(args.product, db_path=args.db, out_path=args.out)
+        elif args.command == "arena":
+            out = snapshot_arena(
+                args.product,
+                out_path=args.out,
+                anonymize=not args.keep_names,
+                allow_in_progress=args.allow_in_progress,
+            )
+        elif args.command == "paired":
+            prod_mod = job_mod.load_product(args.product)
+            exp_dir = ROOT / "products" / args.product / "experiments"
+            out = sanitize_paired(
+                prod_mod,
+                args.plan,
+                args.paired_report,
+                ticket_id=args.ticket_id,
+                out_paired=args.out_paired or (exp_dir / f"{args.ticket_id}.paired.json"),
+                out_plan=args.out_plan or (exp_dir / f"{args.ticket_id}.plan.json"),
+                product=args.product,
+            )
+        elif args.command == "hygiene":
+            out = check_hygiene(
+                None if (args.staged or not args.paths) else args.paths,
+                staged=args.staged,
+                forbidden_names=args.forbidden_name,
+            )
+        elif args.command == "job":
+            out = publish_job(
+                args.job_id,
+                db_path=args.db,
+                include_arena=args.include_arena,
+                allow_in_progress=args.allow_in_progress,
+            )
+        print(json.dumps(out, indent=2))
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

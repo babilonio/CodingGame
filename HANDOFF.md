@@ -1,6 +1,6 @@
 # Agent handoff · Game bot factory
 
-**Start here.** The owner wants a reusable system that can investigate a software problem, make a change, challenge its own conclusions and deliver a measurable improvement. CodinGame supplies two test products and an external referee. **Code Royale CR-003** just shipped as ranked Bronze C++ submission **42051591** (replacing `42047344`, actively ranking; readback SHA-256 `f922371b`). Next Code Royale priority is **CR-004** (P2, building on `42051591.cpp`); next Troll Farm priority is **TF-002** (P3). Phase 3.3's bounded single-ticket job runner ([job.py](factory/job.py)) is operational and proven live on CR-002 and CR-003; next factory milestones are **3.3b/3.3e** (automated snapshot publication / role dispatch) and **Phase 4** (post-release attribution).
+**Start here.** The owner wants a reusable system that can investigate a software problem, make a change, challenge its own conclusions and deliver a measurable improvement. CodinGame supplies two test products and an external referee. **Code Royale CR-003** (`42051591`, SHA-256 `f922371b`) settled at **Bronze 65 / 2,327** (global **770 / 6,368**, rating **25.51**, gap **1.92** to Princess Boss `27.43`, **41W–18L–1D**), climbing **+172 Bronze ranks** and cutting early deaths from **15.0% → 5.0%** vs. `42047344`. Factory **Phase 3.3e** ([publish.py](factory/publish.py)), hardened **3.3c** ([job.py](factory/job.py)), and **Phase 4.1** ([observe.py](factory/observe.py)) are now complete (**16 complete, 3 partial, 3 planned**). Next Code Royale priority is **CR-004** (P2, building on `42051591.cpp`); next Troll Farm priority is **TF-002** (P3).
 
 [Factory specification](factory/SPEC.md) · [Plan and coverage](factory/IMPLEMENTATION_PLAN.md) · [Operating commands](factory/README.md) · [Project history](factory/portal/public/story.md)
 
@@ -19,7 +19,7 @@ python3 -m products.code_royale case under-attack
 python3 -m products.code_royale case safe
 ```
 
-These checks work offline. The ticket CLI initializes a local database on first use. Expect 26 shared tests, 56 Code Royale tests, 29 Troll Farm tests and 7 separate portal tests. Make runs the shared suite twice. Each product must detect four deliberate defects. Some negative tests print failure examples. Check the command exit status and the final suite results.
+These checks work offline. The ticket CLI initializes a local database on first use. Expect 63 shared tests, 56 Code Royale tests, 29 Troll Farm tests and 8 separate portal tests. Make runs the shared suite twice. Each product must detect four deliberate defects. Some negative tests print failure examples. Check the command exit status and the final suite results.
 
 Run `python3 factory/portal/server.py --cached` in a separate terminal for the [offline portal](http://127.0.0.1:3000/?product=code_royale#tickets). If already running, reuse it. **Run checks** tests a Git archive of local `master`. For uncommitted changes, run the CLI directly. See [portal operation](factory/portal/README.md) for private previews and the optional arena reader.
 
@@ -29,7 +29,7 @@ Recheck live progress, league rules and the current submission before an online 
 
 | Product | Published ranked source | Baseline / Released status | What to preserve |
 | --- | --- | --- | --- |
-| [Code Royale](products/code_royale/README.md) | [42051591.cpp](products/code_royale/releases/42051591.cpp) · CR-003 (prior [42047344.cpp](products/code_royale/releases/42047344.cpp)) | `42051591` actively ranking in Bronze (prior `42047344` snapshot: [Bronze 237/2,327](products/code_royale/history/arena.json), 39W–21L, rating 23.05; boss 27.43) | The default [bot.cpp](products/code_royale/bot.cpp) is the older `42040767` parity baseline. Compare CR-004 against `42051591.cpp`. |
+| [Code Royale](products/code_royale/README.md) | [42051591.cpp](products/code_royale/releases/42051591.cpp) · CR-003 (prior [42047344.cpp](products/code_royale/releases/42047344.cpp)) | [Bronze 65/2,327](products/code_royale/history/arena.json) · 41W–18L–1D, rating 25.51 (global 770/6,368; boss 27.43, gap 1.92) · [Attribution](products/code_royale/history/attribution.json) | The default [bot.cpp](products/code_royale/bot.cpp) is the older `42040767` parity baseline. Compare CR-004 against `42051591.cpp`. |
 | [Troll Farm](products/troll_farm/README.md) | [42045743.cpp](products/troll_farm/releases/42045743.cpp) · TF-001 | [Silver 288/726](products/troll_farm/history/arena.json) · 68 wins, 54 losses | The default [bot.cpp](products/troll_farm/bot.cpp) is the older 42044367 parity baseline. Use the released version for the next strength comparison. |
 
 The old handover's `python.royale` module was replaced by `products.code_royale`. The current shared code is under [factory/](factory/). Keep [legacy/](legacy/) frozen. Verify the exact submitted sources offline with the following commands.
@@ -48,18 +48,19 @@ Expected SHA-256 prefixes are `c08e5e0bb52e` (`code_royale/bot.cpp`), `b3af6832e
 
 ## Next assignment · CR-004
 
-[Ticket](products/code_royale/tickets.json) · [Events](products/code_royale/history/tickets.json) · [CR-003 report](products/code_royale/experiments/CR-003.md) · [Released source](products/code_royale/releases/42051591.cpp) · [Job runner](factory/job.py)
+[Ticket](products/code_royale/tickets.json) · [Events](products/code_royale/history/tickets.json) · [CR-003 report](products/code_royale/experiments/CR-003.md) · [Attribution](products/code_royale/history/attribution.json) · [Released source](products/code_royale/releases/42051591.cpp) · [Job runner](factory/job.py)
 
-1. **Check settled ranking of `42051591`** (and update `history/arena.json` once `percentage == 100` and `in_progress == false`; re-read rules if promoted to Silver!).
-2. **Start a bounded job for CR-004** through `python3 -m factory.job --actor coordinator start CR-004 --max-games 16 --max-submits 1` (keep `bot.cpp` and `42047344.cpp` frozen and compare against `42051591.cpp`).
-3. **Address Astra 6.3 High's non-blocking CR-003 review items:** stale committed 2nd `BARRACKS-KNIGHT` funding check (`cr003.cpp:439`), offensive pressure regression on `947735139` (`56–0 W → 0–29 L`, zero training after T70), early-death exposure on `947735254`, and sustained-pressure conversion (`947735032`, Boss `seed=404`). Record the pre-play plan SHA-256 before `run-plan`, evaluate on a fresh unseen cohort including Princess Boss seeds, require independent review, and release if it passes.
+1. **Start a bounded job for CR-004** through `python3 -m factory.job --actor coordinator start CR-004 --max-games 16 --max-submits 1` (keep `bot.cpp`, `42047344.cpp` and `42051591.cpp` frozen and compare against `42051591.cpp`). Verify live rules fingerprint before any online game.
+2. **Address Astra 6.3 High's non-blocking CR-003 review items and post-release conversion signal:** stale committed 2nd `BARRACKS-KNIGHT` funding check (`cr003.cpp:439`), offensive pressure regression on `947735139` (`56–0 W → 0–29 L`, zero training after T70), early-death exposure on `947735254`, and converting surviving games into kills (`HP at turn limit` rose `14 → 28`, `enemy queen destroyed` fell `31 → 20` on `42051591`; diagnostic cases `947735032`, Boss `seed=404`).
+3. **Use the hardened Phase 3.3c/3.3e/4.1 gates:** run `verify <job_id> --count 5000 --seed 995 --sanitize`, let `run-plan` record the immutable pre-play cohort digest and check `/limits`, obtain independent review, release if passing, and publish via `factory.publish` and `factory.observe`.
 
 TF-001, CR-002 and CR-003 are done. [CR-004](products/code_royale/tickets.json) (P2) and [TF-002](products/troll_farm/tickets.json) (P3) are queued.
 
 ## Where the last session ended
 
 - The queue was published with five tickets (TF-001, CR-002 and CR-003 done; CR-004 queued at P2; TF-002 queued at P3). No agent is assigned to either open ticket in the published queue.
-- CR-003 v3 (`f922371b`) shipped via `job-1797754269907590471-a8de849b` as Bronze C++ submission `42051591` (readback verified, 2–0 unseen Princess Boss sweep, `+0.25` mean gain, approved by `gpt-6.3-astra` high after catching a P0 `SIGSEGV` in v2 job `job-1797753502151070683-5bfd8413`). At publication time, `42051591` was 23% placed in Bronze (`in_progress: true`); `history/arena.json` retains the settled `42047344` snapshot until `42051591` finishes ranking.
+- `42051591` (CR-003 v3, `f922371b`) settled in Bronze at **65 / 2,327** (global **770 / 6,368**, rating **25.51**, gap **1.92** to Princess Boss `27.43`, **41W–18L–1D**, early death **5.0%** vs. `15.0%` on `42047344`). Both [arena.json](products/code_royale/history/arena.json) and [attribution.json](products/code_royale/history/attribution.json) (covering `42038298`, `42047344` and `42051591`, 60 Bronze battles each) are published and verified clean.
+- Factory Phase 3.3c hardening (`preplay_plan`, `/limits` pre-check, `--sanitize` ASan/UBSan gate), Phase 3.3e ([factory/publish.py](factory/publish.py)), and Phase 4.1 ([factory/observe.py](factory/observe.py) + portal Release attribution view) passed independent Astra 6.3 High review (zero P0–P3 findings) and are published on master.
 - To inspect the historical runs, use [Code Royale history](products/code_royale/history/) and [Troll Farm history](products/troll_farm/history/). A local database or the live arena may already be newer. Do not overwrite newer records with the snapshot.
 
 ## Operating agreement and continuity
@@ -73,4 +74,4 @@ TF-001, CR-002 and CR-003 are done. [CR-004](products/code_royale/tickets.json) 
 
 ## Prompt for the next agent
 
-> Read HANDOFF.md, factory/SPEC.md and factory/IMPLEMENTATION_PLAN.md on master. Verify the checkout, tickets and offline checks. Pick up CR-003 via `python3 -m factory.job` with the goal of beating the Bronze Boss and reaching Silver in Code Royale. Compare against ranked release 42047344.cpp while keeping bot.cpp frozen. Use an independent reviewer, publish the decision (including negative findings), and update GitHub master, the ticket record and the portal.
+> Read HANDOFF.md, factory/SPEC.md and factory/IMPLEMENTATION_PLAN.md on master. Verify the checkout, tickets and offline checks. Pick up CR-004 via `python3 -m factory.job` with the goal of beating the Bronze Boss (gap 1.92 from 25.51 to 27.43) and reaching Silver in Code Royale. Compare against ranked release 42051591.cpp while keeping bot.cpp and 42047344.cpp frozen. Run `--sanitize`, rely on `run-plan`'s pre-play cohort freeze and `/limits` check, use an independent reviewer, publish via `factory.publish` and `factory.observe`, and update GitHub master, the ticket record and the portal.

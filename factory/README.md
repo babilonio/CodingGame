@@ -31,7 +31,7 @@ Create `products/<name>/` with a self-contained `bot.cpp`, an adapter, an entry 
 | `examples()`, `strategy_cases()` | Yield a name, complete single-turn input and expected action. A flexible strategy case uses `None` |
 | `sequence()`, `batches(count, seed)` | Supply a protected multi-turn example and reproducible sessions, with a separate map per session |
 | `split_input`, `responses`, `check_action`, `parse_case` | Parse input, validate syntax and state, and check private fixtures |
-| `MUTATIONS`, `summarize` | Define deliberate defects and validate game-specific replay results |
+| `MUTATIONS`, `summarize`, `analyze_battle` | Define deliberate defects, validate replay results and extract compact per-battle telemetry metrics |
 
 Run `make PRODUCT=<name> phase2` and then `make check-all`. The current paired evaluator handles two-player games. Extend only the parts that a new protocol actually needs.
 
@@ -63,12 +63,41 @@ Git contains a snapshot. Later local edits stay in `runs/factory/tickets.sqlite3
 ```sh
 python3 -m factory.job --actor coordinator start CR-003 --max-games 16 --max-submits 1
 python3 -m factory.job --actor coordinator freeze <job_id> build/code_royale/cr003.cpp build/code_royale/cr003
-python3 -m factory.job --actor coordinator verify <job_id> --count 5000 --seed 995
-python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json --dry-run
-python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json
+python3 -m factory.job --actor coordinator verify <job_id> --count 5000 --seed 995 --sanitize
+python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json --baseline products/code_royale/releases/42047344.cpp --dry-run
+python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json --baseline products/code_royale/releases/42047344.cpp
 python3 -m factory.job --actor Reviewer review <job_id> --verdict approved "Verified diff and paired reports."
 python3 -m factory.job --actor coordinator release <job_id> --authorized --dry-run
 python3 -m factory.job --actor coordinator release <job_id> --authorized
 ```
 
+`verify --sanitize` builds the frozen source with ASan+UBSan (`-fsanitize=address,undefined -fno-sanitize-recover=all`), runs strategy checks (default `min(count, 1000)` or `--sanitize-count N`), and blocks review approval or release on any compile or runtime failure. `run-plan` freezes an immutable pre-play cohort digest before the first game reservation, enforces it on resume/evaluate/review/release, and checks `/limits` before starting (opt out with `--skip-limits-check`).
+
 Unattended execution (`--unattended`) is rejected while `cost_meter` is `"unknown"`. For releases, `job.py` prefers `~/.config/codingame/submit-token` over `~/.config/codingame/token`, confirms `GET /me`, verifies the live rules fingerprint and `/limits`, persists pending submit intent before `POST /submissions`, reconciles timeouts via `GET /submissions` before retrying, and verifies exact source readback before completing.
+
+## Phase 3.3e · Automated publishing and hygiene
+
+[publish.py](publish.py) automates handoff snapshot publication and fails closed on privacy leaks before anything is staged:
+
+```sh
+python3 -m factory.publish tickets code_royale
+python3 -m factory.publish arena code_royale
+python3 -m factory.publish paired code_royale CR-004 <plan.json> <paired_report.json>
+python3 -m factory.publish job <job_id>
+python3 -m factory.publish hygiene --staged
+```
+
+`tickets` exports ascending global `seq` history and verifies a clean restore in a temporary SQLite database. `arena` anonymizes opponent nicknames to `"Opponent"` and refuses to overwrite a newer `submission_id` or a settled snapshot with an in-progress one (unless `--allow-in-progress`). `hygiene` blocks `runs/`, `build/`, `*.sqlite3*`, user-home absolute paths, Bearer tokens, live credentials from `~/.config/codingame/`, and raw replay keys (`frames`/`stdout`/`stderr`) in published JSONs.
+
+## Phase 4.1 · Post-release ingestion and attribution
+
+[observe.py](observe.py) stores compact per-battle metrics in `runs/factory/telemetry.sqlite3` (never raw frames or nicknames) via each product's `analyze_battle(log, seat)` hook and exports rules-matched cross-release attribution to `products/<product>/history/attribution.json`.
+
+```sh
+python3 -m factory.observe ingest code_royale
+python3 -m factory.observe ingest code_royale --csv products/code_royale/history/42038298.csv --rules "$RULES" --league Bronze
+python3 -m factory.observe ingest code_royale --submission-id 42047344 --rules "$RULES" --game-ids-from /path/to/gids.json
+python3 -m factory.observe report code_royale --write
+```
+
+Live ingestion skips already-stored `game_id`s before requesting `/games/<gid>?format=json`, stops cleanly on low request quota or HTTP 429, and computes `delta_vs_previous` against the latest prior release sharing the same rules fingerprint. The portal renders the published summary in the Arena view.

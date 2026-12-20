@@ -29,11 +29,17 @@ A fresh clone opens with the published ticket states, notes, linked checks and c
 | [CR-004](products/code_royale/tickets.json) | Queued | Fix stale Knight commitment, sustained-pressure offense, and 947735139/947735254 regressions | [Events](products/code_royale/history/tickets.json) |
 | [TF-002](products/troll_farm/tickets.json) | Queued | Check incoming traffic at alternate drop-offs | [Events](products/troll_farm/history/tickets.json) |
 
-[Code Royale arena snapshot](products/code_royale/history/arena.json) · [Troll Farm arena snapshot](products/troll_farm/history/arena.json)
+[Code Royale arena snapshot](products/code_royale/history/arena.json) · [Code Royale attribution](products/code_royale/history/attribution.json) · [Troll Farm arena snapshot](products/troll_farm/history/arena.json)
 
-## Phase 3.3 · Bounded job automation and CR-002 release
+## Phase 3.3c/3.3e & Phase 4.1 · Hardened job gates, publishing and attribution
 
-[factory/job.py](factory/job.py) automates one bounded single-ticket lifecycle (`start`, `freeze`, `verify`, `run-plan`, `review`, `release`, `resume`, `stop`) with SQLite exclusivity, lease fencing, explicit game/submit budgets, independent reviewer binding, and readback-verified release reconciliation. [Code Royale CR-002](products/code_royale/experiments/CR-002.md) ran end-to-end through this runner: its isolated candidate passed 5,000 strategy turns and an unseen 8-pair screen (`+0.375` mean gain, 5W–3L vs. 2W–6L, 0 worsened, 0 faults) and shipped to Bronze as ranked C++ submission **42047344**. Run `python3 -m products.code_royale.experiments.cr002` to reproduce the released source.
+[factory/job.py](factory/job.py) now binds an immutable pre-play paired cohort digest, checks `/limits` before reserving online games, and supports fail-closed ASan/UBSan strategy gating (`--sanitize`). [factory/publish.py](factory/publish.py) automates ticket history export with clean-SQLite restore verification, redacted paired/plan artifacts, anonymized arena snapshots with overwrite guards, and staged privacy hygiene checks. [factory/observe.py](factory/observe.py) idempotently ingests post-release battle metrics into `runs/factory/telemetry.sqlite3` via product `analyze_battle` hooks and exports rules-matched cross-release attribution to `products/<product>/history/attribution.json` (surfaced in the portal Arena view).
+
+Across three settled Code Royale Bronze releases (60 battles each), early queen deaths dropped from **18.3%** (`42038298`) → **15.0%** (`42047344`, CR-002, #237, `23.05`) → **5.0%** (`42051591`, CR-003, **#65 / 2,327**, **25.51**, gap **1.92** to Boss `27.43`).
+
+## Phase 3.3 · Bounded job automation and CR-002/CR-003 releases
+
+[factory/job.py](factory/job.py) automates one bounded single-ticket lifecycle (`start`, `freeze`, `verify`, `run-plan`, `review`, `release`, `resume`, `stop`) with SQLite exclusivity, lease fencing, explicit game/submit budgets, independent reviewer binding, and readback-verified release reconciliation. [Code Royale CR-002](products/code_royale/experiments/CR-002.md) shipped as **42047344** (`+0.375` mean gain, 5W–3L vs. 2W–6L), and [CR-003](products/code_royale/experiments/CR-003.md) shipped as **42051591** (`+0.25` mean gain, 2–0 unseen Princess Boss sweep, independent Astra 6.3 High review). Run `python3 -m products.code_royale.experiments.cr003` to reproduce `42051591.cpp`.
 
 ## Phase 3.2 · First reviewed candidate
 

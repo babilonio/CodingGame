@@ -2,11 +2,11 @@
 
 [Agent handoff](../HANDOFF.md) · [Factory specification](SPEC.md) · [Project history](portal/public/story.md)
 
-**Current position after CR-002 and Phase 3.3 job runner** — Phases 0–2 are operational for two products. Phase 3 now includes a durable ticket queue, two end-to-end reviewed releases (TF-001 in Troll Farm, CR-002 in Code Royale), and a bounded single-ticket job runner ([job.py](job.py)) exercised live on CR-002 (submission `42047344`). Phases 4–6 have some inputs available and no autonomous feedback loop.
+**Current position after CR-003, Phase 3.3e and Phase 4.1** — Phases 0–2 are operational for two products. Phase 3 now includes a durable ticket queue, three end-to-end reviewed releases (TF-001 in Troll Farm, CR-002 and CR-003 in Code Royale), a hardened bounded single-ticket job runner ([job.py](job.py)) with pre-play cohort freeze, quota pre-check and optional ASan/UBSan verification, and automated publication/hygiene tooling ([publish.py](publish.py)). Phase 4.1 now provides idempotent post-release battle ingestion and rules-matched cross-release attribution ([observe.py](observe.py)), exercised live across three Code Royale Bronze releases (`42038298`, `42047344`, `42051591`).
 
 ## Coverage matrix
 
-This assessment splits the original seven phases into **22 verifiable outcomes**. **14 are complete, 5 partial and 3 planned.** Complete means demonstrated for the stated scope. Partial means an executable component or recorded manual process exists but the stated outcome has missing pieces. Planned means the capability has no working implementation. Each row counts once. These counts measure capability coverage, with no weighting for engineering effort. They do not measure test line coverage or predict remaining time.
+This assessment splits the original seven phases into **22 verifiable outcomes**. **16 are complete, 3 partial and 3 planned.** Complete means demonstrated for the stated scope. Partial means an executable component or recorded manual process exists but the stated outcome has missing pieces. Planned means the capability has no working implementation. Each row counts once. These counts measure capability coverage, with no weighting for engineering effort. They do not measure test line coverage or predict remaining time.
 
 | ID | Outcome | Status | Evidence or missing work |
 | --- | --- | --- | --- |
@@ -23,10 +23,10 @@ This assessment splits the original seven phases into **22 verifiable outcomes**
 | 3.2 | Demonstrate one end-to-end reviewed release | Complete | [TF-001](../products/troll_farm/experiments/TF-001.md) reached ranked submission 42045743. Coordination and submission were manual. |
 | 3.3a | Automatically claim, execute and resume a job | Complete | [job.py](job.py) and [test_job.py](tests/test_job.py) add separate SQLite job state, exclusive claims (including blocked-job guards), leases, heartbeats, pending-op reconciliation and resume; exercised live on CR-002 (`job-1797717708272357709`). |
 | 3.3b | Dispatch independent implementation and review agents | Partial | [job.py](job.py) enforces `reviewer != actor` and `reviewer != frozen_by` and binds review to frozen candidate/manifest digests; independent read-only reviewers audited CR-002 and `job.py`. No unattended dispatcher yet. |
-| 3.3c | Evaluate the frozen candidate throughout the pipeline | Complete | [job.py](job.py) freezes source and binary SHA-256 digests, runs strategy verification, executes alternating paired plans, verifies manifest/disk hashes before review and release; proven on CR-002 (`b3af6832`). |
-| 3.3d | Enforce objective budgets and stop limits | Complete | [job.py](job.py) enforces atomic attempt, elapsed-time, game and submit reservations in SQLite, explicit stop requests, and fail-closed refusal of unattended runs when `cost_meter` is `"unknown"`. Verified concurrently in [test_job.py](tests/test_job.py) and live on CR-002 (16/20 games, 1/1 submits). |
-| 3.3e | Release, reconcile and publish automatically | Partial | [job.py](job.py) automates `GET /me`, rules/quota checks, pre-submit intent, timeout reconciliation and byte-for-byte readback (proven on submission `42047344`). Git handoff snapshot publication remains manual. |
-| 4.1 | Collect and attribute post-release evidence | Partial | [Arena reader](portal/server.py) and [traffic metrics](../products/troll_farm/experiments/traffic.py) exist. Continuous ingestion and cross-release attribution are missing. |
+| 3.3c | Evaluate the frozen candidate throughout the pipeline | Complete | [job.py](job.py) freezes source and binary SHA-256 digests, logs an immutable pre-play paired cohort digest, runs strategy verification with optional ASan/UBSan gating (`--sanitize`), executes quota-checked alternating paired plans, and enforces matching digests before review and release; tested in [test_job.py](tests/test_job.py). |
+| 3.3d | Enforce objective budgets and stop limits | Complete | [job.py](job.py) enforces atomic attempt, elapsed-time, game and submit reservations in SQLite, pre-play `/limits` quota checks, explicit stop requests, and fail-closed refusal of unattended runs when `cost_meter` is `"unknown"`. Verified concurrently in [test_job.py](tests/test_job.py) and live on CR-002/CR-003. |
+| 3.3e | Release, reconcile and publish automatically | Complete | [job.py](job.py) automates `GET /me`, rules/quota checks, pre-submit intent, timeout reconciliation and byte-for-byte readback (proven on `42047344` and `42051591`). [publish.py](publish.py) automates ticket history export with clean-SQLite restore verification, redacted paired/plan publication, anonymized arena snapshots with overwrite guards, and staged hygiene checks ([test_publish.py](tests/test_publish.py)). |
+| 4.1 | Collect and attribute post-release evidence | Complete | [observe.py](observe.py) idempotently ingests live battles, archived game IDs and historical CSVs into `runs/factory/telemetry.sqlite3` via product `analyze_battle` hooks ([Code Royale](../products/code_royale/adapter.py), [Troll Farm](../products/troll_farm/adapter.py)) with rate-limit stops, rules-matched cross-release deltas and anonymized JSON export ([test_observe.py](tests/test_observe.py), [attribution.json](../products/code_royale/history/attribution.json)). |
 | 4.2 | Generate and prioritize tickets from evidence | Planned | Current [Code Royale](../products/code_royale/tickets.json) and [Troll Farm](../products/troll_farm/tickets.json) tickets were written manually. |
 | 5.1 | Retrieve reviewed lessons for new work | Partial | Notes, tests and reports preserve decisions. No retrieval by context, provenance or rules version. |
 | 5.2 | Generate, test and retire reusable skills | Planned | Requires a review process and independent examples. |
@@ -35,11 +35,11 @@ This assessment splits the original seven phases into **22 verifiable outcomes**
 
 ## Next delivery sequence
 
-These are proposed work packages. Only [CR-002](../products/code_royale/tickets.json) and [TF-002](../products/troll_farm/tickets.json) are currently queued. The matrix IDs do not create new queue entries. Keep the next iteration small enough to validate on one product before expanding.
+These are proposed work packages. Only [CR-004](../products/code_royale/tickets.json) and [TF-002](../products/troll_farm/tickets.json) are currently queued. The matrix IDs do not create new queue entries. Keep the next iteration small enough to validate on one product before expanding.
 
 ### 1. Establish the Code Royale case
 
-**First deliverable** — A CR-002 investigation report and a reproducing test, or a documented reason to stop. Use the [handoff procedure](../HANDOFF.md#next-assignment--cr-002). Record both early losses and comparable wins, initial HP, first contact, orders and threat distances. Include what would disprove the proposed cause. Preserve a separate evaluation sample.
+**First deliverable** — A CR-002 investigation report and a reproducing test, or a documented reason to stop. Completed in the [CR-002 report](../products/code_royale/experiments/CR-002.md). Record both early losses and comparable wins, initial HP, first contact, orders and threat distances. Include what would disprove the proposed cause. Preserve a separate evaluation sample.
 
 **Exit check** — Another engineer can reproduce a bad decision from the recorded inputs or identify the exact missing evidence. A negative result is acceptable. A league promotion remains a product objective, independent of this investigation.
 

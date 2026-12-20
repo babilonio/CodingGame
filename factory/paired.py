@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 from factory.runner import digest
-from .replay import verify_identity
+from .replay import is_candidate_fault, verify_identity
 
 
 class CandidateFault(ValueError):
@@ -38,8 +38,14 @@ def _check_plan(plan):
     return originals
 
 
-def _read(product, plan, pair, role, used):
-    raw = Path(pair[role]).read_bytes()
+def _read(product, plan, pair, role, used, *, preloaded=None):
+    if preloaded is not None:
+        key = (pair["game_id"], role)
+        if key not in preloaded:
+            raise ValueError(f"Missing preloaded report bytes for {pair['game_id']} {role}")
+        raw = preloaded[key]
+    else:
+        raw = Path(pair[role]).read_bytes()
     report = json.loads(raw)
     if report.get("product", product.ID) != product.ID or report["kind"] != "test-game" or report["rules"] != plan["rules"]:
         raise ValueError("Report kind or rules mismatch")
@@ -59,12 +65,8 @@ def _read(product, plan, pair, role, used):
 
     verify_identity(log, original)
     seat = pair["seat"]
-    if role == "candidate":
-        scores = log.get("scores")
-        negative = (isinstance(scores, list) and len(scores) == 2 and
-                    type(scores[seat]) in (int, float) and scores[seat] == -1)
-        if negative or any(f.get("agent") == seat and "error" in f for f in log["frames"]):
-            raise CandidateFault(f"Agent fault in candidate replay {game_id}")
+    if role == "candidate" and is_candidate_fault(log, seat):
+        raise CandidateFault(f"Agent fault in candidate replay {game_id}")
     if "failure" in report:
         raise ValueError("Replay report records a failure")
     result = product.summarize(log, original)
@@ -73,7 +75,7 @@ def _read(product, plan, pair, role, used):
     return evidence
 
 
-def evaluate(product, manifest):
+def evaluate(product, manifest, *, preloaded=None):
     """Return a screening decision with an audit trail, without launching games."""
     try:
         used = _check_plan(manifest)
@@ -90,7 +92,7 @@ def evaluate(product, manifest):
         # fault takes precedence over incomplete evidence in another report.
         for role in ("baseline", "candidate"):
             try:
-                row[role] = _read(product, manifest, pair, role, used)
+                row[role] = _read(product, manifest, pair, role, used, preloaded=preloaded)
             except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
                 fault |= isinstance(exc, CandidateFault)
                 reasons.append(f"{pair['game_id']} {role}: {exc}")

@@ -37,3 +37,20 @@ def check_result(log, turns):
 
 def summarize(log, original):
     return two_player_summary(log, original, 300, responses, check_result)
+
+
+def analyze_battle(log, seat):
+    """Extract compact Troll Farm traffic and transfer metrics without retaining raw frames."""
+    from .experiments.traffic import traffic
+
+    counts = traffic(log, seat)
+    return {
+        "blocked": counts["blocked"],
+        "longest_blocked": counts["longest"],
+        "drops": counts["drops"],
+        "items": counts["items"],
+        "harvested": counts["harvested"],
+        "planted": counts["planted"],
+        "trained": counts["trained"],
+        "other_failures": counts["other_failures"],
+    }

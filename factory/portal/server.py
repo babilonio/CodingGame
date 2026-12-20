@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 if not __package__:
     sys.path.insert(0, str(REPO))
-from factory import tickets
+from factory import replay, tickets
 
 DATA = REPO / "runs" / "portal"
 BRANCH = "master"
@@ -162,18 +162,38 @@ def offline_reports(product):
                         }
                 elif kind == "test-game":
                     label, note = "Online replay", "Test game"
-                    state = "COMPLETE" if r.get("summary") else "INCONCLUSIVE"
-                    if r.get("summary"):
-                        result = r["summary"]
+                    summary = r.get("summary")
+                    state = "COMPLETE" if summary else "INCONCLUSIVE"
+                    if isinstance(summary, dict):
                         seat = r["original"]["seat"]
-                        scores = result["scores"]
-                        note = f"{r['language']} · {scores[seat]:g}–{scores[1-seat]:g} · {result['turns']} turns"
-                        detail = {
-                            "Test game": result["game_id"],
-                            "Original": r["original"]["game_id"],
-                            "Seat": seat,
-                            "Source SHA-256": r["sha256"],
-                        }
+                        scores = summary.get("scores")
+                        is_fault = bool(summary.get("fault")) or summary.get("result") == "fault"
+                        valid_scores = (
+                            type(seat) is int
+                            and seat in (0, 1)
+                            and isinstance(scores, list)
+                            and len(scores) == 2
+                            and all(type(n) in (int, float) for n in scores)
+                        )
+                        if is_fault:
+                            state = "FAIL"
+                            score_part = f" · {scores[seat]:g}–{scores[1 - seat]:g}" if valid_scores else ""
+                            note = f"{r['language']} · Candidate fault{score_part}"
+                            detail = {
+                                "Test game": summary["game_id"],
+                                "Original": r["original"]["game_id"],
+                                "Seat": seat,
+                                "Result": "fault",
+                                "Source SHA-256": r["sha256"],
+                            }
+                        else:
+                            note = f"{r['language']} · {scores[seat]:g}–{scores[1 - seat]:g} · {summary['turns']} turns"
+                            detail = {
+                                "Test game": summary["game_id"],
+                                "Original": r["original"]["game_id"],
+                                "Seat": seat,
+                                "Source SHA-256": r["sha256"],
+                            }
                 else:
                     continue
                 seen.add(p.name)
@@ -203,19 +223,20 @@ def fetch(product, path):
         return json.load(res)
 
 
-def arena_snapshot(product):
-    progress = fetch(product, "/progress")
+def arena_snapshot(product, reader=None):
+    read_api = reader or fetch
+    progress = read_api(product, "/progress")
     sid = int(progress["submission_id"])
-    left = progress["limits"]["requests"]
-    if left["remaining"] < 4:
+    remaining = replay._requests_remaining(progress.get("limits"))
+    if remaining is None or remaining < 4:
         raise ValueError("Quota")
     games = {}
     unmarked = set()
     page = ""
-    for _ in range(min(10, left["remaining"] - 2)):
+    for _ in range(min(10, remaining - 2)):
         # A migrated contest entry may have no addressable submission by ID.
         # Page the current battles and verify their submission on every page.
-        result = fetch(product, "/battles?limit=100" + page)
+        result = read_api(product, "/battles?limit=100" + page)
         if result["submission_id"] != sid:
             raise ValueError("Submission changed")
         for game in result["battles"]:
@@ -239,6 +260,10 @@ def arena_snapshot(product):
             )
         if "next_before" not in result:
             break
+        if "limits" in result:
+            page_rem = replay._requests_remaining(result.get("limits"))
+            if page_rem is None or page_rem < 2:
+                raise ValueError("Quota")
         page = "&before=" + str(int(result["next_before"]))
     else:
         raise ValueError("Incomplete page")
@@ -439,9 +464,11 @@ def state(product):
                         step["state"] = "INCONCLUSIVE"
         remain = max(0, cooldown - time.monotonic())
         running = active and active["product"]
+    attribution = read(REPO / "products" / product / "history" / "attribution.json")
     return dict(
         tickets=items,
         arena=a,
+        attribution=attribution,
         runs=runs,
         history=sorted(rows.values(), key=lambda x: x["time"], reverse=True)[:200],
         now=time.time(),

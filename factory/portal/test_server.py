@@ -46,6 +46,18 @@ class PortalTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ValueError, "Submission changed"):
                 server.arena_snapshot("demo")
+        list_ok = dict(submission_id=5, limits=dict(requests=[dict(remaining=20), dict(remaining=10)]))
+        with patch.object(server, "fetch", side_effect=[list_ok, first, last]):
+            snap_list = server.arena_snapshot("demo")
+        self.assertEqual(len(snap_list["games"]), 2)
+        list_low = dict(submission_id=5, limits=dict(requests=[dict(remaining=20), dict(remaining=3)]))
+        with patch.object(server, "fetch", side_effect=[list_low]):
+            with self.assertRaisesRegex(ValueError, "Quota"):
+                server.arena_snapshot("demo")
+        page_low = dict(first, limits=dict(requests=[dict(remaining=1)]))
+        with patch.object(server, "fetch", side_effect=[list_ok, page_low]):
+            with self.assertRaisesRegex(ValueError, "Quota"):
+                server.arena_snapshot("demo")
 
     def test_isolated_replay_reports_and_seat_order(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(
@@ -65,8 +77,32 @@ class PortalTests(unittest.TestCase):
                 summary=dict(game_id=4, turns=5, scores=[10, 20]),
             )
             (folder / "replay-20261219T154500.000000Z.json").write_text(json.dumps(data))
+            (folder / "replay-20261219T154501.000000Z.json").write_text(
+                json.dumps(
+                    dict(
+                        data,
+                        summary=dict(game_id=5, scores=None, result="fault", fault=True),
+                    )
+                )
+            )
+            (folder / "replay-20261219T154502.000000Z.json").write_text(
+                json.dumps(
+                    dict(
+                        data,
+                        summary=dict(game_id=6, scores=[10, -1], result="fault", fault=True),
+                    )
+                )
+            )
             rows = server.offline_reports("one")
-            self.assertIn("20–10", rows[0]["note"])
+            self.assertEqual(len(rows), 3)
+            self.assertIn("20–10", rows[2]["note"])
+            self.assertEqual(rows[0]["state"], "FAIL")
+            self.assertIn("Candidate fault", rows[0]["note"])
+            self.assertIn("-1–10", rows[0]["note"])
+            self.assertEqual(rows[0]["details"]["Result"], "fault")
+            self.assertEqual(rows[1]["state"], "FAIL")
+            self.assertIn("Candidate fault", rows[1]["note"])
+            self.assertEqual(rows[1]["details"]["Result"], "fault")
             self.assertNotIn("private transcript", str(rows))
             self.assertFalse(server.offline_reports("two"))
 
@@ -166,3 +202,16 @@ class TicketPortalTests(unittest.TestCase):
                 state = server.state("one")
                 self.assertEqual(state["history"], [local])
                 self.assertEqual([r["state"] for r in state["runs"]], ["FAIL"])
+                self.assertIsNone(state["attribution"])
+
+    def test_state_includes_attribution_when_present(self):
+        folder = self.root / "products" / "one" / "history"
+        folder.mkdir(parents=True)
+        payload = {
+            "product": "one",
+            "releases": [{"submission_id": 42, "battles": 10, "wins": 6, "losses": 4, "draws": 0}],
+        }
+        (folder / "attribution.json").write_text(json.dumps(payload))
+        with patch.object(server, "REPO", self.root):
+            state = server.state("one")
+        self.assertEqual(state["attribution"], payload)

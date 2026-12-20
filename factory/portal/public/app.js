@@ -322,7 +322,35 @@ function arena(full = false) {
  <div class="legend">${["win", "loss", "draw", "pending"].map((k, i) => `<span><i class="swatch ${k}"></i>${[w, l, d, p][i]} ${["won", "lost", "drawn", "pending"][i]}</span>`).join("")}</div>
  <div class="caption row"><span>${offline || data.arena.stale ? "Cached results" : a.in_progress ? "Ranking in progress · " + a.percentage + "%" : "Ranking complete"} </span><span>As of ${data.arena.stale ? date(a.time) : clock(a.time)}</span></div>
  ${full ? `<div class="section">${kv("Rating", a.score)}${kv("League boss rating", a.boss)}${kv("Overall rank", fmt(a.rank) + " of " + fmt(a.total))}${kv("Last arena update", date(a.time))}</div><p class="caption">The strip shows up to 60 recent games in game ID order. Select a battle for its replay. Totals cover all battles marked as yours for this submission. ${a.excluded ? fmt(a.excluded) + " older entries without a player marker are excluded. " : ""} Win rate includes draws in completed battles. Rankings can change while games are pending.</p>` : ""}</div></section>
+ ${full ? attributionSection() : ""}
  ${full ? `<section class="card section"><div class="row head"><h2>Ranked battles</h2><select id="battlefilter" aria-label="Filter battles">${["all", "win", "loss", "draw", "pending"].map((k) => `<option value="${k}" ${k === battleFilter ? "selected" : ""}>${names[k] || "All outcomes"}</option>`).join("")}</select></div>${list.map((g) => `<button data-detail="game-${g.id}" class="battle" style="width:100%">${pill(g.result)}<strong>${esc(g.opponent)}</strong><span class="time">${g.time ? date(Date.parse(g.time) / 1000) : "In queue"}</span><span class="flex sha">#${g.id} ${icon("right", 14)}</span></button>`).join("") || '<p class="loading">No matches for this filter.</p>'}</section>` : ""}`;
+}
+function attributionSection() {
+  const attr = data.attribution;
+  if (!attr || !Array.isArray(attr.releases) || !attr.releases.length) return "";
+  const fmtDelta = (n, suffix = "", digits = 1) => {
+    if (n == null || Number.isNaN(Number(n))) return "—";
+    const num = Number(n);
+    if (Math.abs(num) < 1e-9) return `0${suffix}`;
+    const body = num.toFixed(digits).replace(/\.0+$/, "");
+    return `${num > 0 ? "+" : ""}${esc(body)}${suffix}`;
+  };
+  const fmtPct = (v) => (v == null ? "—" : `${(v * 100).toFixed(1).replace(/\.0+$/, "")}%`);
+  const rows = attr.releases
+    .map((r) => {
+      const d = r.delta_vs_previous;
+      const dParts = [];
+      if (d) {
+        if (d.win_rate != null) dParts.push(`WR ${fmtDelta(d.win_rate * 100, " pp", 1)}`);
+        if (d.score != null) dParts.push(`rating ${fmtDelta(d.score, "", 2)}`);
+        if (d.metrics && d.metrics.early_death != null)
+          dParts.push(`early death ${fmtDelta(d.metrics.early_death * 100, " pp", 1)}`);
+      }
+      const ed = r.metrics && r.metrics.early_death != null ? fmtPct(r.metrics.early_death) : "—";
+      return `<div class="kv"><span class="sub">#${esc(r.submission_id)}${r.ticket_id ? " · " + esc(r.ticket_id) : ""}${r.league ? " · " + esc(r.league) : ""}</span><span><b>${esc(r.wins)}W–${esc(r.losses)}L${r.draws ? "–" + esc(r.draws) + "D" : ""}</b> · WR ${fmtPct(r.win_rate)} · early death ${ed}${r.score != null ? " · " + esc(r.score) : ""}${r.league_rank != null ? " (#" + fmt(r.league_rank) + ")" : ""}${dParts.length ? " · Δ " + dParts.join(", ") : ""}</span></div>`;
+    })
+    .join("");
+  return `<section class="card section"><div class="row head"><h2>Release attribution</h2><span class="sub">${esc(attr.releases.length)} releases</span></div>${rows}<p class="caption">Per-release metrics aggregated from anonymized telemetry. Deltas compare against the latest prior release sharing the same rules fingerprint.</p></section>`;
 }
 let selected = "";
 const statusLabel = {
