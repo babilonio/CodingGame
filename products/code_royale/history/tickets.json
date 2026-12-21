@@ -267,6 +267,18 @@
       "note": "",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 37,
+      "ticket": "CR-004",
+      "time": 1797773590.5922287,
+      "action": "start",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Started bounded job job-1797773590591757337-52e446f1 at dd0f413",
+      "run": null,
+      "sha": null
     }
   ]
 }
