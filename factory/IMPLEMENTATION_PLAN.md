@@ -35,7 +35,7 @@ This assessment splits the original seven phases into **22 verifiable outcomes**
 
 ## Next delivery sequence
 
-These are proposed work packages. Only [CR-004](../products/code_royale/tickets.json) and [TF-002](../products/troll_farm/tickets.json) are currently queued. The matrix IDs do not create new queue entries. Keep the next iteration small enough to validate on one product before expanding.
+These are proposed work packages. [CR-004](../products/code_royale/experiments/CR-004.paired.json) is in progress after v3 missed the paired gain threshold. [TF-002](../products/troll_farm/tickets.json) is queued. The matrix IDs do not create new queue entries. Keep the next iteration small enough to validate on one product before expanding.
 
 ### 1. Establish the Code Royale case
 

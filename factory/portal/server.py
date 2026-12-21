@@ -33,14 +33,24 @@ PRODUCTS = {
     for p in sorted((REPO / "products").glob("*/portal.json"))
     if re.fullmatch("[a-z][a-z0-9_]*", p.parent.name)
 }
-# Only published summaries from the product tree can appear on a ticket.
-# The unredacted replay reports under runs/ remain private.
+
+
+def published_evaluations(folder):
+    """A published screen can precede a review. Never read private replay reports."""
+    evaluations = {}
+    for file in sorted(folder.glob("*.paired.json")):
+        match = re.fullmatch(r"([A-Z][A-Z0-9]*-[0-9]+)\.paired\.json", file.name)
+        if match:
+            ticket = match[1]
+            evaluations[ticket] = {
+                **json.loads(file.read_bytes()),
+                "has_review": (folder / f"{ticket}.md").is_file(),
+            }
+    return evaluations
+
+
 for product, metadata in PRODUCTS.items():
-    metadata["evaluations"] = {
-        file.name.split(".")[0]: json.loads(file.read_bytes())
-        for file in sorted((REPO / "products" / product / "experiments").glob("*.paired.json"))
-        if re.fullmatch(r"[A-Z][A-Z0-9]*-[0-9]+[.]paired[.]json", file.name)
-    }
+    metadata["evaluations"] = published_evaluations(REPO / "products" / product / "experiments")
 DEFAULT = next(iter(PRODUCTS))
 
 

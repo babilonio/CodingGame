@@ -16,7 +16,7 @@
   "evidence": {
     "title": "CR-003 · Ranked submission 42051591",
     "metrics": [["Paired games", "8"], ["Baseline wins", "2"], ["Candidate wins", "4"]],
-    "note": "Forced uncovered retreat, smooth tower coverage, persistent targets, Giant hysteresis and P0/P2 review fixes passed a fresh unseen 8-pair screen (+0.25 mean gain, 2–0 unseen Princess Boss sweep, early deaths 4→1, 0 faults) and received independent Astra 6.3 High approval. Settled in Bronze at #65/2,327 (global #770/6,368, rating 25.51, gap 1.92 to Boss 27.43, 41W–18L–1D, early deaths 5.0% vs. 15.0% on 42047344); follow-up CR-004 tracks stale Knight commitment, 947735139 and kill conversion.",
-    "links": [["Review", "experiments/CR-003.md"], ["Paired results", "experiments/CR-003.paired.json"], ["Attribution", "history/attribution.json"], ["Protected decisions", "contracts.py"]]
+    "note": "CR-003 brought the queen back under tower cover and kept targets between turns. It won four of eight paired games, including both Princess Boss tests. In 60 ranked battles it went 41–18–1 and reached Bronze #65 of 2,327. Early deaths fell from 15% to 5%.",
+    "links": [["Ranked source", "releases/42051591.cpp"], ["Review", "experiments/CR-003.md"], ["Paired results", "experiments/CR-003.paired.json"], ["Attribution", "history/attribution.json"], ["Protected decisions", "contracts.py"]]
   }
 }

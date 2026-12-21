@@ -19,7 +19,7 @@ python3 -m products.code_royale case under-attack
 python3 -m products.code_royale case safe
 ```
 
-These checks work offline. The ticket CLI initializes a local database on first use. Expect 63 shared tests, 56 Code Royale tests, 29 Troll Farm tests and 8 separate portal tests. Make runs the shared suite twice. Each product must detect four deliberate defects. Some negative tests print failure examples. Check the command exit status and the final suite results.
+These checks work offline. The ticket CLI initializes a local database on first use. Expect 63 shared tests, 67 Code Royale tests, 29 Troll Farm tests and 9 separate portal tests. Make runs the shared suite twice. Each product must detect four deliberate defects. Some negative tests print failure examples. Check the command exit status and the final suite results.
 
 Run `python3 factory/portal/server.py --cached` in a separate terminal for the [offline portal](http://127.0.0.1:3000/?product=code_royale#tickets). If already running, reuse it. **Run checks** tests a Git archive of local `master`. For uncommitted changes, run the CLI directly. See [portal operation](factory/portal/README.md) for private previews and the optional arena reader.
 
@@ -50,15 +50,13 @@ Expected SHA-256 prefixes are `c08e5e0bb52e` (`code_royale/bot.cpp`), `b3af6832e
 
 [Ticket](products/code_royale/tickets.json) · [Events](products/code_royale/history/tickets.json) · [CR-003 report](products/code_royale/experiments/CR-003.md) · [Attribution](products/code_royale/history/attribution.json) · [Released source](products/code_royale/releases/42051591.cpp) · [Job runner](factory/job.py)
 
-1. **Start a bounded job for CR-004** through `python3 -m factory.job --actor coordinator start CR-004 --max-games 16 --max-submits 1` (keep `bot.cpp`, `42047344.cpp` and `42051591.cpp` frozen and compare against `42051591.cpp`). Verify live rules fingerprint before any online game.
+1. **Check the existing CR-004 job before resuming.** The published ticket is active under `coordinator`. The [v3 paired results](products/code_royale/experiments/CR-004.paired.json) show 4W–4L for both versions, mean gain 0.000 against a required +0.125. Keep `42051591.cpp` as the ranked baseline. Check the original workspace for the job state and remaining budget. The Git snapshot contains no private job database. Verify the live rules before testing a revised candidate on fresh games.
 2. **Address Astra 6.3 High's non-blocking CR-003 review items and post-release conversion signal:** stale committed 2nd `BARRACKS-KNIGHT` funding check (`cr003.cpp:439`), offensive pressure regression on `947735139` (`56–0 W → 0–29 L`, zero training after T70), early-death exposure on `947735254`, and converting surviving games into kills (`HP at turn limit` rose `14 → 28`, `enemy queen destroyed` fell `31 → 20` on `42051591`; diagnostic cases `947735032`, Boss `seed=404`).
 3. **Use the hardened Phase 3.3c/3.3e/4.1 gates:** run `verify <job_id> --count 5000 --seed 995 --sanitize`, let `run-plan` record the immutable pre-play cohort digest and check `/limits`, obtain independent review, release if passing, and publish via `factory.publish` and `factory.observe`.
 
-TF-001, CR-002 and CR-003 are done. [CR-004](products/code_royale/tickets.json) (P2) and [TF-002](products/troll_farm/tickets.json) (P3) are queued.
-
 ## Where the last session ended
 
-- The queue was published with five tickets (TF-001, CR-002 and CR-003 done; CR-004 queued at P2; TF-002 queued at P3). No agent is assigned to either open ticket in the published queue.
+- TF-001, CR-002 and CR-003 are done. [CR-004](products/code_royale/history/tickets.json) is active at P2. [TF-002](products/troll_farm/tickets.json) is queued at P3.
 - `42051591` (CR-003 v3, `f922371b`) settled in Bronze at **65 / 2,327** (global **770 / 6,368**, rating **25.51**, gap **1.92** to Princess Boss `27.43`, **41W–18L–1D**, early death **5.0%** vs. `15.0%` on `42047344`). Both [arena.json](products/code_royale/history/arena.json) and [attribution.json](products/code_royale/history/attribution.json) (covering `42038298`, `42047344` and `42051591`, 60 Bronze battles each) are published and verified clean.
 - Factory Phase 3.3c hardening (`preplay_plan`, `/limits` pre-check, `--sanitize` ASan/UBSan gate), Phase 3.3e ([factory/publish.py](factory/publish.py)), and Phase 4.1 ([factory/observe.py](factory/observe.py) + portal Release attribution view) passed independent Astra 6.3 High review (zero P0–P3 findings) and are published on master.
 - To inspect the historical runs, use [Code Royale history](products/code_royale/history/) and [Troll Farm history](products/troll_farm/history/). A local database or the live arena may already be newer. Do not overwrite newer records with the snapshot.

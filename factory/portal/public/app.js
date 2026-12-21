@@ -120,9 +120,11 @@ function configure() {
       "crown",
       "amber",
       "Release and feedback",
-      "An authorized ranked submission starts a new set of battles scheduled by CodinGame. The portal reads the scores and links to replays. Test replays stay separate from the ranked bot.",
-      "factory/replay.py",
-      "Replay analysis",
+      "The job runner checks the submitted source against the approved candidate. Arena compares ranked releases that played under the same rules.",
+      "factory/job.py",
+      "Job runner",
+      "factory/observe.py",
+      "Battle analysis",
     ],
   ];
 }
@@ -388,7 +390,11 @@ const statusBadge = (t) =>
 function ticketSummary() {
   const open = data.tickets.filter((t) => t.state !== "done");
   const first = open[0];
-  return `<section class="section card head row work-summary"><div class="flex"><span class="tile">${icon("list", 19)}</span><div><h2>${first ? esc(first.id) + " · " + esc(first.title) : "No open tickets"}</h2><span class="sub">${first ? statusLabel[first.state] + " · P" + first.priority + " · " : ""}${open.length} open</span></div></div>${link("tickets", "View tickets")}</section>`;
+  const screen = game.evaluations?.[first?.id];
+  const result = screen
+    ? `<div class="flex screen-result"><strong>Paired tests</strong>${pill(screen.verdict)}<span>${gainSummary(screen)}</span></div>`
+    : "";
+  return `<section class="section card head row work-summary"><div class="flex"><span class="tile">${icon("list", 19)}</span><div><h2>${first ? esc(first.id) + " · " + esc(first.title) : "No open tickets"}</h2><span class="sub">${first ? statusLabel[first.state] + " · P" + first.priority + " · " : ""}${open.length} open</span>${result}</div></div>${link("tickets", "View tickets")}</section>`;
 }
 function ticketEvent(e) {
   const r = e.run && data.runs.find((r) => r.id === e.run && r.ticket === e.ticket && r.sha === e.sha);
@@ -399,25 +405,46 @@ function ticketEvent(e) {
       : `<span class="muted">Report unavailable · ${esc(e.sha.slice(0, 7))}</span>`;
   return `<li><div class="row"><strong>${eventLabel[e.action]}</strong><span class="sub">${date(e.time)} · ${esc(e.actor)}</span></div>${e.note ? `<p>${esc(e.note)}</p>` : ""}${output}</li>`;
 }
+function gainSummary(screen) {
+  const format = (n) => (Number.isFinite(n) ? (n > 0 ? "+" : "") + n.toFixed(3) : "—");
+  return `${esc(screen.complete ?? 0)} pairs · Mean gain ${format(screen.mean_gain)} · Required ${format(screen.policy?.min_gain)}`;
+}
 function comparison(id) {
   const evaluation = game.evaluations?.[id];
   if (!evaluation) return "";
-  const { verdict, pairs, improved, unchanged, worsened, mean_gain } = evaluation;
+  const { verdict, pairs = [], improved, unchanged, worsened, policy } = evaluation;
+  const path = "products/" + data.product + "/experiments/" + id;
+  const report = evaluation.has_review
+    ? source(path + ".md", "Read review")
+    : source(path + ".paired.json", "Test results");
+  const candidate = policy?.candidate_sha256?.slice(0, 8);
+  const record = (role) => {
+    const count = (result) => pairs.filter((pair) => pair[role]?.result === result).length;
+    const draws = count("draw");
+    return `${count("won")}W–${count("lost")}L${draws ? "–" + draws + "D" : ""}`;
+  };
   const release = game.release;
   const ranked =
-    release?.ticket === id && release.sha256 === evaluation.policy?.candidate_sha256
+    release?.ticket === id && release.sha256 && release.sha256 === policy?.candidate_sha256
       ? `Submitted as #${esc(release.submission)}. ${link("arena", "Current arena")}`
-      : "";
-  const score = (run, seat) =>
-    href(
+      : release?.sha256 && release.sha256 === policy?.baseline_sha256
+        ? `Ranked baseline · ${esc(release.ticket)} #${esc(release.submission)}`
+        : "";
+  const score = (run, seat) => {
+    if (!run?.scores) return "—";
+    return href(
       "https://www.codingame.com/replay/" + Number(run.game_id),
       esc(run.scores[seat]) + "–" + esc(run.scores[1 - seat]),
-    );
-  return `<section class="section card comparison"><div class="row head"><div class="flex"><h2>Paired test games</h2>${pill(verdict)}</div>${source("products/" + data.product + "/experiments/" + id + ".md", "Read review")}</div>
-  <div class="compare-summary">${esc(improved)} improved · ${esc(unchanged)} unchanged · ${esc(worsened)} worse <span class="sub">by match outcome</span></div>
-  <table><thead><tr><th>Original</th><th>Baseline</th><th>Candidate</th></tr></thead>
-  <tbody>${pairs.map((p) => `<tr><td>${esc(p.game_id)}</td><td>${score(p.baseline, p.seat)}</td><td>${score(p.candidate, p.seat)}</td></tr>`).join("")}</tbody></table>
-  <p class="sub">Our score comes first. Select a score to watch the replay. Mean gain ${Number(mean_gain).toFixed(3)} match points on these selected games. ${ranked}</p></section>`;
+    ) + (run.turns != null ? `<span class="sub">T${esc(run.turns)}</span>` : "");
+  };
+  return `<section class="section card comparison"><div class="row head"><div class="flex"><h2>Paired test games</h2>${pill(verdict)}</div>${report}</div>
+  <div class="compare-summary"><strong>${gainSummary(evaluation)}</strong>
+  ${evaluation.reasons?.length ? `<div>${esc(evaluation.reasons.join(" · "))}</div>` : ""}
+  ${pairs.length ? `<div class="sub">${esc(improved)} improved · ${esc(unchanged)} unchanged · ${esc(worsened)} worse by match outcome</div>` : ""}</div>
+  <table><thead><tr><th>Game or seed</th><th>Baseline <span>${record("baseline")}</span></th><th>Candidate <span>${record("candidate")}</span></th></tr></thead>
+  <tbody>${pairs.map((p) => `<tr><td>${esc(p.mode === "match" ? p.options : p.game_id)}</td><td>${score(p.baseline, p.seat)}</td><td>${score(p.candidate, p.seat)}</td></tr>`).join("")}</tbody></table>
+  <p class="sub">Our score comes first. T marks the final turn. Select a score to watch the replay.<br>
+  ${candidate ? `Candidate <span class="sha">${esc(candidate)}</span> · ` : ""}${ranked || "Test results"}</p></section>`;
 }
 function ticketsView() {
   const t = data.tickets.find((t) => t.id === selected) || data.tickets[0];
@@ -534,22 +561,22 @@ function render(force = false) {
     if (x.hash === "#" + tab) x.setAttribute("aria-current", "page");
     else x.removeAttribute("aria-current");
   });
-  const cached = tab === "arena" && a.stale;
+  const cached = (tab === "arena" || tab === "overview") && a.stale;
   const live = `<span class="live"><i class="dot ${offline || cached ? "off" : ""}"></i>${offline ? "Offline" : cached ? "Cached" : "Live"}</span>`;
   let html = "";
   if (tab === "overview")
     html =
       head(
         "Factory overview",
-        'Phase 3.2 <span class="mobilecut"> &nbsp; / &nbsp; C++17 bot &nbsp;·&nbsp; Python validation</span>',
+        'Phase 4.1 <span class="mobilecut"> &nbsp; / &nbsp; C++17 bot &nbsp;·&nbsp; Python validation</span>',
         live + runButton(),
       ) +
       pipeline() +
+      ticketSummary() +
       '<div class="split">' +
       activity() +
       arena() +
       "</div>" +
-      ticketSummary() +
       evidence() +
       guide();
   if (tab === "tickets")
@@ -671,6 +698,7 @@ document.addEventListener("click", async (e) => {
   const target = e.target.closest("[data-detail]");
   if (target) show(target.dataset.detail);
   if (e.target.closest("#close") || e.target === $("#detail")) $("#detail").close();
+  if (e.target.closest(".work-summary a")) selected = data.tickets.find((t) => t.state !== "done")?.id || "";
   const pick = e.target.closest("[data-pick]");
   if (pick) {
     selected = pick.dataset.pick;
