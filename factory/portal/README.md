@@ -22,9 +22,9 @@ The portal loads the archived checks and summaries from `history/portal.json`. L
 - **Arena** optionally reads CodinGame progress and current battles using `~/.config/codingame/token` with read access. When the page is visible, the feed refreshes about every 75 seconds. It checks the submission ID on every page, skips entries without the account marker and labels old snapshots as cached.
 - **Project story** and the evidence panels describe past milestones. Add a `portal.json` beside each product's adapter to describe the game, its contracts and the links to its evidence. Restart the server after changing product metadata or the server code. Pull changes into the trusted checkout to update the local branch.
 
-## Publish a reviewed experiment
+## Publish paired results
 
-Place the public result from the paired evaluator in `products/<product>/experiments/<ID>.paired.json` and the matching review in `<ID>.md`. Use a ticket ID such as TF-001. Restart the server to load the results. Tickets show the paired scores in our seat order and link to each test game. Publish only reviewed summaries. The full contents of these summary files are served to viewers. Keep raw reports, credentials and private scenarios outside the product tree.
+Place the sanitized public result in `products/<product>/experiments/<ID>.paired.json`. Check the summary for private data before publishing. Restart the server to load the results. Overview shows the first open ticket’s paired verdict and required gain when available. The Tickets tab links to the matching review when `<ID>.md` exists. Otherwise it links to the paired results. Each score links to a replay with our score first and the final turn alongside it. The paired verdict is separate from ticket status and ranked submission. The full contents of these summary files are served to viewers. Keep raw reports, credentials and private scenarios outside the product tree.
 
 ## Private Cloud preview
 

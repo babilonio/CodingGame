@@ -26,7 +26,7 @@ A fresh clone opens with the published ticket states, notes, linked checks and c
 | [TF-001](products/troll_farm/experiments/TF-001.md) | Done | Stop repeated blocked moves · [Ranked C++ source](products/troll_farm/releases/42045743.cpp) | [Events](products/troll_farm/history/tickets.json) · [Checks](products/troll_farm/history/portal.json) |
 | [CR-002](products/code_royale/experiments/CR-002.md) | Done | Queen survival, tower crossfire and anti-turtle siege · [Prior C++ source](products/code_royale/releases/42047344.cpp) | [Events](products/code_royale/history/tickets.json) · [Checks](products/code_royale/history/portal.json) |
 | [CR-003](products/code_royale/experiments/CR-003.md) | Done | Forced uncovered retreat, persistent targets and Giant hysteresis · [Ranked C++ source](products/code_royale/releases/42051591.cpp) | [Events](products/code_royale/history/tickets.json) |
-| [CR-004](products/code_royale/tickets.json) | Queued | Fix stale Knight commitment, sustained-pressure offense, and 947735139/947735254 regressions | [Events](products/code_royale/history/tickets.json) |
+| [CR-004](products/code_royale/tickets.json) | In progress | [v3 paired tests](products/code_royale/experiments/CR-004.paired.json) · Both bots went 4–4. Mean gain 0.000 fell short of +0.125. CR-003 remains ranked. | [Events](products/code_royale/history/tickets.json) |
 | [TF-002](products/troll_farm/tickets.json) | Queued | Check incoming traffic at alternate drop-offs | [Events](products/troll_farm/history/tickets.json) |
 
 [Code Royale arena snapshot](products/code_royale/history/arena.json) · [Code Royale attribution](products/code_royale/history/attribution.json) · [Troll Farm arena snapshot](products/troll_farm/history/arena.json)

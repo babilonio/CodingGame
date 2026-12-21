@@ -10,6 +10,18 @@ from . import server
 
 
 class PortalTests(unittest.TestCase):
+    def test_published_screen_does_not_imply_a_review_or_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            screen = dict(verdict="FAIL", mean_gain=0, policy=dict(min_gain=0.125))
+            (folder / "A-1.paired.json").write_text(json.dumps(screen))
+            (folder / "A-1.plan.json").write_text("private plan details")
+            (folder / "draft.paired.json").write_text("not a ticket")
+            (folder / "A-2.md").write_text("unrelated")
+            self.assertEqual(server.published_evaluations(folder), {"A-1": dict(screen, has_review=False)})
+            (folder / "A-1.md").write_text("review")
+            self.assertEqual(server.published_evaluations(folder), {"A-1": dict(screen, has_review=True)})
+
     def test_selected_product_at_every_stage(self):
         for product in server.PRODUCTS:
             commands = server.commands(product)

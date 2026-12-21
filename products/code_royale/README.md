@@ -66,7 +66,13 @@ reviewer control. See [private scenario checks](docs/holdout.md) and
 [paired replay screening](docs/paired.md). Use separate credentials and execution
 environments when isolation is required. A shared checkout provides no security boundary.
 
-CR-002 shipped an isolated survival and defense improvement ([CR-002.md](experiments/CR-002.md), ranked C++ submission `42047344`, [42047344.cpp](releases/42047344.cpp)) via the Phase 3.3 bounded job runner, passing an unseen 8-pair screen at `+0.375` mean gain (5W–3L vs. 2W–6L, 0 worsened, 0 faults). CR-003 built on `42047344.cpp` and shipped [42051591.cpp](releases/42051591.cpp) ([CR-003.md](experiments/CR-003.md)), fixing the out-of-umbrella kiting spiral, zero-income Giant deadlock, home-anchor flip, tower-umbrella step cliff, and review-caught P0/P2 defects; on a fresh unseen 8-pair screen it passed at `+0.25` mean gain (4W–4L vs. 2W–6L, **2–0** unseen Princess Boss sweep, early deaths `4 → 1`, 0 faults) and was approved by independent Astra 6.3 High review. The default [bot.cpp](bot.cpp) stays frozen for port parity. Run `python3 -m products.code_royale.experiments.cr003` to reproduce `42051591.cpp`. See [CR-004](tickets.json) and [HANDOFF.md](../../HANDOFF.md) for the next follow-up.
+CR-002 shipped an isolated survival and defense improvement ([CR-002.md](experiments/CR-002.md), ranked C++ submission `42047344`, [42047344.cpp](releases/42047344.cpp)) via the Phase 3.3 bounded job runner, passing an unseen 8-pair screen at `+0.375` mean gain (5W–3L vs. 2W–6L, 0 worsened, 0 faults). CR-003 built on `42047344.cpp` and shipped [42051591.cpp](releases/42051591.cpp) ([CR-003.md](experiments/CR-003.md)), fixing the out-of-umbrella kiting spiral, zero-income Giant deadlock, home-anchor flip, tower-umbrella step cliff, and review-caught P0/P2 defects; on a fresh unseen 8-pair screen it passed at `+0.25` mean gain (4W–4L vs. 2W–6L, **2–0** unseen Princess Boss sweep, early deaths `4 → 1`, 0 faults) and was approved by independent Astra 6.3 High review. The default [bot.cpp](bot.cpp) stays frozen for port parity. Run `python3 -m products.code_royale.experiments.cr003` to reproduce `42051591.cpp`.
+
+## CR-004 · In progress
+
+[CR-004 v3](experiments/CR-004.patch) matched CR-003 on all eight [paired outcomes](experiments/CR-004.paired.json). Both went 4–4. Mean gain was 0.000 against the required +0.125. CR-003 remains the ranked release. On Princess Boss seed 1212 the candidate lost on turn 96, 54 turns earlier than the baseline.
+
+Run `python3 -m products.code_royale.experiments.cr004` to reproduce the tested source at `build/code_royale/cr004.cpp` (SHA-256 prefix `bcfc275d20ee`). See the [ticket history](history/tickets.json) and [handoff](../../HANDOFF.md) before resuming.
 
 ## Optional CodinGame access
 
