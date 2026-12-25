@@ -1,237 +1,235 @@
 {
-  "verdict": "FAIL",
-  "reasons": [
-    "Mean paired gain below threshold"
-  ],
+  "verdict": "PASS",
+  "reasons": [],
   "pairs": [
     {
-      "game_id": 947926302,
-      "options": "seed=496366251",
+      "game_id": 947926297,
+      "options": "seed=540977266",
       "seat": 0,
-      "opponent": 5125930,
+      "opponent": 4315430,
       "baseline": {
-        "game_id": 948218497,
+        "game_id": 952570185,
         "result": "lost",
+        "scores": [
+          0.0,
+          3.0
+        ],
+        "turns": 61,
+        "report_sha256": "ae9c7ea339e8abef20884f84b96871db6c4ac91e44c1a6d3b30404ba454410c0"
+      },
+      "candidate": {
+        "game_id": 952570364,
+        "result": "won",
+        "scores": [
+          23.0,
+          0.0
+        ],
+        "turns": 58,
+        "report_sha256": "92e0527b5068cbe1afd96133e3628cf1e2f672597850349a5a2499f7dba9883f"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 947926100,
+      "options": "seed=914591744",
+      "seat": 1,
+      "opponent": 2337853,
+      "baseline": {
+        "game_id": 952570858,
+        "result": "lost",
+        "scores": [
+          59.0,
+          0.0
+        ],
+        "turns": 106,
+        "report_sha256": "a471c67094022fc81df2f05fdf4d2123c5a3e4e76e5b20ab89381734d352aad8"
+      },
+      "candidate": {
+        "game_id": 952570534,
+        "result": "won",
+        "scores": [
+          39.0,
+          42.0
+        ],
+        "turns": 250,
+        "report_sha256": "22544dc113e6b60aecadafd1c6331804f6e1469043a33ebcbc1b6c8b07905c4c"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 947926357,
+      "options": "seed=509616105",
+      "seat": 1,
+      "opponent": 3122571,
+      "baseline": {
+        "game_id": 952571193,
+        "result": "lost",
+        "scores": [
+          71.0,
+          68.0
+        ],
+        "turns": 250,
+        "report_sha256": "0b60b22619a758fecbf7e7ed8519446004bb568b7b1be00ded01916aee61ada1"
+      },
+      "candidate": {
+        "game_id": 952571361,
+        "result": "lost",
+        "scores": [
+          71.0,
+          23.0
+        ],
+        "turns": 250,
+        "report_sha256": "a8c4ad28c1d6ac10bc7a1bb1e18f19fcb40ac2f516cb669f8bd82f16f8bdbc74"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 947926613,
+      "options": "seed=115766133",
+      "seat": 1,
+      "opponent": 5402002,
+      "baseline": {
+        "game_id": 952571829,
+        "result": "lost",
+        "scores": [
+          23.0,
+          0.0
+        ],
+        "turns": 195,
+        "report_sha256": "1a188e8503ad060cd12861825f4bb935d4c803b6bd4d8018748f2f5fa1b3bfef"
+      },
+      "candidate": {
+        "game_id": 952571574,
+        "result": "lost",
+        "scores": [
+          29.0,
+          0.0
+        ],
+        "turns": 215,
+        "report_sha256": "8cc50bebf3d016f33ea308246884c78e1da973134beb450008c96ca9222810ee"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 947925947,
+      "options": "seed=705768521",
+      "seat": 0,
+      "opponent": 4265653,
+      "baseline": {
+        "game_id": 952572121,
+        "result": "won",
+        "scores": [
+          25.0,
+          6.0
+        ],
+        "turns": 250,
+        "report_sha256": "c749cdac60a641eab36d4e121a6a0a6aac325af0e192b266e52040fc0c6bd2e6"
+      },
+      "candidate": {
+        "game_id": 952572370,
+        "result": "won",
+        "scores": [
+          33.0,
+          0.0
+        ],
+        "turns": 121,
+        "report_sha256": "0266e04c3f88fb1e0d523baccb7a7cdeb34e3ba3ee89ae43b1f391d9d6c928f5"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 947925948,
+      "options": "seed=619786599",
+      "seat": 1,
+      "opponent": 4488242,
+      "baseline": {
+        "game_id": 952572767,
+        "result": "won",
+        "scores": [
+          0.0,
+          16.0
+        ],
+        "turns": 170,
+        "report_sha256": "ec5710aed5a4b9691532781e5ca12e8ac15dd4921ce9c5d9bee878ee67235f51"
+      },
+      "candidate": {
+        "game_id": 952572466,
+        "result": "won",
         "scores": [
           0.0,
           13.0
         ],
-        "turns": 249,
-        "report_sha256": "077c960c623594c62a7f149db9b1fd3c2d9ba11c49e8f1206b190a40fb642433"
-      },
-      "candidate": {
-        "game_id": 948218585,
-        "result": "lost",
-        "scores": [
-          0.0,
-          29.0
-        ],
-        "turns": 174,
-        "report_sha256": "852cad405997d26361c72a10605110561f471188815b8b25ee479e3f3c96f763"
+        "turns": 227,
+        "report_sha256": "f1bec5f74eb45242787fd8cca4ea936a5d182161cde80ea3a7bd8c182feb618d"
       },
       "gain": 0
     },
     {
-      "game_id": 947926528,
-      "options": "seed=470287455",
-      "seat": 1,
-      "opponent": 5336222,
-      "baseline": {
-        "game_id": 948218949,
-        "result": "lost",
-        "scores": [
-          66.0,
-          0.0
-        ],
-        "turns": 137,
-        "report_sha256": "c3e72b7bd06072417f51a7f9ee7ac5584a7be94707a84098f9cdab3bc3d5f78a"
-      },
-      "candidate": {
-        "game_id": 948218754,
-        "result": "lost",
-        "scores": [
-          58.0,
-          0.0
-        ],
-        "turns": 145,
-        "report_sha256": "ac119fa865a32a54eeb991bbec3c411e58bc30abd427269ab148a43f918c800e"
-      },
-      "gain": 0
-    },
-    {
-      "game_id": 947926353,
-      "options": "seed=568663646",
-      "seat": 0,
-      "opponent": 1917132,
-      "baseline": {
-        "game_id": 948218997,
-        "result": "won",
-        "scores": [
-          17.0,
-          0.0
-        ],
-        "turns": 38,
-        "report_sha256": "c17ea5960cc87035fa59036e6a5a3c43f23bba670269f4bfff9cafbf2591a28c"
-      },
-      "candidate": {
-        "game_id": 948219019,
-        "result": "won",
-        "scores": [
-          17.0,
-          0.0
-        ],
-        "turns": 38,
-        "report_sha256": "cf6efa2bdf89526e957a4540a073e1348effbe2031bd4eed97502e8603254190"
-      },
-      "gain": 0
-    },
-    {
-      "game_id": 947926159,
-      "options": "seed=403165159",
-      "seat": 1,
-      "opponent": 6822353,
-      "baseline": {
-        "game_id": 948219095,
-        "result": "lost",
-        "scores": [
-          9.0,
-          0.0
-        ],
-        "turns": 151,
-        "report_sha256": "edb2a15022656a42721ba105c41a2017f850e9f5e7b2927dc501d46612ab8d5a"
-      },
-      "candidate": {
-        "game_id": 948219052,
-        "result": "lost",
-        "scores": [
-          16.0,
-          0.0
-        ],
-        "turns": 154,
-        "report_sha256": "650a615c77558d4a5e4f7d94bcf8e942d5ab98444d97e09812fee0cbe155145d"
-      },
-      "gain": 0
-    },
-    {
-      "game_id": 947925956,
-      "options": "seed=768494555",
-      "seat": 0,
-      "opponent": 6878380,
-      "baseline": {
-        "game_id": 948219123,
-        "result": "won",
-        "scores": [
-          95.0,
-          0.0
-        ],
-        "turns": 109,
-        "report_sha256": "8c935ad9a2fafcbe7ea90dba13128a596479b36c1f34c2fe54394bc1c18e1a4d"
-      },
-      "candidate": {
-        "game_id": 948219150,
-        "result": "won",
-        "scores": [
-          98.0,
-          0.0
-        ],
-        "turns": 108,
-        "report_sha256": "02b62ee9517e38acdf212ea54e07f47d7a8a5b5a3c0fd739cb8b3fcff4429842"
-      },
-      "gain": 0
-    },
-    {
-      "game_id": 947926080,
-      "options": "seed=30599140",
-      "seat": 1,
-      "opponent": 2585865,
-      "baseline": {
-        "game_id": 948219248,
-        "result": "won",
-        "scores": [
-          11.0,
-          12.0
-        ],
-        "turns": 250,
-        "report_sha256": "1f315f629b4a03597a847abb90108a69e97a2ce5189b3c1c6073208ad0172a5d"
-      },
-      "candidate": {
-        "game_id": 948219178,
-        "result": "won",
-        "scores": [
-          12.0,
-          39.0
-        ],
-        "turns": 250,
-        "report_sha256": "add9cd45a5c1d56ab722b0664ee0f1b5c9ab0cee974c17a2293e6c00b583a414"
-      },
-      "gain": 0
-    },
-    {
-      "game_id": 101111,
-      "options": "seed=1111",
+      "game_id": 101313,
+      "options": "seed=1313",
       "seat": 0,
       "opponent": 1870318,
       "mode": "match",
       "baseline": {
-        "game_id": 948219285,
-        "result": "won",
+        "game_id": 952572950,
+        "result": "lost",
         "scores": [
-          72.0,
-          36.0
+          49.0,
+          62.0
         ],
         "turns": 250,
-        "report_sha256": "192669609e26b524d69f161d621ffc82c7cd86405b6b277644e8b41917319edb"
+        "report_sha256": "e910f9370464123318041ae1b090eb7c5869eda2377594e66b926d39135261b6"
       },
       "candidate": {
-        "game_id": 948219298,
-        "result": "won",
+        "game_id": 952573204,
+        "result": "lost",
         "scores": [
-          75.0,
-          28.0
+          0.0,
+          48.0
         ],
-        "turns": 250,
-        "report_sha256": "022fcab74ad4135ced4e090d6801260124cfdf2ca491bbcbeb65216fc664a805"
+        "turns": 163,
+        "report_sha256": "c3800426e61b22394276bb6345e84ee7de7a0a6d10cf5d22ac7daf3ae8a4a283"
       },
       "gain": 0
     },
     {
-      "game_id": 101212,
-      "options": "seed=1212",
+      "game_id": 101414,
+      "options": "seed=1414",
       "seat": 0,
       "opponent": 1870318,
       "mode": "match",
       "baseline": {
-        "game_id": 948219378,
-        "result": "lost",
+        "game_id": 952573611,
+        "result": "won",
         "scores": [
-          0.0,
-          39.0
+          32.0,
+          23.0
         ],
-        "turns": 150,
-        "report_sha256": "2f070dfbfdf8978143949d755be28d65c9b5b8acd259c951695a8ca7731a7665"
+        "turns": 250,
+        "report_sha256": "a8ba0c0ff813d2c1dafc36f76ff9ae3c058b50f47d8196f4b84ed56cf28a5709"
       },
       "candidate": {
-        "game_id": 948219314,
+        "game_id": 952573388,
         "result": "lost",
         "scores": [
-          0.0,
-          41.0
+          24.0,
+          32.0
         ],
-        "turns": 96,
-        "report_sha256": "4469ed7bea06776d19fdf537f9a61b32180b60e11a8857069472f976b5cc816f"
+        "turns": 250,
+        "report_sha256": "df13912f5b92b288088475d95bbb2b474d25bc638c32a14576b6827dc1819b0f"
       },
-      "gain": 0
+      "gain": -1
     }
   ],
   "complete": 8,
-  "improved": 0,
-  "unchanged": 8,
-  "worsened": 0,
-  "mean_gain": 0.0,
+  "improved": 2,
+  "unchanged": 5,
+  "worsened": 1,
+  "mean_gain": 0.125,
   "policy": {
     "rules": "Bronze:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
     "baseline_sha256": "f922371ba8dcdeefc0089373041b155f22c9f83695722b6cea4db4b08569a3f5",
-    "candidate_sha256": "bcfc275d20ee728eeb64fa8e592e20b6910c9d7417b8e403d5baed2defb0c7ab",
+    "candidate_sha256": "57f0450c6c6bb4d2a56412a9c564b32a44fc9bca763c5a0b3e584fe64fe0b157",
     "min_pairs": 8,
     "min_gain": 0.125
   }

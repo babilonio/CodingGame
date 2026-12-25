@@ -279,6 +279,54 @@
       "note": "Started bounded job job-1797773590591757337-52e446f1 at dd0f413",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 38,
+      "ticket": "CR-004",
+      "time": 1798235614.453928,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "CR-004 v4 pre-play plan frozen (job job-1798235587840055670-3d76766a, candidate 57f0450c6c6b, binary 11697cb263ef, baseline f922371ba8dc, min_pairs=8, min_gain=+0.125, preplay_plan_sha256=0629cc303dfed973c9a4cf7ac9311708ce230ccbca72156a9a236999fef13426): 947926297(seed=540977266,s0,opp=4315430), 947926100(seed=914591744,s1,opp=2337853), 947926357(seed=509616105,s1,opp=3122571), 947926613(seed=115766133,s1,opp=5402002), 947925947(seed=705768521,s0,opp=4265653), 947925948(seed=619786599,s1,opp=4488242), 101313(seed=1313,s0,opp=1870318,match), 101414(seed=1414,s0,opp=1870318,match). Zero overlap with v1/v2/v3 or diagnostics.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 39,
+      "ticket": "CR-004",
+      "time": 1798236313.5194433,
+      "action": "review",
+      "state": "review",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "CR-004 v4 (57f0450c6c6b) PASSED fresh 8-pair unseen screen via job-1798235587840055670-3d76766a (preplay SHA 0629cc303dfe, cohort SHA 84eb4d996b08): +0.125 mean gain (4W-4L vs 3W-5L; 2 improved, 5 unchanged, 1 worsened, 0 faults, 0 early deaths). Ranked pairs 4W-2L vs 2W-4L (+2.0); Boss pairs 0-2 vs 1-1 (-1.0) disclosed and accepted by user while CR-005 prototypes simulation-backed search in parallel.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 40,
+      "ticket": "CR-004",
+      "time": 1798236313.5723858,
+      "action": "note",
+      "state": "review",
+      "actor": "gpt-6.3-astra",
+      "owner": "coordinator",
+      "note": "Independent review (gpt-6.3-astra high) approved CR-004 v4 (57f0450c6c6b) with zero P0/P1/P2 defects, subject to accepted Boss trade-off. Verified hashes, materialize parity, untouched frozen baselines, 11/11 tests, strategy + ASan/UBSan (2.517ms/0.686ms), pre-play provenance (+2.885s), zero overlap across 48 prior pairs, and all 16 replays. P3 notes: seed 1414 built late Giant barracks (TRAIN 7 at T209); seats balanced 4-4 overall and matched per pair with alternating execution order.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 41,
+      "ticket": "CR-004",
+      "time": 1798236313.6245751,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Released to Bronze as ranked C++ submission 42109100 via job-1798235587840055670-3d76766a, replacing 42051591. Readback SHA-256 57f0450c6c6bb4d2a56412a9c564b32a44fc9bca763c5a0b3e584fe64fe0b157 matched byte-for-byte. Fresh 8-pair screen passed (+0.125, 0 faults, 0 early deaths). Approved by gpt-6.3-astra (high). CR-005 simulation-backed strategy launched in parallel.",
+      "run": null,
+      "sha": null
     }
   ]
 }

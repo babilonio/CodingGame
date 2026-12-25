@@ -286,8 +286,9 @@
 +            return true;
          }
          if (intent == "BARRACKS-GIANT") {
-             return giantBarracks == 0 && hostile.size() >= 3 && towers.size() >= 2 &&
+-            return giantBarracks == 0 && hostile.size() >= 3 && towers.size() >= 2 &&
 -                   (income >= 6 || gold >= 140) && !isAvoided(id);
++            return giantBarracks == 0 && hostile.size() >= 3 && towers.size() >= 3 &&
 +                   giantFunded() && !isAvoided(id);
          }
          if (intent == "BARRACKS-KNIGHT") {
@@ -302,7 +303,7 @@
 +            if (isAvoided(id) || towers.size() >= 4) return false;
 +            if (towers.empty()) return income >= 3 || deposits.empty();
 +            if (towers.size() == 1) return income >= secondTowerIncome || deposits.empty();
-+            if (towers.size() == 2) return rushThreat || income >= 8 || (income >= 6 && safeHomeDeposits.empty()) || deposits.empty();
++            if (towers.size() == 2) return income >= 6 || deposits.empty();
 +            return income >= 8 && (income >= 10 || safeHomeDeposits.empty());
          }
          return !isAvoided(id);
@@ -623,10 +624,10 @@
 +        bool needSecondTower = !towers.empty() && towers.size() < 2 &&
 +            income >= secondTowerIncome && !buildCandidates.empty();
 +        bool needIncome6 = income < 6 && !deposits.empty();
-+        bool needRushThirdTower = rushThreat && towers.size() < 3 && !buildCandidates.empty();
++        bool needThirdTower = towers.size() < 3 && (income >= 6 || deposits.empty()) && !buildCandidates.empty();
 +        bool needIncome8 = income < 8 && !safeHomeDeposits.empty();
 +        bool needSiegeBarracks = hostile.size() >= 4 && giantBarracks == 0 &&
-+            towers.size() >= 2 && giantFunded() && !buildCandidates.empty();
++            towers.size() >= 3 && giantFunded() && !buildCandidates.empty();
 +
 +        // Keep committed target unless invalidated or preempted by a strictly higher-priority rule.
          if (mem.target != -1 && isValidTarget(mem.target, mem.intent)) {
@@ -644,7 +645,7 @@
 +                higherPreempt = (mem.intent != "REPAIR") || !curCommitted || curCommitted->value >= 200;
 +            } else if (needIncome6) {
 +                higherPreempt = (mem.intent != "MINE");
-+            } else if (needRushThirdTower) {
++            } else if (needThirdTower) {
 +                higherPreempt = (mem.intent != "TOWER");
 +            } else if (needIncome8) {
 +                higherPreempt = (mem.intent != "MINE");
@@ -669,7 +670,7 @@
          auto mineScore = [&](const Site& s) {
              double capBonus = 35.0 * clamp(s.capacity, 0, 5);
              double coverPenalty = (!towers.empty() && !inFriendlyCover(s, towers))
-@@ -680,81 +888,114 @@
+@@ -680,81 +888,109 @@
              double riskPenalty = min(200.0, siteKnightRisk(s, queen, enemyKnights));
              return travel(s) + 0.20 * separation(s, mem.home) - capBonus + coverPenalty + riskPenalty;
          };
@@ -737,10 +738,18 @@
              chosenIntent = "MINE";
 -        } else if (enemyKnightBarracks >= 2 && towers.size() < 3 && !buildCandidates.empty()) {
 -            chosenSite = chooseBest(buildCandidates, towerOverlapScore);
-+        } else if (needRushThirdTower) {
-+            chosenSite = chooseBest(buildCandidates, [&](const Site& s) {
-+                return towerOverlapScore(s, 0.0);
-+            });
++        } else if (needThirdTower) {
++            if (towers.empty()) {
++                chosenSite = chooseBest(buildCandidates, [&](const Site& s) {
++                    return travel(s) + 0.25 * separation(s, mem.home) +
++                           0.15 * separation(s, enemy);
++                });
++            } else {
++                double capLim = (towers.size() < 2) ? 45.0 : 0.0;
++                chosenSite = chooseBest(buildCandidates, [&](const Site& s) {
++                    return towerOverlapScore(s, capLim);
++                });
++            }
              chosenIntent = "TOWER";
 -        } else if (needSiegeBarracks && !buildCandidates.empty()) {
 +        } else if (needIncome8) {
@@ -756,20 +765,9 @@
 +                if (chosenSite) mem.siegeTarget = chosenSite->id;
              }
              chosenIntent = "BARRACKS-GIANT";
-         } else if (towers.size() < 3 && !buildCandidates.empty()) {
+-        } else if (towers.size() < 3 && !buildCandidates.empty()) {
 -            chosenSite = chooseBest(buildCandidates, towerOverlapScore);
-+            if (towers.empty()) {
-+                chosenSite = chooseBest(buildCandidates, [&](const Site& s) {
-+                    return travel(s) + 0.25 * separation(s, mem.home) +
-+                           0.15 * separation(s, enemy);
-+                });
-+            } else {
-+                double capLim = (towers.size() < 2) ? 45.0 : 0.0;
-+                chosenSite = chooseBest(buildCandidates, [&](const Site& s) {
-+                    return towerOverlapScore(s, capLim);
-+                });
-+            }
-             chosenIntent = "TOWER";
+-            chosenIntent = "TOWER";
 -        } else if (knightBarracks < 2 && income >= 7 && towers.size() >= 2 && !buildCandidates.empty()) {
 -            chosenSite = chooseBest(buildCandidates, forwardBarracksScore);
 +        } else if (wantSecondKnight && !buildCandidates.empty()) {
@@ -823,7 +821,7 @@
          }
          if (!chosenSite) {
              clearNonSiege();
-@@ -771,8 +1012,8 @@
+@@ -771,8 +1007,8 @@
  }
  
  string training(const vector<Site>& sites, const vector<Unit>& units,
@@ -834,7 +832,7 @@
      int enemyTowers = 0, income = 0, totalMineGold = 0, giantCooldown = 0;
      for (const Site& s : sites) {
          if (s.owner == Enemy && s.kind == Tower) {
-@@ -789,17 +1030,23 @@
+@@ -789,17 +1025,23 @@
                  if (s.value == 0) readyKnights.push_back(&s);
              } else if (s.subtype == Giant) {
                  if (s.value == 0) readyGiants.push_back(&s);
@@ -859,7 +857,7 @@
          }
      }
  
-@@ -809,72 +1056,114 @@
+@@ -809,72 +1051,114 @@
      sort(readyKnights.begin(), readyKnights.end(), byEnemy);
      sort(readyGiants.begin(), readyGiants.end(), byEnemy);
  
@@ -1013,7 +1011,7 @@
      bool trainedKnight = false;
      for (const Site* s : readyKnights) {
          if (gold < KnightCost) break;
-@@ -882,7 +1171,11 @@
+@@ -882,7 +1166,11 @@
          gold -= KnightCost;
          trainedKnight = true;
      }
@@ -1026,7 +1024,7 @@
      return command;
  }
  
-@@ -923,23 +1216,31 @@
+@@ -923,23 +1211,31 @@
              mem.home = {left ? 180 : 1740, 500};
          } else {
              for (const Site& s : sites) {

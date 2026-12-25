@@ -221,46 +221,62 @@ class CR004Tests(unittest.TestCase):
         )
         queens = [(350, 320, 0, -1, 80), (1700, 800, 1, -1, 80)]
 
-        # Income 6 with safe home deposit (site 4): postpones both 3rd tower and Giant barracks to reach income 8.
+        # v4: 2 towers + income 6 (with safe home deposit and 4 enemy towers) builds 3rd TOWER first
+        # (preferring depleted site 3 over rich home site 4) before expanding to income 8 or Giant barracks.
         s_inc6_dep = [
             (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_RICH),
             (5, *ENEMY_TOWER), (6, *ENEMY_TOWER), (7, *ENEMY_TOWER), (8, *ENEMY_TOWER), (9, *MINE_6),
         ]
-        self.assertEqual(self.decide(geo, turn(s_inc6_dep, queens, gold=60, touched=-1))[0], "BUILD 4 MINE")
-        self.assertEqual(self.decide(geo, turn(s_inc6_dep, queens, gold=140, touched=-1))[0], "BUILD 4 MINE")
+        self.assertEqual(self.decide(geo, turn(s_inc6_dep, queens, gold=60, touched=-1))[0], "BUILD 3 TOWER")
+        self.assertEqual(self.decide(geo, turn(s_inc6_dep, queens, gold=140, touched=-1))[0], "BUILD 3 TOWER")
 
-        # Rush override (2 enemy Knight barracks) builds 3rd tower even at income 6 with safe deposit.
+        # v4: 2 towers + income 8 + 4 enemy towers still builds 3rd TOWER before Giant or 2nd Knight barracks.
+        s_inc8_2t = [
+            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_RICH),
+            (5, *ENEMY_TOWER), (6, *ENEMY_TOWER), (7, *ENEMY_TOWER), (8, *ENEMY_TOWER), (9, *MINE_8),
+        ]
+        self.assertEqual(self.decide(geo, turn(s_inc8_2t, queens, gold=60, touched=-1))[0], "BUILD 3 TOWER")
+
+        # Rush override (2 enemy Knight barracks) also builds 3rd tower at income 6 with safe deposit.
         s_rush = [
             (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_RICH),
             (5, *ENEMY_BARRACKS), (6, *ENEMY_BARRACKS), (7, *EMPTY), (8, *EMPTY), (9, *MINE_6),
         ]
-        self.assertTrue(self.decide(geo, turn(s_rush, queens, gold=60, touched=-1))[0].endswith(" TOWER"))
+        self.assertEqual(self.decide(geo, turn(s_rush, queens, gold=60, touched=-1))[0], "BUILD 3 TOWER")
 
-        # Income 8 against 4 enemy towers builds Giant barracks.
+        # With 3 towers, income 6 with safe home deposit expands to income 8 before Giant barracks.
+        s_inc6_dep_3t = [
+            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *STRONG_TOWER), (4, *EMPTY_RICH),
+            (5, *ENEMY_TOWER), (6, *ENEMY_TOWER), (7, *ENEMY_TOWER), (8, *ENEMY_TOWER), (9, *MINE_6),
+        ]
+        self.assertEqual(self.decide(geo, turn(s_inc6_dep_3t, queens, gold=60, touched=-1))[0], "BUILD 4 MINE")
+        self.assertEqual(self.decide(geo, turn(s_inc6_dep_3t, queens, gold=140, touched=-1))[0], "BUILD 4 MINE")
+
+        # With 3 towers, income 8 against 4 enemy towers builds Giant barracks.
         s_inc8 = [
-            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_RICH),
+            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *STRONG_TOWER), (4, *EMPTY_RICH),
             (5, *ENEMY_TOWER), (6, *ENEMY_TOWER), (7, *ENEMY_TOWER), (8, *ENEMY_TOWER), (9, *MINE_8),
         ]
         self.assertIn("BARRACKS-GIANT", self.decide(geo, turn(s_inc8, queens, gold=60, touched=-1))[0])
 
-        # Income 6 with NO safe home deposits falls back to Giant barracks.
+        # With 3 towers, income 6 with NO safe home deposits falls back to Giant barracks.
         s_inc6_nodep = [
-            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_DEPLETED),
+            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *STRONG_TOWER), (4, *EMPTY_DEPLETED),
             (5, *ENEMY_TOWER), (6, *ENEMY_TOWER), (7, *ENEMY_TOWER), (8, *ENEMY_TOWER), (9, *MINE_6),
         ]
         self.assertIn("BARRACKS-GIANT", self.decide(geo, turn(s_inc6_nodep, queens, gold=60, touched=-1))[0])
 
-        # Giant hysteresis keeps commitment at 3 enemy towers when funded, cancels at 2 or income 5.
+        # Giant hysteresis (3 towers) keeps commitment at 3 enemy towers when funded, cancels at 2 or income 5.
         s_hyst3 = [
-            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_RICH),
+            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *STRONG_TOWER), (4, *EMPTY_RICH),
             (5, *ENEMY_TOWER), (6, *ENEMY_TOWER), (7, *ENEMY_TOWER), (8, *EMPTY), (9, *MINE_8),
         ]
         s_drop2 = [
-            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_RICH),
+            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *STRONG_TOWER), (4, *EMPTY_RICH),
             (5, *ENEMY_TOWER), (6, *ENEMY_TOWER), (7, *EMPTY), (8, *EMPTY), (9, *MINE_8),
         ]
         s_drop_inc5 = [
-            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_RICH),
+            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *STRONG_TOWER), (4, *EMPTY_RICH),
             (5, *ENEMY_TOWER), (6, *ENEMY_TOWER), (7, *ENEMY_TOWER), (8, *ENEMY_TOWER), (9, *MINE_5),
         ]
         p_hyst = self.decide_turns(geo, [turn(s_hyst3 if i else s_inc8, queens, gold=60, touched=-1) for i in range(2)])
@@ -269,16 +285,21 @@ class CR004Tests(unittest.TestCase):
         self.assertNotIn("BARRACKS-GIANT", self.decide_turns(geo, [turn(s_inc8, queens, 60, -1), turn(s_drop2, queens, 60, -1)])[1][0])
         self.assertNotIn("BARRACKS-GIANT", self.decide_turns(geo, [turn(s_inc8, queens, 60, -1), turn(s_drop_inc5, queens, 60, -1)])[1][0])
 
-        # Economy priority preempts discretionary 3rd-tower commitment when safe deposit appears at income 6.
-        s_3t = [
-            (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_DEPLETED),
-            (5, *EMPTY), (6, *EMPTY), (7, *EMPTY), (8, *EMPTY), (9, *MINE_6),
-        ]
-        p_eco = self.decide_turns(geo, [turn(s_3t, queens, 60, -1), turn([
+        # Tower-loss preemption: losing 3rd tower preempts committed MINE (at income 6) and BARRACKS-GIANT (at income 8).
+        p_loss_mine = self.decide_turns(geo, [turn(s_inc6_dep_3t, queens, 60, -1), turn(s_inc6_dep, queens, 60, -1)])
+        self.assertEqual(p_loss_mine[0][0], "BUILD 4 MINE")
+        self.assertEqual(p_loss_mine[1][0], "BUILD 3 TOWER")
+        p_loss_giant = self.decide_turns(geo, [turn(s_inc8, queens, 60, -1), turn(s_inc8_2t, queens, 60, -1)])
+        self.assertIn("BARRACKS-GIANT", p_loss_giant[0][0])
+        self.assertEqual(p_loss_giant[1][0], "BUILD 3 TOWER")
+
+        # Income-drop preemption: dropping from income 6 to 4 preempts committed 3rd TOWER to MINE.
+        s_inc4_dep = [
             (0, *READY), (1, *STRONG_TOWER), (2, *STRONG_TOWER), (3, *EMPTY_DEPLETED), (4, *EMPTY_RICH),
-            (5, *EMPTY), (6, *EMPTY), (7, *EMPTY), (8, *EMPTY), (9, *MINE_6),
-        ], queens, 60, -1)])
-        self.assertTrue(p_eco[0][0].endswith(" TOWER"))
+            (5, *ENEMY_TOWER), (6, *ENEMY_TOWER), (7, *ENEMY_TOWER), (8, *ENEMY_TOWER), (9, *MINE_4),
+        ]
+        p_eco = self.decide_turns(geo, [turn(s_inc6_dep, queens, 60, -1), turn(s_inc4_dep, queens, 60, -1)])
+        self.assertEqual(p_eco[0][0], "BUILD 3 TOWER")
         self.assertEqual(p_eco[1][0], "BUILD 4 MINE")
 
         # Fix C1: with 2 towers and income=8 (<4 hostile towers), finish 3rd defensive tower before 2nd Knight barracks.
