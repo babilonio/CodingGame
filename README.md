@@ -26,10 +26,15 @@ A fresh clone opens with the published ticket states, notes, linked checks and c
 | [TF-001](products/troll_farm/experiments/TF-001.md) | Done | Stop repeated blocked moves · [Ranked C++ source](products/troll_farm/releases/42045743.cpp) | [Events](products/troll_farm/history/tickets.json) · [Checks](products/troll_farm/history/portal.json) |
 | [CR-002](products/code_royale/experiments/CR-002.md) | Done | Queen survival, tower crossfire and anti-turtle siege · [Prior C++ source](products/code_royale/releases/42047344.cpp) | [Events](products/code_royale/history/tickets.json) · [Checks](products/code_royale/history/portal.json) |
 | [CR-003](products/code_royale/experiments/CR-003.md) | Done | Forced uncovered retreat, persistent targets and Giant hysteresis · [Ranked C++ source](products/code_royale/releases/42051591.cpp) | [Events](products/code_royale/history/tickets.json) |
-| [CR-004](products/code_royale/tickets.json) | In progress | [v3 paired tests](products/code_royale/experiments/CR-004.paired.json) · Both bots went 4–4. Mean gain 0.000 fell short of +0.125. CR-003 remains ranked. | [Events](products/code_royale/history/tickets.json) |
+| [CR-004](products/code_royale/experiments/CR-004.md) | Done | Stale Knight fix, economy recovery, mine preservation & 3rd-tower tempo · [Prior C++ source](products/code_royale/releases/42109100.cpp) (settled `42109113`: 43W–17L, Bronze #70) | [Events](products/code_royale/history/tickets.json) |
+| [CR-005](products/code_royale/experiments/CR-005.md) | Done | Simulation-backed 3-step tactical search & economy opening · [Ranked C++ source](products/code_royale/releases/42109365.cpp) (8W–0L vs. `42109100`, `+0.625`, 2–0 Boss) | [Events](products/code_royale/history/tickets.json) |
 | [TF-002](products/troll_farm/tickets.json) | Queued | Check incoming traffic at alternate drop-offs | [Events](products/troll_farm/history/tickets.json) |
 
 [Code Royale arena snapshot](products/code_royale/history/arena.json) · [Code Royale attribution](products/code_royale/history/attribution.json) · [Troll Farm arena snapshot](products/troll_farm/history/arena.json)
+
+## Explore the Factory Atlas (offline learning site)
+
+Open [docs/factory-atlas/index.html](docs/factory-atlas/index.html) directly or serve it with `python3 -m http.server -d docs/factory-atlas 8080`. It is a standalone, zero-dependency interactive guide visualizing the four-plane factory architecture, pipeline failure-injection simulator, real case studies (`CR-003`, `CR-004`, `TF-001`, mutation testing), agent trust boundaries, coverage matrix, and a domain translator for adapting the factory to Web API, Data/ML, or CLI projects.
 
 ## Phase 3.3c/3.3e & Phase 4.1 · Hardened job gates, publishing and attribution
 

@@ -2,7 +2,7 @@
 
 [Agent handoff](../HANDOFF.md) · [Factory specification](SPEC.md) · [Project history](portal/public/story.md)
 
-**Current position after CR-003, Phase 3.3e and Phase 4.1** — Phases 0–2 are operational for two products. Phase 3 now includes a durable ticket queue, three end-to-end reviewed releases (TF-001 in Troll Farm, CR-002 and CR-003 in Code Royale), a hardened bounded single-ticket job runner ([job.py](job.py)) with pre-play cohort freeze, quota pre-check and optional ASan/UBSan verification, and automated publication/hygiene tooling ([publish.py](publish.py)). Phase 4.1 now provides idempotent post-release battle ingestion and rules-matched cross-release attribution ([observe.py](observe.py)), exercised live across three Code Royale Bronze releases (`42038298`, `42047344`, `42051591`).
+**Current position after CR-004, CR-005, Factory Atlas, Phase 3.3e and Phase 4.1** — Phases 0–2 are operational for two products. Phase 3 now includes a durable ticket queue, five end-to-end reviewed releases (`TF-001` in Troll Farm; `CR-002`, `CR-003`, `CR-004` and `CR-005` in Code Royale), a hardened bounded single-ticket job runner ([job.py](job.py)) with pre-play cohort freeze, quota pre-check and optional ASan/UBSan verification, automated publication/hygiene tooling ([publish.py](publish.py)), and the offline interactive [Factory Atlas](../docs/factory-atlas/index.html). Phase 4.1 provides idempotent post-release battle ingestion and rules-matched cross-release attribution ([observe.py](observe.py)), archived across four settled Code Royale Bronze releases (`42038298`, `42047344`, `42051591`, `42109113`).
 
 ## Coverage matrix
 
@@ -35,7 +35,7 @@ This assessment splits the original seven phases into **22 verifiable outcomes**
 
 ## Next delivery sequence
 
-These are proposed work packages. [CR-004](../products/code_royale/experiments/CR-004.paired.json) is in progress after v3 missed the paired gain threshold. [TF-002](../products/troll_farm/tickets.json) is queued. The matrix IDs do not create new queue entries. Keep the next iteration small enough to validate on one product before expanding.
+These are proposed work packages. [CR-004](../products/code_royale/experiments/CR-004.md) (`42109100`/`42109113`) and [CR-005](../products/code_royale/experiments/CR-005.md) (`42109365`) are complete; [TF-002](../products/troll_farm/tickets.json) is queued. The matrix IDs do not create new queue entries. Keep the next iteration small enough to validate on one product before expanding.
 
 ### 1. Establish the Code Royale case
 

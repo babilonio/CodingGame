@@ -68,11 +68,17 @@ environments when isolation is required. A shared checkout provides no security 
 
 CR-002 shipped an isolated survival and defense improvement ([CR-002.md](experiments/CR-002.md), ranked C++ submission `42047344`, [42047344.cpp](releases/42047344.cpp)) via the Phase 3.3 bounded job runner, passing an unseen 8-pair screen at `+0.375` mean gain (5W–3L vs. 2W–6L, 0 worsened, 0 faults). CR-003 built on `42047344.cpp` and shipped [42051591.cpp](releases/42051591.cpp) ([CR-003.md](experiments/CR-003.md)), fixing the out-of-umbrella kiting spiral, zero-income Giant deadlock, home-anchor flip, tower-umbrella step cliff, and review-caught P0/P2 defects; on a fresh unseen 8-pair screen it passed at `+0.25` mean gain (4W–4L vs. 2W–6L, **2–0** unseen Princess Boss sweep, early deaths `4 → 1`, 0 faults) and was approved by independent Astra 6.3 High review. The default [bot.cpp](bot.cpp) stays frozen for port parity. Run `python3 -m products.code_royale.experiments.cr003` to reproduce `42051591.cpp`.
 
-## CR-004 · In progress
+## Released versions (CR-004 & CR-005)
 
-[CR-004 v3](experiments/CR-004.patch) matched CR-003 on all eight [paired outcomes](experiments/CR-004.paired.json). Both went 4–4. Mean gain was 0.000 against the required +0.125. CR-003 remains the ranked release. On Princess Boss seed 1212 the candidate lost on turn 96, 54 turns earlier than the baseline.
+- **CR-004 v4** ([CR-004.md](experiments/CR-004.md), [42109100.cpp](releases/42109100.cpp), SHA-256 `57f0450c6c6b`) passed its fresh 8-pair screen at `+0.125` (4W–2L vs. 2W–4L ranked, 0–2 vs. Boss, 0 faults, 0 early deaths), earned Astra 6.3 High approval, and settled in Bronze as `42109113` (identical source) at **43W–17L (`71.7%` WR), 27 enemy queen kills, Bronze #70 / 2,324, rating `25.39`** ([attribution.json](history/attribution.json), [arena.json](history/arena.json)).
+- **CR-005** ([CR-005.md](experiments/CR-005.md), [42109365.cpp](releases/42109365.cpp), SHA-256 `35cd81c66f0b`) replaced static coverage heuristics with a 3-step forward tactical search and economy-first opening built from a local C++17 simulator and 2,016-game holdout ([cr005/README.md](experiments/cr005/README.md)). Against `42109100.cpp` it swept **8W–0L vs. 3W–5L (`+0.625` mean gain, all 8 enemy queen kills, 2–0 Princess Boss, 0 faults)**, passed independent **Gemini Neon High** review, and shipped as ranked C++ submission **`42109365`**.
 
-Run `python3 -m products.code_royale.experiments.cr004` to reproduce the tested source at `build/code_royale/cr004.cpp` (SHA-256 prefix `bcfc275d20ee`). See the [ticket history](history/tickets.json) and [handoff](../../HANDOFF.md) before resuming.
+```sh
+python3 -m products.code_royale.experiments.cr004
+cmp build/code_royale/cr004.cpp products/code_royale/releases/42109100.cpp
+python3 products/code_royale/experiments/cr005/build.py
+cmp build/cr005/cr005.cpp products/code_royale/releases/42109365.cpp
+```
 
 ## Optional CodinGame access
 

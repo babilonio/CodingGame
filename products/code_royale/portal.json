@@ -8,15 +8,15 @@
   "protocol": "Each turn the C++17 bot writes a queen order and a training order. The archived Python bot supplies the reference decisions.",
   "scenarios": "Named examples and a fixed map exercise threat distances, site choices and the training budget.",
   "release": {
-    "ticket": "CR-003",
-    "submission": 42051591,
-    "previous": 42047344,
-    "sha256": "f922371ba8dcdeefc0089373041b155f22c9f83695722b6cea4db4b08569a3f5"
+    "ticket": "CR-005",
+    "submission": 42109365,
+    "previous": 42109113,
+    "sha256": "35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57"
   },
   "evidence": {
-    "title": "CR-003 · Ranked submission 42051591",
-    "metrics": [["Paired games", "8"], ["Baseline wins", "2"], ["Candidate wins", "4"]],
-    "note": "CR-003 brought the queen back under tower cover and kept targets between turns. It won four of eight paired games, including both Princess Boss tests. In 60 ranked battles it went 41–18–1 and reached Bronze #65 of 2,327. Early deaths fell from 15% to 5%.",
-    "links": [["Ranked source", "releases/42051591.cpp"], ["Review", "experiments/CR-003.md"], ["Paired results", "experiments/CR-003.paired.json"], ["Attribution", "history/attribution.json"], ["Protected decisions", "contracts.py"]]
+    "title": "CR-005 · Ranked submission 42109365",
+    "metrics": [["Paired games", "8"], ["Baseline wins", "3"], ["Candidate wins", "8"]],
+    "note": "CR-005 replaced static coverage heuristics with a 3-step forward tactical search and economy-first opening. Against CR-004 v4 (42109100) it swept 8 of 8 unseen live games (+0.625 mean gain, all 8 enemy queen kills, 2-0 vs Princess Boss, 0 faults) after scoring 0.835 across a 2,016-game local holdout. Approved by independent Gemini Neon High review.",
+    "links": [["Ranked source", "releases/42109365.cpp"], ["Review", "experiments/CR-005.md"], ["Paired results", "experiments/CR-005.paired.json"], ["Attribution", "history/attribution.json"], ["Protected decisions", "contracts.py"]]
   }
 }

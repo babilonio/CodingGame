@@ -328,5 +328,91 @@
       "run": null,
       "sha": null
     }
+  ],
+  "CR-005": [
+    {
+      "seq": 42,
+      "ticket": "CR-005",
+      "time": 1798237257.9370992,
+      "action": "create",
+      "state": "queued",
+      "actor": "coordinator",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 43,
+      "ticket": "CR-005",
+      "time": 1798237257.9890618,
+      "action": "start",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Pull CR-005 (implemented by gpt-6.3-astra) and run live 16-game paired screen against 42109100 (CR-004 v4) and Princess Boss",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 44,
+      "ticket": "CR-005",
+      "time": 1798237274.0768929,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "CR-005 v1 pre-play plan frozen (job job-1798237258060302960-a8061c03, implementer=gpt-6.3-astra, candidate 35cd81c66f0b, baseline 42109100=57f0450c6c6b, min_pairs=8, min_gain=+0.125, preplay_plan_sha256=d161104ec48e6c37e4168869b36bfe52d30c667bf4e12d99455374d4d1d33729): 952582556(seed=800525627,s0,opp=1964758), 952583914(seed=938631898,s1,opp=3922034), 952582762(seed=847243385,s0,opp=2095805), 952585760(seed=582468494,s1,opp=5397089), 952581284(seed=176770100,s0,opp=2258347), 952581286(seed=295949141,s1,opp=1860547), 101515(seed=1515,s0,opp=1870318,match), 101616(seed=1616,s0,opp=1870318,match). Zero overlap with prior cohorts.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 45,
+      "ticket": "CR-005",
+      "time": 1798237609.2312846,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "CR-005 v1-r2 pre-play plan frozen (job job-1798237569683209377-d34e3c94, implementer=gpt-6.3-astra, candidate 35cd81c66f0b, baseline 42109100=57f0450c6c6b, min_pairs=8, min_gain=+0.125, preplay_plan_sha256=e2df9e8dfe6a2dc3a4c44336f03b64b2d9bae4f345ac99273aa71ea184ca69e4): 952582864(seed=347377515,s0,opp=2305191), 952586588(seed=558691456,s1,opp=4310436), 952584818(seed=514115361,s0,opp=2346386), 952587264(seed=433911971,s1,opp=2343928), 952581287(seed=871316630,s0,opp=1867355), 952581294(seed=773034095,s1,opp=1942483), 101717(seed=1717,s0,opp=1870318,match), 101818(seed=1818,s0,opp=1870318,match). Zero overlap with prior cohorts (interrupted pre-restart run swept 6/6 ranked pairs).",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 46,
+      "ticket": "CR-005",
+      "time": 1798238230.4422624,
+      "action": "review",
+      "state": "review",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "CR-005 (35cd81c66f0b, implemented by gpt-6.3-astra) PASSED fresh 8-pair unseen screen via job-1798237569683209377-d34e3c94 (preplay SHA e2df9e8dfe6a, cohort SHA df0ff3582c2b): +0.625 mean gain (8W-0L vs 3W-5L; 5 improved, 3 unchanged, 0 worsened, 0 faults, 2-0 Boss sweep, all 8 enemy queen kills). Prior interrupted run also swept 6/6 ranked pairs.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 47,
+      "ticket": "CR-005",
+      "time": 1798238230.4989734,
+      "action": "note",
+      "state": "review",
+      "actor": "gemini-4-neon",
+      "owner": "coordinator",
+      "note": "Independent cross-provider review (gemini-4-neon high) approved CR-005 (35cd81c66f0b) with zero P0/P1/P2 defects (2 minor P3 notes). Verified static safety, edge-case stdin probes, 5/5 tests, strategy + ASan/UBSan (1.635ms/2.903ms), byte parity, untouched frozen baselines, pre-play provenance (+103.08s), zero overlap across all prior cohorts, all 16 replays, and recomputed paired verdict PASS (+0.625).",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 48,
+      "ticket": "CR-005",
+      "time": 1798238230.5495443,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Released to Bronze as ranked C++ submission 42109365 via job-1798237569683209377-d34e3c94, replacing 42109113. Readback SHA-256 35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57 matched byte-for-byte. Fresh 8-pair unseen screen passed (+0.625, 8W-0L vs 3W-5L, 2-0 Boss). Approved by gemini-4-neon (high).",
+      "run": null,
+      "sha": null
+    }
   ]
 }

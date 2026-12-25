@@ -31,5 +31,16 @@
       947924291,
       947923640
     ]
+  },
+  {
+    "id": "CR-005",
+    "priority": 1,
+    "title": "Simulation-backed Code Royale tactical search and economy strategy",
+    "evidence": "Offline 2,016-game local holdout (56 unseen layouts x 3 HP x 2 seats x 6 opponents) scored 0.835 vs 0.495 (42051591, +0.341) and 0.442 (42109100/CR-004 v4, +0.393), cutting early deaths from 9.4-10.3% to 2.9% with 0.097 ms p99 latency. Requires live CodinGame paired validation because the local simulator lacked the offline Kotlin referee.",
+    "criteria": "Verify offline strategy contracts and 12,500-turn ASan/UBSan checks, then compare candidate.cpp against 42109100.cpp on a fresh zero-overlap 8-pair Bronze + Princess Boss cohort with pre-play SHA-256 recorded before run-plan. Require independent review from a non-implementer model before any release.",
+    "replays": [
+      952582556,
+      952583914
+    ]
   }
 ]
