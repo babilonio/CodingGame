@@ -92,7 +92,7 @@
       "state": "review",
       "actor": "Codex",
       "owner": "Codex",
-      "note": "Target pairs verified. Loss became 207–161 from 159–161, longest block 287 → 2, items delivered 146 → 194. Win improved 149–99 → 239–99, longest block 271 → 7, items delivered 144 → 234. Both kept the same planting and training counts.",
+      "note": "Target pairs verified. Loss became 207\u2013161 from 159\u2013161, longest block 287 \u2192 2, items delivered 146 \u2192 194. Win improved 149\u201399 \u2192 239\u201399, longest block 271 \u2192 7, items delivered 144 \u2192 234. Both kept the same planting and training counts.",
       "run": null,
       "sha": null
     },
@@ -167,6 +167,104 @@
       "actor": "factory",
       "owner": null,
       "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 54,
+      "ticket": "TF-002",
+      "time": 1798289342.2620976,
+      "action": "start",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Subsumed by TF-003 incoming-landing collision assignment",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 55,
+      "ticket": "TF-002",
+      "time": 1798289342.3543258,
+      "action": "review",
+      "state": "review",
+      "actor": "gemini-4-neon",
+      "owner": "coordinator",
+      "note": "Verified subsumed by TF-003 test_incoming_landing and 0 blocked moves across 1,152 holdout and 8 live games",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 56,
+      "ticket": "TF-002",
+      "time": 1798289342.444877,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Closed as subsumed by released TF-003 submission 42115749",
+      "run": null,
+      "sha": null
+    }
+  ],
+  "TF-003": [
+    {
+      "seq": 49,
+      "ticket": "TF-003",
+      "time": 1798288450.7214684,
+      "action": "create",
+      "state": "queued",
+      "actor": "factory",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 50,
+      "ticket": "TF-003",
+      "time": 1798288462.9251943,
+      "action": "start",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Started bounded job job-1798288462924801491-0040a5b0 at 6bdadf2",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 51,
+      "ticket": "TF-003",
+      "time": 1798288490.3008559,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Pre-play 8-pair Silver + Boss 4 cohort frozen before run-plan: game_ids=[947697999,947680503,947680233,947680165,947680830,947686840,200101,200102], min_pairs=8, min_gain=0.125, preplay_plan_sha256=9158690c15e6bd171ab5aa6b982e75fec9f6e9e5734a7d988a1a782acf6a0a38",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 52,
+      "ticket": "TF-003",
+      "time": 1798289342.0854006,
+      "action": "review",
+      "state": "review",
+      "actor": "gemini-4-neon",
+      "owner": "coordinator",
+      "note": "Approved by Gemini Neon High (0 P0/P1/P2)",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 53,
+      "ticket": "TF-003",
+      "time": 1798289342.1755562,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Released live to Silver as submission 42115749 (readback verified ef817df25110)",
       "run": null,
       "sha": null
     }

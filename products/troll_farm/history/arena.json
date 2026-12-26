@@ -1,17 +1,29 @@
 {
   "league": "Silver",
   "league_rank": 288,
-  "league_total": 726,
+  "league_total": 724,
   "percentage": 100,
   "in_progress": false,
-  "rank": 1071,
-  "total": 2311,
-  "score": 12.25,
+  "rank": 1085,
+  "total": 2323,
+  "score": 12.16,
   "language": "C++",
   "submission_id": 42045743,
-  "time": 1797712614.6395688,
+  "time": 1798289312.4661,
   "excluded": 0,
   "games": [
+    {
+      "id": 949903471,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-22T20:03:37.914Z"
+    },
+    {
+      "id": 948895745,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-21T10:07:26.604Z"
+    },
     {
       "id": 947697999,
       "result": "loss",
@@ -745,5 +757,5 @@
       "time": "2026-12-19T19:12:55.383Z"
     }
   ],
-  "boss": 21.23
+  "boss": 19.79
 }

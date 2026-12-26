@@ -16,7 +16,7 @@
   "evidence": {
     "title": "CR-005 · Ranked submission 42109365",
     "metrics": [["Paired games", "8"], ["Baseline wins", "3"], ["Candidate wins", "8"]],
-    "note": "CR-005 replaced static coverage heuristics with a 3-step forward tactical search and economy-first opening. Against CR-004 v4 (42109100) it swept 8 of 8 unseen live games (+0.625 mean gain, all 8 enemy queen kills, 2-0 vs Princess Boss, 0 faults) after scoring 0.835 across a 2,016-game local holdout. Approved by independent Gemini Neon High review.",
+    "note": "CR-005 replaced static coverage heuristics with a 3-step forward tactical search and economy-first opening. Against CR-004 v4 (42109100) it swept 8 of 8 unseen live games (+0.625 mean gain, 2-0 vs Princess Boss, 0 faults), earned Gemini Neon High approval, and promoted straight past Bronze and Silver to Gold #10 / 362 (Global #155 / 6,373, rating 23.33 vs Empress Boss 26.92, 59W-40L-1D across 100 latest Gold battles, 2.0% early deaths).",
     "links": [["Ranked source", "releases/42109365.cpp"], ["Review", "experiments/CR-005.md"], ["Paired results", "experiments/CR-005.paired.json"], ["Attribution", "history/attribution.json"], ["Protected decisions", "contracts.py"]]
   }
 }

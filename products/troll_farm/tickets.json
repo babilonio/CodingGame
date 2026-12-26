@@ -19,5 +19,18 @@
     "replays": [
       947602935
     ]
+  },
+  {
+    "id": "TF-003",
+    "priority": 1,
+    "title": "Simulation-backed Troll Farm multi-worker assignment and renewable lumber strategy (subsumes TF-002)",
+    "evidence": "Exact C++17 referee port matched all 10 staged Silver replays (2,868 turns, 15,884 events, Java SHA1PRNG). Offline 1,152-game single-use holdout across 96 unseen maps scored 0.9740 vs 0.6654 for ranked 42045743 (+0.3086, 95% map-clustered CI +0.2847 to +0.3325), raising mean score from 150.59 to 265.51 (wood 1.52 -> 155.88) and cutting blocked moves from 43.50 to 0 with 0.1214 ms later-turn p99 latency. Subsumes TF-002 incoming-landing collision.",
+    "criteria": "Verify offline strategy contracts and 11,000-turn ASan/UBSan checks, then compare candidate.cpp against 42045743.cpp on a fresh zero-overlap 8-pair Silver + Boss 4 cohort with pre-play SHA-256 recorded before run-plan. Require independent cross-provider review before release.",
+    "replays": [
+      949903471,
+      948895745,
+      947679002,
+      947680330
+    ]
   }
 ]

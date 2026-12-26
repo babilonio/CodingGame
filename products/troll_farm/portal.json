@@ -8,15 +8,15 @@
   "protocol": "The C++17 bot plans worker actions, reserves seeds and checks the stock left for training. It sends one line of orders per turn.",
   "scenarios": "Generated Silver maps and named examples cover worker capacity, training, mining and planting across turns.",
   "release": {
-    "ticket": "TF-001",
-    "submission": 42045743,
-    "previous": 42044367,
-    "sha256": "0a8b83cb7c03f7bef4a13b2641915f2773b88e18a990b8395de32ccd5319b007"
+    "ticket": "TF-003",
+    "submission": 42115749,
+    "previous": 42045743,
+    "sha256": "ef817df25110b5af822a290cb83295101c0af8f0ef3f5954e0e9bde81e42b703"
   },
   "evidence": {
-    "title": "TF-001 · Ranked submission 42045743",
-    "metrics": [["Paired games", "6"], ["Baseline wins", "3"], ["Candidate wins", "4"]],
-    "note": "The alternate drop-off turned a 159–161 loss into a 207–161 win. A separate loss got worse. These six pairs were selected tests. Open Arena for the ranked results.",
-    "links": [["Review", "experiments/TF-001.md"], ["Paired results", "experiments/TF-001.paired.json"], ["Port parity", "referee.md"]]
+    "title": "TF-003 · Ranked submission 42115749",
+    "metrics": [["Paired games", "8"], ["Baseline wins", "2"], ["Candidate wins", "4"]],
+    "note": "TF-003 replaced reactive stalls with minimum-cost multi-worker landing assignment, renewable banana lumber, wet apple orchards, and marginal-return training backed by an exact port of the official referee (0.9740 vs 0.6654 across 1,152 unseen local games). Against TF-001 (42045743) it passed 8 unseen Silver + Boss 4 games at +0.250 mean gain with 0 blocked moves (vs 196), +732 own points, and 0 faults; Boss 4 remained 0-2 with margins cut by >50%. Approved by Gemini Neon High.",
+    "links": [["Ranked source", "releases/42115749.cpp"], ["Review", "experiments/TF-003.md"], ["Paired results", "experiments/TF-003.paired.json"], ["Attribution", "history/attribution.json"], ["Port parity", "referee.md"]]
   }
 }

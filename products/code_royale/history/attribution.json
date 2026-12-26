@@ -271,6 +271,68 @@
           "trains": -0.4167
         }
       }
+    },
+    {
+      "submission_id": 42109365,
+      "ticket_id": "CR-005",
+      "source_sha256": "35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57",
+      "rules": "Gold:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+      "league": "Gold",
+      "league_rank": 10,
+      "league_total": 362,
+      "rank": 155,
+      "total": 6373,
+      "score": 23.33,
+      "boss_score": 26.92,
+      "in_progress": false,
+      "percentage": 100,
+      "battles": 100,
+      "wins": 59,
+      "losses": 40,
+      "draws": 1,
+      "win_rate": 0.59,
+      "avg_turns": 203.91,
+      "by_seat": {
+        "0": {
+          "battles": 60,
+          "wins": 35,
+          "losses": 25,
+          "draws": 0,
+          "win_rate": 0.5833
+        },
+        "1": {
+          "battles": 40,
+          "wins": 24,
+          "losses": 15,
+          "draws": 1,
+          "win_rate": 0.6
+        }
+      },
+      "metrics": {
+        "barracks": 9.64,
+        "early_death": 0.02,
+        "max_move_streak": 13.33,
+        "mines": 63.33,
+        "moves": 66.26,
+        "towers": 62.16,
+        "trains": 11.77
+      },
+      "metric_samples": {
+        "barracks": 100,
+        "early_death": 100,
+        "max_move_streak": 100,
+        "mines": 100,
+        "moves": 100,
+        "towers": 100,
+        "trains": 100
+      },
+      "endings": {
+        "HP at turn limit": 47,
+        "enemy queen destroyed": 27,
+        "opponent fault": 6,
+        "queen destroyed": 20
+      },
+      "delta_vs_previous": null
     }
   ]
 }
