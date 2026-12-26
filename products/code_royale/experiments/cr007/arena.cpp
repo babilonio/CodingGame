@@ -30,7 +30,7 @@ struct Agent {
 #ifdef QUALIFY
         throw invalid_argument(name);
 #else
-        return drive(g,p,bot,variant(name));
+        return drive(g,p,bot,::variant(name));
 #endif
     }
     template<class P,class C> Order drive(const Game& g,int p,P& player,C plan){
