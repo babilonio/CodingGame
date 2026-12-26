@@ -107,3 +107,9 @@ exception above. This is a source comparison, without a running JVM referee.
   radius-adjusted shot damage, decay, final mine payout and completion on
   progress equality. Dead targets persist until cleanup. Utility clamps
   health. PlayerHUD and animation callbacks are display only.
+
+One sweep can leave a crowded newborn batch overlapping until movement.
+The mechanics fixture measures squared separation 194 between two Knights
+at birth, below 1600. It also checks that convergence separates that pair.
+This approximation conflicts with the ideal non-overlap rule and is a
+specific reason to compare both profiles.

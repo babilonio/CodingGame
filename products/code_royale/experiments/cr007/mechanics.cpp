@@ -34,8 +34,12 @@ int main(){
         assert(g.creeps[0].size()==4);
         for(auto& u:g.creeps[0]){
             assert(u.hp==25 && d2(u,g.sites[0])>=89*89);
-            for(auto& v:g.creeps[0]) if(&u!=&v) assert(d2(u,v)>=38*38);
+            // A single pass can leave mobile overlap at the birth snapshot.
         }
+        assert(d2(g.creeps[0][1],g.creeps[0][3])==194);
+        auto converged=g; converged.fix();
+        for(auto& u:converged.creeps[0]) for(auto& v:converged.creeps[0])
+            if(&u!=&v) assert(d2(u,v)>=38*38);
         g.step({});assert(g.creeps[0][0].hp==24);
         g.step({Order{"WAIT","TRAIN 999"},Order{}});
         assert(g.done() && g.score(0)==-1 && g.q[0].hp>0);
