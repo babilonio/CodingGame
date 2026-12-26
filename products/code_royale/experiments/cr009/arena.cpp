@@ -31,7 +31,7 @@ int main(int argc,char**){
             else if(name=="cr007") cmd[p]=drive(g,p,s);
             else if(name=="cr008") cmd[p]=drive(g,p,t);
 #ifndef QUALIFY
-            else cmd[p]=drive(g,p,bot,variant(name));
+            else cmd[p]=drive(g,p,bot,::variant(name));
 #else
             else return 1;
 #endif
