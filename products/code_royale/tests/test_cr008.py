@@ -85,7 +85,8 @@ class CR008Tests(unittest.TestCase):
 
     def test_healthy_towers_do_not_hijack_giant_barracks(self):
         """Friendly towers with >=400 HP must not hijack BARRACKS-GIANT construction."""
-        geometry = "9\n" + "".join(f"{i} {150 + 190 * i} 300 70\n" for i in range(9))
+        coords = [150, 310, 470, 260, 420, 580, 760, 1500, 1700]
+        geometry = "9\n" + "".join(f"{i} {x} 300 70\n" for i, x in enumerate(coords))
         own_mines = [(0, 80, 3, 0, 0, 3, -1), (1, 80, 3, 0, 0, 3, -1)]
         own_bar = [(2, *READY)]
         own_towers = [(3, 80, 3, 1, 0, 520, 410), (4, 80, 3, 1, 0, 540, 418), (5, 80, 3, 1, 0, 580, 433)]
@@ -201,11 +202,11 @@ class CR008Tests(unittest.TestCase):
                 own_hps[policy] = sum_own / len(fixtures)
                 enemy_hps[policy] = sum_enemy / len(fixtures)
                 self.assertEqual((early, late), (data[policy]["early"], data[policy]["late"]))
-                self.assertAlmostEqual(sum(layout.values()) / 128, data[policy]["score"], places=6)
-                self.assertAlmostEqual(own_hps[policy], data[policy]["own_hp"], places=6)
-                self.assertAlmostEqual(enemy_hps[policy], data[policy]["enemy_hp"], places=6)
+                self.assertEqual(round(sum(layout.values()) / 128, 6), data[policy]["score"])
+                self.assertEqual(round(own_hps[policy], 6), data[policy]["own_hp"])
+                self.assertEqual(round(enemy_hps[policy], 6), data[policy]["enemy_hp"])
                 for key, value in groups[policy].items():
-                    self.assertAlmostEqual(value, data[policy]["groups"][key]["score"], places=6)
+                    self.assertEqual(round(value, 6), data[policy]["groups"][key]["score"])
 
             for name in cfg["controls"]:
                 delta = [totals["candidate"][seed] - totals[name][seed] for seed in cfg["holdout"]]
