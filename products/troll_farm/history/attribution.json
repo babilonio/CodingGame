@@ -134,6 +134,81 @@
           "trained": -0.3113
         }
       }
+    },
+    {
+      "submission_id": 42117105,
+      "ticket_id": "TF-004",
+      "source_sha256": "772e0fedae5b29e18b363651d2a76a4be57aada0e20e8feea10516071cbabd14",
+      "rules": "Silver:599223d4f3ed4a946e6e105b7a04414469265864bf367e3521e94848e667c576",
+      "league": "Silver",
+      "league_rank": 1,
+      "league_total": 724,
+      "rank": 798,
+      "total": 2323,
+      "score": 30.35,
+      "boss_score": 21.3,
+      "in_progress": false,
+      "percentage": 100,
+      "battles": 121,
+      "wins": 119,
+      "losses": 2,
+      "draws": 0,
+      "win_rate": 0.9835,
+      "avg_turns": 298.07,
+      "by_seat": {
+        "0": {
+          "battles": 64,
+          "wins": 64,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "1": {
+          "battles": 57,
+          "wins": 55,
+          "losses": 2,
+          "draws": 0,
+          "win_rate": 0.9649
+        }
+      },
+      "metrics": {
+        "blocked": 0.0,
+        "drops": 110.1405,
+        "harvested": 75.686,
+        "items": 192.281,
+        "longest_blocked": 0.0,
+        "other_failures": 0.0,
+        "planted": 27.5207,
+        "trained": 1.9504
+      },
+      "metric_samples": {
+        "blocked": 121,
+        "drops": 121,
+        "harvested": 121,
+        "items": 121,
+        "longest_blocked": 121,
+        "other_failures": 121,
+        "planted": 121,
+        "trained": 121
+      },
+      "endings": {},
+      "delta_vs_previous": {
+        "previous_submission_id": 42115749,
+        "score": 9.43,
+        "league_rank": 0,
+        "win_rate": 0.3252,
+        "avg_turns": -1.93,
+        "metrics": {
+          "blocked": 0.0,
+          "drops": -23.3428,
+          "harvested": -30.6557,
+          "items": 36.7727,
+          "longest_blocked": 0.0,
+          "other_failures": 0.0,
+          "planted": -3.046,
+          "trained": 0.8504
+        }
+      }
     }
   ]
 }

@@ -2,7 +2,15 @@
 
 [Game](https://www.codingame.com/multiplayer/bot-programming/spring-challenge-2026-troll-farm) · [C++ bot](bot.cpp) · [Python reference](../../legacy/troll_farm.py) · [Shared factory](../../factory/README.md)
 
-**[Ranked C++ submission 42117105](releases/42117105.cpp)** uses [TF-004](experiments/TF-004.md) (swept `8W–0L` vs. `2W–6L`, **`+0.750`**, `2–0` vs. Boss 4 in both seats, `0` blocked, `0` faults). Prior submission [42115749](releases/42115749.cpp) ([TF-003](experiments/TF-003.md), subsuming `TF-002`) settled in Silver at **#1 / 724** (Global #798 / 2,323, rating `20.92` vs. Boss 4 `21.88`, `79W–41L` — `4W–15L` vs. Boss 4, `75W–26L` vs. non-Boss, `0.0` blocked across 120 archived battles). Earlier submission [42045743](releases/42045743.cpp) ([TF-001](experiments/TF-001.md)) settled in Silver at **#288 / 724** (Global #1,085 / 2,323, rating `12.16` vs. Boss 4 `19.79`, `68W–56L` across 124 archived battles in [attribution.json](history/attribution.json) and [arena.json](history/arena.json)). The default `bot.cpp` stays frozen for port parity checks. [Earlier ranked games](history/42044367.csv) and [referee comparisons](history/referee.json) are kept separately.
+[TF-004](experiments/TF-004.md) took [submission 42117105](releases/42117105.cpp) from Silver through Gold to **Legend #138 / 344**, rating 17.98. The [arena snapshot](history/arena.json) contains 421 ranked battles. The league reports separate the results by promotion time.
+
+| League | Battles | Wins | Losses | Draws |
+| --- | ---: | ---: | ---: | ---: |
+| [Silver](history/attribution.json) | 121 | 119 | 2 | 0 |
+| [Gold](history/tf004-gold.json) | 140 | 97 | 43 | 0 |
+| [Legend](history/tf004-legend.json) | 160 | 85 | 74 | 1 |
+
+[TF-003](experiments/TF-003.md) settled at Silver #1 (79–41) and [TF-001](experiments/TF-001.md) at Silver #288 (68–56). The default [bot.cpp](bot.cpp) stays frozen for port parity checks. [Earlier ranked games](history/42044367.csv) and [referee comparisons](history/referee.json) are kept separately.
 
 ## Where to start
 

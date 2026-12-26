@@ -1,0 +1,64 @@
+{
+  "product": "troll_farm",
+  "releases": [
+    {
+      "submission_id": 42117105,
+      "ticket_id": "TF-004",
+      "source_sha256": "772e0fedae5b29e18b363651d2a76a4be57aada0e20e8feea10516071cbabd14",
+      "rules": "Legend:599223d4f3ed4a946e6e105b7a04414469265864bf367e3521e94848e667c576",
+      "league": "Legend",
+      "league_rank": 138,
+      "league_total": 344,
+      "rank": 138,
+      "total": 2324,
+      "score": 17.98,
+      "boss_score": null,
+      "in_progress": false,
+      "percentage": 100,
+      "battles": 160,
+      "wins": 85,
+      "losses": 74,
+      "draws": 1,
+      "win_rate": 0.5312,
+      "avg_turns": 294.35,
+      "by_seat": {
+        "0": {
+          "battles": 83,
+          "wins": 41,
+          "losses": 41,
+          "draws": 1,
+          "win_rate": 0.494
+        },
+        "1": {
+          "battles": 77,
+          "wins": 44,
+          "losses": 33,
+          "draws": 0,
+          "win_rate": 0.5714
+        }
+      },
+      "metrics": {
+        "blocked": 0.0,
+        "drops": 100.4875,
+        "harvested": 68.9688,
+        "items": 165.2188,
+        "longest_blocked": 0.0,
+        "other_failures": 0.0,
+        "planted": 24.7688,
+        "trained": 1.8938
+      },
+      "metric_samples": {
+        "blocked": 160,
+        "drops": 160,
+        "harvested": 160,
+        "items": 160,
+        "longest_blocked": 160,
+        "other_failures": 160,
+        "planted": 160,
+        "trained": 160
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    }
+  ]
+}

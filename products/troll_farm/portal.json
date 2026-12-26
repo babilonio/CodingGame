@@ -14,9 +14,9 @@
     "sha256": "772e0fedae5b29e18b363651d2a76a4be57aada0e20e8feea10516071cbabd14"
   },
   "evidence": {
-    "title": "TF-004 · Ranked submission 42117105",
+    "title": "TF-004 · Legend #138 · 42117105",
     "metrics": [["Paired games", "8"], ["Baseline wins", "2"], ["Candidate wins", "8"]],
-    "note": "TF-004 adds prospective 2-4-0-2 cutter funding, delayed banana planting while saving, regret-ordered job bidding, and zero-cycle returning-worker displacement (91.15% vs 30.92% across 1,536 unseen local fixtures; 368-16 direct vs 42115749). Replacing archived Silver #1 TF-003 (42115749, 79W-41L, 20.92), it swept 8 unseen Silver + Boss 4 games 8W-0L vs 2W-6L (+0.750 mean gain, 2-0 vs Boss 4 in both seats, 0 blocked, 0 faults, 4,209 vs 1,676 own points). Approved by Gemini Neon High.",
-    "links": [["Ranked source", "releases/42117105.cpp"], ["Review", "experiments/TF-004.md"], ["Paired results", "experiments/TF-004.paired.json"], ["Attribution", "history/attribution.json"], ["Port parity", "referee.md"]]
+    "note": "TF-004 reached Legend at 17.98 with 85 wins, 74 losses and 1 draw in Legend. It adds prospective 2-4-0-2 cutter funding, delayed banana planting while saving, regret-ordered job bidding, and zero-cycle returning-worker displacement (91.15% vs 30.92% across 1,536 unseen local fixtures; 368-16 direct vs 42115749). Replacing archived Silver #1 TF-003 (42115749, 79W-41L, 20.92), it swept 8 unseen Silver + Boss 4 games 8W-0L vs 2W-6L (+0.750 mean gain, 2-0 vs Boss 4 in both seats, 0 blocked, 0 faults, 4,209 vs 1,676 own points). Approved by Gemini Neon High.",
+    "links": [["Ranked source", "releases/42117105.cpp"], ["Review", "experiments/TF-004.md"], ["Paired results", "experiments/TF-004.paired.json"], ["Silver", "history/attribution.json"], ["Gold", "history/tf004-gold.json"], ["Legend", "history/tf004-legend.json"], ["Port parity", "referee.md"]]
   }
 }
