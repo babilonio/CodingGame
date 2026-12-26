@@ -59,6 +59,81 @@
       },
       "endings": {},
       "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42115749,
+      "ticket_id": "TF-003",
+      "source_sha256": "ef817df25110b5af822a290cb83295101c0af8f0ef3f5954e0e9bde81e42b703",
+      "rules": "Silver:599223d4f3ed4a946e6e105b7a04414469265864bf367e3521e94848e667c576",
+      "league": "Silver",
+      "league_rank": 1,
+      "league_total": 724,
+      "rank": 798,
+      "total": 2323,
+      "score": 20.92,
+      "boss_score": 21.88,
+      "in_progress": false,
+      "percentage": 100,
+      "battles": 120,
+      "wins": 79,
+      "losses": 41,
+      "draws": 0,
+      "win_rate": 0.6583,
+      "avg_turns": 300.0,
+      "by_seat": {
+        "0": {
+          "battles": 54,
+          "wins": 33,
+          "losses": 21,
+          "draws": 0,
+          "win_rate": 0.6111
+        },
+        "1": {
+          "battles": 66,
+          "wins": 46,
+          "losses": 20,
+          "draws": 0,
+          "win_rate": 0.697
+        }
+      },
+      "metrics": {
+        "blocked": 0.0,
+        "drops": 133.4833,
+        "harvested": 106.3417,
+        "items": 155.5083,
+        "longest_blocked": 0.0,
+        "other_failures": 0.0,
+        "planted": 30.5667,
+        "trained": 1.1
+      },
+      "metric_samples": {
+        "blocked": 120,
+        "drops": 120,
+        "harvested": 120,
+        "items": 120,
+        "longest_blocked": 120,
+        "other_failures": 120,
+        "planted": 120,
+        "trained": 120
+      },
+      "endings": {},
+      "delta_vs_previous": {
+        "previous_submission_id": 42045743,
+        "score": 8.76,
+        "league_rank": -287,
+        "win_rate": 0.1099,
+        "avg_turns": 5.58,
+        "metrics": {
+          "blocked": -46.7742,
+          "drops": 4.443,
+          "harvested": -24.6341,
+          "items": 11.9035,
+          "longest_blocked": -14.5726,
+          "other_failures": -0.0403,
+          "planted": 28.0102,
+          "trained": -0.3113
+        }
+      }
     }
   ]
 }

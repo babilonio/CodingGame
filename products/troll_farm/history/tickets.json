@@ -268,5 +268,67 @@
       "run": null,
       "sha": null
     }
+  ],
+  "TF-004": [
+    {
+      "seq": 57,
+      "ticket": "TF-004",
+      "time": 1798300224.463941,
+      "action": "create",
+      "state": "queued",
+      "actor": "factory",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 58,
+      "ticket": "TF-004",
+      "time": 1798300224.540006,
+      "action": "start",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Started bounded job job-1798300224539495005-79689b91 at b51d474",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 59,
+      "ticket": "TF-004",
+      "time": 1798300253.8478994,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Pre-play 8-pair Silver + Boss 4 cohort frozen before run-plan: game_ids=[953417581,953411450,953413722,953414425,953413542,953415664,953417278,953410001], min_pairs=8, min_gain=0.125, preplay_plan_sha256=160d47284b5756b865c6c50cde1a1e7470830198b90c541596d153052a6ac0a6",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 60,
+      "ticket": "TF-004",
+      "time": 1798301182.3466566,
+      "action": "review",
+      "state": "review",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Gemini Neon High approved TF-004 (0 P0/P1/P2 findings) after 8W-0L (+0.750) unseen Silver + Boss 4 screen (2-0 vs Boss 4 in both seats, 0 blocked, 0 faults).",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 61,
+      "ticket": "TF-004",
+      "time": 1798301182.394734,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Released live to Silver as submission 42117105 (verified readback 772e0fedae5b29e18b363651d2a76a4be57aada0e20e8feea10516071cbabd14).",
+      "run": null,
+      "sha": null
+    }
   ]
 }

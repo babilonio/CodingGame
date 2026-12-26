@@ -8,15 +8,15 @@
   "protocol": "The C++17 bot plans worker actions, reserves seeds and checks the stock left for training. It sends one line of orders per turn.",
   "scenarios": "Generated Silver maps and named examples cover worker capacity, training, mining and planting across turns.",
   "release": {
-    "ticket": "TF-003",
-    "submission": 42115749,
-    "previous": 42045743,
-    "sha256": "ef817df25110b5af822a290cb83295101c0af8f0ef3f5954e0e9bde81e42b703"
+    "ticket": "TF-004",
+    "submission": 42117105,
+    "previous": 42115749,
+    "sha256": "772e0fedae5b29e18b363651d2a76a4be57aada0e20e8feea10516071cbabd14"
   },
   "evidence": {
-    "title": "TF-003 · Ranked submission 42115749",
-    "metrics": [["Paired games", "8"], ["Baseline wins", "2"], ["Candidate wins", "4"]],
-    "note": "TF-003 replaced reactive stalls with minimum-cost multi-worker landing assignment, renewable banana lumber, wet apple orchards, and marginal-return training backed by an exact port of the official referee (0.9740 vs 0.6654 across 1,152 unseen local games). Against TF-001 (42045743) it passed 8 unseen Silver + Boss 4 games at +0.250 mean gain with 0 blocked moves (vs 196), +732 own points, and 0 faults; Boss 4 remained 0-2 with margins cut by >50%. Approved by Gemini Neon High.",
-    "links": [["Ranked source", "releases/42115749.cpp"], ["Review", "experiments/TF-003.md"], ["Paired results", "experiments/TF-003.paired.json"], ["Attribution", "history/attribution.json"], ["Port parity", "referee.md"]]
+    "title": "TF-004 · Ranked submission 42117105",
+    "metrics": [["Paired games", "8"], ["Baseline wins", "2"], ["Candidate wins", "8"]],
+    "note": "TF-004 adds prospective 2-4-0-2 cutter funding, delayed banana planting while saving, regret-ordered job bidding, and zero-cycle returning-worker displacement (91.15% vs 30.92% across 1,536 unseen local fixtures; 368-16 direct vs 42115749). Replacing archived Silver #1 TF-003 (42115749, 79W-41L, 20.92), it swept 8 unseen Silver + Boss 4 games 8W-0L vs 2W-6L (+0.750 mean gain, 2-0 vs Boss 4 in both seats, 0 blocked, 0 faults, 4,209 vs 1,676 own points). Approved by Gemini Neon High.",
+    "links": [["Ranked source", "releases/42117105.cpp"], ["Review", "experiments/TF-004.md"], ["Paired results", "experiments/TF-004.paired.json"], ["Attribution", "history/attribution.json"], ["Port parity", "referee.md"]]
   }
 }

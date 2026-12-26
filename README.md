@@ -9,7 +9,7 @@ Start with a game to see how it plays. Open the factory to see how we test it.
 | [legacy/](legacy/) | Archived puzzle solutions and frozen Python references | [Inventory](legacy/README.md) |
 | [factory/](factory/) | Shared Python tools for running bots, comparing versions and checking evidence | [Pipeline and adapter guide](factory/README.md) |
 | [products/code_royale/](products/code_royale/) | Code Royale C++ bot, strategy rules, map, examples and tests | [Guide](products/code_royale/README.md) · [Bot](products/code_royale/bot.cpp) |
-| [products/troll_farm/](products/troll_farm/) | Troll Farm C++ bot, Silver rules, decision examples, replay history and tests | [Ranked version](products/troll_farm/experiments/TF-003.md) · [Baseline](products/troll_farm/bot.cpp) |
+| [products/troll_farm/](products/troll_farm/) | Troll Farm C++ bot, Silver rules, decision examples, replay history and tests | [Ranked version](products/troll_farm/experiments/TF-004.md) · [Baseline](products/troll_farm/bot.cpp) |
 
 ## Explore the portal
 
@@ -25,11 +25,13 @@ A fresh clone opens with the published ticket states, notes, linked checks and c
 | --- | --- | --- | --- |
 | [TF-001](products/troll_farm/experiments/TF-001.md) | Done | Stop repeated blocked moves · [Prior C++ source](products/troll_farm/releases/42045743.cpp) (settled Silver #288 / 724, `68W–56L`) | [Events](products/troll_farm/history/tickets.json) · [Checks](products/troll_farm/history/portal.json) |
 | [TF-002](products/troll_farm/tickets.json) | Done | Check incoming traffic at alternate drop-offs (subsumed by `TF-003`) | [Events](products/troll_farm/history/tickets.json) |
-| [TF-003](products/troll_farm/experiments/TF-003.md) | Done | Multi-worker landing assignment & renewable lumber · [Ranked C++ source](products/troll_farm/releases/42115749.cpp) (`+0.250`, 0 blocked vs 196) | [Events](products/troll_farm/history/tickets.json) |
+| [TF-003](products/troll_farm/experiments/TF-003.md) | Done | Multi-worker landing assignment & renewable lumber · [Prior C++ source](products/troll_farm/releases/42115749.cpp) (settled **Silver #1 / 724**, `20.92`, `79W–41L`, `0.0` blocked) | [Events](products/troll_farm/history/tickets.json) |
+| [TF-004](products/troll_farm/experiments/TF-004.md) | Done | Prospective `2 4 0 2` specialist, regret bidding & zero-cycle routing · [Ranked C++ source](products/troll_farm/releases/42117105.cpp) (`8W–0L`, `+0.750`, `2–0` vs Boss 4) | [Events](products/troll_farm/history/tickets.json) |
 | [CR-002](products/code_royale/experiments/CR-002.md) | Done | Queen survival, tower crossfire and anti-turtle siege · [Prior C++ source](products/code_royale/releases/42047344.cpp) | [Events](products/code_royale/history/tickets.json) · [Checks](products/code_royale/history/portal.json) |
 | [CR-003](products/code_royale/experiments/CR-003.md) | Done | Forced uncovered retreat, persistent targets and Giant hysteresis · [Prior C++ source](products/code_royale/releases/42051591.cpp) | [Events](products/code_royale/history/tickets.json) |
 | [CR-004](products/code_royale/experiments/CR-004.md) | Done | Stale Knight fix, economy recovery, mine preservation & 3rd-tower tempo · [Prior C++ source](products/code_royale/releases/42109100.cpp) (settled `42109113`: 43W–17L, Bronze #70) | [Events](products/code_royale/history/tickets.json) |
 | [CR-005](products/code_royale/experiments/CR-005.md) | Done | Simulation-backed 3-step tactical search & economy opening · [Ranked C++ source](products/code_royale/releases/42109365.cpp) (**Gold #10 / 362**, Global #155, `59W–40L–1D`) | [Events](products/code_royale/history/tickets.json) |
+| [CR-006](products/code_royale/experiments/cr006/README.md) | Hold (offline) | Gold → Legend Kotlin-ported holdout (`+2.03 pp`, CI crosses 0, Denial `−18.36 pp`, combat drift); kept `42109365` live | [Validation](products/code_royale/experiments/cr006/validation.md) |
 
 [Code Royale arena snapshot](products/code_royale/history/arena.json) · [Code Royale attribution](products/code_royale/history/attribution.json) · [Troll Farm arena snapshot](products/troll_farm/history/arena.json) · [Troll Farm attribution](products/troll_farm/history/attribution.json)
 

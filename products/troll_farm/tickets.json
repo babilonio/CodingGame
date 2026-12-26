@@ -32,5 +32,18 @@
       947679002,
       947680330
     ]
+  },
+  {
+    "id": "TF-004",
+    "priority": 1,
+    "title": "Prospective 2-4-0-2 specialist funding, regret job bidding, and zero-cycle routing (Silver #1 -> Gold)",
+    "evidence": "Settled TF-003 (42115749, Silver #1/724, 20.92 vs Boss 4 21.88) went 42-19 vs non-Boss opponents but 1-13 vs Boss 4 due to never saving for a 2nd hire, early bananas feeding enemy cap-4 cutters, and a silent 291-turn loaded cycle in 953404757. Against a qualified 4-family panel (66.50% vs TF-003) on 192 unseen maps (1,536 fixtures), TF-004 scored 91.15% vs 30.92% (+60.22 pp, 95% CI +55.57 to +64.78 pp), beat 42115749 368-16 directly (477.88 vs 243.62), and recorded 0 failed orders, 0 blocked moves, and 0 sustained loaded cycles across all 2,688 games.",
+    "criteria": "Verify offline strategy contracts and 11,000-turn ASan/UBSan checks, then compare candidate.cpp against 42115749.cpp on a fresh zero-overlap 8-pair Silver + Boss 4 cohort across both seats with pre-play SHA-256 recorded before run-plan. Require independent cross-provider review before release.",
+    "replays": [
+      953404757,
+      953414364,
+      953401876,
+      953407547
+    ]
   }
 ]
