@@ -6,6 +6,9 @@ int main() {
     cin>>seed;
     cin.ignore();
     Game g(seed);
+    cout<<"T 0";
+    for(int s:{0,1}) values(g.bank[s]);
+    cout<<'\n';
     array<string,2> cmd;
     while(getline(cin,cmd[0]) && getline(cin,cmd[1])) {
         auto units=g.units;

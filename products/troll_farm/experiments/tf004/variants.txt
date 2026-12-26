@@ -1,0 +1,5 @@
+baseline main off two omit slow+two wait light many cap3 general hybrid axe3 joint joint+many
+noreserve noschedule noreserve+apple nomine reactive apple apple+plant nobanana plant nocrop
+few d80 d120 d160 d300 defense defense+apple defense+plant priority priority+serial
+noage nodisplace noroute noage+nodisplace+noroute nopredict nosplit noraid invade
+nomaturity size3 early dynamic dynamic+apple dynamic+many dynamic+nopredict

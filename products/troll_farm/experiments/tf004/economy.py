@@ -86,12 +86,25 @@ def account(game, binary):
     for h in hires:
         s = h['side']
         changes = []
-        for t in range(last[s], h['t']-1):
+        for t in range(last[s], h['t']):
             missing = [max(0,c-history[t][s][k]) for c,k in zip(h['cost'], [0,1,2,4])]
             if not changes or changes[-1][1] != missing:
-                changes.append([t+1,missing])
-        last[s] = h['t']-1
+                changes.append([t,missing])
+        last[s] = h['t']
         h['deficits'] = changes
+    for side in range(2):
+        ledger = history[0][side].copy()
+        for w in workers.values():
+            if w['side'] == side:
+                for k, amount in enumerate(w['deposits']):
+                    ledger[k] += amount
+                for k, amount in enumerate(w['picks']):
+                    ledger[k] -= amount
+        for h in hires:
+            if h['side'] == side:
+                for k, amount in zip((0,1,2,4),h['cost']):
+                    ledger[k] -= amount
+        assert ledger == history[-1][side]
     def score(b):
         return sum(b[:4])+4*b[5]
     scores = [[score(row[s]) for s in (seat,1-seat)] for row in history]
@@ -102,4 +115,21 @@ def account(game, binary):
 
 if __name__ == '__main__':
     data = {g['game_id']:account(g,sys.argv[2]) for g in archives(Path(sys.argv[1]))}
+    stuck = data[953404757]['workers'][0]
+    assert stuck['longest']-1 == 291 and stuck['cargo'] == [0]*5+[1] and not stuck['drops']
+    assert sum(sum(w['idle'].values()) for w in data[953404757]['workers'].values()
+               if w['side']==0) == 149
+    cut = data[953414364]['workers'][4]
+    assert (cut['raid'],cut['wetRaid']) == (32,28)
+    assert sum(w['raid'] for w in data[953407547]['workers'].values() if w['side']==0) == 51
+    assert sum(w['side']==0 for w in data[953410824]['workers'].values()) == 5
+    for game,turn,stats in [(953414364,88,[2,4,0,2]), (953378791,84,[2,4,2,2]),
+                            (953378906,154,[2,4,1,2])]:
+        hires = [h for h in data[game]['hires'] if h['side']==1]
+        assert any(h['t']==turn and h['stats']==stats for h in hires)
+    assert hires[0]['t'] == 154
+    assert data[953403370]['last'][-2:] == [[168,164],[168,180]]
+    assert data[953404095]['last'][-3:] == [[312,309],[312,318],[314,319]]
+    assert data[953401876]['last'][-2:] == [[244,254],[245,254]]
+    assert data[953413033]['iron']==6
     print(json.dumps(data, indent=1))
