@@ -46,7 +46,7 @@ def stats(fixtures):
     for k in ("early", "late", "warnings", "oppWarn"):
         data[k] = sum(r[k] for r in rows)
     data["faults"] = sum(r["own"] < 0 for r in rows)
-    data["opponent_faults"] or a["oppWarn"] = sum(r["enemy"] < 0 for r in rows)
+    data["opponent_faults"] = sum(r["enemy"] < 0 for r in rows)
     for k in "drought attempted bought spawned hits paid denied waits K A G".split():
         data[k] = avg(k)
     endings = [r["own"]-r["enemy"] for r in rows if min(r["own"], r["enemy"]) > 0]
