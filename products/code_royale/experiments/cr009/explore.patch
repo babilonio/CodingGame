@@ -1,0 +1,44 @@
+--- candidate.cpp
++++ candidate.cpp
+@@ -30,2 +30,3 @@
+     int substeps=1, commit=1, unblock=1, deficit=5;
++    int conserve=0, shelter=0, after=251;
+     int depth=3, opening=2, first=4, economy=10, armor=600, towers=3;
+@@ -116,3 +117,3 @@
+                 for (auto s:enemy) if (dist(*s,p)<s->sub+35) score-=2000;
+-                for (auto s:towers) score+=0.01*c.cover*clamp(s->sub-dist(*s,p),-200.,140.);
++                for (auto s:towers) score+=0.01*(c.shelter?65:c.cover)*clamp(s->sub-dist(*s,p),-200.,140.);
+                 score-=c.wall*max(0.,120-min({p.x,1920-p.x,p.y,1000-p.y}));
+@@ -142,4 +143,4 @@
+                     if (victim) {
+-                        victim->hp-=3+int((s->sub-sqrt(near))/200);
+-                        score+=35;
++                        victim->hp-=3+int((s->sub+(c.shelter?s->r:0)-sqrt(near))/200);
++                        score+=c.shelter?70:35;
+                     }
+@@ -225,4 +226,13 @@
+         bool danger=nearest<(towers.empty()?420:c.flee);
++        // Keep the last productive mine when a distant wave is already
++        // inside our defensive perimeter. Spend spare turns harvesting.
++        bool covered=any_of(towers.begin(),towers.end(),[&](auto t){
++            return dist(q,*t)<t->sub-50;
++        });
++        if (c.conserve && danger && here && covered && nearest>260 && income<5 &&
++            here->gold>0 && (here->kind==-1 || (!here->side && !here->kind && here->value<here->cap)))
++            return finish(build(*here,0));
+         if (danger && here && !here->side && here->kind==0 &&
+-            int(towers.size())<c.emergency) return finish(build(*here,1));
++            int(towers.size())<c.emergency &&
++            (!c.conserve || towers.empty() || nearest<200 || income-here->value>=3)) return finish(build(*here,1));
+         if (c.recover && danger && here && here->kind==-1 && towers.size()>=2 &&
+@@ -241,3 +251,3 @@
+             Plan micro=c;
+-            if (!comeback) micro.substeps=0;
++            if (!comeback && turn<c.after) micro.substeps=0;
+             return finish(evade(q,sites,towers,hostile,threats,micro.substeps?c.depth:3,repair,micro));
+@@ -247,3 +257,4 @@
+                 return finish(build(*here,0));
+-            if (here->kind==1 && here->value<c.armor && (bars || gold<80)) return finish(build(*here,1));
++            if (here->kind==1 && here->value<c.armor && (bars || gold<80) &&
++                (!c.conserve || income>=3 || here->value<300)) return finish(build(*here,1));
+         }

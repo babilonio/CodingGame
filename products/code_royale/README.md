@@ -85,6 +85,12 @@ cmp build/cr005/cr005.cpp products/code_royale/releases/42109365.cpp
 
 [CR-007 and CR-008](experiments/Gold-screens.md) both missed the +0.125 paired gain required to advance. CR-007 lost one previous win against Empress Boss. CR-008 traded three wins for three losses. Both jobs stopped without a submission. Use [CR-005](releases/42109365.cpp) as the next baseline.
 
+## CR-009 held after simulation
+
+[CR-009](experiments/cr009/README.md) changed Knight evasion and barracks priority once the queen fell five HP behind. It reduced late deaths from 238 to 190 across 1,600 paired Gold scenarios. Its gains fell short of both [preregistered thresholds](experiments/cr009/protocol.md). No live games or submissions followed.
+
+The [replay analysis](experiments/cr009/diagnosis.md) found that none of the 32 recorded games reproduced both queens’ final HP exactly. The revised opponents also favored CR-007 and CR-008 in simulation despite their failed live tests.
+
 ## Optional CodinGame access
 
 Only `rules` and `replay` access the network. Both require an explicit `--online`
