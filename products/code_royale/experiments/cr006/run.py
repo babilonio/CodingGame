@@ -1,0 +1,40 @@
+"""Run named development variants or the single sealed evaluation."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import itertools
+import json
+import subprocess
+from build import HERE, OUT, ROOT
+
+HEADER = ("model seed hp seat opponent policy turns own enemy score early late drought "
+          "attempted bought spawned hits paid denied collapse recovery warnings waits K A G").split()
+
+
+def worker(lines):
+    return subprocess.check_output([OUT/"arena"], input="".join(lines), text=True)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("policies", nargs="*")
+    cli.add_argument("--holdout", action="store_true")
+    cli.add_argument("--name", default="dev")
+    cli.add_argument("--workers", type=int, default=10)
+    args = cli.parse_args()
+    cfg = json.loads((HERE/"manifest.json").read_text())
+    if args.holdout:
+        subprocess.run(["sha256sum", "-c", HERE/"controls.sha256"], cwd=ROOT, check=True)
+        if args.policies:
+            cli.error("No variants on holdout")
+        subprocess.run(["sha256sum", "-c", "freeze.sha256"], cwd=HERE, check=True)
+        args.policies = [*cfg["controls"], "candidate"]
+        args.name = "holdout"
+    seeds = cfg["holdout" if args.holdout else "dev"]
+    profiles = ["live-Gold", "pinned"] if args.holdout else ["live-Gold"]
+    jobs = [" ".join(map(str, row))+"\n" for row in itertools.product(
+        seeds, cfg["seats"], cfg["opponents"], args.policies or ["candidate"], profiles)]
+    with (OUT/f"{args.name}.csv").open("x" if args.holdout else "w") as out:
+        print(",".join(HEADER), file=out)
+        with ThreadPoolExecutor(args.workers) as pool:
+            for chunk in pool.map(worker, [jobs[i:i+48] for i in range(0, len(jobs), 48)]):
+                out.write(chunk)
