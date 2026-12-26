@@ -42,5 +42,31 @@
       952582556,
       952583914
     ]
+  },
+  {
+    "id": "CR-007",
+    "priority": 1,
+    "title": "Partial Gold physics calibration and sustained-production Gold -> Legend strategy",
+    "evidence": "Settled CR-005 (42109365, Gold #10/362, 23.29 vs Empress Boss 26.77, 59W-40L-1D) trailed Empress Boss by ~3.5 points, while CR-006 held offline due to doubled late deaths (113->242) and a -18.36 pp Denial regression. CR-007 reduced Gold replay HP error from 241 to 162, built an independent 8-opponent Gold panel on disjoint seeds, and on 2,048 unseen Gold fixtures scored 77.95% vs 62.35% (+15.60 pp, 95% CI +12.30 to +18.95 pp, 77.15% direct vs 42109365), improving all 13 subgroups (min +10.55 pp, Denial +15.63 pp) and cutting both early (33->4) and late (114->60) deaths.",
+    "criteria": "Verify offline strategy contracts and 10,000-turn ASan/UBSan checks, then compare candidate.cpp against 42109365.cpp on a fresh zero-overlap 8-pair Gold + Empress Boss cohort with balanced 4-4 seats and pre-play SHA-256 recorded before run-plan. Require independent cross-provider review before any release.",
+    "replays": [
+      953107967,
+      953046899,
+      953095156,
+      952707437
+    ]
+  },
+  {
+    "id": "CR-008",
+    "priority": 1,
+    "title": "Empress-Boss Giant siege, anti-hijack production, and HP-aware endgame (Gold #10 -> Legend)",
+    "evidence": "CR-007 failed its live 16-game Gold + Empress Boss screen (-0.125, 2W-6L vs 3W-5L) despite gaining +151 own HP (214->365) because tower-repair scoring hijacked Giant/2nd barracks construction, giant=4 never fired against 3-tower Boss walls, dodge emitted idle WAIT turns, and HP-blind finale turtling cut off training while trailing (84-85 L, 57-70 L). Built by Gemini Carbon High on an Empress-Boss-calibrated 9-opponent panel across 128 disjoint holdout layouts (2,304 fixtures/profile), CR-008 scored 61.83% vs 37.67% for 42109365 (+24.15 pp, 95% CI +20.38 to +27.89 pp, 72.46% H2H) and 52.37% for CR-007 (+9.46 pp, CI +6.73 to +12.22 pp), beating both across all 14 subgroups while dropping enemy terminal HP from 47.11 (CR-007) and 45.19 (42109365) to 37.98.",
+    "criteria": "Verify offline strategy contracts and 10,000-turn ASan/UBSan checks, then compare candidate.cpp against 42109365.cpp on a fresh zero-overlap 8-pair Gold + Empress Boss cohort with balanced 4-4 seats and pre-play SHA-256 recorded before run-plan. Require independent Gemini Neon High review before release.",
+    "replays": [
+      953582706,
+      953585025,
+      953586492,
+      953587787
+    ]
   }
 ]

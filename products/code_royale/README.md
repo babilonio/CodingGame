@@ -81,6 +81,10 @@ python3 products/code_royale/experiments/cr005/build.py
 cmp build/cr005/cr005.cpp products/code_royale/releases/42109365.cpp
 ```
 
+## Gold candidates held after live testing
+
+[CR-007 and CR-008](experiments/Gold-screens.md) both missed the +0.125 paired gain required to advance. CR-007 lost one previous win against Empress Boss. CR-008 traded three wins for three losses. Both jobs stopped without a submission. Use [CR-005](releases/42109365.cpp) as the next baseline.
+
 ## Optional CodinGame access
 
 Only `rules` and `replay` access the network. Both require an explicit `--online`

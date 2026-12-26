@@ -414,5 +414,129 @@
       "run": null,
       "sha": null
     }
+  ],
+  "CR-007": [
+    {
+      "seq": 62,
+      "ticket": "CR-007",
+      "time": 1798304635.3996367,
+      "action": "create",
+      "state": "queued",
+      "actor": "factory",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 63,
+      "ticket": "CR-007",
+      "time": 1798304635.4670434,
+      "action": "start",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Started bounded job job-1798304635466582383-6848d5f1 at 8b83698",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 64,
+      "ticket": "CR-007",
+      "time": 1798304675.382413,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Pre-play 8-pair Gold + Empress Boss cohort frozen before run-plan: game_ids=[202612261,953095156,953046899,952974223,952942560,952707437,952999531,202612262], min_pairs=8, min_gain=0.125, preplay_plan_sha256=ba6e122048ff4982b4df8d1e9557d4ff84ffd4f654ebfcad9a5425cde00a42d0",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 65,
+      "ticket": "CR-007",
+      "time": 1798305088.5098164,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Live 16-game Gold + Empress Boss screen (paired-20261226T171030.686736Z.json) returned FAIL (-0.125, 2W-6L vs 3W-5L, 0 improved, 7 unchanged, 1 worsened). Own HP rose 214->365 (+151) including 11-79 L -> 84-85 L, but enemy HP rose 308->375 (+67) due to early training cutoff (T181-T231 vs T204-T247) and near-zero Giant barracks (0 on 7/8 games). Held release; 42109365 remains live.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 70,
+      "ticket": "CR-007",
+      "time": 1798313449.06802,
+      "action": "block",
+      "state": "blocked",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "HOLD. Gold screen failed at -0.125 vs +0.125 required. Keep 42109365 live. See CR-007.paired.json.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 71,
+      "ticket": "CR-007",
+      "time": 1798313517.505729,
+      "action": "note",
+      "state": "blocked",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Correction from all eight seat-adjusted score pairs in CR-007.paired.json. Enemy terminal HP was 316 for CR-005 and 375 for CR-007 (+59). Training and siege differences are hypotheses. The verdict is unchanged.",
+      "run": null,
+      "sha": null
+    }
+  ],
+  "CR-008": [
+    {
+      "seq": 66,
+      "ticket": "CR-008",
+      "time": 1798308655.4612343,
+      "action": "create",
+      "state": "queued",
+      "actor": "factory",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 67,
+      "ticket": "CR-008",
+      "time": 1798308655.5393746,
+      "action": "start",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Started bounded job job-1798308655538881134-f6035461 at 88abfb7",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 68,
+      "ticket": "CR-008",
+      "time": 1798308684.657447,
+      "action": "note",
+      "state": "active",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "Pre-play 8-pair Gold + Empress Boss cohort frozen before run-plan: game_ids=[202612263,952705818,953107967,952701187,952975962,952698999,953041321,202612264], min_pairs=8, min_gain=0.125, preplay_plan_sha256=20914e276f4aa9bd7eff5b50051f4943230504092b7f30d1e7678dc06a876a68",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 69,
+      "ticket": "CR-008",
+      "time": 1798313449.0163844,
+      "action": "block",
+      "state": "blocked",
+      "actor": "coordinator",
+      "owner": "coordinator",
+      "note": "HOLD. Gold paired screen failed at 0.000 vs +0.125 required. Both 3W-5L, three wins gained and three lost. Empress Boss 0-2 vs 1-1. Keep 42109365 live. See CR-008.paired.json.",
+      "run": null,
+      "sha": null
+    }
   ]
 }
