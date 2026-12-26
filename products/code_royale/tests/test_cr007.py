@@ -116,3 +116,72 @@ class CR007Tests(unittest.TestCase):
             for line in (HERE/f"{lock}.sha256").read_text().splitlines():
                 digest, name = line.split(maxsplit=1)
                 self.assertEqual(hashlib.sha256((base/name).read_bytes()).hexdigest(), digest, name)
+
+    def test_reserved_endpoints(self):
+        """Recompute statistical and survival gates from saved terminal states without playing."""
+        import csv
+        import itertools
+        import random
+        from collections import Counter
+        from products.code_royale.experiments.cr007.splits import config, hp
+        cfg = config()
+        results = json.loads((HERE/"holdout.json").read_text())
+        with (HERE/"endpoints.csv").open() as stream:
+            rows = list(csv.DictReader(stream))
+        expected = set(itertools.product(("live-Gold", "pinned"), cfg["holdout"],
+                                         cfg["seats"], cfg["opponents"]))
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({(r["model"], int(r["seed"]), int(r["seat"]), r["opponent"]) for r in rows}, expected)
+        for model, limit in [("live-Gold", 250), ("pinned", 200)]:
+            data = results[model]
+            fixtures = [r for r in rows if r["model"] == model]
+            totals = {}
+            groups = {}
+            for policy in [*cfg["controls"], "candidate"]:
+                points, counts, layout = Counter(), Counter(), Counter()
+                early = late = 0
+                for r in fixtures:
+                    seed = int(r["seed"])
+                    self.assertEqual(int(r["hp"]), hp(seed))
+                    own, enemy, turns, warn, other = (int(r[f"{policy}_{k}"]) for k in
+                                                       ["own", "enemy", "turns", "warnings", "oppWarn"])
+                    self.assertGreaterEqual(min(own, enemy), 0)
+                    self.assertEqual(warn+other, 0)
+                    self.assertTrue(1 <= turns <= limit and (min(own, enemy) == 0 or turns == limit))
+                    early += own == 0 and turns <= 100
+                    late += own == 0 and turns > 100
+                    score = (own > enemy) + 0.5*(own == enemy)
+                    layout[seed] += score/16
+                    band = "low" if hp(seed) <= 45 else "middle" if hp(seed) <= 70 else "high"
+                    for key in [r["opponent"], "seat"+r["seat"], band]:
+                        points[key] += score
+                        counts[key] += 1
+                totals[policy] = layout
+                groups[policy] = {k: points[k]/v for k, v in counts.items()}
+                self.assertEqual((early, late), (data[policy]["early"], data[policy]["late"]))
+                self.assertEqual(round(sum(layout.values())/128, 6), data[policy]["score"])
+                for key, value in groups[policy].items():
+                    self.assertEqual(round(value, 6), data[policy]["groups"][key]["score"])
+            for name in cfg["controls"]:
+                delta = [totals["candidate"][seed]-totals[name][seed] for seed in cfg["holdout"]]
+                rng = random.Random(700996)
+                draws = sorted(sum(rng.choices(delta, k=128))/128 for _ in range(10000))
+                comp = data["comparison"][name]
+                self.assertEqual([draws[249], draws[9749]], comp["ci"])
+                self.assertEqual(sum(delta)/128, comp["gain"])
+                worst = min(groups["candidate"][k]-v for k, v in groups[name].items())
+                self.assertAlmostEqual(worst, comp["gap"], delta=1e-6)
+                passes = (draws[249] >= 0.03 and worst >= -0.02 and
+                          all(data["candidate"][k] <= data[name][k] for k in ("early", "late")))
+                self.assertEqual(passes, comp["passes"])
+                if model == "live-Gold" and name == "42109365":
+                    self.assertTrue(passes)
+
+    def test_first_diagnostic_errors(self):
+        import csv
+        with (HERE/"turn_diffs.csv").open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 96)
+        for seed in ("77", "480132855"):
+            turns = [r for r in rows if r["seed"] == seed]
+            self.assertEqual([next(int(r["turn"]) for r in turns if r[k]) for k in ("before","after")], [7, 8])
