@@ -1,0 +1,2238 @@
+{
+  "schema": "cr010-wave3-track1-h3h5-results-v1",
+  "track": "W3-T1",
+  "offline": true,
+  "dev_only": true,
+  "parent": {
+    "label": "cr009",
+    "source": "products/code_royale/experiments/cr009/candidate.cpp",
+    "sha256": "e55f40c4e542e3bf6aa42348a980e88358b808921b68b3cb939adc5fcad684c0"
+  },
+  "baseline": {
+    "label": "cr005",
+    "source": "products/code_royale/releases/42109365.cpp",
+    "sha256": "35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57"
+  },
+  "seeds": {
+    "source": "products/code_royale/experiments/cr009/dev.seeds",
+    "sha256": "c0e5122af4b6a66c215cffd4e11560c4a8a90355d323287c8d77977a92fcd437",
+    "count": 48
+  },
+  "empress": {
+    "source": "products/code_royale/experiments/cr010_wave3/empress_v3/empress_v3.hpp",
+    "namespace": "cr010_v3",
+    "class": "EmpressV3",
+    "name": "empress_v3"
+  },
+  "panel": [
+    "empress",
+    "rampart",
+    "grow",
+    "wall",
+    "blitz",
+    "empress_v3"
+  ],
+  "profiles": [
+    "gold",
+    "converged"
+  ],
+  "factors": {
+    "A_h3_second_tower_income_gate": {
+      "levels": [
+        5,
+        3
+      ],
+      "default_cr009": 5,
+      "definition": "second-tower income gate under enemy Knight/barracks pressure"
+    },
+    "B_h5_trailing_repair_cap": {
+      "levels": [
+        0,
+        400
+      ],
+      "default_cr009": 0,
+      "definition": "cap standing/remote routine tower repair at 400 while turn>=150, q.hp<enemy.hp, !danger, towers>=3"
+    },
+    "C_h5_fourth_tower_stop": {
+      "levels": [
+        0,
+        1
+      ],
+      "default_cr009": 0,
+      "definition": "suppress 4th+ tower expansion under the same trailing guard"
+    }
+  },
+  "control_config": "h3_5_h5_off_stop_off",
+  "config_order": [
+    "h3_5_h5_off_stop_off",
+    "h3_5_h5_off_stop_on",
+    "h3_5_h5_400_stop_off",
+    "h3_5_h5_400_stop_on",
+    "h3_3_h5_off_stop_off",
+    "h3_3_h5_off_stop_on",
+    "h3_3_h5_400_stop_off",
+    "h3_3_h5_400_stop_on"
+  ],
+  "configurations": {
+    "h3_5_h5_off_stop_off": {
+      "config": {
+        "h3_second_gate": 5,
+        "h5_repair_cap": 0,
+        "h5_stop4": 0,
+        "is_cr009_control": true
+      },
+      "scorecard": {
+        "verdict": "HOLD",
+        "failed_gates": [
+          "survival"
+        ],
+        "gates": {
+          "overall_gain": true,
+          "direct_empress": true,
+          "enemy_hp": true,
+          "late_knights": true,
+          "win_retention": true,
+          "survival": false,
+          "production": true,
+          "subgroups": true,
+          "axis2_h2h": true,
+          "hygiene": true,
+          "matrix_integrity": true
+        },
+        "profiles": {
+          "gold": {
+            "score": 0.5590277777777778,
+            "baseline_score": 0.5,
+            "gain_pp": 5.902777777777778,
+            "ci95_lower_pp": 3.819444444444444,
+            "ci95_upper_pp": 8.159722222222223,
+            "own_hp": 43.151041666666664,
+            "baseline_own_hp": 41.13715277777778,
+            "own_hp_delta": 2.013888888888889,
+            "enemy_hp": 40.19097222222222,
+            "baseline_enemy_hp": 42.59375,
+            "enemy_hp_delta": -2.4027777777777777,
+            "direct_empress": {
+              "score": 0.6614583333333334,
+              "baseline_score": 0.6041666666666666,
+              "gain_pp": 5.729166666666666,
+              "enemy_hp_delta": -3.375,
+              "early_deaths": 0,
+              "late_deaths": 2,
+              "late_k_ratio": 1.0647697394111368,
+              "late_k_rate_candidate": 0.03899721448467967
+            },
+            "empress_proxies": {
+              "score": 0.6979166666666666,
+              "gain_pp": 3.125,
+              "enemy_hp_delta": -1.4010416666666667,
+              "late_k_ratio": 1.0416636169241054,
+              "late_k_rate_candidate": 0.05280238575563547
+            },
+            "early_deaths": 2,
+            "baseline_early_deaths": 12,
+            "early_deaths_delta": -10,
+            "late_deaths": 64,
+            "baseline_late_deaths": 67,
+            "late_deaths_delta": -3,
+            "late_k_ratio_overall": 1.0254980853600826,
+            "late_k_rate_candidate": 0.05230438744955084,
+            "late_k_rate_baseline": 0.051003886010362695,
+            "worst_subgroup_gain_pp": 0.5208333333333333,
+            "worst_subgroup_enemy_hp_delta": 0.5729166666666666,
+            "win_retention": 0.9357142857142857,
+            "production_ratios": {
+              "mined_gold": 1.0396942987303655,
+              "completed_batches": 1.0303422490652863,
+              "knight_purchases": 1.0259478160588151,
+              "knight_contacts": 1.1212963767486315
+            }
+          },
+          "converged": {
+            "score": 0.5130208333333334,
+            "baseline_score": 0.4592013888888889,
+            "gain_pp": 5.381944444444445,
+            "ci95_lower_pp": 2.256944444444444,
+            "ci95_upper_pp": 8.767361111111114,
+            "own_hp": 41.770833333333336,
+            "baseline_own_hp": 40.73784722222222,
+            "own_hp_delta": 1.0329861111111112,
+            "enemy_hp": 39.63194444444444,
+            "baseline_enemy_hp": 42.166666666666664,
+            "enemy_hp_delta": -2.5347222222222223,
+            "direct_empress": {
+              "score": 0.5729166666666666,
+              "baseline_score": 0.5416666666666666,
+              "gain_pp": 3.125,
+              "enemy_hp_delta": -0.9375,
+              "early_deaths": 1,
+              "late_deaths": 1,
+              "late_k_ratio": 1.0302586671322764,
+              "late_k_rate_candidate": 0.04386432250044397
+            },
+            "empress_proxies": {
+              "score": 0.6666666666666666,
+              "gain_pp": 2.604166666666667,
+              "enemy_hp_delta": -1.0729166666666667,
+              "late_k_ratio": 1.0469137981076218,
+              "late_k_rate_candidate": 0.05402759234534935
+            },
+            "early_deaths": 6,
+            "baseline_early_deaths": 20,
+            "early_deaths_delta": -14,
+            "late_deaths": 61,
+            "baseline_late_deaths": 60,
+            "late_deaths_delta": 1,
+            "late_k_ratio_overall": 1.045036690219929,
+            "late_k_rate_candidate": 0.05482115085536547,
+            "late_k_rate_baseline": 0.052458589605909725,
+            "worst_subgroup_gain_pp": 2.083333333333333,
+            "worst_subgroup_enemy_hp_delta": -0.06111111111111111,
+            "win_retention": 0.9182879377431906,
+            "production_ratios": {
+              "mined_gold": 1.0380969672347746,
+              "completed_batches": 1.0304646918433245,
+              "knight_purchases": 1.026144714527982,
+              "knight_contacts": 1.1261805496468986
+            }
+          }
+        },
+        "axis2_head_to_head_scores": {
+          "gold": {
+            "cr005": 0.5520833333333334,
+            "cr007": 0.3697916666666667,
+            "cr008": 0.3229166666666667,
+            "cr009": 0.5
+          },
+          "converged": {
+            "cr005": 0.5416666666666666,
+            "cr007": 0.2864583333333333,
+            "cr008": 0.3333333333333333,
+            "cr009": 0.5
+          }
+        },
+        "hygiene": {
+          "n_rows": 1920,
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0
+        }
+      },
+      "incremental_vs_cr009": {
+        "gold": {
+          "gain_vs_cr009_pp": 0.0,
+          "score_difference_vs_cr009_pp": 0.0,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 0,
+          "enemy_hp_delta_vs_cr009": 0.0,
+          "late_k_retention_vs_cr009_overall": 1.0,
+          "late_k_retention_vs_cr009_direct_empress": 1.0
+        },
+        "converged": {
+          "gain_vs_cr009_pp": 0.0,
+          "score_difference_vs_cr009_pp": 0.0,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 0,
+          "enemy_hp_delta_vs_cr009": 0.0,
+          "late_k_retention_vs_cr009_overall": 1.0,
+          "late_k_retention_vs_cr009_direct_empress": 1.0
+        }
+      },
+      "telemetry": {
+        "games": 1152,
+        "score_mean": 0.5360243055555556,
+        "own_hp_mean": 42.4609375,
+        "enemy_hp_mean": 39.911458333333336,
+        "turns_mean": 228.35590277777777,
+        "trailing_turns_per_game": 42.12847222222222,
+        "accepted_builds_per_game": {
+          "mine": 20.30902777777778,
+          "tower_new": 4.46875,
+          "barracks": 1.6848958333333333,
+          "barracks_knight": 1.2821180555555556,
+          "barracks_giant": 0.4027777777777778,
+          "tower_repairs": 37.989583333333336
+        },
+        "travel_steps_per_game": 81.22916666666667,
+        "tower_losses_total": 1363,
+        "tower_losses_per_game": 1.1831597222222223,
+        "games_with_tower_loss": 591,
+        "tower_recovered_games": 244,
+        "tower_recovery_mean_turns": 44.97631133671743,
+        "games_trailing_after_150": 687,
+        "trailing_recovered_games": 223,
+        "trailing_recovery_mean_turns": 68.34643377001456,
+        "action_diffs_total": 0,
+        "action_diffs_per_game": 0.0,
+        "action_diffs_by_branch_total": {
+          "A_h3_gate": 0,
+          "B_h5_repair_cap": 0,
+          "C_h5_stop4": 0
+        },
+        "branch_opportunities_total": {
+          "h3_pressure_count1_turns": 2335,
+          "h3_gate_window_turns": 0,
+          "h3_triggered_turns": 0,
+          "h5_guard_turns": 26748,
+          "h5_standing_repair_candidates": 4147,
+          "h5_standing_repair_blocked": 0,
+          "h5_remote_repair_candidates": 57580,
+          "h5_remote_repair_blocked": 0,
+          "h5_fourth_tower_want_turns": 1140,
+          "h5_fourth_tower_suppressed": 0
+        },
+        "branch_opportunities_per_game": {
+          "h3_pressure_count1_turns": 2.0269097222222223,
+          "h3_gate_window_turns": 0.0,
+          "h3_triggered_turns": 0.0,
+          "h5_guard_turns": 23.21875,
+          "h5_standing_repair_candidates": 3.599826388888889,
+          "h5_standing_repair_blocked": 0.0,
+          "h5_remote_repair_candidates": 49.982638888888886,
+          "h5_remote_repair_blocked": 0.0,
+          "h5_fourth_tower_want_turns": 0.9895833333333334,
+          "h5_fourth_tower_suppressed": 0.0
+        },
+        "warnings_total": 0,
+        "faults_total": 0
+      },
+      "advance_checks": {
+        "gold_incremental_gain_ge_1_5pp": false,
+        "converged_incremental_gain_nonnegative": true,
+        "no_early_death_increase_vs_cr009_both_profiles": true,
+        "no_late_death_increase_vs_cr009_both_profiles": true,
+        "early_deaths_le_cr005_both_profiles": true,
+        "late_deaths_le_cr005_both_profiles": false,
+        "late_k_gate_vs_cr005": true,
+        "late_k_retention_vs_cr009_overall_ge_0_95": true,
+        "late_k_retention_vs_cr009_direct_empress_ge_0_90": true,
+        "enemy_hp_strict_le_0_vs_cr005": true,
+        "enemy_hp_gate_vs_cr005": true,
+        "canonical_all_11_gates": false
+      },
+      "advance": false,
+      "score_artifact": {
+        "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_5_h5_off_stop_off.json",
+        "reused_cached": true,
+        "candidate_sha256": "75a6e7375e755c236648cee92159552bbeb331cd09954cb3b54b38167bf342ac"
+      }
+    },
+    "h3_5_h5_off_stop_on": {
+      "config": {
+        "h3_second_gate": 5,
+        "h5_repair_cap": 0,
+        "h5_stop4": 1,
+        "is_cr009_control": false
+      },
+      "scorecard": {
+        "verdict": "HOLD",
+        "failed_gates": [
+          "survival"
+        ],
+        "gates": {
+          "overall_gain": true,
+          "direct_empress": true,
+          "enemy_hp": true,
+          "late_knights": true,
+          "win_retention": true,
+          "survival": false,
+          "production": true,
+          "subgroups": true,
+          "axis2_h2h": true,
+          "hygiene": true,
+          "matrix_integrity": true
+        },
+        "profiles": {
+          "gold": {
+            "score": 0.5616319444444444,
+            "baseline_score": 0.5,
+            "gain_pp": 6.163194444444445,
+            "ci95_lower_pp": 3.732638888888889,
+            "ci95_upper_pp": 8.854166666666668,
+            "own_hp": 42.717013888888886,
+            "baseline_own_hp": 41.13715277777778,
+            "own_hp_delta": 1.5798611111111112,
+            "enemy_hp": 39.77256944444444,
+            "baseline_enemy_hp": 42.59375,
+            "enemy_hp_delta": -2.8211805555555554,
+            "direct_empress": {
+              "score": 0.6614583333333334,
+              "baseline_score": 0.6041666666666666,
+              "gain_pp": 5.729166666666666,
+              "enemy_hp_delta": -3.4479166666666665,
+              "early_deaths": 0,
+              "late_deaths": 2,
+              "late_k_ratio": 1.0691509087182955,
+              "late_k_rate_candidate": 0.03915767490428124
+            },
+            "empress_proxies": {
+              "score": 0.6979166666666666,
+              "gain_pp": 3.125,
+              "enemy_hp_delta": -1.765625,
+              "late_k_ratio": 1.034901192872609,
+              "late_k_rate_candidate": 0.05245959551355648
+            },
+            "early_deaths": 2,
+            "baseline_early_deaths": 12,
+            "early_deaths_delta": -10,
+            "late_deaths": 66,
+            "baseline_late_deaths": 67,
+            "late_deaths_delta": -1,
+            "late_k_ratio_overall": 1.0260607163343223,
+            "late_k_rate_candidate": 0.05224787363304982,
+            "late_k_rate_baseline": 0.05092084006462035,
+            "worst_subgroup_gain_pp": 0.5208333333333333,
+            "worst_subgroup_enemy_hp_delta": -0.010416666666666666,
+            "win_retention": 0.9321428571428572,
+            "production_ratios": {
+              "mined_gold": 1.0370889740519258,
+              "completed_batches": 1.0286166235260283,
+              "knight_purchases": 1.0233530344529336,
+              "knight_contacts": 1.1430185072551915
+            }
+          },
+          "converged": {
+            "score": 0.5147569444444444,
+            "baseline_score": 0.4592013888888889,
+            "gain_pp": 5.555555555555555,
+            "ci95_lower_pp": 2.1701388888888893,
+            "ci95_upper_pp": 9.114583333333336,
+            "own_hp": 41.588541666666664,
+            "baseline_own_hp": 40.73784722222222,
+            "own_hp_delta": 0.8506944444444444,
+            "enemy_hp": 39.328125,
+            "baseline_enemy_hp": 42.166666666666664,
+            "enemy_hp_delta": -2.8385416666666665,
+            "direct_empress": {
+              "score": 0.5729166666666666,
+              "baseline_score": 0.5416666666666666,
+              "gain_pp": 3.125,
+              "enemy_hp_delta": -1.0729166666666667,
+              "early_deaths": 1,
+              "late_deaths": 1,
+              "late_k_ratio": 1.0266345344107792,
+              "late_k_rate_candidate": 0.04371002132196162
+            },
+            "empress_proxies": {
+              "score": 0.65625,
+              "gain_pp": 1.5625,
+              "enemy_hp_delta": -1.046875,
+              "late_k_ratio": 1.0447062121813893,
+              "late_k_rate_candidate": 0.0539136664875515
+            },
+            "early_deaths": 6,
+            "baseline_early_deaths": 20,
+            "early_deaths_delta": -14,
+            "late_deaths": 63,
+            "baseline_late_deaths": 60,
+            "late_deaths_delta": 3,
+            "late_k_ratio_overall": 1.044768146682744,
+            "late_k_rate_candidate": 0.05480706344015696,
+            "late_k_rate_baseline": 0.052458589605909725,
+            "worst_subgroup_gain_pp": 0.0,
+            "worst_subgroup_enemy_hp_delta": -0.12777777777777777,
+            "win_retention": 0.9105058365758755,
+            "production_ratios": {
+              "mined_gold": 1.0358355608845011,
+              "completed_batches": 1.0280780569984556,
+              "knight_purchases": 1.0237422272470322,
+              "knight_contacts": 1.1409001956947162
+            }
+          }
+        },
+        "axis2_head_to_head_scores": {
+          "gold": {
+            "cr005": 0.5520833333333334,
+            "cr007": 0.3645833333333333,
+            "cr008": 0.3385416666666667,
+            "cr009": 0.5
+          },
+          "converged": {
+            "cr005": 0.5416666666666666,
+            "cr007": 0.2864583333333333,
+            "cr008": 0.3229166666666667,
+            "cr009": 0.5
+          }
+        },
+        "hygiene": {
+          "n_rows": 1920,
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0
+        }
+      },
+      "incremental_vs_cr009": {
+        "gold": {
+          "gain_vs_cr009_pp": 0.26041666666666696,
+          "score_difference_vs_cr009_pp": 0.26041666666666297,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 2,
+          "enemy_hp_delta_vs_cr009": -0.41840277777777857,
+          "late_k_retention_vs_cr009_overall": 0.9989195205362928,
+          "late_k_retention_vs_cr009_direct_empress": 1.004114663616926
+        },
+        "converged": {
+          "gain_vs_cr009_pp": 0.17361111111111072,
+          "score_difference_vs_cr009_pp": 0.17361111111110494,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 2,
+          "enemy_hp_delta_vs_cr009": -0.30381944444444287,
+          "late_k_retention_vs_cr009_overall": 0.9997430295608773,
+          "late_k_retention_vs_cr009_direct_empress": 0.9964823079512789
+        }
+      },
+      "telemetry": {
+        "games": 1152,
+        "score_mean": 0.5381944444444444,
+        "own_hp_mean": 42.15277777777778,
+        "enemy_hp_mean": 39.55034722222222,
+        "turns_mean": 227.8671875,
+        "trailing_turns_per_game": 41.72309027777778,
+        "accepted_builds_per_game": {
+          "mine": 20.19965277777778,
+          "tower_new": 4.464409722222222,
+          "barracks": 1.7621527777777777,
+          "barracks_knight": 1.3611111111111112,
+          "barracks_giant": 0.4010416666666667,
+          "tower_repairs": 37.782986111111114
+        },
+        "travel_steps_per_game": 80.90277777777777,
+        "tower_losses_total": 1363,
+        "tower_losses_per_game": 1.1831597222222223,
+        "games_with_tower_loss": 590,
+        "tower_recovered_games": 245,
+        "tower_recovery_mean_turns": 44.764406779661016,
+        "games_trailing_after_150": 687,
+        "trailing_recovered_games": 221,
+        "trailing_recovery_mean_turns": 67.7962154294032,
+        "action_diffs_total": 950,
+        "action_diffs_per_game": 0.8246527777777778,
+        "action_diffs_by_branch_total": {
+          "A_h3_gate": 0,
+          "B_h5_repair_cap": 0,
+          "C_h5_stop4": 950
+        },
+        "branch_opportunities_total": {
+          "h3_pressure_count1_turns": 2347,
+          "h3_gate_window_turns": 0,
+          "h3_triggered_turns": 0,
+          "h5_guard_turns": 26127,
+          "h5_standing_repair_candidates": 3944,
+          "h5_standing_repair_blocked": 0,
+          "h5_remote_repair_candidates": 57459,
+          "h5_remote_repair_blocked": 0,
+          "h5_fourth_tower_want_turns": 1235,
+          "h5_fourth_tower_suppressed": 1235
+        },
+        "branch_opportunities_per_game": {
+          "h3_pressure_count1_turns": 2.037326388888889,
+          "h3_gate_window_turns": 0.0,
+          "h3_triggered_turns": 0.0,
+          "h5_guard_turns": 22.6796875,
+          "h5_standing_repair_candidates": 3.423611111111111,
+          "h5_standing_repair_blocked": 0.0,
+          "h5_remote_repair_candidates": 49.877604166666664,
+          "h5_remote_repair_blocked": 0.0,
+          "h5_fourth_tower_want_turns": 1.0720486111111112,
+          "h5_fourth_tower_suppressed": 1.0720486111111112
+        },
+        "warnings_total": 0,
+        "faults_total": 0
+      },
+      "advance_checks": {
+        "gold_incremental_gain_ge_1_5pp": false,
+        "converged_incremental_gain_nonnegative": true,
+        "no_early_death_increase_vs_cr009_both_profiles": true,
+        "no_late_death_increase_vs_cr009_both_profiles": false,
+        "early_deaths_le_cr005_both_profiles": true,
+        "late_deaths_le_cr005_both_profiles": false,
+        "late_k_gate_vs_cr005": true,
+        "late_k_retention_vs_cr009_overall_ge_0_95": true,
+        "late_k_retention_vs_cr009_direct_empress_ge_0_90": true,
+        "enemy_hp_strict_le_0_vs_cr005": true,
+        "enemy_hp_gate_vs_cr005": true,
+        "canonical_all_11_gates": false
+      },
+      "advance": false,
+      "score_artifact": {
+        "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_5_h5_off_stop_on.json",
+        "reused_cached": true,
+        "candidate_sha256": "6df9ca966540ea4d955c92d68181eaf96cb5ae3313a96096018da65d76129746"
+      }
+    },
+    "h3_5_h5_400_stop_off": {
+      "config": {
+        "h3_second_gate": 5,
+        "h5_repair_cap": 400,
+        "h5_stop4": 0,
+        "is_cr009_control": false
+      },
+      "scorecard": {
+        "verdict": "HOLD",
+        "failed_gates": [
+          "survival"
+        ],
+        "gates": {
+          "overall_gain": true,
+          "direct_empress": true,
+          "enemy_hp": true,
+          "late_knights": true,
+          "win_retention": true,
+          "survival": false,
+          "production": true,
+          "subgroups": true,
+          "axis2_h2h": true,
+          "hygiene": true,
+          "matrix_integrity": true
+        },
+        "profiles": {
+          "gold": {
+            "score": 0.5538194444444444,
+            "baseline_score": 0.5,
+            "gain_pp": 5.381944444444445,
+            "ci95_lower_pp": 2.864583333333333,
+            "ci95_upper_pp": 8.072916666666668,
+            "own_hp": 42.295138888888886,
+            "baseline_own_hp": 41.13715277777778,
+            "own_hp_delta": 1.1579861111111112,
+            "enemy_hp": 40.251736111111114,
+            "baseline_enemy_hp": 42.59375,
+            "enemy_hp_delta": -2.342013888888889,
+            "direct_empress": {
+              "score": 0.65625,
+              "baseline_score": 0.6041666666666666,
+              "gain_pp": 5.208333333333334,
+              "enemy_hp_delta": -3.4375,
+              "early_deaths": 0,
+              "late_deaths": 2,
+              "late_k_ratio": 1.0749503274707484,
+              "late_k_rate_candidate": 0.03937007874015748
+            },
+            "empress_proxies": {
+              "score": 0.6953125,
+              "gain_pp": 2.864583333333333,
+              "enemy_hp_delta": -1.3229166666666667,
+              "late_k_ratio": 1.0396665684078734,
+              "late_k_rate_candidate": 0.05270115449017362
+            },
+            "early_deaths": 2,
+            "baseline_early_deaths": 12,
+            "early_deaths_delta": -10,
+            "late_deaths": 71,
+            "baseline_late_deaths": 67,
+            "late_deaths_delta": 4,
+            "late_k_ratio_overall": 1.0340574160531344,
+            "late_k_rate_candidate": 0.05253492490325966,
+            "late_k_rate_baseline": 0.05080464980733737,
+            "worst_subgroup_gain_pp": -0.5208333333333333,
+            "worst_subgroup_enemy_hp_delta": 0.7916666666666666,
+            "win_retention": 0.9178571428571428,
+            "production_ratios": {
+              "mined_gold": 1.0406113287340373,
+              "completed_batches": 1.0312050618349153,
+              "knight_purchases": 1.0253711979241746,
+              "knight_contacts": 1.1195586063081067
+            }
+          },
+          "converged": {
+            "score": 0.5277777777777778,
+            "baseline_score": 0.4592013888888889,
+            "gain_pp": 6.857638888888889,
+            "ci95_lower_pp": 3.472222222222223,
+            "ci95_upper_pp": 10.329861111111114,
+            "own_hp": 40.567708333333336,
+            "baseline_own_hp": 40.73784722222222,
+            "own_hp_delta": -0.1701388888888889,
+            "enemy_hp": 39.26909722222222,
+            "baseline_enemy_hp": 42.166666666666664,
+            "enemy_hp_delta": -2.8975694444444446,
+            "direct_empress": {
+              "score": 0.5833333333333334,
+              "baseline_score": 0.5416666666666666,
+              "gain_pp": 4.166666666666666,
+              "enemy_hp_delta": -1.5729166666666667,
+              "early_deaths": 1,
+              "late_deaths": 2,
+              "late_k_ratio": 1.0272066698868052,
+              "late_k_rate_candidate": 0.04373438057836487
+            },
+            "empress_proxies": {
+              "score": 0.6640625,
+              "gain_pp": 2.34375,
+              "enemy_hp_delta": -0.8125,
+              "late_k_ratio": 1.0540801568438292,
+              "late_k_rate_candidate": 0.0543974232799499
+            },
+            "early_deaths": 6,
+            "baseline_early_deaths": 20,
+            "early_deaths_delta": -14,
+            "late_deaths": 69,
+            "baseline_late_deaths": 60,
+            "late_deaths_delta": 9,
+            "late_k_ratio_overall": 1.0355950352851264,
+            "late_k_rate_candidate": 0.05425799496945742,
+            "late_k_rate_baseline": 0.052393062076160665,
+            "worst_subgroup_gain_pp": 0.5208333333333333,
+            "worst_subgroup_enemy_hp_delta": -0.052083333333333336,
+            "win_retention": 0.914396887159533,
+            "production_ratios": {
+              "mined_gold": 1.0348702387779058,
+              "completed_batches": 1.0245682998736487,
+              "knight_purchases": 1.0187959299039007,
+              "knight_contacts": 1.1446439207010977
+            }
+          }
+        },
+        "axis2_head_to_head_scores": {
+          "gold": {
+            "cr005": 0.5416666666666666,
+            "cr007": 0.3802083333333333,
+            "cr008": 0.328125,
+            "cr009": 0.484375
+          },
+          "converged": {
+            "cr005": 0.5833333333333334,
+            "cr007": 0.2604166666666667,
+            "cr008": 0.2916666666666667,
+            "cr009": 0.546875
+          }
+        },
+        "hygiene": {
+          "n_rows": 1920,
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0
+        }
+      },
+      "incremental_vs_cr009": {
+        "gold": {
+          "gain_vs_cr009_pp": -0.520833333333333,
+          "score_difference_vs_cr009_pp": -0.520833333333337,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 7,
+          "enemy_hp_delta_vs_cr009": 0.060763888888892836,
+          "late_k_retention_vs_cr009_overall": 1.0044076121516798,
+          "late_k_retention_vs_cr009_direct_empress": 1.0095613048368954
+        },
+        "converged": {
+          "gain_vs_cr009_pp": 1.4756944444444446,
+          "score_difference_vs_cr009_pp": 1.475694444444442,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 8,
+          "enemy_hp_delta_vs_cr009": -0.36284722222222143,
+          "late_k_retention_vs_cr009_overall": 0.9897273975988972,
+          "late_k_retention_vs_cr009_direct_empress": 0.9970376398249904
+        }
+      },
+      "telemetry": {
+        "games": 1152,
+        "score_mean": 0.5407986111111112,
+        "own_hp_mean": 41.431423611111114,
+        "enemy_hp_mean": 39.760416666666664,
+        "turns_mean": 227.88715277777777,
+        "trailing_turns_per_game": 41.87413194444444,
+        "accepted_builds_per_game": {
+          "mine": 20.34027777777778,
+          "tower_new": 4.5390625,
+          "barracks": 1.6953125,
+          "barracks_knight": 1.2838541666666667,
+          "barracks_giant": 0.4114583333333333,
+          "tower_repairs": 36.638888888888886
+        },
+        "travel_steps_per_game": 80.84548611111111,
+        "tower_losses_total": 1415,
+        "tower_losses_per_game": 1.2282986111111112,
+        "games_with_tower_loss": 593,
+        "tower_recovered_games": 242,
+        "tower_recovery_mean_turns": 45.119730185497474,
+        "games_trailing_after_150": 687,
+        "trailing_recovered_games": 215,
+        "trailing_recovery_mean_turns": 68.37554585152839,
+        "action_diffs_total": 6690,
+        "action_diffs_per_game": 5.807291666666667,
+        "action_diffs_by_branch_total": {
+          "A_h3_gate": 0,
+          "B_h5_repair_cap": 6690,
+          "C_h5_stop4": 0
+        },
+        "branch_opportunities_total": {
+          "h3_pressure_count1_turns": 2312,
+          "h3_gate_window_turns": 0,
+          "h3_triggered_turns": 0,
+          "h5_guard_turns": 25804,
+          "h5_standing_repair_candidates": 6517,
+          "h5_standing_repair_blocked": 4198,
+          "h5_remote_repair_candidates": 72938,
+          "h5_remote_repair_blocked": 43719,
+          "h5_fourth_tower_want_turns": 1354,
+          "h5_fourth_tower_suppressed": 0
+        },
+        "branch_opportunities_per_game": {
+          "h3_pressure_count1_turns": 2.0069444444444446,
+          "h3_gate_window_turns": 0.0,
+          "h3_triggered_turns": 0.0,
+          "h5_guard_turns": 22.399305555555557,
+          "h5_standing_repair_candidates": 5.657118055555555,
+          "h5_standing_repair_blocked": 3.6440972222222223,
+          "h5_remote_repair_candidates": 63.314236111111114,
+          "h5_remote_repair_blocked": 37.950520833333336,
+          "h5_fourth_tower_want_turns": 1.1753472222222223,
+          "h5_fourth_tower_suppressed": 0.0
+        },
+        "warnings_total": 0,
+        "faults_total": 0
+      },
+      "advance_checks": {
+        "gold_incremental_gain_ge_1_5pp": false,
+        "converged_incremental_gain_nonnegative": true,
+        "no_early_death_increase_vs_cr009_both_profiles": true,
+        "no_late_death_increase_vs_cr009_both_profiles": false,
+        "early_deaths_le_cr005_both_profiles": true,
+        "late_deaths_le_cr005_both_profiles": false,
+        "late_k_gate_vs_cr005": true,
+        "late_k_retention_vs_cr009_overall_ge_0_95": true,
+        "late_k_retention_vs_cr009_direct_empress_ge_0_90": true,
+        "enemy_hp_strict_le_0_vs_cr005": true,
+        "enemy_hp_gate_vs_cr005": true,
+        "canonical_all_11_gates": false
+      },
+      "advance": false,
+      "score_artifact": {
+        "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_5_h5_400_stop_off.json",
+        "reused_cached": true,
+        "candidate_sha256": "d18aa045aad8a6a37f1346151e626f77ce7bae6fae73f416b2eb99c9b40e0b5a"
+      }
+    },
+    "h3_5_h5_400_stop_on": {
+      "config": {
+        "h3_second_gate": 5,
+        "h5_repair_cap": 400,
+        "h5_stop4": 1,
+        "is_cr009_control": false
+      },
+      "scorecard": {
+        "verdict": "HOLD",
+        "failed_gates": [
+          "survival"
+        ],
+        "gates": {
+          "overall_gain": true,
+          "direct_empress": true,
+          "enemy_hp": true,
+          "late_knights": true,
+          "win_retention": true,
+          "survival": false,
+          "production": true,
+          "subgroups": true,
+          "axis2_h2h": true,
+          "hygiene": true,
+          "matrix_integrity": true
+        },
+        "profiles": {
+          "gold": {
+            "score": 0.5625,
+            "baseline_score": 0.5,
+            "gain_pp": 6.25,
+            "ci95_lower_pp": 3.906249999999999,
+            "ci95_upper_pp": 8.767361111111114,
+            "own_hp": 42.05381944444444,
+            "baseline_own_hp": 41.13715277777778,
+            "own_hp_delta": 0.9166666666666666,
+            "enemy_hp": 39.645833333333336,
+            "baseline_enemy_hp": 42.59375,
+            "enemy_hp_delta": -2.9479166666666665,
+            "direct_empress": {
+              "score": 0.65625,
+              "baseline_score": 0.6041666666666666,
+              "gain_pp": 5.208333333333334,
+              "enemy_hp_delta": -3.4375,
+              "early_deaths": 0,
+              "late_deaths": 2,
+              "late_k_ratio": 1.0835574472256715,
+              "late_k_rate_candidate": 0.039685314685314686
+            },
+            "empress_proxies": {
+              "score": 0.6901041666666666,
+              "gain_pp": 2.34375,
+              "enemy_hp_delta": -1.8072916666666667,
+              "late_k_ratio": 1.0385700794909645,
+              "late_k_rate_candidate": 0.052645572985908
+            },
+            "early_deaths": 2,
+            "baseline_early_deaths": 12,
+            "early_deaths_delta": -10,
+            "late_deaths": 72,
+            "baseline_late_deaths": 67,
+            "late_deaths_delta": 5,
+            "late_k_ratio_overall": 1.035239797253435,
+            "late_k_rate_candidate": 0.05259499536607971,
+            "late_k_rate_baseline": 0.05080464980733737,
+            "worst_subgroup_gain_pp": -0.5208333333333333,
+            "worst_subgroup_enemy_hp_delta": 0.11458333333333333,
+            "win_retention": 0.925,
+            "production_ratios": {
+              "mined_gold": 1.039338188487491,
+              "completed_batches": 1.0294794362956572,
+              "knight_purchases": 1.0232088799192733,
+              "knight_contacts": 1.1489269267529758
+            }
+          },
+          "converged": {
+            "score": 0.53125,
+            "baseline_score": 0.4592013888888889,
+            "gain_pp": 7.204861111111111,
+            "ci95_lower_pp": 3.732638888888889,
+            "ci95_upper_pp": 10.76388888888889,
+            "own_hp": 40.33506944444444,
+            "baseline_own_hp": 40.73784722222222,
+            "own_hp_delta": -0.4027777777777778,
+            "enemy_hp": 38.90277777777778,
+            "baseline_enemy_hp": 42.166666666666664,
+            "enemy_hp_delta": -3.263888888888889,
+            "direct_empress": {
+              "score": 0.5833333333333334,
+              "baseline_score": 0.5416666666666666,
+              "gain_pp": 4.166666666666666,
+              "enemy_hp_delta": -1.6041666666666667,
+              "early_deaths": 1,
+              "late_deaths": 2,
+              "late_k_ratio": 1.031951984222873,
+              "late_k_rate_candidate": 0.043936417217360246
+            },
+            "empress_proxies": {
+              "score": 0.6588541666666666,
+              "gain_pp": 1.8229166666666667,
+              "enemy_hp_delta": -1.1145833333333333,
+              "late_k_ratio": 1.0540076411843446,
+              "late_k_rate_candidate": 0.05439368099811507
+            },
+            "early_deaths": 6,
+            "baseline_early_deaths": 20,
+            "early_deaths_delta": -14,
+            "late_deaths": 72,
+            "baseline_late_deaths": 60,
+            "late_deaths_delta": 12,
+            "late_k_ratio_overall": 1.0428542206442957,
+            "late_k_rate_candidate": 0.05463832591860274,
+            "late_k_rate_baseline": 0.052393062076160665,
+            "worst_subgroup_gain_pp": -0.5208333333333333,
+            "worst_subgroup_enemy_hp_delta": -0.45,
+            "win_retention": 0.914396887159533,
+            "production_ratios": {
+              "mined_gold": 1.034000190547753,
+              "completed_batches": 1.023725958163695,
+              "knight_purchases": 1.0189372526851328,
+              "knight_contacts": 1.1619161065259933
+            }
+          }
+        },
+        "axis2_head_to_head_scores": {
+          "gold": {
+            "cr005": 0.5416666666666666,
+            "cr007": 0.3645833333333333,
+            "cr008": 0.3385416666666667,
+            "cr009": 0.484375
+          },
+          "converged": {
+            "cr005": 0.5833333333333334,
+            "cr007": 0.2708333333333333,
+            "cr008": 0.3020833333333333,
+            "cr009": 0.546875
+          }
+        },
+        "hygiene": {
+          "n_rows": 1920,
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0
+        }
+      },
+      "incremental_vs_cr009": {
+        "gold": {
+          "gain_vs_cr009_pp": 0.3472222222222223,
+          "score_difference_vs_cr009_pp": 0.347222222222221,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 8,
+          "enemy_hp_delta_vs_cr009": -0.5451388888888857,
+          "late_k_retention_vs_cr009_overall": 1.00555609062068,
+          "late_k_retention_vs_cr009_direct_empress": 1.0176448551448551
+        },
+        "converged": {
+          "gain_vs_cr009_pp": 1.822916666666666,
+          "score_difference_vs_cr009_pp": 1.822916666666663,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 11,
+          "enemy_hp_delta_vs_cr009": -0.7291666666666643,
+          "late_k_retention_vs_cr009_overall": 0.9966650656925266,
+          "late_k_retention_vs_cr009_direct_empress": 1.001643584416824
+        }
+      },
+      "telemetry": {
+        "games": 1152,
+        "score_mean": 0.546875,
+        "own_hp_mean": 41.19444444444444,
+        "enemy_hp_mean": 39.27430555555556,
+        "turns_mean": 227.40885416666666,
+        "trailing_turns_per_game": 41.3046875,
+        "accepted_builds_per_game": {
+          "mine": 20.274305555555557,
+          "tower_new": 4.499131944444445,
+          "barracks": 1.7743055555555556,
+          "barracks_knight": 1.3654513888888888,
+          "barracks_giant": 0.4088541666666667,
+          "tower_repairs": 36.427951388888886
+        },
+        "travel_steps_per_game": 80.54600694444444,
+        "tower_losses_total": 1419,
+        "tower_losses_per_game": 1.2317708333333333,
+        "games_with_tower_loss": 594,
+        "tower_recovered_games": 240,
+        "tower_recovery_mean_turns": 45.01851851851852,
+        "games_trailing_after_150": 687,
+        "trailing_recovered_games": 220,
+        "trailing_recovery_mean_turns": 67.49781659388647,
+        "action_diffs_total": 6893,
+        "action_diffs_per_game": 5.983506944444445,
+        "action_diffs_by_branch_total": {
+          "A_h3_gate": 0,
+          "B_h5_repair_cap": 6821,
+          "C_h5_stop4": 1209
+        },
+        "branch_opportunities_total": {
+          "h3_pressure_count1_turns": 2320,
+          "h3_gate_window_turns": 0,
+          "h3_triggered_turns": 0,
+          "h5_guard_turns": 25081,
+          "h5_standing_repair_candidates": 5923,
+          "h5_standing_repair_blocked": 3859,
+          "h5_remote_repair_candidates": 70345,
+          "h5_remote_repair_blocked": 42120,
+          "h5_fourth_tower_want_turns": 1421,
+          "h5_fourth_tower_suppressed": 1421
+        },
+        "branch_opportunities_per_game": {
+          "h3_pressure_count1_turns": 2.013888888888889,
+          "h3_gate_window_turns": 0.0,
+          "h3_triggered_turns": 0.0,
+          "h5_guard_turns": 21.77170138888889,
+          "h5_standing_repair_candidates": 5.141493055555555,
+          "h5_standing_repair_blocked": 3.349826388888889,
+          "h5_remote_repair_candidates": 61.06336805555556,
+          "h5_remote_repair_blocked": 36.5625,
+          "h5_fourth_tower_want_turns": 1.2335069444444444,
+          "h5_fourth_tower_suppressed": 1.2335069444444444
+        },
+        "warnings_total": 0,
+        "faults_total": 0
+      },
+      "advance_checks": {
+        "gold_incremental_gain_ge_1_5pp": false,
+        "converged_incremental_gain_nonnegative": true,
+        "no_early_death_increase_vs_cr009_both_profiles": true,
+        "no_late_death_increase_vs_cr009_both_profiles": false,
+        "early_deaths_le_cr005_both_profiles": true,
+        "late_deaths_le_cr005_both_profiles": false,
+        "late_k_gate_vs_cr005": true,
+        "late_k_retention_vs_cr009_overall_ge_0_95": true,
+        "late_k_retention_vs_cr009_direct_empress_ge_0_90": true,
+        "enemy_hp_strict_le_0_vs_cr005": true,
+        "enemy_hp_gate_vs_cr005": true,
+        "canonical_all_11_gates": false
+      },
+      "advance": false,
+      "score_artifact": {
+        "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_5_h5_400_stop_on.json",
+        "reused_cached": true,
+        "candidate_sha256": "8cdc3b891db0216b50317bc6245e1de2d652df510da8611760b8c4c11c09642f"
+      }
+    },
+    "h3_3_h5_off_stop_off": {
+      "config": {
+        "h3_second_gate": 3,
+        "h5_repair_cap": 0,
+        "h5_stop4": 0,
+        "is_cr009_control": false
+      },
+      "scorecard": {
+        "verdict": "PASS",
+        "failed_gates": [],
+        "gates": {
+          "overall_gain": true,
+          "direct_empress": true,
+          "enemy_hp": true,
+          "late_knights": true,
+          "win_retention": true,
+          "survival": true,
+          "production": true,
+          "subgroups": true,
+          "axis2_h2h": true,
+          "hygiene": true,
+          "matrix_integrity": true
+        },
+        "profiles": {
+          "gold": {
+            "score": 0.5711805555555556,
+            "baseline_score": 0.5,
+            "gain_pp": 7.118055555555555,
+            "ci95_lower_pp": 4.774305555555555,
+            "ci95_upper_pp": 9.635416666666668,
+            "own_hp": 43.682291666666664,
+            "baseline_own_hp": 41.13715277777778,
+            "own_hp_delta": 2.545138888888889,
+            "enemy_hp": 39.80902777777778,
+            "baseline_enemy_hp": 42.59375,
+            "enemy_hp_delta": -2.7847222222222223,
+            "direct_empress": {
+              "score": 0.6458333333333334,
+              "baseline_score": 0.6041666666666666,
+              "gain_pp": 4.166666666666666,
+              "enemy_hp_delta": -2.9166666666666665,
+              "early_deaths": 0,
+              "late_deaths": 2,
+              "late_k_ratio": 1.1016234092174333,
+              "late_k_rate_candidate": 0.03988208774059303
+            },
+            "empress_proxies": {
+              "score": 0.7083333333333334,
+              "gain_pp": 4.166666666666666,
+              "enemy_hp_delta": -1.8229166666666667,
+              "late_k_ratio": 1.042101716106702,
+              "late_k_rate_candidate": 0.052691565842539013
+            },
+            "early_deaths": 2,
+            "baseline_early_deaths": 12,
+            "early_deaths_delta": -10,
+            "late_deaths": 55,
+            "baseline_late_deaths": 67,
+            "late_deaths_delta": -12,
+            "late_k_ratio_overall": 1.0451531801881964,
+            "late_k_rate_candidate": 0.05303985261320663,
+            "late_k_rate_baseline": 0.05074840092210786,
+            "worst_subgroup_gain_pp": 4.166666666666666,
+            "worst_subgroup_enemy_hp_delta": -0.14583333333333334,
+            "win_retention": 0.9285714285714286,
+            "production_ratios": {
+              "mined_gold": 1.0509735832624496,
+              "completed_batches": 1.0409836065573772,
+              "knight_purchases": 1.0363269424823411,
+              "knight_contacts": 1.1407594056825094
+            }
+          },
+          "converged": {
+            "score": 0.5217013888888888,
+            "baseline_score": 0.4592013888888889,
+            "gain_pp": 6.25,
+            "ci95_lower_pp": 2.604166666666667,
+            "ci95_upper_pp": 10.243055555555552,
+            "own_hp": 42.63715277777778,
+            "baseline_own_hp": 40.73784722222222,
+            "own_hp_delta": 1.8993055555555556,
+            "enemy_hp": 39.11805555555556,
+            "baseline_enemy_hp": 42.166666666666664,
+            "enemy_hp_delta": -3.048611111111111,
+            "direct_empress": {
+              "score": 0.5572916666666666,
+              "baseline_score": 0.5416666666666666,
+              "gain_pp": 1.5625,
+              "enemy_hp_delta": -0.8125,
+              "early_deaths": 1,
+              "late_deaths": 1,
+              "late_k_ratio": 1.066293841133145,
+              "late_k_rate_candidate": 0.04539855710012317
+            },
+            "empress_proxies": {
+              "score": 0.6510416666666666,
+              "gain_pp": 1.0416666666666665,
+              "enemy_hp_delta": -1.1041666666666667,
+              "late_k_ratio": 1.0318745412362105,
+              "late_k_rate_candidate": 0.05302895718600106
+            },
+            "early_deaths": 6,
+            "baseline_early_deaths": 20,
+            "early_deaths_delta": -14,
+            "late_deaths": 52,
+            "baseline_late_deaths": 60,
+            "late_deaths_delta": -8,
+            "late_k_ratio_overall": 1.0343300300182803,
+            "late_k_rate_candidate": 0.05423035731671697,
+            "late_k_rate_baseline": 0.052430419443355546,
+            "worst_subgroup_gain_pp": 0.5208333333333333,
+            "worst_subgroup_enemy_hp_delta": -0.1111111111111111,
+            "win_retention": 0.8832684824902723,
+            "production_ratios": {
+              "mined_gold": 1.0454456390630085,
+              "completed_batches": 1.0365014740979925,
+              "knight_purchases": 1.0308083663086491,
+              "knight_contacts": 1.1523866246915682
+            }
+          }
+        },
+        "axis2_head_to_head_scores": {
+          "gold": {
+            "cr005": 0.5416666666666666,
+            "cr007": 0.390625,
+            "cr008": 0.3229166666666667,
+            "cr009": 0.4791666666666667
+          },
+          "converged": {
+            "cr005": 0.5260416666666666,
+            "cr007": 0.3229166666666667,
+            "cr008": 0.3385416666666667,
+            "cr009": 0.5052083333333334
+          }
+        },
+        "hygiene": {
+          "n_rows": 1920,
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0
+        }
+      },
+      "incremental_vs_cr009": {
+        "gold": {
+          "gain_vs_cr009_pp": 1.2152777777777777,
+          "score_difference_vs_cr009_pp": 1.215277777777779,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": -9,
+          "enemy_hp_delta_vs_cr009": -0.38194444444444287,
+          "late_k_retention_vs_cr009_overall": 1.0140612518283512,
+          "late_k_retention_vs_cr009_direct_empress": 1.022690678490921
+        },
+        "converged": {
+          "gain_vs_cr009_pp": 0.8680555555555554,
+          "score_difference_vs_cr009_pp": 0.8680555555555469,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": -9,
+          "enemy_hp_delta_vs_cr009": -0.5138888888888857,
+          "late_k_retention_vs_cr009_overall": 0.9892232554510358,
+          "late_k_retention_vs_cr009_direct_empress": 1.0349768219870186
+        }
+      },
+      "telemetry": {
+        "games": 1152,
+        "score_mean": 0.5464409722222222,
+        "own_hp_mean": 43.15972222222222,
+        "enemy_hp_mean": 39.463541666666664,
+        "turns_mean": 228.81163194444446,
+        "trailing_turns_per_game": 41.993923611111114,
+        "accepted_builds_per_game": {
+          "mine": 20.3515625,
+          "tower_new": 4.481770833333333,
+          "barracks": 1.6918402777777777,
+          "barracks_knight": 1.2847222222222223,
+          "barracks_giant": 0.4071180555555556,
+          "tower_repairs": 38.407986111111114
+        },
+        "travel_steps_per_game": 81.68489583333333,
+        "tower_losses_total": 1326,
+        "tower_losses_per_game": 1.1510416666666667,
+        "games_with_tower_loss": 587,
+        "tower_recovered_games": 255,
+        "tower_recovery_mean_turns": 45.44974446337309,
+        "games_trailing_after_150": 679,
+        "trailing_recovered_games": 223,
+        "trailing_recovery_mean_turns": 68.94992636229749,
+        "action_diffs_total": 524,
+        "action_diffs_per_game": 0.4548611111111111,
+        "action_diffs_by_branch_total": {
+          "A_h3_gate": 524,
+          "B_h5_repair_cap": 0,
+          "C_h5_stop4": 0
+        },
+        "branch_opportunities_total": {
+          "h3_pressure_count1_turns": 2051,
+          "h3_gate_window_turns": 635,
+          "h3_triggered_turns": 1817,
+          "h5_guard_turns": 27000,
+          "h5_standing_repair_candidates": 4245,
+          "h5_standing_repair_blocked": 0,
+          "h5_remote_repair_candidates": 58399,
+          "h5_remote_repair_blocked": 0,
+          "h5_fourth_tower_want_turns": 1108,
+          "h5_fourth_tower_suppressed": 0
+        },
+        "branch_opportunities_per_game": {
+          "h3_pressure_count1_turns": 1.7803819444444444,
+          "h3_gate_window_turns": 0.5512152777777778,
+          "h3_triggered_turns": 1.5772569444444444,
+          "h5_guard_turns": 23.4375,
+          "h5_standing_repair_candidates": 3.6848958333333335,
+          "h5_standing_repair_blocked": 0.0,
+          "h5_remote_repair_candidates": 50.693576388888886,
+          "h5_remote_repair_blocked": 0.0,
+          "h5_fourth_tower_want_turns": 0.9618055555555556,
+          "h5_fourth_tower_suppressed": 0.0
+        },
+        "warnings_total": 0,
+        "faults_total": 0
+      },
+      "advance_checks": {
+        "gold_incremental_gain_ge_1_5pp": false,
+        "converged_incremental_gain_nonnegative": true,
+        "no_early_death_increase_vs_cr009_both_profiles": true,
+        "no_late_death_increase_vs_cr009_both_profiles": true,
+        "early_deaths_le_cr005_both_profiles": true,
+        "late_deaths_le_cr005_both_profiles": true,
+        "late_k_gate_vs_cr005": true,
+        "late_k_retention_vs_cr009_overall_ge_0_95": true,
+        "late_k_retention_vs_cr009_direct_empress_ge_0_90": true,
+        "enemy_hp_strict_le_0_vs_cr005": true,
+        "enemy_hp_gate_vs_cr005": true,
+        "canonical_all_11_gates": true
+      },
+      "advance": false,
+      "score_artifact": {
+        "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_3_h5_off_stop_off.json",
+        "reused_cached": true,
+        "candidate_sha256": "cd66cf372cf776933bc061a33feac5bcaa94b86ab4c95c94daf162a3435655a0"
+      }
+    },
+    "h3_3_h5_off_stop_on": {
+      "config": {
+        "h3_second_gate": 3,
+        "h5_repair_cap": 0,
+        "h5_stop4": 1,
+        "is_cr009_control": false
+      },
+      "scorecard": {
+        "verdict": "PASS",
+        "failed_gates": [],
+        "gates": {
+          "overall_gain": true,
+          "direct_empress": true,
+          "enemy_hp": true,
+          "late_knights": true,
+          "win_retention": true,
+          "survival": true,
+          "production": true,
+          "subgroups": true,
+          "axis2_h2h": true,
+          "hygiene": true,
+          "matrix_integrity": true
+        },
+        "profiles": {
+          "gold": {
+            "score": 0.5703125,
+            "baseline_score": 0.5,
+            "gain_pp": 7.03125,
+            "ci95_lower_pp": 4.427083333333332,
+            "ci95_upper_pp": 9.895833333333327,
+            "own_hp": 43.126736111111114,
+            "baseline_own_hp": 41.13715277777778,
+            "own_hp_delta": 1.9895833333333333,
+            "enemy_hp": 39.53819444444444,
+            "baseline_enemy_hp": 42.59375,
+            "enemy_hp_delta": -3.0555555555555554,
+            "direct_empress": {
+              "score": 0.6458333333333334,
+              "baseline_score": 0.6041666666666666,
+              "gain_pp": 4.166666666666666,
+              "enemy_hp_delta": -3.0,
+              "early_deaths": 0,
+              "late_deaths": 2,
+              "late_k_ratio": 1.1016234092174333,
+              "late_k_rate_candidate": 0.03988208774059303
+            },
+            "empress_proxies": {
+              "score": 0.7083333333333334,
+              "gain_pp": 4.166666666666666,
+              "enemy_hp_delta": -2.1927083333333335,
+              "late_k_ratio": 1.033746746616097,
+              "late_k_rate_candidate": 0.05226911530990641
+            },
+            "early_deaths": 2,
+            "baseline_early_deaths": 12,
+            "early_deaths_delta": -10,
+            "late_deaths": 59,
+            "baseline_late_deaths": 67,
+            "late_deaths_delta": -8,
+            "late_k_ratio_overall": 1.0388018609064698,
+            "late_k_rate_candidate": 0.05271753331591325,
+            "late_k_rate_baseline": 0.05074840092210786,
+            "worst_subgroup_gain_pp": 4.166666666666666,
+            "worst_subgroup_enemy_hp_delta": 0.07291666666666667,
+            "win_retention": 0.925,
+            "production_ratios": {
+              "mined_gold": 1.046934591958551,
+              "completed_batches": 1.0371009490940466,
+              "knight_purchases": 1.0321464610061986,
+              "knight_contacts": 1.154661569206708
+            }
+          },
+          "converged": {
+            "score": 0.5199652777777778,
+            "baseline_score": 0.4592013888888889,
+            "gain_pp": 6.076388888888888,
+            "ci95_lower_pp": 2.2569444444444438,
+            "ci95_upper_pp": 10.243055555555552,
+            "own_hp": 42.29340277777778,
+            "baseline_own_hp": 40.73784722222222,
+            "own_hp_delta": 1.5555555555555556,
+            "enemy_hp": 38.97569444444444,
+            "baseline_enemy_hp": 42.166666666666664,
+            "enemy_hp_delta": -3.1909722222222223,
+            "direct_empress": {
+              "score": 0.5572916666666666,
+              "baseline_score": 0.5416666666666666,
+              "gain_pp": 1.5625,
+              "enemy_hp_delta": -0.875,
+              "early_deaths": 1,
+              "late_deaths": 1,
+              "late_k_ratio": 1.058959688137319,
+              "late_k_rate_candidate": 0.04508629799225079
+            },
+            "empress_proxies": {
+              "score": 0.640625,
+              "gain_pp": 0.0,
+              "enemy_hp_delta": -1.0416666666666667,
+              "late_k_ratio": 1.027711473494254,
+              "late_k_rate_candidate": 0.052815013404825736
+            },
+            "early_deaths": 6,
+            "baseline_early_deaths": 20,
+            "early_deaths_delta": -14,
+            "late_deaths": 56,
+            "baseline_late_deaths": 60,
+            "late_deaths_delta": -4,
+            "late_k_ratio_overall": 1.030495361336483,
+            "late_k_rate_candidate": 0.05402930402930403,
+            "late_k_rate_baseline": 0.052430419443355546,
+            "worst_subgroup_gain_pp": -1.5625,
+            "worst_subgroup_enemy_hp_delta": -0.03333333333333333,
+            "win_retention": 0.8754863813229572,
+            "production_ratios": {
+              "mined_gold": 1.0425784346681863,
+              "completed_batches": 1.0334128878281623,
+              "knight_purchases": 1.0276992651215378,
+              "knight_contacts": 1.1591933974304434
+            }
+          }
+        },
+        "axis2_head_to_head_scores": {
+          "gold": {
+            "cr005": 0.5416666666666666,
+            "cr007": 0.3854166666666667,
+            "cr008": 0.3385416666666667,
+            "cr009": 0.4791666666666667
+          },
+          "converged": {
+            "cr005": 0.5260416666666666,
+            "cr007": 0.3229166666666667,
+            "cr008": 0.328125,
+            "cr009": 0.5052083333333334
+          }
+        },
+        "hygiene": {
+          "n_rows": 1920,
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0
+        }
+      },
+      "incremental_vs_cr009": {
+        "gold": {
+          "gain_vs_cr009_pp": 1.1284722222222223,
+          "score_difference_vs_cr009_pp": 1.128472222222221,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": -5,
+          "enemy_hp_delta_vs_cr009": -0.6527777777777786,
+          "late_k_retention_vs_cr009_overall": 1.0078988759166887,
+          "late_k_retention_vs_cr009_direct_empress": 1.022690678490921
+        },
+        "converged": {
+          "gain_vs_cr009_pp": 0.6944444444444438,
+          "score_difference_vs_cr009_pp": 0.694444444444442,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": -5,
+          "enemy_hp_delta_vs_cr009": -0.65625,
+          "late_k_retention_vs_cr009_overall": 0.9855558153430495,
+          "late_k_retention_vs_cr009_direct_empress": 1.027858072851677
+        }
+      },
+      "telemetry": {
+        "games": 1152,
+        "score_mean": 0.5451388888888888,
+        "own_hp_mean": 42.71006944444444,
+        "enemy_hp_mean": 39.25694444444444,
+        "turns_mean": 228.31770833333334,
+        "trailing_turns_per_game": 41.75086805555556,
+        "accepted_builds_per_game": {
+          "mine": 20.227430555555557,
+          "tower_new": 4.483506944444445,
+          "barracks": 1.7699652777777777,
+          "barracks_knight": 1.3637152777777777,
+          "barracks_giant": 0.40625,
+          "tower_repairs": 38.17534722222222
+        },
+        "travel_steps_per_game": 81.35329861111111,
+        "tower_losses_total": 1328,
+        "tower_losses_per_game": 1.1527777777777777,
+        "games_with_tower_loss": 586,
+        "tower_recovered_games": 256,
+        "tower_recovery_mean_turns": 45.303754266211605,
+        "games_trailing_after_150": 679,
+        "trailing_recovered_games": 220,
+        "trailing_recovery_mean_turns": 68.56259204712813,
+        "action_diffs_total": 1457,
+        "action_diffs_per_game": 1.2647569444444444,
+        "action_diffs_by_branch_total": {
+          "A_h3_gate": 529,
+          "B_h5_repair_cap": 0,
+          "C_h5_stop4": 928
+        },
+        "branch_opportunities_total": {
+          "h3_pressure_count1_turns": 2059,
+          "h3_gate_window_turns": 641,
+          "h3_triggered_turns": 1821,
+          "h5_guard_turns": 26480,
+          "h5_standing_repair_candidates": 4056,
+          "h5_standing_repair_blocked": 0,
+          "h5_remote_repair_candidates": 58467,
+          "h5_remote_repair_blocked": 0,
+          "h5_fourth_tower_want_turns": 1211,
+          "h5_fourth_tower_suppressed": 1211
+        },
+        "branch_opportunities_per_game": {
+          "h3_pressure_count1_turns": 1.7873263888888888,
+          "h3_gate_window_turns": 0.5564236111111112,
+          "h3_triggered_turns": 1.5807291666666667,
+          "h5_guard_turns": 22.98611111111111,
+          "h5_standing_repair_candidates": 3.5208333333333335,
+          "h5_standing_repair_blocked": 0.0,
+          "h5_remote_repair_candidates": 50.752604166666664,
+          "h5_remote_repair_blocked": 0.0,
+          "h5_fourth_tower_want_turns": 1.0512152777777777,
+          "h5_fourth_tower_suppressed": 1.0512152777777777
+        },
+        "warnings_total": 0,
+        "faults_total": 0
+      },
+      "advance_checks": {
+        "gold_incremental_gain_ge_1_5pp": false,
+        "converged_incremental_gain_nonnegative": true,
+        "no_early_death_increase_vs_cr009_both_profiles": true,
+        "no_late_death_increase_vs_cr009_both_profiles": true,
+        "early_deaths_le_cr005_both_profiles": true,
+        "late_deaths_le_cr005_both_profiles": true,
+        "late_k_gate_vs_cr005": true,
+        "late_k_retention_vs_cr009_overall_ge_0_95": true,
+        "late_k_retention_vs_cr009_direct_empress_ge_0_90": true,
+        "enemy_hp_strict_le_0_vs_cr005": true,
+        "enemy_hp_gate_vs_cr005": true,
+        "canonical_all_11_gates": true
+      },
+      "advance": false,
+      "score_artifact": {
+        "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_3_h5_off_stop_on.json",
+        "reused_cached": true,
+        "candidate_sha256": "ac87b8b3247a13fe473a18dcfabdd9539df4756d0fa9e81a50629af84ae72f20"
+      }
+    },
+    "h3_3_h5_400_stop_off": {
+      "config": {
+        "h3_second_gate": 3,
+        "h5_repair_cap": 400,
+        "h5_stop4": 0,
+        "is_cr009_control": false
+      },
+      "scorecard": {
+        "verdict": "HOLD",
+        "failed_gates": [
+          "survival"
+        ],
+        "gates": {
+          "overall_gain": true,
+          "direct_empress": true,
+          "enemy_hp": true,
+          "late_knights": true,
+          "win_retention": true,
+          "survival": false,
+          "production": true,
+          "subgroups": true,
+          "axis2_h2h": true,
+          "hygiene": true,
+          "matrix_integrity": true
+        },
+        "profiles": {
+          "gold": {
+            "score": 0.5694444444444444,
+            "baseline_score": 0.5,
+            "gain_pp": 6.944444444444445,
+            "ci95_lower_pp": 4.079861111111112,
+            "ci95_upper_pp": 9.98263888888889,
+            "own_hp": 42.86631944444444,
+            "baseline_own_hp": 41.13715277777778,
+            "own_hp_delta": 1.7291666666666667,
+            "enemy_hp": 39.473958333333336,
+            "baseline_enemy_hp": 42.59375,
+            "enemy_hp_delta": -3.1197916666666665,
+            "direct_empress": {
+              "score": 0.640625,
+              "baseline_score": 0.6041666666666666,
+              "gain_pp": 3.6458333333333335,
+              "enemy_hp_delta": -3.6979166666666665,
+              "early_deaths": 0,
+              "late_deaths": 2,
+              "late_k_ratio": 1.1199416672659375,
+              "late_k_rate_candidate": 0.040545263893743445
+            },
+            "empress_proxies": {
+              "score": 0.7109375,
+              "gain_pp": 4.427083333333334,
+              "enemy_hp_delta": -2.2291666666666665,
+              "late_k_ratio": 1.0468844095817111,
+              "late_k_rate_candidate": 0.0529333921482135
+            },
+            "early_deaths": 2,
+            "baseline_early_deaths": 12,
+            "early_deaths_delta": -10,
+            "late_deaths": 61,
+            "baseline_late_deaths": 67,
+            "late_deaths_delta": -6,
+            "late_k_ratio_overall": 1.0579679413267113,
+            "late_k_rate_candidate": 0.05369018124918503,
+            "late_k_rate_baseline": 0.05074840092210786,
+            "worst_subgroup_gain_pp": 3.6458333333333335,
+            "worst_subgroup_enemy_hp_delta": -0.0625,
+            "win_retention": 0.9107142857142857,
+            "production_ratios": {
+              "mined_gold": 1.0530272138340526,
+              "completed_batches": 1.0422778257118206,
+              "knight_purchases": 1.0374801787516217,
+              "knight_contacts": 1.1588322182639672
+            }
+          },
+          "converged": {
+            "score": 0.5355902777777778,
+            "baseline_score": 0.4592013888888889,
+            "gain_pp": 7.638888888888889,
+            "ci95_lower_pp": 3.819444444444444,
+            "ci95_upper_pp": 11.631944444444448,
+            "own_hp": 41.41493055555556,
+            "baseline_own_hp": 40.73784722222222,
+            "own_hp_delta": 0.6770833333333334,
+            "enemy_hp": 38.822916666666664,
+            "baseline_enemy_hp": 42.166666666666664,
+            "enemy_hp_delta": -3.34375,
+            "direct_empress": {
+              "score": 0.5572916666666666,
+              "baseline_score": 0.5416666666666666,
+              "gain_pp": 1.5625,
+              "enemy_hp_delta": -1.1770833333333333,
+              "early_deaths": 1,
+              "late_deaths": 2,
+              "late_k_ratio": 1.0772133866776556,
+              "late_k_rate_candidate": 0.04586346798377139
+            },
+            "empress_proxies": {
+              "score": 0.6432291666666666,
+              "gain_pp": 0.26041666666666663,
+              "enemy_hp_delta": -0.7239583333333334,
+              "late_k_ratio": 1.0473619371662781,
+              "late_k_rate_candidate": 0.05382486833883781
+            },
+            "early_deaths": 6,
+            "baseline_early_deaths": 20,
+            "early_deaths_delta": -14,
+            "late_deaths": 61,
+            "baseline_late_deaths": 60,
+            "late_deaths_delta": 1,
+            "late_k_ratio_overall": 1.0321453823894846,
+            "late_k_rate_candidate": 0.05404786816636149,
+            "late_k_rate_baseline": 0.052364588447062675,
+            "worst_subgroup_gain_pp": -1.0416666666666665,
+            "worst_subgroup_enemy_hp_delta": -0.08333333333333333,
+            "win_retention": 0.8871595330739299,
+            "production_ratios": {
+              "mined_gold": 1.0440974238303335,
+              "completed_batches": 1.0324301558332163,
+              "knight_purchases": 1.0262860373092144,
+              "knight_contacts": 1.1676167786948013
+            }
+          }
+        },
+        "axis2_head_to_head_scores": {
+          "gold": {
+            "cr005": 0.53125,
+            "cr007": 0.4010416666666667,
+            "cr008": 0.3489583333333333,
+            "cr009": 0.4791666666666667
+          },
+          "converged": {
+            "cr005": 0.5677083333333334,
+            "cr007": 0.2708333333333333,
+            "cr008": 0.3072916666666667,
+            "cr009": 0.546875
+          }
+        },
+        "hygiene": {
+          "n_rows": 1920,
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0
+        }
+      },
+      "incremental_vs_cr009": {
+        "gold": {
+          "gain_vs_cr009_pp": 1.041666666666667,
+          "score_difference_vs_cr009_pp": 1.041666666666663,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": -3,
+          "enemy_hp_delta_vs_cr009": -0.7170138888888857,
+          "late_k_retention_vs_cr009_overall": 1.0264947907280404,
+          "late_k_retention_vs_cr009_direct_empress": 1.039696409846707
+        },
+        "converged": {
+          "gain_vs_cr009_pp": 2.2569444444444446,
+          "score_difference_vs_cr009_pp": 2.256944444444442,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 0,
+          "enemy_hp_delta_vs_cr009": -0.8090277777777786,
+          "late_k_retention_vs_cr009_overall": 0.985894446268665,
+          "late_k_retention_vs_cr009_direct_empress": 1.0455756607960192
+        }
+      },
+      "telemetry": {
+        "games": 1152,
+        "score_mean": 0.5525173611111112,
+        "own_hp_mean": 42.140625,
+        "enemy_hp_mean": 39.1484375,
+        "turns_mean": 228.36111111111111,
+        "trailing_turns_per_game": 41.64409722222222,
+        "accepted_builds_per_game": {
+          "mine": 20.432291666666668,
+          "tower_new": 4.540798611111111,
+          "barracks": 1.7013888888888888,
+          "barracks_knight": 1.2855902777777777,
+          "barracks_giant": 0.4157986111111111,
+          "tower_repairs": 37.020833333333336
+        },
+        "travel_steps_per_game": 81.27083333333333,
+        "tower_losses_total": 1372,
+        "tower_losses_per_game": 1.1909722222222223,
+        "games_with_tower_loss": 588,
+        "tower_recovered_games": 248,
+        "tower_recovery_mean_turns": 46.07312925170068,
+        "games_trailing_after_150": 679,
+        "trailing_recovered_games": 219,
+        "trailing_recovery_mean_turns": 68.8159057437408,
+        "action_diffs_total": 7297,
+        "action_diffs_per_game": 6.334201388888889,
+        "action_diffs_by_branch_total": {
+          "A_h3_gate": 519,
+          "B_h5_repair_cap": 6778,
+          "C_h5_stop4": 0
+        },
+        "branch_opportunities_total": {
+          "h3_pressure_count1_turns": 2038,
+          "h3_gate_window_turns": 631,
+          "h3_triggered_turns": 1819,
+          "h5_guard_turns": 25870,
+          "h5_standing_repair_candidates": 6560,
+          "h5_standing_repair_blocked": 4231,
+          "h5_remote_repair_candidates": 73248,
+          "h5_remote_repair_blocked": 43394,
+          "h5_fourth_tower_want_turns": 1340,
+          "h5_fourth_tower_suppressed": 0
+        },
+        "branch_opportunities_per_game": {
+          "h3_pressure_count1_turns": 1.7690972222222223,
+          "h3_gate_window_turns": 0.5477430555555556,
+          "h3_triggered_turns": 1.5789930555555556,
+          "h5_guard_turns": 22.45659722222222,
+          "h5_standing_repair_candidates": 5.694444444444445,
+          "h5_standing_repair_blocked": 3.6727430555555554,
+          "h5_remote_repair_candidates": 63.583333333333336,
+          "h5_remote_repair_blocked": 37.66840277777778,
+          "h5_fourth_tower_want_turns": 1.1631944444444444,
+          "h5_fourth_tower_suppressed": 0.0
+        },
+        "warnings_total": 0,
+        "faults_total": 0
+      },
+      "advance_checks": {
+        "gold_incremental_gain_ge_1_5pp": false,
+        "converged_incremental_gain_nonnegative": true,
+        "no_early_death_increase_vs_cr009_both_profiles": true,
+        "no_late_death_increase_vs_cr009_both_profiles": true,
+        "early_deaths_le_cr005_both_profiles": true,
+        "late_deaths_le_cr005_both_profiles": false,
+        "late_k_gate_vs_cr005": true,
+        "late_k_retention_vs_cr009_overall_ge_0_95": true,
+        "late_k_retention_vs_cr009_direct_empress_ge_0_90": true,
+        "enemy_hp_strict_le_0_vs_cr005": true,
+        "enemy_hp_gate_vs_cr005": true,
+        "canonical_all_11_gates": false
+      },
+      "advance": false,
+      "score_artifact": {
+        "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_3_h5_400_stop_off.json",
+        "reused_cached": true,
+        "candidate_sha256": "a9e3b639ece96d29e4ab1b4a7f21a5db8e95badbe335394a9004a796bd85db17"
+      }
+    },
+    "h3_3_h5_400_stop_on": {
+      "config": {
+        "h3_second_gate": 3,
+        "h5_repair_cap": 400,
+        "h5_stop4": 1,
+        "is_cr009_control": false
+      },
+      "scorecard": {
+        "verdict": "HOLD",
+        "failed_gates": [
+          "survival",
+          "subgroups"
+        ],
+        "gates": {
+          "overall_gain": true,
+          "direct_empress": true,
+          "enemy_hp": true,
+          "late_knights": true,
+          "win_retention": true,
+          "survival": false,
+          "production": true,
+          "subgroups": false,
+          "axis2_h2h": true,
+          "hygiene": true,
+          "matrix_integrity": true
+        },
+        "profiles": {
+          "gold": {
+            "score": 0.5729166666666666,
+            "baseline_score": 0.5,
+            "gain_pp": 7.291666666666667,
+            "ci95_lower_pp": 4.513888888888889,
+            "ci95_upper_pp": 10.243055555555557,
+            "own_hp": 42.48090277777778,
+            "baseline_own_hp": 41.13715277777778,
+            "own_hp_delta": 1.34375,
+            "enemy_hp": 39.0625,
+            "baseline_enemy_hp": 42.59375,
+            "enemy_hp_delta": -3.53125,
+            "direct_empress": {
+              "score": 0.640625,
+              "baseline_score": 0.6041666666666666,
+              "gain_pp": 3.6458333333333335,
+              "enemy_hp_delta": -3.4583333333333335,
+              "early_deaths": 0,
+              "late_deaths": 2,
+              "late_k_ratio": 1.1043017093902863,
+              "late_k_rate_candidate": 0.03997905027932961
+            },
+            "empress_proxies": {
+              "score": 0.7057291666666666,
+              "gain_pp": 3.90625,
+              "enemy_hp_delta": -2.59375,
+              "late_k_ratio": 1.036944487302126,
+              "late_k_rate_candidate": 0.05243080198722498
+            },
+            "early_deaths": 2,
+            "baseline_early_deaths": 12,
+            "early_deaths_delta": -10,
+            "late_deaths": 64,
+            "baseline_late_deaths": 67,
+            "late_deaths_delta": -3,
+            "late_k_ratio_overall": 1.0497078981675456,
+            "late_k_rate_candidate": 0.05327099726730978,
+            "late_k_rate_baseline": 0.05074840092210786,
+            "worst_subgroup_gain_pp": 3.6458333333333335,
+            "worst_subgroup_enemy_hp_delta": -0.052083333333333336,
+            "win_retention": 0.9142857142857143,
+            "production_ratios": {
+              "mined_gold": 1.049274217802929,
+              "completed_batches": 1.0382513661202186,
+              "knight_purchases": 1.033011388208159,
+              "knight_contacts": 1.1785559127639238
+            }
+          },
+          "converged": {
+            "score": 0.5373263888888888,
+            "baseline_score": 0.4592013888888889,
+            "gain_pp": 7.8125,
+            "ci95_lower_pp": 3.90625,
+            "ci95_upper_pp": 11.892361111111112,
+            "own_hp": 41.18055555555556,
+            "baseline_own_hp": 40.73784722222222,
+            "own_hp_delta": 0.4427083333333333,
+            "enemy_hp": 38.451388888888886,
+            "baseline_enemy_hp": 42.166666666666664,
+            "enemy_hp_delta": -3.7152777777777777,
+            "direct_empress": {
+              "score": 0.5572916666666666,
+              "baseline_score": 0.5416666666666666,
+              "gain_pp": 1.5625,
+              "enemy_hp_delta": -1.28125,
+              "early_deaths": 1,
+              "late_deaths": 2,
+              "late_k_ratio": 1.088874470994109,
+              "late_k_rate_candidate": 0.046359950643398554
+            },
+            "empress_proxies": {
+              "score": 0.6380208333333334,
+              "gain_pp": -0.26041666666666663,
+              "enemy_hp_delta": -1.0625,
+              "late_k_ratio": 1.049986199738149,
+              "late_k_rate_candidate": 0.05395973154362416
+            },
+            "early_deaths": 6,
+            "baseline_early_deaths": 20,
+            "early_deaths_delta": -14,
+            "late_deaths": 64,
+            "baseline_late_deaths": 60,
+            "late_deaths_delta": 4,
+            "late_k_ratio_overall": 1.035645476621666,
+            "late_k_rate_candidate": 0.05423114916035562,
+            "late_k_rate_baseline": 0.052364588447062675,
+            "worst_subgroup_gain_pp": -2.083333333333333,
+            "worst_subgroup_enemy_hp_delta": -0.3,
+            "win_retention": 0.8832684824902723,
+            "production_ratios": {
+              "mined_gold": 1.0428732443990645,
+              "completed_batches": 1.0315878141232626,
+              "knight_purchases": 1.0255794234030526,
+              "knight_contacts": 1.185144218497405
+            }
+          }
+        },
+        "axis2_head_to_head_scores": {
+          "gold": {
+            "cr005": 0.53125,
+            "cr007": 0.3854166666666667,
+            "cr008": 0.359375,
+            "cr009": 0.4791666666666667
+          },
+          "converged": {
+            "cr005": 0.5677083333333334,
+            "cr007": 0.28125,
+            "cr008": 0.3177083333333333,
+            "cr009": 0.546875
+          }
+        },
+        "hygiene": {
+          "n_rows": 1920,
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0
+        }
+      },
+      "incremental_vs_cr009": {
+        "gold": {
+          "gain_vs_cr009_pp": 1.3888888888888893,
+          "score_difference_vs_cr009_pp": 1.388888888888884,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 0,
+          "enemy_hp_delta_vs_cr009": -1.1284722222222214,
+          "late_k_retention_vs_cr009_overall": 1.018480472956332,
+          "late_k_retention_vs_cr009_direct_empress": 1.025177075019952
+        },
+        "converged": {
+          "gain_vs_cr009_pp": 2.4305555555555554,
+          "score_difference_vs_cr009_pp": 2.430555555555547,
+          "early_deaths_delta_vs_cr009": 0,
+          "late_deaths_delta_vs_cr009": 3,
+          "enemy_hp_delta_vs_cr009": -1.1805555555555571,
+          "late_k_retention_vs_cr009_overall": 0.9892376995775507,
+          "late_k_retention_vs_cr009_direct_empress": 1.0568942594047663
+        }
+      },
+      "telemetry": {
+        "games": 1152,
+        "score_mean": 0.5551215277777778,
+        "own_hp_mean": 41.830729166666664,
+        "enemy_hp_mean": 38.75694444444444,
+        "turns_mean": 227.91145833333334,
+        "trailing_turns_per_game": 41.1875,
+        "accepted_builds_per_game": {
+          "mine": 20.369791666666668,
+          "tower_new": 4.506076388888889,
+          "barracks": 1.7795138888888888,
+          "barracks_knight": 1.3671875,
+          "barracks_giant": 0.4123263888888889,
+          "tower_repairs": 36.78559027777778
+        },
+        "travel_steps_per_game": 80.92881944444444,
+        "tower_losses_total": 1374,
+        "tower_losses_per_game": 1.1927083333333333,
+        "games_with_tower_loss": 589,
+        "tower_recovered_games": 248,
+        "tower_recovery_mean_turns": 45.91341256366723,
+        "games_trailing_after_150": 679,
+        "trailing_recovered_games": 221,
+        "trailing_recovery_mean_turns": 68.09572901325478,
+        "action_diffs_total": 7525,
+        "action_diffs_per_game": 6.532118055555555,
+        "action_diffs_by_branch_total": {
+          "A_h3_gate": 522,
+          "B_h5_repair_cap": 6933,
+          "C_h5_stop4": 1181
+        },
+        "branch_opportunities_total": {
+          "h3_pressure_count1_turns": 2042,
+          "h3_gate_window_turns": 634,
+          "h3_triggered_turns": 1822,
+          "h5_guard_turns": 25218,
+          "h5_standing_repair_candidates": 6001,
+          "h5_standing_repair_blocked": 3904,
+          "h5_remote_repair_candidates": 70894,
+          "h5_remote_repair_blocked": 41772,
+          "h5_fourth_tower_want_turns": 1409,
+          "h5_fourth_tower_suppressed": 1409
+        },
+        "branch_opportunities_per_game": {
+          "h3_pressure_count1_turns": 1.7725694444444444,
+          "h3_gate_window_turns": 0.5503472222222222,
+          "h3_triggered_turns": 1.5815972222222223,
+          "h5_guard_turns": 21.890625,
+          "h5_standing_repair_candidates": 5.209201388888889,
+          "h5_standing_repair_blocked": 3.388888888888889,
+          "h5_remote_repair_candidates": 61.53993055555556,
+          "h5_remote_repair_blocked": 36.260416666666664,
+          "h5_fourth_tower_want_turns": 1.2230902777777777,
+          "h5_fourth_tower_suppressed": 1.2230902777777777
+        },
+        "warnings_total": 0,
+        "faults_total": 0
+      },
+      "advance_checks": {
+        "gold_incremental_gain_ge_1_5pp": false,
+        "converged_incremental_gain_nonnegative": true,
+        "no_early_death_increase_vs_cr009_both_profiles": true,
+        "no_late_death_increase_vs_cr009_both_profiles": false,
+        "early_deaths_le_cr005_both_profiles": true,
+        "late_deaths_le_cr005_both_profiles": false,
+        "late_k_gate_vs_cr005": true,
+        "late_k_retention_vs_cr009_overall_ge_0_95": true,
+        "late_k_retention_vs_cr009_direct_empress_ge_0_90": true,
+        "enemy_hp_strict_le_0_vs_cr005": true,
+        "enemy_hp_gate_vs_cr005": true,
+        "canonical_all_11_gates": false
+      },
+      "advance": false,
+      "score_artifact": {
+        "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_3_h5_400_stop_on.json",
+        "reused_cached": true,
+        "candidate_sha256": "8f83b710d9c43a5c76471d3693895a76e2cac168185328dc263d3e520ec494de"
+      }
+    }
+  },
+  "factorial_main_effects": {
+    "gold_gain_vs_cr009_pp": {
+      "A_h3_gate_3_minus_5": 1.171875,
+      "B_h5_repair_400_minus_off": -0.08680555555555536,
+      "C_h5_stop4_on_minus_off": 0.3472222222222223
+    },
+    "converged_gain_vs_cr009_pp": {
+      "A_h3_gate_3_minus_5": 0.6944444444444444,
+      "B_h5_repair_400_minus_off": 1.5625000000000002,
+      "C_h5_stop4_on_minus_off": 0.13020833333333282
+    },
+    "gold_score_pp": {
+      "A_h3_gate_3_minus_5": 1.171875,
+      "B_h5_repair_400_minus_off": -0.08680555555555713,
+      "C_h5_stop4_on_minus_off": 0.34722222222222143
+    },
+    "converged_score_pp": {
+      "A_h3_gate_3_minus_5": 0.6944444444444429,
+      "B_h5_repair_400_minus_off": 1.5625,
+      "C_h5_stop4_on_minus_off": 0.1302083333333357
+    },
+    "gold_early_deaths": {
+      "A_h3_gate_3_minus_5": 0.0,
+      "B_h5_repair_400_minus_off": 0.0,
+      "C_h5_stop4_on_minus_off": 0.0
+    },
+    "converged_early_deaths": {
+      "A_h3_gate_3_minus_5": 0.0,
+      "B_h5_repair_400_minus_off": 0.0,
+      "C_h5_stop4_on_minus_off": 0.0
+    },
+    "gold_late_deaths": {
+      "A_h3_gate_3_minus_5": -8.5,
+      "B_h5_repair_400_minus_off": 6.0,
+      "C_h5_stop4_on_minus_off": 2.5
+    },
+    "converged_late_deaths": {
+      "A_h3_gate_3_minus_5": -8.0,
+      "B_h5_repair_400_minus_off": 8.5,
+      "C_h5_stop4_on_minus_off": 3.0
+    },
+    "gold_enemy_hp_delta_vs_cr005": {
+      "A_h3_gate_3_minus_5": -0.49435763888888884,
+      "B_h5_repair_400_minus_off": -0.21918402777777768,
+      "C_h5_stop4_on_minus_off": -0.42664930555555536
+    },
+    "converged_enemy_hp_delta_vs_cr005": {
+      "A_h3_gate_3_minus_5": -0.4409722222222223,
+      "B_h5_repair_400_minus_off": -0.4019097222222223,
+      "C_h5_stop4_on_minus_off": -0.2960069444444442
+    },
+    "telemetry_action_diffs_total": {
+      "A_h3_gate_3_minus_5": 567.5,
+      "B_h5_repair_400_minus_off": 6368.5,
+      "C_h5_stop4_on_minus_off": 578.5
+    }
+  },
+  "advance_summary": {
+    "any_advanced": false,
+    "advancing_configs": [],
+    "best_candidate_written": false,
+    "best_config": null
+  },
+  "verification": {
+    "strict_compile": {
+      "candidates": {
+        "h3_5_h5_off_stop_off": true,
+        "h3_5_h5_off_stop_on": true,
+        "h3_5_h5_400_stop_off": true,
+        "h3_5_h5_400_stop_on": true,
+        "h3_3_h5_off_stop_off": true,
+        "h3_3_h5_off_stop_on": true,
+        "h3_3_h5_400_stop_off": true,
+        "h3_3_h5_400_stop_on": true
+      },
+      "telemetry": true
+    },
+    "control_identity_vs_frozen_cr009": {
+      "identical": true,
+      "compared_games": 1920,
+      "rows_exact_match": true,
+      "output_sha256": "64a04f850fbd42a4b49da03859f7ff1eed96ea5bc1c6139917894f523a8c5cc9",
+      "frozen_output_sha256": "64a04f850fbd42a4b49da03859f7ff1eed96ea5bc1c6139917894f523a8c5cc9",
+      "cand_warnings": 0,
+      "cand_faults": 0,
+      "opp_warnings": 0,
+      "opp_faults": 0,
+      "elapsed_s": 5.906
+    },
+    "asan_ubsan_smoke": {
+      "passed": true,
+      "seeds_used": [
+        188919497,
+        443557112,
+        615184768
+      ],
+      "games_per_config": 120,
+      "configs": {
+        "h3_5_h5_off_stop_off": {
+          "games": 120,
+          "warnings": 0,
+          "faults": 0,
+          "sanitizer_errors": 0,
+          "elapsed_s": 3.102
+        },
+        "h3_5_h5_off_stop_on": {
+          "games": 120,
+          "warnings": 0,
+          "faults": 0,
+          "sanitizer_errors": 0,
+          "elapsed_s": 3.213
+        },
+        "h3_5_h5_400_stop_off": {
+          "games": 120,
+          "warnings": 0,
+          "faults": 0,
+          "sanitizer_errors": 0,
+          "elapsed_s": 3.97
+        },
+        "h3_5_h5_400_stop_on": {
+          "games": 120,
+          "warnings": 0,
+          "faults": 0,
+          "sanitizer_errors": 0,
+          "elapsed_s": 3.926
+        },
+        "h3_3_h5_off_stop_off": {
+          "games": 120,
+          "warnings": 0,
+          "faults": 0,
+          "sanitizer_errors": 0,
+          "elapsed_s": 3.588
+        },
+        "h3_3_h5_off_stop_on": {
+          "games": 120,
+          "warnings": 0,
+          "faults": 0,
+          "sanitizer_errors": 0,
+          "elapsed_s": 3.67
+        },
+        "h3_3_h5_400_stop_off": {
+          "games": 120,
+          "warnings": 0,
+          "faults": 0,
+          "sanitizer_errors": 0,
+          "elapsed_s": 3.219
+        },
+        "h3_3_h5_400_stop_on": {
+          "games": 120,
+          "warnings": 0,
+          "faults": 0,
+          "sanitizer_errors": 0,
+          "elapsed_s": 4.745
+        }
+      },
+      "telemetry_games": 64,
+      "sanitizer_errors": 0,
+      "warnings": 0,
+      "faults": 0
+    },
+    "telemetry": {
+      "reused_cache": true,
+      "games": 9216
+    },
+    "scorer": {
+      "mode": "screen",
+      "candidate_count": 8,
+      "score_artifacts": {
+        "h3_5_h5_off_stop_off": {
+          "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_5_h5_off_stop_off.json",
+          "reused_cached": true,
+          "candidate_sha256": "75a6e7375e755c236648cee92159552bbeb331cd09954cb3b54b38167bf342ac"
+        },
+        "h3_5_h5_off_stop_on": {
+          "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_5_h5_off_stop_on.json",
+          "reused_cached": true,
+          "candidate_sha256": "6df9ca966540ea4d955c92d68181eaf96cb5ae3313a96096018da65d76129746"
+        },
+        "h3_5_h5_400_stop_off": {
+          "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_5_h5_400_stop_off.json",
+          "reused_cached": true,
+          "candidate_sha256": "d18aa045aad8a6a37f1346151e626f77ce7bae6fae73f416b2eb99c9b40e0b5a"
+        },
+        "h3_5_h5_400_stop_on": {
+          "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_5_h5_400_stop_on.json",
+          "reused_cached": true,
+          "candidate_sha256": "8cdc3b891db0216b50317bc6245e1de2d652df510da8611760b8c4c11c09642f"
+        },
+        "h3_3_h5_off_stop_off": {
+          "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_3_h5_off_stop_off.json",
+          "reused_cached": true,
+          "candidate_sha256": "cd66cf372cf776933bc061a33feac5bcaa94b86ab4c95c94daf162a3435655a0"
+        },
+        "h3_3_h5_off_stop_on": {
+          "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_3_h5_off_stop_on.json",
+          "reused_cached": true,
+          "candidate_sha256": "ac87b8b3247a13fe473a18dcfabdd9539df4756d0fa9e81a50629af84ae72f20"
+        },
+        "h3_3_h5_400_stop_off": {
+          "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_3_h5_400_stop_off.json",
+          "reused_cached": true,
+          "candidate_sha256": "a9e3b639ece96d29e4ab1b4a7f21a5db8e95badbe335394a9004a796bd85db17"
+        },
+        "h3_3_h5_400_stop_on": {
+          "scorecard_path": "build/cr010_wave3/track1_h3h5/score_h3_3_h5_400_stop_on.json",
+          "reused_cached": true,
+          "candidate_sha256": "8f83b710d9c43a5c76471d3693895a76e2cac168185328dc263d3e520ec494de"
+        }
+      }
+    }
+  }
+}
