@@ -6,17 +6,17 @@
 // strategy::Player with Player::play(sites, units, gold, touched) ->
 // pair<string,string>.
 //
-// Independent Empress macro interface (all defaults preserve Wave 2):
-//   -DIND_EMPREss_HEADER='"../../cr010_wave2/arena/empress_v2.hpp"'
-//   -DIND_EMPREss_NS=cr010_v2
-//   -DIND_EMPREss_CLASS=EmpressV2
-//   -DIND_EMPREss_NAME='"empress_v2"'
-// (The all-uppercase IND_EMPRESS_* spellings are also accepted.)
+// Independent Empress macro interface (defaults use locked empress_v3):
+//   -DIND_EMPRESS_HEADER='"../empress_v3/empress_v3.hpp"'
+//   -DIND_EMPRESS_NS=cr010_v3
+//   -DIND_EMPRESS_CLASS=EmpressV3
+//   -DIND_EMPRESS_NAME='"empress_v3"'
+// (The IND_EMPREss_* spellings are also accepted for backward compatibility.)
 //
 // Jobs arrive on stdin, one per line:
 //   <axis> <seed> <seat> <opponent> <profile>
 // axis 1 = opponent panel (empress, rampart, grow, wall, blitz,
-//          IND_EMPREss_NAME default empress_v2)
+//          IND_EMPRESS_NAME default empress_v3)
 // axis 2 = direct head-to-head vs cr005, cr007, cr008, cr009
 // profile = gold (250 turns, 25 Knight HP, birthPasses=1) or
 //           converged (250 turns, 25 Knight HP, birthPasses=999)
@@ -73,7 +73,7 @@
 #elif defined(IND_EMPRESS_HEADER)
 #define CR010_W3_IND_HEADER IND_EMPRESS_HEADER
 #else
-#define CR010_W3_IND_HEADER "../../cr010_wave2/arena/empress_v2.hpp"
+#define CR010_W3_IND_HEADER "../empress_v3/empress_v3.hpp"
 #endif
 
 #ifdef IND_EMPREss_NS
@@ -81,7 +81,7 @@
 #elif defined(IND_EMPRESS_NS)
 #define CR010_W3_IND_NS IND_EMPRESS_NS
 #else
-#define CR010_W3_IND_NS cr010_v2
+#define CR010_W3_IND_NS cr010_v3
 #endif
 
 #ifdef IND_EMPREss_CLASS
@@ -89,7 +89,7 @@
 #elif defined(IND_EMPRESS_CLASS)
 #define CR010_W3_IND_CLASS IND_EMPRESS_CLASS
 #else
-#define CR010_W3_IND_CLASS EmpressV2
+#define CR010_W3_IND_CLASS EmpressV3
 #endif
 
 #ifdef IND_EMPREss_NAME
@@ -97,7 +97,7 @@
 #elif defined(IND_EMPRESS_NAME)
 #define CR010_W3_IND_NAME IND_EMPRESS_NAME
 #else
-#define CR010_W3_IND_NAME "empress_v2"
+#define CR010_W3_IND_NAME "empress_v3"
 #endif
 
 #include CR010_W3_IND_HEADER

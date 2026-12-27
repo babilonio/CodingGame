@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
+from fractions import Fraction
 import hashlib
 import io
 import json
@@ -48,10 +49,12 @@ SCORE_SOURCE = Path(__file__).resolve()
 SIM_HEADER = ROOT / "products/code_royale/experiments/cr008/sim.hpp"
 CR008_PANEL = ROOT / "products/code_royale/experiments/cr008/panel.hpp"
 CR009_PANEL = ROOT / "products/code_royale/experiments/cr009/panel.hpp"
-DEFAULT_EMP_HEADER = ROOT / "products/code_royale/experiments/cr010_wave2/arena/empress_v2.hpp"
-DEFAULT_EMP_NS = "cr010_v2"
-DEFAULT_EMP_CLASS = "EmpressV2"
-DEFAULT_EMP_NAME = "empress_v2"
+DEFAULT_EMP_HEADER = (
+    ROOT / "products/code_royale/experiments/cr010_wave3/empress_v3/empress_v3.hpp"
+)
+DEFAULT_EMP_NS = "cr010_v3"
+DEFAULT_EMP_CLASS = "EmpressV3"
+DEFAULT_EMP_NAME = "empress_v3"
 DEFAULT_SEEDS = ROOT / "products/code_royale/experiments/cr009/dev.seeds"
 BASELINE_SOURCE = ROOT / "products/code_royale/releases/42109365.cpp"
 CR006_SOURCE = ROOT / "products/code_royale/experiments/cr006/candidate.cpp"
@@ -71,8 +74,8 @@ GATE_SPEC: dict[str, Any] = {
     "policy": "non-compensatory: all 11 gates ANDed; missing/zero-denominator groups fail closed; raw values compared without rounding",
     "profiles": ["gold", "converged"],
     "seats": [0, 1],
-    "panel": ["empress", "rampart", "grow", "wall", "blitz", "empress_v2"],
-    "empress_proxies": ["empress", "empress_v2"],
+    "panel": ["empress", "rampart", "grow", "wall", "blitz", "empress_v3"],
+    "empress_proxies": ["empress", "empress_v3"],
     "non_boss": ["rampart", "grow", "wall", "blitz"],
     "axis2_refs": ["cr005", "cr007", "cr008", "cr009"],
     "hp_bands": [
@@ -319,12 +322,27 @@ def non_boss_for() -> list[str]:
     return ["rampart", "grow", "wall", "blitz"]
 
 
-def load_seeds(path: Path) -> list[int]:
+def effective_gate_spec(empress_name: str) -> dict[str, Any]:
+    spec = json.loads(json.dumps(GATE_SPEC))
+    spec["panel"] = panel_for(empress_name)
+    spec["empress_proxies"] = proxies_for(empress_name)
+    return spec
+
+
+RNG_MASK_48 = (1 << 48) - 1
+
+
+def effective_seed_48(seed: int) -> int:
+    return seed & RNG_MASK_48
+
+
+def load_seeds(path: Path, *, expected_layouts: int | None = None) -> list[int]:
     tokens = Path(path).read_text(encoding="utf-8").split()
     if not tokens:
         raise ValueError(f"empty seeds file: {display_path(path)}")
     seeds: list[int] = []
     seen: dict[int, int] = {}
+    seen_eff: dict[int, tuple[int, int]] = {}
     for index, token in enumerate(tokens):
         if not re.fullmatch(r"-?[0-9]+", token):
             raise ValueError(
@@ -336,18 +354,40 @@ def load_seeds(path: Path) -> list[int]:
                 f"duplicate seed {value} in {display_path(path)} "
                 f"(positions {seen[value]} and {index})"
             )
+        eff = effective_seed_48(value)
+        if eff in seen_eff:
+            prev_val, prev_idx = seen_eff[eff]
+            raise ValueError(
+                f"duplicate effective 48-bit seed {eff} in {display_path(path)} "
+                f"(seed {prev_val} at {prev_idx} and seed {value} at {index})"
+            )
         seen[value] = index
+        seen_eff[eff] = (value, index)
         seeds.append(value)
+    if expected_layouts is not None and len(seeds) != expected_layouts:
+        raise ValueError(
+            f"seed count mismatch in {display_path(path)}: "
+            f"expected {expected_layouts}, got {len(seeds)}"
+        )
     return seeds
 
 
-def seeds_info_for(seeds_path: Path, seeds: list[int]) -> dict[str, Any]:
+def seeds_info_for(
+    seeds_path: Path,
+    seeds: list[int],
+    *,
+    expected_layouts: int | None = None,
+) -> dict[str, Any]:
+    eff = [effective_seed_48(s) for s in seeds]
     return {
         "source": display_path(seeds_path),
         "sha256": sha256_path(seeds_path),
         "count": len(seeds),
         "layouts": len(set(seeds)),
+        "effective_48bit_layouts": len(set(eff)),
         "unique": len(seeds) == len(set(seeds)),
+        "effective_48bit_unique": len(eff) == len(set(eff)),
+        "expected_layouts": expected_layouts,
         "seats": list(GATE_SPEC["seats"]),
     }
 
@@ -530,6 +570,62 @@ def rows_to_csv(rows) -> str:
     return buf.getvalue()
 
 
+def validate_row_semantics(row: dict[str, Any], label: str) -> None:
+    key = row_key(row)
+    turns = row["turns"]
+    own_hp = row["own_hp"]
+    enemy_hp = row["enemy_hp"]
+    score = row["score"]
+    early = row["early"]
+    late = row["late"]
+    cand_faults = row["cand_faults"]
+    opp_faults = row["opp_faults"]
+    if not (0 <= turns <= 250):
+        raise ValueError(f"{label}: row {key} turns={turns} outside [0, 250]")
+    if cand_faults == 1:
+        if own_hp != -1:
+            raise ValueError(f"{label}: row {key} cand_faults=1 requires own_hp=-1 (got {own_hp})")
+    elif own_hp < 0:
+        raise ValueError(f"{label}: row {key} cand_faults=0 requires own_hp>=0 (got {own_hp})")
+    if opp_faults == 1:
+        if enemy_hp != -1:
+            raise ValueError(f"{label}: row {key} opp_faults=1 requires enemy_hp=-1 (got {enemy_hp})")
+    elif enemy_hp < 0:
+        raise ValueError(f"{label}: row {key} opp_faults=0 requires enemy_hp>=0 (got {enemy_hp})")
+    expected_score = 1.0 if own_hp > enemy_hp else (0.0 if own_hp < enemy_hp else 0.5)
+    if score != expected_score:
+        raise ValueError(
+            f"{label}: row {key} score={score} contradicts own_hp={own_hp} enemy_hp={enemy_hp} "
+            f"(expected {expected_score})"
+        )
+    exp_early = 1 if (own_hp == 0 and turns <= 100) else 0
+    exp_late = 1 if (own_hp == 0 and turns > 100) else 0
+    if early != exp_early or late != exp_late:
+        raise ValueError(
+            f"{label}: row {key} early/late=({early},{late}) contradicts "
+            f"own_hp={own_hp} turns={turns} (expected ({exp_early},{exp_late}))"
+        )
+    if turns < 250 and cand_faults == 0 and opp_faults == 0 and own_hp > 0 and enemy_hp > 0:
+        raise ValueError(
+            f"{label}: row {key} ended early at turns={turns} with both queens alive "
+            f"({own_hp}/{enemy_hp}) and no faults"
+        )
+    if row["knights"] + row["giants"] + row["archers"] != row["orders"]:
+        raise ValueError(
+            f"{label}: row {key} purchase sum {row['knights']}+{row['giants']}+{row['archers']} "
+            f"!= orders={row['orders']}"
+        )
+    if row["late_k"] > row["knights"]:
+        raise ValueError(
+            f"{label}: row {key} late_k={row['late_k']} > knights={row['knights']}"
+        )
+    if turns <= 180 and (row["late_k"] != 0 or row["late_requests"] != 0):
+        raise ValueError(
+            f"{label}: row {key} turns={turns}<=180 has nonzero late activity "
+            f"(late_k={row['late_k']}, late_requests={row['late_requests']})"
+        )
+
+
 def validate_matrix(
     rows,
     seeds,
@@ -544,6 +640,9 @@ def validate_matrix(
         raise ValueError(f"{label}: empty seed list")
     if len(seeds) != len(set(seeds)):
         raise ValueError(f"{label}: duplicate layouts in seed list")
+    eff_seeds = [effective_seed_48(s) for s in seeds]
+    if len(eff_seeds) != len(set(eff_seeds)):
+        raise ValueError(f"{label}: duplicate effective 48-bit layouts in seed list")
     expected = expected_keys(seeds, panel, axis2_refs, profiles, seats)
     seen: set[tuple] = set()
     for index, row in enumerate(rows):
@@ -553,6 +652,7 @@ def validate_matrix(
             raise ValueError(f"{label}: malformed row at index {index}") from exc
         if key in seen:
             raise ValueError(f"{label}: duplicate row key {key}")
+        validate_row_semantics(row, label)
         seen.add(key)
     missing = expected - seen
     extra = seen - expected
@@ -571,10 +671,35 @@ def validate_matrix(
     return sorted(rows, key=row_key)
 
 
+def empress_compile_defines(
+    empress_header: Path,
+    empress_ns: str,
+    empress_class: str,
+    empress_name: str,
+) -> dict[str, Any]:
+    resolved_header = Path(empress_header).resolve()
+    return {
+        "header": display_path(resolved_header),
+        "namespace": empress_ns,
+        "class": empress_class,
+        "name": empress_name,
+        "compile_defines": [
+            f"-DIND_EMPRESS_HEADER={display_path(resolved_header)}",
+            f"-DIND_EMPRESS_NS={empress_ns}",
+            f"-DIND_EMPRESS_CLASS={empress_class}",
+            f"-DIND_EMPRESS_NAME={empress_name}",
+        ],
+    }
+
+
 def manifest_for(
     role_paths,
     seeds_path: Path,
     empress_header: Path,
+    *,
+    empress_ns: str = DEFAULT_EMP_NS,
+    empress_class: str = DEFAULT_EMP_CLASS,
+    empress_name: str = DEFAULT_EMP_NAME,
 ) -> dict[str, Any]:
     base_roles = [
         ("arena_source", ARENA_SOURCE),
@@ -608,8 +733,11 @@ def manifest_for(
         if role not in entry["roles"]:
             entry["roles"].append(role)
     files = [by_path[key] for key in sorted(by_path)]
+    emp_cfg = empress_compile_defines(
+        empress_header, empress_ns, empress_class, empress_name
+    )
     digest = hashlib.sha256()
-    digest.update(b"cr010-wave3-dependency-manifest-v1\n")
+    digest.update(b"cr010-wave3-dependency-manifest-v2\n")
     for entry in files:
         digest.update(entry["path"].encode("utf-8"))
         digest.update(b"\0")
@@ -618,9 +746,15 @@ def manifest_for(
     digest.update(
         b"CXX=" + json.dumps(CXX, separators=(",", ":")).encode("utf-8") + b"\n"
     )
+    digest.update(
+        b"EMPRESS="
+        + json.dumps(emp_cfg, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        + b"\n"
+    )
     return {
-        "schema": "cr010-wave3-dependency-manifest-v1",
+        "schema": "cr010-wave3-dependency-manifest-v2",
         "compiler_flags": list(CXX),
+        "empress_config": emp_cfg,
         "files": files,
         "sha256": digest.hexdigest(),
     }
@@ -658,38 +792,14 @@ def compile_arena(
     cmd = [
         *CXX,
         f"-DCANDIDATE_HEADER={json.dumps(str(Path(candidate).resolve()))}",
+        f"-DIND_EMPRESS_HEADER={json.dumps(str(Path(empress_header).resolve()))}",
+        f"-DIND_EMPRESS_NS={empress_ns}",
+        f"-DIND_EMPRESS_CLASS={empress_class}",
+        f"-DIND_EMPRESS_NAME={json.dumps(empress_name)}",
+        str(ARENA_SOURCE),
+        "-o",
+        str(binary),
     ]
-    if Path(empress_header).resolve() != DEFAULT_EMP_HEADER.resolve():
-        quoted = json.dumps(str(Path(empress_header).resolve()))
-        cmd.extend(
-            [
-                f"-DIND_EMPREss_HEADER={quoted}",
-                f"-DIND_EMPRESS_HEADER={quoted}",
-            ]
-        )
-    if empress_ns != DEFAULT_EMP_NS:
-        cmd.extend(
-            [
-                f"-DIND_EMPREss_NS={empress_ns}",
-                f"-DIND_EMPRESS_NS={empress_ns}",
-            ]
-        )
-    if empress_class != DEFAULT_EMP_CLASS:
-        cmd.extend(
-            [
-                f"-DIND_EMPREss_CLASS={empress_class}",
-                f"-DIND_EMPRESS_CLASS={empress_class}",
-            ]
-        )
-    if empress_name != DEFAULT_EMP_NAME:
-        quoted = json.dumps(empress_name)
-        cmd.extend(
-            [
-                f"-DIND_EMPREss_NAME={quoted}",
-                f"-DIND_EMPRESS_NAME={quoted}",
-            ]
-        )
-    cmd.extend([str(ARENA_SOURCE), "-o", str(binary)])
     subprocess.run(cmd, check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
     return binary
 
@@ -751,12 +861,56 @@ def baseline_cache_path(
     seeds_path: Path,
     empress_header: Path,
     build_dir: Path | None = None,
+    *,
+    empress_ns: str = DEFAULT_EMP_NS,
+    empress_class: str = DEFAULT_EMP_CLASS,
+    empress_name: str = DEFAULT_EMP_NAME,
 ) -> Path:
     build_dir = BUILD if build_dir is None else Path(build_dir)
     manifest = manifest_for(
-        [("candidate_source", BASELINE_SOURCE)], seeds_path, empress_header
+        [("candidate_source", BASELINE_SOURCE)],
+        seeds_path,
+        empress_header,
+        empress_ns=empress_ns,
+        empress_class=empress_class,
+        empress_name=empress_name,
     )
     return build_dir / f"baseline_rows_{manifest['sha256'][:16]}.csv"
+
+
+def baseline_digest_path(cache: Path) -> Path:
+    return cache.with_suffix(".sha256")
+
+
+def write_baseline_digest(cache: Path, csv_bytes: bytes, manifest_sha: str) -> None:
+    meta = {
+        "csv_sha256": hashlib.sha256(csv_bytes).hexdigest(),
+        "manifest_sha256": manifest_sha,
+    }
+    baseline_digest_path(cache).write_text(
+        json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+
+def verify_baseline_digest(cache: Path, csv_bytes: bytes, manifest_sha: str) -> None:
+    sidecar = baseline_digest_path(cache)
+    if not sidecar.is_file():
+        raise ValueError(f"missing baseline cache digest sidecar: {sidecar.name}")
+    try:
+        meta = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"corrupt baseline cache digest sidecar: {sidecar.name}") from exc
+    actual_csv_sha = hashlib.sha256(csv_bytes).hexdigest()
+    if meta.get("csv_sha256") != actual_csv_sha:
+        raise ValueError(
+            f"baseline cache CSV digest mismatch: expected {meta.get('csv_sha256')}, "
+            f"got {actual_csv_sha}"
+        )
+    if meta.get("manifest_sha256") != manifest_sha:
+        raise ValueError(
+            f"baseline cache manifest digest mismatch: expected {meta.get('manifest_sha256')}, "
+            f"got {manifest_sha}"
+        )
 
 
 def load_or_run_baseline(
@@ -778,10 +932,20 @@ def load_or_run_baseline(
 ):
     build_dir = BUILD if build_dir is None else Path(build_dir)
     empress_header = DEFAULT_EMP_HEADER if empress_header is None else Path(empress_header)
-    cache = baseline_cache_path(seeds_path, empress_header, build_dir)
+    manifest = manifest_for(
+        [("candidate_source", BASELINE_SOURCE)],
+        seeds_path,
+        empress_header,
+        empress_ns=empress_ns,
+        empress_class=empress_class,
+        empress_name=empress_name,
+    )
+    cache = build_dir / f"baseline_rows_{manifest['sha256'][:16]}.csv"
     if cache.is_file() and not refresh:
         try:
-            rows = parse_rows(cache.read_text(encoding="utf-8"))
+            raw_bytes = cache.read_bytes()
+            verify_baseline_digest(cache, raw_bytes, manifest["sha256"])
+            rows = parse_rows(raw_bytes.decode("utf-8"))
             rows = validate_matrix(
                 rows,
                 seeds,
@@ -794,9 +958,6 @@ def load_or_run_baseline(
             return rows, cache
         except ValueError as exc:
             raise ValueError(f"invalid cached baseline matrix: {exc}") from exc
-    manifest = manifest_for(
-        [("candidate_source", BASELINE_SOURCE)], seeds_path, empress_header
-    )
     binary = compile_arena(
         BASELINE_SOURCE,
         "baseline",
@@ -819,7 +980,9 @@ def load_or_run_baseline(
         chunk_timeout=chunk_timeout,
     )
     cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(rows_to_csv(rows), encoding="utf-8")
+    csv_bytes = rows_to_csv(rows).encode("utf-8")
+    cache.write_bytes(csv_bytes)
+    write_baseline_digest(cache, csv_bytes, manifest["sha256"])
     return rows, cache
 
 
@@ -955,8 +1118,12 @@ def summarize_scope(cand_rows, base_rows) -> dict[str, Any]:
         and len(base_keys) == len(base_rows)
         and cand_keys == base_keys
     )
-    diffs = [cand_map[key]["score"] - base_map[key]["score"] for key in common]
-    gain_pp = mean_or_none(diffs) * 100.0 if diffs else None
+    diffs_hp2 = [
+        int(round(cand_map[key]["score"] * 2)) - int(round(base_map[key]["score"] * 2))
+        for key in common
+    ]
+    gain_hp2_sum = sum(diffs_hp2)
+    gain_pp = (gain_hp2_sum * 100.0) / (2 * len(common)) if common else None
     enemy_diffs = [
         cand_map[key]["enemy_hp"] - base_map[key]["enemy_hp"] for key in common
     ]
@@ -984,15 +1151,19 @@ def summarize_scope(cand_rows, base_rows) -> dict[str, Any]:
     )
     production: dict[str, Any] = {}
     for spec_name, row_field in GATE_SPEC["production"]["fields"].items():
+        c_total = sum(r[row_field] for r in cand_rows)
+        b_total = sum(r[row_field] for r in base_rows)
         cmean = cand_stats[row_field]
         bmean = base_stats[row_field]
         ratio = (
-            cmean / bmean
-            if cmean is not None and bmean is not None and bmean > 0
+            c_total / b_total
+            if len(cand_rows) > 0 and len(base_rows) > 0 and b_total > 0
             else None
         )
         production[spec_name] = {
             "field": row_field,
+            "candidate_total": c_total,
+            "baseline_total": b_total,
             "candidate_mean": cmean,
             "baseline_mean": bmean,
             "ratio": ratio,
@@ -1004,6 +1175,7 @@ def summarize_scope(cand_rows, base_rows) -> dict[str, Any]:
         "paired_complete": paired_complete,
         "score": cand_stats["score"],
         "baseline_score": base_stats["score"],
+        "gain_half_points_sum": gain_hp2_sum,
         "gain_pp": gain_pp,
         "own_hp": cand_stats["own_hp"],
         "baseline_own_hp": base_stats["own_hp"],
@@ -1030,40 +1202,57 @@ def summarize_scope(cand_rows, base_rows) -> dict[str, Any]:
     }
 
 
-def bootstrap_ci_pp(cand_rows, base_rows, seeds) -> list[float | None]:
+def bootstrap_ci_exact(cand_rows, base_rows, seeds) -> dict[str, Any] | None:
     cfg = GATE_SPEC["bootstrap"]
     base_map = {row_key(r): r for r in base_rows}
     cand_map = {row_key(r): r for r in cand_rows}
-    by_layout: dict[int, list[float]] = {seed: [] for seed in seeds}
+    if not seeds or len(cand_map) != len(base_map):
+        return None
+    by_layout: dict[int, list[int]] = {seed: [] for seed in seeds}
     for row in cand_rows:
         seed = row["seed"]
         if seed not in by_layout:
-            return [None, None]
+            return None
         base = base_map.get(row_key(row))
-        if base is not None:
-            by_layout[seed].append(row["score"] - base["score"])
-    if not seeds:
-        return [None, None]
-    values = []
-    for seed in seeds:
-        diffs = by_layout.get(seed, [])
-        if not diffs:
-            return [None, None]
-        values.append(mean_or_none(diffs))
-    if not values or len(cand_map) != len(base_map):
-        return [None, None]
+        if base is None:
+            return None
+        diff_hp2 = int(round(row["score"] * 2)) - int(round(base["score"] * 2))
+        by_layout[seed].append(diff_hp2)
+    counts = {len(by_layout[seed]) for seed in seeds}
+    if len(counts) != 1:
+        return None
+    m = next(iter(counts))
+    if m <= 0:
+        return None
+    values = [sum(by_layout[seed]) for seed in seeds]
     rng = random.Random(cfg["rng_seed"])
     n = len(values)
     samples = []
     for _ in range(cfg["resamples"]):
-        total = 0.0
+        total = 0
         for _ in range(n):
             total += values[rng.randrange(n)]
-        samples.append(total / n)
+        samples.append(total)
     samples.sort()
-    lower = samples[cfg["lower_index"]] * 100.0
-    upper = samples[cfg["upper_index"]] * 100.0
-    return [lower, upper]
+    lower_hp2 = samples[cfg["lower_index"]]
+    upper_hp2 = samples[cfg["upper_index"]]
+    denom = 2 * n * m
+    return {
+        "lower_half_points": lower_hp2,
+        "upper_half_points": upper_hp2,
+        "denominator": denom,
+        "layouts": n,
+        "games_per_layout": m,
+        "lower_pp": 0.0 if lower_hp2 == 0 else (lower_hp2 * 100.0) / denom,
+        "upper_pp": 0.0 if upper_hp2 == 0 else (upper_hp2 * 100.0) / denom,
+    }
+
+
+def bootstrap_ci_pp(cand_rows, base_rows, seeds) -> list[float | None]:
+    exact = bootstrap_ci_exact(cand_rows, base_rows, seeds)
+    if exact is None:
+        return [None, None]
+    return [exact["lower_pp"], exact["upper_pp"]]
 
 
 def summarize_axis1_profile(
@@ -1087,9 +1276,10 @@ def summarize_axis1_profile(
         return [r for r in rows if predicate(r)]
 
     overall = summarize_scope(cand_rows, base_rows)
-    lower, upper = bootstrap_ci_pp(cand_rows, base_rows, seeds)
-    overall["ci95_lower_pp"] = lower
-    overall["ci95_upper_pp"] = upper
+    ci_exact = bootstrap_ci_exact(cand_rows, base_rows, seeds)
+    overall["ci95_lower_pp"] = ci_exact["lower_pp"] if ci_exact is not None else None
+    overall["ci95_upper_pp"] = ci_exact["upper_pp"] if ci_exact is not None else None
+    overall["ci95_exact"] = ci_exact
     overall["bootstrap_resamples"] = GATE_SPEC["bootstrap"]["resamples"]
 
     by_opponent = {
@@ -1457,11 +1647,15 @@ def compute_matrix_integrity(
             add_denom(f"axis2:{profile}:candidate:{ref}", len(cand_ref))
             add_denom(f"axis2:{profile}:baseline:{ref}", len(base_ref))
 
+    eff_seeds = [effective_seed_48(s) for s in seeds]
     return {
         "seeds": {
             "count": len(seeds),
             "unique_layouts": len(set(seeds)),
+            "effective_48bit_layouts": len(set(eff_seeds)),
             "unique": len(seeds) > 0 and len(seeds) == len(set(seeds)),
+            "effective_48bit_unique": len(eff_seeds) > 0
+            and len(eff_seeds) == len(set(eff_seeds)),
         },
         "expected_rows": len(expected),
         "candidate": cand_check,
@@ -1493,21 +1687,47 @@ def _scope_ok(rec) -> bool:
     )
 
 
+def _fraction_ge(num: int, den: int, threshold, strict: bool) -> bool:
+    if den <= 0 or not finite_number(threshold):
+        return False
+    lhs = Fraction(int(num), int(den))
+    rhs = Fraction(str(threshold))
+    return lhs > rhs if strict else lhs >= rhs
+
+
 def _late_scope_ok(rec, threshold: float, strict: bool) -> tuple[bool, dict[str, Any]]:
     if not isinstance(rec, dict):
         return False, {"present": False, "fail_closed": True, "ratio": None}
     fail_closed = rec.get("fail_closed", True) is not False
     ratio = rec.get("late_k_ratio")
-    ratio_ok = (not fail_closed) and ge_threshold(ratio, threshold, strict)
+    lc = rec.get("late_k_candidate")
+    lb = rec.get("late_k_baseline")
+    ec = rec.get("exposure_candidate")
+    eb = rec.get("exposure_baseline")
+    if (
+        isinstance(lc, int)
+        and isinstance(lb, int)
+        and isinstance(ec, int)
+        and isinstance(eb, int)
+        and lb > 0
+        and ec > 0
+        and eb > 0
+    ):
+        ratio_ok = (not fail_closed) and _fraction_ge(lc * eb, lb * ec, threshold, strict)
+    else:
+        ratio_ok = False
     ok = (
         not fail_closed
         and isinstance(rec.get("n_pairs"), int)
         and rec["n_pairs"] > 0
         and isinstance(rec.get("matched_t181_pairs"), int)
         and rec["matched_t181_pairs"] > 0
-        and rec.get("exposure_baseline", 0) > 0
-        and rec.get("exposure_candidate", 0) > 0
-        and rec.get("late_k_baseline", 0) > 0
+        and isinstance(eb, int)
+        and eb > 0
+        and isinstance(ec, int)
+        and ec > 0
+        and isinstance(lb, int)
+        and lb > 0
         and ratio_ok
     )
     return bool(ok), {
@@ -1537,19 +1757,42 @@ def evaluate_gates(scorecard: dict[str, Any]) -> dict[str, Any]:
     for profile, pcfg in cfg["profiles"].items():
         ov = _get_mapping(scorecard, "axis1", profile, "overall") or {}
         gain = ov.get("gain_pp")
+        gain_hp2_sum = ov.get("gain_half_points_sum")
+        n_pairs = ov.get("n_pairs")
         ci_lo = ov.get("ci95_lower_pp")
+        ci_exact = ov.get("ci95_exact")
+        if isinstance(gain_hp2_sum, int) and isinstance(n_pairs, int) and n_pairs > 0:
+            gain_ok = _fraction_ge(
+                gain_hp2_sum * 100, 2 * n_pairs, pcfg["min_gain_pp"], pcfg["gain_strict"]
+            )
+        else:
+            gain_ok = ge_threshold(gain, pcfg["min_gain_pp"], pcfg["gain_strict"])
+        if (
+            isinstance(ci_exact, dict)
+            and isinstance(ci_exact.get("lower_half_points"), int)
+            and isinstance(ci_exact.get("denominator"), int)
+            and ci_exact["denominator"] > 0
+        ):
+            ci_ok = _fraction_ge(
+                ci_exact["lower_half_points"] * 100,
+                ci_exact["denominator"],
+                pcfg["ci95_lower_min_pp"],
+                pcfg["ci95_lower_strict"],
+            )
+        else:
+            ci_ok = False
         checks = {
             "n_positive": _scope_ok(ov),
-            "gain_ok": ge_threshold(gain, pcfg["min_gain_pp"], pcfg["gain_strict"]),
-            "ci95_lower_ok": ge_threshold(
-                ci_lo, pcfg["ci95_lower_min_pp"], pcfg["ci95_lower_strict"]
-            ),
+            "gain_ok": gain_ok,
+            "ci95_lower_ok": ci_ok,
         }
         details[profile] = {
             "gain_pp": gain,
+            "gain_half_points_sum": gain_hp2_sum,
             "min_gain_pp": pcfg["min_gain_pp"],
             "gain_strict": pcfg["gain_strict"],
             "ci95_lower_pp": ci_lo,
+            "ci95_exact": ci_exact,
             "ci95_lower_min_pp": pcfg["ci95_lower_min_pp"],
             "ci95_lower_strict": pcfg["ci95_lower_strict"],
             "n": ov.get("n"),
@@ -1751,13 +1994,18 @@ def evaluate_gates(scorecard: dict[str, Any]) -> dict[str, Any]:
         for scope_name in cfg["scopes"]:
             rec = _get_mapping(scorecard, "axis1", profile, scope_name)
             baseline_wins = rec.get("baseline_wins") if isinstance(rec, dict) else None
+            retained = rec.get("retained_baseline_wins") if isinstance(rec, dict) else None
             retention = rec.get("win_retention") if isinstance(rec, dict) else None
             scope_ok = (
                 _scope_ok(rec)
                 and isinstance(baseline_wins, int)
+                and isinstance(retained, int)
                 and baseline_wins > 0
-                and ge_threshold(
-                    retention, cfg["min_retention"], cfg["retention_strict"]
+                and _fraction_ge(
+                    retained,
+                    baseline_wins,
+                    cfg["min_retention"],
+                    cfg["retention_strict"],
                 )
             )
             scope_results[scope_name] = {
@@ -1838,18 +2086,27 @@ def evaluate_gates(scorecard: dict[str, Any]) -> dict[str, Any]:
             entry = prod_rec.get(spec_name)
             if not isinstance(entry, dict):
                 entry = {}
+            ctotal = entry.get("candidate_total")
+            btotal = entry.get("baseline_total")
             cmean = entry.get("candidate_mean")
             bmean = entry.get("baseline_mean")
             ratio = entry.get("ratio")
-            field_ok = (
-                _scope_ok(ov)
-                and finite_number(cmean)
-                and finite_number(bmean)
-                and float(bmean) > 0.0
-                and ge_threshold(ratio, cfg["min_ratio"], cfg["ratio_strict"])
-            )
+            if isinstance(ctotal, int) and isinstance(btotal, int) and btotal > 0:
+                field_ok = _scope_ok(ov) and _fraction_ge(
+                    ctotal, btotal, cfg["min_ratio"], cfg["ratio_strict"]
+                )
+            else:
+                field_ok = (
+                    _scope_ok(ov)
+                    and finite_number(cmean)
+                    and finite_number(bmean)
+                    and float(bmean) > 0.0
+                    and ge_threshold(ratio, cfg["min_ratio"], cfg["ratio_strict"])
+                )
             fields_results[spec_name] = {
                 "field": row_field,
+                "candidate_total": ctotal,
+                "baseline_total": btotal,
                 "candidate_mean": cmean,
                 "baseline_mean": bmean,
                 "ratio": ratio,
@@ -2039,9 +2296,12 @@ def evaluate_gates(scorecard: dict[str, Any]) -> dict[str, Any]:
         not cfg["require_unique_layouts"]
         or (
             seeds_block.get("unique") is True
+            and seeds_block.get("effective_48bit_unique", True) is True
             and isinstance(seeds_block.get("count"), int)
             and seeds_block["count"] > 0
             and seeds_block.get("count") == seeds_block.get("unique_layouts")
+            and seeds_block.get("count")
+            == seeds_block.get("effective_48bit_layouts", seeds_block.get("count"))
         )
     )
     cand_exact_ok = (
@@ -2175,11 +2435,13 @@ def build_scorecard(
     *,
     manifest: dict[str, Any],
     empress_name: str = DEFAULT_EMP_NAME,
+    expected_layouts: int | None = None,
     mode: str = "qualify",
 ) -> dict[str, Any]:
     panel = panel_for(empress_name)
     proxies = proxies_for(empress_name)
     non_boss = non_boss_for()
+    eff_spec = effective_gate_spec(empress_name)
     # Validate BOTH matrices identically before scoring.
     cand_rows = validate_matrix(
         cand_rows,
@@ -2199,7 +2461,7 @@ def build_scorecard(
         profiles=GATE_SPEC["profiles"],
         seats=GATE_SPEC["seats"],
     )
-    seeds_info = seeds_info_for(seeds_path, seeds)
+    seeds_info = seeds_info_for(seeds_path, seeds, expected_layouts=expected_layouts)
     axis1 = {}
     for profile in GATE_SPEC["profiles"]:
         axis1[profile] = summarize_axis1_profile(
@@ -2248,7 +2510,7 @@ def build_scorecard(
         },
         "seeds": seeds_info,
         "manifest": manifest,
-        "gate_spec": GATE_SPEC,
+        "gate_spec": eff_spec,
         "gate_order": list(GATE_ORDER),
         "panel": panel,
         "empress_proxies": proxies,
@@ -2487,12 +2749,18 @@ def score_one(
     empress_ns: str = DEFAULT_EMP_NS,
     empress_class: str = DEFAULT_EMP_CLASS,
     empress_name: str = DEFAULT_EMP_NAME,
+    expected_layouts: int | None = None,
     chunk_timeout: int = DEFAULT_CHUNK_TIMEOUT,
 ) -> dict[str, Any]:
     empress_header = DEFAULT_EMP_HEADER if empress_header is None else Path(empress_header)
     panel = panel_for(empress_name)
     manifest = manifest_for(
-        [("candidate_source", candidate)], seeds_path, empress_header
+        [("candidate_source", candidate)],
+        seeds_path,
+        empress_header,
+        empress_ns=empress_ns,
+        empress_class=empress_class,
+        empress_name=empress_name,
     )
     binary = compile_arena(
         candidate,
@@ -2524,6 +2792,7 @@ def score_one(
         seeds_path,
         manifest=manifest,
         empress_name=empress_name,
+        expected_layouts=expected_layouts,
         mode=mode,
     )
 
@@ -2540,13 +2809,21 @@ def run_audit(
     empress_ns: str = DEFAULT_EMP_NS,
     empress_class: str = DEFAULT_EMP_CLASS,
     empress_name: str = DEFAULT_EMP_NAME,
+    expected_layouts: int | None = None,
     chunk_timeout: int = DEFAULT_CHUNK_TIMEOUT,
 ):
     empress_header = DEFAULT_EMP_HEADER if empress_header is None else Path(empress_header)
     control_paths = []
     for label, rel in CONTROLS:
         control_paths.append((f"control_source:{label}", ROOT / rel))
-    audit_manifest = manifest_for(control_paths, seeds_path, empress_header)
+    audit_manifest = manifest_for(
+        control_paths,
+        seeds_path,
+        empress_header,
+        empress_ns=empress_ns,
+        empress_class=empress_class,
+        empress_name=empress_name,
+    )
     controls = []
     for label, rel in CONTROLS:
         candidate = ROOT / rel
@@ -2564,6 +2841,7 @@ def run_audit(
             empress_ns=empress_ns,
             empress_class=empress_class,
             empress_name=empress_name,
+            expected_layouts=expected_layouts,
             chunk_timeout=chunk_timeout,
         )
         health = card["hygiene"]["candidate"]["all"]
@@ -2609,9 +2887,9 @@ def run_audit(
     return {
         "schema": "cr010-wave3-control-audit-v1",
         "mode": args.mode,
-        "gates_specification": GATE_SPEC,
+        "gates_specification": effective_gate_spec(empress_name),
         "gate_order": list(GATE_ORDER),
-        "seeds": seeds_info_for(seeds_path, seeds),
+        "seeds": seeds_info_for(seeds_path, seeds, expected_layouts=expected_layouts),
         "manifest": audit_manifest,
         "panel": panel_for(empress_name),
         "empress_proxies": proxies_for(empress_name),
@@ -2707,11 +2985,17 @@ def main(argv=None):
     parser.add_argument("--empress-ns", default=DEFAULT_EMP_NS)
     parser.add_argument("--empress-class", default=DEFAULT_EMP_CLASS)
     parser.add_argument("--empress-name", default=DEFAULT_EMP_NAME)
+    parser.add_argument(
+        "--expected-layouts",
+        type=int,
+        default=None,
+        help="if provided, fail unless --seeds contains exactly this many unique effective layouts",
+    )
     args = parser.parse_args(argv)
 
     try:
         seeds_path = Path(args.seeds)
-        seeds = load_seeds(seeds_path)
+        seeds = load_seeds(seeds_path, expected_layouts=args.expected_layouts)
         panel = panel_for(args.empress_name)
         base_rows, _cache = load_or_run_baseline(
             seeds,
@@ -2739,6 +3023,7 @@ def main(argv=None):
                 empress_ns=args.empress_ns,
                 empress_class=args.empress_class,
                 empress_name=args.empress_name,
+                expected_layouts=args.expected_layouts,
                 chunk_timeout=args.chunk_timeout,
             )
             out = args.out or (HERE / "control_audit.json")
@@ -2770,6 +3055,7 @@ def main(argv=None):
             empress_ns=args.empress_ns,
             empress_class=args.empress_class,
             empress_name=args.empress_name,
+            expected_layouts=args.expected_layouts,
             chunk_timeout=args.chunk_timeout,
         )
         if args.out:

@@ -25,7 +25,7 @@ directory.
 Arena jobs are `<axis> <seed> <seat> <opponent> <profile>` lines on stdin.
 
 * **Axis 1 opponents:** `empress`, `rampart`, `grow`, `wall`, `blitz`, and the
-  independent Empress name (default `empress_v2`).
+  independent Empress name (default `empress_v3`).
 * **Axis 2 references:** `cr005`, `cr007`, `cr008`, `cr009`.
 * **Physics profiles:** `gold` (`royale::liveGold`: 250 turns, 25 Knight HP,
   `birthPasses=1`) and `converged` (`Profile{250, 25, 999}`).
@@ -37,20 +37,34 @@ before playing any game. There is no silent fallback to `rampart` or `gold`.
 
 ### Pluggable independent Empress interface
 
-Defaults preserve Wave 2 and compile with
+Defaults use locked `empress_v3` and compile with
 
 ```
--DIND_EMPREss_HEADER='"../../cr010_wave2/arena/empress_v2.hpp"'
--DIND_EMPREss_NS=cr010_v2
--DIND_EMPREss_CLASS=EmpressV2
--DIND_EMPREss_NAME='"empress_v2"'
+-DIND_EMPRESS_HEADER='"../empress_v3/empress_v3.hpp"'
+-DIND_EMPRESS_NS=cr010_v3
+-DIND_EMPRESS_CLASS=EmpressV3
+-DIND_EMPRESS_NAME='"empress_v3"'
 ```
 
-(The all-uppercase `IND_EMPRESS_*` spellings are accepted as aliases.) The
+(The legacy `IND_EMPREss_*` spellings are accepted as aliases.) The
 adapter consumes the shared `View` (`turn`, `remaining`, `gold`, `touched`,
-`seat`, `sites`, `units`) -> `Decision` (`action`, `train`) interface, so an
-`empress_v3.hpp` with its own namespace/class/name drops in with zero edits to
-`two_axis_arena.cpp`.
+`seat`, `sites`, `units`) -> `Decision` (`action`, `train`) interface, so any
+other independent Empress header/namespace/class/name drops in with zero edits
+to `two_axis_arena.cpp`. Effective Empress macro settings are recorded in the
+dependency manifest and baseline cache key.
+
+### Integrity and exact-arithmetic hardening
+
+* Seeds are rejected on raw integer duplicates, 48-bit effective RNG duplicates
+  (`seed & ((1 << 48) - 1)`), or mismatch with `--expected-layouts`.
+* Both fresh and cached matrices pass identical semantic row-invariant checks
+  (`score` vs `own_hp`/`enemy_hp`, `early`/`late` flags, `turns` range, fault
+  flags, `knights+giants+archers == orders`, and `T<=180` late-activity bounds).
+* Cached baseline CSVs require a matching `.sha256` sidecar digest bound to
+  both the CSV bytes and the full manifest hash (including Empress macros).
+* Whole-layout bootstrap CIs operate on exact integer half-points, and
+  `overall_gain`, `production`, `win_retention`, and `late_knights` thresholds
+  are evaluated with exact `fractions.Fraction` arithmetic.
 
 ### Per-game telemetry columns
 

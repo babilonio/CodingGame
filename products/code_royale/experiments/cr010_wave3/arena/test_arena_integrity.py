@@ -139,10 +139,12 @@ class SyntheticScoreTests(unittest.TestCase):
             else:
                 row.update(
                     {
-                        "own_hp": 0,
+                        "own_hp": 10,
                         "enemy_hp": 50,
                         "score": 0.0,
-                        "turns": 150,
+                        "turns": 250,
+                        "early": 0,
+                        "late": 0,
                         "late_k": 0,
                         "late_requests": 0,
                     }
@@ -191,6 +193,8 @@ class SyntheticScoreTests(unittest.TestCase):
                 "enemy_hp": 50,
                 "score": 0.0,
                 "turns": 250,
+                "early": 0,
+                "late": 1,
                 "late_k": 5,
                 "late_requests": 5,
             }
@@ -228,7 +232,14 @@ class SyntheticScoreTests(unittest.TestCase):
             cache = sc.baseline_cache_path(
                 sc.DEFAULT_SEEDS, sc.DEFAULT_EMP_HEADER, tmp_path
             )
-            cache.write_text(sc.rows_to_csv(malformed), encoding="utf-8")
+            manifest = sc.manifest_for(
+                [("candidate_source", sc.BASELINE_SOURCE)],
+                sc.DEFAULT_SEEDS,
+                sc.DEFAULT_EMP_HEADER,
+            )
+            malformed_bytes = sc.rows_to_csv(malformed).encode("utf-8")
+            cache.write_bytes(malformed_bytes)
+            sc.write_baseline_digest(cache, malformed_bytes, manifest["sha256"])
             with self.assertRaises(ValueError) as ctx:
                 sc.load_or_run_baseline(
                     seeds,
@@ -243,8 +254,10 @@ class SyntheticScoreTests(unittest.TestCase):
             self.assertIn("missing=", message)
             self.assertIn(str(len(wall_rows)), message)
 
-            # Sanity: the complete synthetic cache validates identically.
-            cache.write_text(sc.rows_to_csv(rows), encoding="utf-8")
+            # Sanity: the complete synthetic cache with valid digest validates identically.
+            full_bytes = sc.rows_to_csv(rows).encode("utf-8")
+            cache.write_bytes(full_bytes)
+            sc.write_baseline_digest(cache, full_bytes, manifest["sha256"])
             loaded, loaded_path = sc.load_or_run_baseline(
                 seeds,
                 sc.DEFAULT_SEEDS,
@@ -262,6 +275,227 @@ class SyntheticScoreTests(unittest.TestCase):
             path.write_text("1 2 1\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 sc.load_seeds(path)
+
+    def test_p0_1_exact_integer_bootstrap_zero_lower_bound_holds(self):
+        # Reproduce Astra's exact 320-layout fixture:
+        # +3 half-points for layout indices 12..107, -1 elsewhere.
+        seeds = [1000000 + i for i in range(320)]
+        base_rows = _rows(
+            seeds,
+            lambda key, row: {
+                "own_hp": 10,
+                "enemy_hp": 10,
+                "score": 0.5,
+                "turns": 250,
+            },
+        )
+        plus_seeds = {seeds[i] for i in range(12, 108)}
+
+        def cand_transform(key, row):
+            seed, seat, axis, opponent, profile = key
+            if axis == 1:
+                if seed in plus_seeds:
+                    # +3 half-points per game is impossible individually (max +1);
+                    # achieve exact layout sum = +3 half-points across 12 games
+                    # (6 opps x 2 seats) using +1 on 3 games and 0 on 9 games.
+                    if opponent in ("empress", "rampart") and seat == 0:
+                        return {"own_hp": 30, "enemy_hp": 10, "score": 1.0, "turns": 250}
+                    if opponent == "grow" and seat == 0:
+                        return {"own_hp": 30, "enemy_hp": 10, "score": 1.0, "turns": 250}
+                    return {"own_hp": 10, "enemy_hp": 10, "score": 0.5, "turns": 250}
+                # -1 half-point across 12 games: 1 loss, 11 draws.
+                if opponent == "empress" and seat == 0:
+                    return {"own_hp": 10, "enemy_hp": 30, "score": 0.0, "turns": 250}
+                return {"own_hp": 10, "enemy_hp": 10, "score": 0.5, "turns": 250}
+            return {"own_hp": 30, "enemy_hp": 10, "score": 1.0, "turns": 250}
+
+        cand_rows = _rows(seeds, cand_transform)
+        # Double-check layout half-point sums match Astra's exact sequence:
+        # 96 * (+3) + 224 * (-1) = 288 - 224 = +64.
+        # In the 10,000-resample canonical RNG bootstrap, lower_index=249
+        # lands on exact 0 half-points (which float arithmetic misreported as ~4.47e-16).
+        a1_cand = sc.select_rows(cand_rows, 1, "converged")
+        a1_base = sc.select_rows(base_rows, 1, "converged")
+        ci = sc.bootstrap_ci_exact(a1_cand, a1_base, seeds)
+        self.assertIsNotNone(ci)
+        self.assertEqual(ci["lower_half_points"], 0)
+        self.assertEqual(ci["lower_pp"], 0.0)
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-p0-1-exact-") as tmp:
+            card = self._build_card(
+                Path(tmp), seeds, cand_rows, base_rows, "p0_1_exact_zero_ci"
+            )
+            self.assertEqual(card["verdict"], "HOLD")
+            self.assertIn("overall_gain", card["failed_gates"])
+            self.assertFalse(
+                card["gates"]["overall_gain"]["details"]["profiles"]["converged"]["checks"]["ci95_lower_ok"]
+            )
+
+    def test_p0_2_semantically_corrupted_cache_score_hp_rejected(self):
+        seeds = sc.load_seeds(sc.DEFAULT_SEEDS)
+        rows = _rows(seeds, lambda key, row: {})
+        # Corrupt one row: claim score=0 while own_hp=20 > enemy_hp=10.
+        corrupted = [dict(r) for r in rows]
+        for r in corrupted:
+            if r["axis"] == 1 and r["seat"] == 1:
+                r["own_hp"] = 20
+                r["enemy_hp"] = 10
+                r["score"] = 0.0
+                break
+        with self.assertRaises(ValueError) as ctx:
+            sc.validate_matrix(corrupted, seeds, label="corrupted")
+        self.assertIn("contradicts own_hp=20 enemy_hp=10", str(ctx.exception))
+
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-p0-2-sem-") as tmp:
+            tmp_path = Path(tmp)
+            cache = sc.baseline_cache_path(
+                sc.DEFAULT_SEEDS, sc.DEFAULT_EMP_HEADER, tmp_path
+            )
+            manifest = sc.manifest_for(
+                [("candidate_source", sc.BASELINE_SOURCE)],
+                sc.DEFAULT_SEEDS,
+                sc.DEFAULT_EMP_HEADER,
+            )
+            # 1) Missing sidecar digest rejected.
+            good_bytes = sc.rows_to_csv(rows).encode("utf-8")
+            cache.write_bytes(good_bytes)
+            with self.assertRaises(ValueError) as ctx:
+                sc.load_or_run_baseline(
+                    seeds,
+                    sc.DEFAULT_SEEDS,
+                    workers=1,
+                    refresh=False,
+                    build_dir=tmp_path,
+                    empress_header=sc.DEFAULT_EMP_HEADER,
+                )
+            self.assertIn("missing baseline cache digest sidecar", str(ctx.exception))
+
+            # 2) Tampered CSV with stale sidecar rejected.
+            sc.write_baseline_digest(cache, good_bytes, manifest["sha256"])
+            bad_bytes = sc.rows_to_csv(corrupted).encode("utf-8")
+            cache.write_bytes(bad_bytes)
+            with self.assertRaises(ValueError) as ctx:
+                sc.load_or_run_baseline(
+                    seeds,
+                    sc.DEFAULT_SEEDS,
+                    workers=1,
+                    refresh=False,
+                    build_dir=tmp_path,
+                    empress_header=sc.DEFAULT_EMP_HEADER,
+                )
+            self.assertIn("CSV digest mismatch", str(ctx.exception))
+
+            # 3) Corrupted CSV even WITH matching sidecar digest still rejected by semantic check.
+            sc.write_baseline_digest(cache, bad_bytes, manifest["sha256"])
+            with self.assertRaises(ValueError) as ctx:
+                sc.load_or_run_baseline(
+                    seeds,
+                    sc.DEFAULT_SEEDS,
+                    workers=1,
+                    refresh=False,
+                    build_dir=tmp_path,
+                    empress_header=sc.DEFAULT_EMP_HEADER,
+                )
+            self.assertIn("contradicts own_hp=20 enemy_hp=10", str(ctx.exception))
+
+    def test_p1_1_duplicate_48bit_effective_seeds_rejected(self):
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-48bit-") as tmp:
+            path = Path(tmp) / "dup48.seeds"
+            # 281475165630153 == 188919497 + (1 << 48)
+            path.write_text("188919497 281475165630153\n", encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx:
+                sc.load_seeds(path)
+            self.assertIn("duplicate effective 48-bit seed", str(ctx.exception))
+
+    def test_p1_2_effective_gate_spec_and_expected_layouts(self):
+        self.assertEqual(sc.DEFAULT_EMP_NAME, "empress_v3")
+        self.assertIn("empress_v3", sc.GATE_SPEC["panel"])
+        self.assertIn("empress_v3", sc.GATE_SPEC["empress_proxies"])
+        eff = sc.effective_gate_spec("custom_boss")
+        self.assertEqual(eff["panel"][-1], "custom_boss")
+        self.assertEqual(eff["empress_proxies"], ["empress", "custom_boss"])
+        self.assertEqual(sc.GATE_SPEC["panel"][-1], "empress_v3")
+        with self.assertRaises(ValueError) as ctx:
+            sc.load_seeds(sc.DEFAULT_SEEDS, expected_layouts=320)
+        self.assertIn("expected 320", str(ctx.exception))
+
+    def test_p1_3_cache_identity_includes_empress_macros(self):
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-macros-") as tmp:
+            tmp_path = Path(tmp)
+            c_default = sc.baseline_cache_path(
+                sc.DEFAULT_SEEDS,
+                sc.DEFAULT_EMP_HEADER,
+                tmp_path,
+                empress_ns="cr010_v3",
+                empress_class="EmpressV3",
+                empress_name="empress_v3",
+            )
+            c_ns = sc.baseline_cache_path(
+                sc.DEFAULT_SEEDS,
+                sc.DEFAULT_EMP_HEADER,
+                tmp_path,
+                empress_ns="wrong_ns",
+                empress_class="EmpressV3",
+                empress_name="empress_v3",
+            )
+            c_cls = sc.baseline_cache_path(
+                sc.DEFAULT_SEEDS,
+                sc.DEFAULT_EMP_HEADER,
+                tmp_path,
+                empress_ns="cr010_v3",
+                empress_class="WrongClass",
+                empress_name="empress_v3",
+            )
+            c_name = sc.baseline_cache_path(
+                sc.DEFAULT_SEEDS,
+                sc.DEFAULT_EMP_HEADER,
+                tmp_path,
+                empress_ns="cr010_v3",
+                empress_class="EmpressV3",
+                empress_name="other_boss",
+            )
+            self.assertEqual(len({c_default, c_ns, c_cls, c_name}), 4)
+
+    def test_p2_1_exact_095_production_retention_passes(self):
+        # Reproduce exact 29203 / 30740 == 0.95 ratio that float mean division
+        # previously mis-evaluated as 0.9499999999999998.
+        seeds = [2000000 + i for i in range(160)]
+        base_rows = _rows(
+            seeds,
+            lambda key, row: {
+                "gold": 0,
+                "batches": 0,
+                "knights": 0,
+                "late_k": 0,
+                "late_requests": 0,
+                "hits": 0,
+                "orders": 0,
+                "giants": 0,
+                "archers": 0,
+            },
+        )
+        a1_gold = sorted(k for k in sc.expected_keys(seeds) if k[2] == 1 and k[4] == "gold")
+        a1_conv = sorted(k for k in sc.expected_keys(seeds) if k[2] == 1 and k[4] == "converged")
+        self.assertEqual(len(a1_gold), 1920)
+        # Put baseline_total=30740 and candidate_total=29203 on each profile's Axis 1 rows.
+        base_map = {sc.row_key(r): r for r in base_rows}
+        cand_rows = [dict(r) for r in base_rows]
+        cand_map = {sc.row_key(r): r for r in cand_rows}
+        for prof_keys in (a1_gold, a1_conv):
+            for i, k in enumerate(prof_keys):
+                b_val = 17 if i < 20 else 16  # 20*17 + 1900*16 = 340 + 30400 = 30740
+                c_val = 16 if i < 403 else 15  # 403*16 + 1517*15 = 6448 + 22755 = 29203
+                base_map[k].update({"gold": b_val, "batches": b_val, "knights": b_val, "orders": b_val, "hits": b_val})
+                cand_map[k].update({"gold": c_val, "batches": c_val, "knights": c_val, "orders": c_val, "hits": c_val})
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-p2-1-") as tmp:
+            card = self._build_card(
+                Path(tmp), seeds, cand_rows, base_rows, "p2_1_exact_095"
+            )
+            self.assertTrue(card["gates"]["production"]["passed"])
+            for profile in ("gold", "converged"):
+                for field_info in card["gates"]["production"]["details"]["profiles"][profile]["fields"].values():
+                    self.assertEqual(field_info["candidate_total"], 29203)
+                    self.assertEqual(field_info["baseline_total"], 30740)
+                    self.assertTrue(field_info["ok"])
 
 
 class ArenaFailFastTests(unittest.TestCase):

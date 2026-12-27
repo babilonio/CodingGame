@@ -129,10 +129,11 @@ def compile_asan() -> Path:
     return binary
 
 
-def add_metadata(raw: dict) -> dict:
+def add_metadata(raw: dict, seeds_path: Path) -> dict:
     payload = dict(raw)
     header_sha = hashlib.sha256(HEADER.read_bytes()).hexdigest()
     harness_sha = hashlib.sha256(HARNESS.read_bytes()).hexdigest()
+    seeds_sha = hashlib.sha256(Path(seeds_path).read_bytes()).hexdigest()
     results = raw["results"]
 
     def find(engine: str, opponent: str, profile: str):
@@ -184,7 +185,8 @@ def add_metadata(raw: dict) -> dict:
         "engine_sha256": header_sha,
         "harness_source": rel(HARNESS),
         "harness_sha256": harness_sha,
-        "seeds_source": rel(SEEDS),
+        "seeds_source": rel(seeds_path),
+        "seeds_sha256": seeds_sha,
         "seeds_count": raw.get("seeds_count", 0),
         "seats": [0, 1],
         "profiles": ["gold", "converged"],
@@ -257,7 +259,7 @@ def main() -> int:
     print("[eval] running full dev-seed matrix")
     run([str(binary), "--evaluate", "--seeds", str(args.seeds), "--out", str(raw_path)])
     raw = json.loads(raw_path.read_text())
-    payload = add_metadata(raw)
+    payload = add_metadata(raw, args.seeds)
     OUT.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
     summarize(payload)
     print(f"[eval] wrote {rel(OUT)}")
