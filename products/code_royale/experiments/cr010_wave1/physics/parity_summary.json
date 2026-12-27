@@ -1,0 +1,115 @@
+{
+  "baseline_sha256": "d959c761ecb156cc395aaf834870cbb1ec3424f9b51f21e076679f50d69e19ca",
+  "candidate_sha256": "d959c761ecb156cc395aaf834870cbb1ec3424f9b51f21e076679f50d69e19ca",
+  "profile": {
+    "turns": 250,
+    "knight_hp": 25,
+    "birth_passes": 1
+  },
+  "metrics": {
+    "baseline": {
+      "screen7": {
+        "games": 16,
+        "summed_abs_hp_error": 159,
+        "exact_hp_pairs": 0,
+        "exact_duration": 10,
+        "outcome_sign": 14,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 1596,
+        "warnings": 15
+      },
+      "screen8": {
+        "games": 16,
+        "summed_abs_hp_error": 217,
+        "exact_hp_pairs": 0,
+        "exact_duration": 8,
+        "outcome_sign": 11,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 1310,
+        "warnings": 28
+      },
+      "screen32": {
+        "games": 32,
+        "summed_abs_hp_error": 376,
+        "exact_hp_pairs": 0,
+        "exact_duration": 18,
+        "outcome_sign": 25,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 2906,
+        "warnings": 43
+      },
+      "cr006_raw": {
+        "games": 10,
+        "summed_abs_hp_error": 162,
+        "exact_hp_pairs": 0,
+        "exact_duration": 4,
+        "outcome_sign": 8,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 628,
+        "warnings": 19
+      },
+      "all42": {
+        "games": 42,
+        "summed_abs_hp_error": 538,
+        "exact_hp_pairs": 0,
+        "exact_duration": 22,
+        "outcome_sign": 33,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 3534,
+        "warnings": 62
+      }
+    },
+    "candidate": {
+      "screen7": {
+        "games": 16,
+        "summed_abs_hp_error": 159,
+        "exact_hp_pairs": 0,
+        "exact_duration": 10,
+        "outcome_sign": 14,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 1596,
+        "warnings": 15
+      },
+      "screen8": {
+        "games": 16,
+        "summed_abs_hp_error": 217,
+        "exact_hp_pairs": 0,
+        "exact_duration": 8,
+        "outcome_sign": 11,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 1310,
+        "warnings": 28
+      },
+      "screen32": {
+        "games": 32,
+        "summed_abs_hp_error": 376,
+        "exact_hp_pairs": 0,
+        "exact_duration": 18,
+        "outcome_sign": 25,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 2906,
+        "warnings": 43
+      },
+      "cr006_raw": {
+        "games": 10,
+        "summed_abs_hp_error": 162,
+        "exact_hp_pairs": 0,
+        "exact_duration": 4,
+        "outcome_sign": 8,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 628,
+        "warnings": 19
+      },
+      "all42": {
+        "games": 42,
+        "summed_abs_hp_error": 538,
+        "exact_hp_pairs": 0,
+        "exact_duration": 22,
+        "outcome_sign": 33,
+        "median_matching_prefix": 25.0,
+        "total_decision_mismatches": 3534,
+        "warnings": 62
+      }
+    }
+  }
+}
