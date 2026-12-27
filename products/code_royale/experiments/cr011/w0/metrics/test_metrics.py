@@ -859,6 +859,36 @@ class AggregatorTests(unittest.TestCase):
         report = am.aggregate([base_p1, cand_p1], expected_pair_keys=["p1"])
         self.assertEqual(report["pair_count"], 1)
 
+        # Astra Review 1b P1.2 reproducers.
+        death_after_term = healthy_side(
+            game_id="death-after-term",
+            pair_id="p-dat",
+            outcome="loss",
+            actual_terminal_turn=87,
+            queen_death_turn=195,
+            late_exposed_turns=0,
+            late_purchases_accepted=0,
+            late_knight_batches_spawned=0,
+            late_knight_batches_useful=0,
+            late_knight_contact_damage=0,
+            late_unproductive_purchases=0,
+        )
+        self.assertSchemaError(am.validate_record, death_after_term)
+
+        zero_purchases_two_batches = healthy_side(
+            game_id="zero-purch-two-batch",
+            pair_id="p-zptb",
+            purchases_accepted_total=0,
+            knight_purchases_accepted=0,
+            giant_purchases_accepted=0,
+            batches_spawned_total=2,
+            knight_batches_spawned=2,
+            knight_batches_useful=2,
+            late_purchases_accepted=0,
+            late_unproductive_purchases=0,
+        )
+        self.assertSchemaError(am.validate_record, zero_purchases_two_batches)
+
     def test_deterministic_repeat_output_and_jsonl_roundtrip(self):
         records = [
             healthy_side(game_id="d-base", pair_id="d1", outcome="loss"),

@@ -401,7 +401,7 @@ struct Game {
                     s.gold += 50;
                 }
         }
-        fix();
+        fixGold();
         stable = true;
         for (auto& s : sites) {
             int pad = s.r + 90;
@@ -507,19 +507,24 @@ struct Game {
         return all;
     }
 
-    void fix(int passes = 999) {
+    void fixGold(int passes = 999) {
         auto all = bodies();
-        if (isDrift()) {
-            auto info = driftInfos(all);
-            for (int i = 0; i < passes && driftSweepPass(all, info, 0, stable); ++i) {
-            }
-        } else {
-            for (int i = 0;
-                 i < passes &&
-                     sweep(all, 0,
-                           stable ? static_cast<int>(all.size() - sites.size()) : -1);
-                 ++i) {
-            }
+        for (int i = 0;
+             i < passes &&
+                 sweep(all, 0,
+                       stable ? static_cast<int>(all.size() - sites.size()) : -1);
+             ++i) {
+        }
+    }
+
+    void fix(int passes = 999) {
+        if (!isDrift()) {
+            fixGold(passes);
+            return;
+        }
+        auto all = bodies();
+        auto info = driftInfos(all);
+        for (int i = 0; i < passes && driftSweepPass(all, info, 0, stable); ++i) {
         }
     }
 
@@ -778,7 +783,7 @@ struct Game {
                     const int pre = s.a;
                     s.a -= 80;
                     const int post = s.a;
-                    recordEngagement(u, false, std::max(0, pre - post));
+                    recordEngagement(u, false, std::max(0, pre) - std::max(0, post));
                     break;
                 }
         }

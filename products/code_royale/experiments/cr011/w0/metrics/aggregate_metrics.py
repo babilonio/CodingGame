@@ -361,8 +361,8 @@ def validate_record(record: Mapping[str, Any]) -> dict[str, Any]:
     if death_turn is not None:
         if death_turn > configured_horizon:
             fail("queen_death_turn exceeds configured_horizon")
-        if actual_terminal_turn > death_turn:
-            fail("actual_terminal_turn exceeds queen_death_turn")
+        if actual_terminal_turn != death_turn:
+            fail("queen_death_turn inconsistent with actual_terminal_turn")
         if out["outcome"] == "win":
             fail("own queen death cannot have outcome 'win'")
     expected_early = int(death_turn is not None and death_turn <= EARLY_CATASTROPHE_TURN)
@@ -428,6 +428,24 @@ def validate_record(record: Mapping[str, Any]) -> dict[str, Any]:
         fail("giant_builds_completed exceeds builds_completed_total")
     if out["knight_batches_spawned"] + out["giant_batches_spawned"] > out["batches_spawned_total"]:
         fail("spawn unit counts exceed batches_spawned_total")
+    if out["batches_spawned_total"] > out["purchases_accepted_total"]:
+        fail("batches_spawned_total exceeds purchases_accepted_total")
+    if out["knight_batches_spawned"] > out["knight_purchases_accepted"]:
+        fail("knight_batches_spawned exceeds knight_purchases_accepted")
+    if out["giant_batches_spawned"] > out["giant_purchases_accepted"]:
+        fail("giant_batches_spawned exceeds giant_purchases_accepted")
+    archer_purchases = (
+        out["purchases_accepted_total"]
+        - out["knight_purchases_accepted"]
+        - out["giant_purchases_accepted"]
+    )
+    archer_spawns = (
+        out["batches_spawned_total"]
+        - out["knight_batches_spawned"]
+        - out["giant_batches_spawned"]
+    )
+    if archer_spawns > archer_purchases:
+        fail("archer batches spawned exceed archer purchases accepted")
     if out["giant_build_orders_requested"] > out["build_orders_requested"]:
         fail("giant_build_orders_requested exceeds build_orders_requested")
     if out["build_orders_requested"] + out["train_orders_requested"] > out["order_requests_total"]:

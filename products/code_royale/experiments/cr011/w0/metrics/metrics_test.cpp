@@ -266,8 +266,10 @@ void test_useful_knight_batch_positive_and_negative() {
         recorder.record_purchase_accepted(15, 2, UnitKind::Knight, 3);
         recorder.record_batch_spawned(20, 102, 2, UnitKind::Knight, 4);
         recorder.record_batch_ended(22, 102);
-        // Contact recorded after the batch ended must not make it useful.
-        recorder.record_batch_engagement(25, 102, DamageTarget::Queen);
+        // Contact recorded after the batch ended must be rejected strictly (P1.2).
+        check_throws_invalid(
+            [&] { recorder.record_batch_engagement(25, 102, DamageTarget::Queen); },
+            "useful negative post-end engagement rejected");
         const GameMetrics m = recorder.compute();
         check_int(m.knight_batches_spawned, 2, "useful negative knight spawns");
         check_int(m.knight_batches_useful, 0, "useful negative no useful batches");
@@ -600,8 +602,9 @@ void test_early_catastrophe_and_paired_survival() {
     PairOutcomeInput regressed;
     regressed.pair_id = "p1";
     regressed.baseline_outcome = Outcome::Loss;
-    regressed.candidate_outcome = Outcome::Win;
+    regressed.candidate_outcome = Outcome::Loss;
     regressed.candidate_queen_death_turn = 87;
+    regressed.candidate_actual_terminal_turn = 87;
     PairOutcomeInput both_survive;
     both_survive.pair_id = "p2";
     both_survive.baseline_outcome = Outcome::Win;
@@ -612,13 +615,48 @@ void test_early_catastrophe_and_paired_survival() {
     both_early.candidate_outcome = Outcome::Loss;
     both_early.baseline_queen_death_turn = 90;
     both_early.candidate_queen_death_turn = 95;
-    std::vector<PairOutcomeInput> faulty_pairs = {regressed, both_survive, both_early};
+    PairOutcomeInput base_t95;
+    base_t95.pair_id = "p4";
+    base_t95.baseline_outcome = Outcome::Loss;
+    base_t95.candidate_outcome = Outcome::Win;
+    base_t95.baseline_queen_death_turn = 95;
+    PairOutcomeInput late_deaths;
+    late_deaths.pair_id = "p5";
+    late_deaths.baseline_outcome = Outcome::Loss;
+    late_deaths.candidate_outcome = Outcome::Loss;
+    late_deaths.baseline_queen_death_turn = 220;
+    late_deaths.candidate_queen_death_turn = 235;
+    std::vector<PairOutcomeInput> faulty_pairs = {
+        regressed, both_survive, both_early, base_t95, late_deaths};
     PairOutcomeMetrics faulty = compute_pair_outcomes(faulty_pairs);
-    check_int(faulty.baseline_early_catastrophes, 1, "faulty baseline early catastrophes");
+    check_int(faulty.baseline_early_catastrophes, 2, "faulty baseline early catastrophes");
     check_int(faulty.candidate_early_catastrophes, 2, "faulty candidate early catastrophes");
     check_int(faulty.paired_survival_regressions, 1, "faulty paired survival regressions");
-    check_int(faulty.common_surviving_pairs, 1, "faulty common surviving pairs");
-    check_int(faulty.baseline_exposed_pairs, 3, "faulty baseline exposed pairs");
+    check_int(faulty.common_surviving_pairs, 2, "faulty common surviving pairs (p2 + p5)");
+    check_int(faulty.baseline_exposed_pairs, 3, "faulty baseline exposed pairs (p1 + p2 + p5)");
+
+    // Exact Astra Review 1b P0.2 reproducers.
+    PairOutcomeInput t95_only;
+    t95_only.pair_id = "t95";
+    t95_only.baseline_outcome = Outcome::Loss;
+    t95_only.candidate_outcome = Outcome::Win;
+    t95_only.baseline_queen_death_turn = 95;
+    check_int(compute_pair_outcomes({t95_only}).baseline_exposed_pairs, 0,
+              "P0.2 T95 baseline death is not exposed");
+    check_int(compute_pair_outcomes({late_deaths}).common_surviving_pairs, 1,
+              "P0.2 T220/T235 deaths are common surviving past T181");
+    PairOutcomeInput illegal_win;
+    illegal_win.pair_id = "illegal";
+    illegal_win.baseline_outcome = Outcome::Loss;
+    illegal_win.candidate_outcome = Outcome::Win;
+    illegal_win.candidate_queen_death_turn = 87;
+    bool threw_illegal_win = false;
+    try {
+        (void)compute_pair_outcomes({illegal_win});
+    } catch (const std::invalid_argument&) {
+        threw_illegal_win = true;
+    }
+    check(threw_illegal_win, "P1.2 paired helper rejects death with win outcome");
 }
 
 void test_conversion_and_retention() {
@@ -892,6 +930,80 @@ void test_serialization_and_determinism() {
           "JSONL bundle concatenation");
 }
 
+void test_review_1b_causal_regressions() {
+    auto expect_throws = [](auto fn, const char* label) {
+        bool threw = false;
+        try {
+            fn();
+        } catch (const std::invalid_argument&) {
+            threw = true;
+        }
+        check(threw, label);
+    };
+
+    // One purchase cannot spawn two distinct batches.
+    expect_throws(
+        [] {
+            GameMeta meta;
+            meta.game_id = "dup-spawn";
+            TurnEventRecorder rec(meta);
+            rec.record_purchase_accepted(10, 1, UnitKind::Knight, 0);
+            rec.record_batch_spawned(14, 1, 1, UnitKind::Knight, 4);
+            rec.record_batch_spawned(15, 2, 1, UnitKind::Knight, 4);
+        },
+        "P1.2 duplicate spawn for same purchase_id rejected");
+
+    // Engagement/damage after batch end rejected.
+    expect_throws(
+        [] {
+            GameMeta meta;
+            meta.game_id = "post-end-engage";
+            TurnEventRecorder rec(meta);
+            rec.record_purchase_accepted(10, 1, UnitKind::Knight, 0);
+            rec.record_batch_spawned(14, 1, 1, UnitKind::Knight, 4);
+            rec.record_batch_ended(20, 1);
+            rec.record_batch_engagement(190, 1, DamageTarget::Queen);
+        },
+        "P1.2 post-end engagement rejected");
+    expect_throws(
+        [] {
+            GameMeta meta;
+            meta.game_id = "post-end-damage";
+            TurnEventRecorder rec(meta);
+            rec.record_purchase_accepted(10, 1, UnitKind::Knight, 0);
+            rec.record_batch_spawned(14, 1, 1, UnitKind::Knight, 4);
+            rec.record_batch_ended(20, 1);
+            rec.record_damage(190, 1, UnitKind::Knight, DamageTarget::Queen, 1);
+        },
+        "P1.2 post-end damage rejected");
+    expect_throws(
+        [] {
+            GameMeta meta;
+            meta.game_id = "late-end-after-engage";
+            TurnEventRecorder rec(meta);
+            rec.record_purchase_accepted(10, 1, UnitKind::Knight, 0);
+            rec.record_batch_spawned(14, 1, 1, UnitKind::Knight, 4);
+            rec.record_damage(190, 1, UnitKind::Knight, DamageTarget::Queen, 1);
+            rec.record_batch_ended(20, 1);
+            (void)rec.compute();
+        },
+        "P1.2 out-of-order post-end damage caught in compute");
+
+    // Death turn after actual_terminal_turn rejected.
+    expect_throws(
+        [] {
+            GameMeta meta;
+            meta.game_id = "death-after-term";
+            meta.outcome = Outcome::Loss;
+            meta.configured_horizon = 250;
+            TurnEventRecorder rec(meta);
+            rec.record_terminal_turn(87);
+            rec.record_death(195);
+            (void)rec.compute();
+        },
+        "P1.2 death after actual_terminal_turn rejected");
+}
+
 } // namespace
 
 int main() {
@@ -909,6 +1021,7 @@ int main() {
     test_conversion_and_retention();
     test_late_exposure_terminal_turns_and_pressure_filter();
     test_strict_validation_and_alignment();
+    test_review_1b_causal_regressions();
     test_serialization_and_determinism();
 
     if (g_failures != 0) {

@@ -1067,15 +1067,84 @@ static void testTelemetryBatchIdentityAndOverkill() {
         CHECK(g.telemetry.back().queen_hp_after[1] == 0);
         CHECK(g.telemetry.back().actual_terminal_turn == 1);
     }
+
+    // P1.7: Giant tower overkill records clamped actual damage = max(0, pre) - max(0, post).
+    {
+        auto g = fixtureWithSpec(cr011::physics::profileSpec(Profile::Gold));
+        g.sites.clear();
+        Site tower{};
+        tower.x = 500;
+        tower.y = 500;
+        tower.r = 70;
+        tower.m = 0;
+        tower.id = 0;
+        tower.cap = 1;
+        tower.gold = 200;
+        tower.kind = 1;
+        tower.side = 1;
+        tower.a = 12;
+        tower.b = 250;
+        g.sites.push_back(tower);
+        g.q[0].x = 100;
+        g.q[0].y = 100;
+        g.q[1].x = 1800;
+        g.q[1].y = 850;
+        Unit g1 = makeUnit(386, 500, 40, 20, 0, 2, 200);
+        Unit g2 = makeUnit(614, 500, 40, 20, 0, 2, 200);
+        g1.batch_id = 3;
+        g2.batch_id = 4;
+        g.creeps[0] = {g1, g2};
+        g.step({Order{}, Order{}});
+        std::vector<int> dmg;
+        for (const auto& e : g.telemetry.back().batch_engagements) {
+            if (!e.target_is_queen && e.unit_type == 2) dmg.push_back(e.actual_damage);
+        }
+        CHECK(dmg.size() == 2);
+        CHECK(dmg[0] == 12);
+        CHECK(dmg[1] == 0);
+    }
+    {
+        auto g = fixtureWithSpec(cr011::physics::profileSpec(Profile::Gold));
+        g.sites.clear();
+        Site tower{};
+        tower.x = 500;
+        tower.y = 500;
+        tower.r = 70;
+        tower.m = 0;
+        tower.id = 0;
+        tower.cap = 1;
+        tower.gold = 200;
+        tower.kind = 1;
+        tower.side = 1;
+        tower.a = 30;
+        tower.b = 250;
+        g.sites.push_back(tower);
+        g.q[0].x = 100;
+        g.q[0].y = 100;
+        g.q[1].x = 1800;
+        g.q[1].y = 850;
+        Unit g1 = makeUnit(386, 500, 40, 20, 0, 2, 200);
+        g1.batch_id = 5;
+        g.creeps[0] = {g1};
+        g.step({Order{}, Order{}});
+        std::vector<int> dmg;
+        for (const auto& e : g.telemetry.back().batch_engagements) {
+            if (!e.target_is_queen && e.unit_type == 2) dmg.push_back(e.actual_damage);
+        }
+        CHECK(dmg.size() == 1);
+        CHECK(dmg[0] == 30);
+    }
 }
 
 static void testDriftMatchesGoldInitialMap() {
-    for (int seed : {1, 71, 101, 202, 952683306, 202612271}) {
+    auto checkOpeningsMatch = [](int seed) {
         Game gold(seed, Profile::Gold);
         for (Profile profile : {Profile::DriftA, Profile::DriftB}) {
             Game d(seed, profile);
             CHECK(d.sites.size() == gold.sites.size());
             CHECK(d.q[0].hp == gold.q[0].hp && d.q[1].hp == gold.q[1].hp);
+            CHECK(d.q[0].x == gold.q[0].x && d.q[0].y == gold.q[0].y);
+            CHECK(d.q[1].x == gold.q[1].x && d.q[1].y == gold.q[1].y);
             for (size_t i = 0; i < gold.sites.size(); ++i) {
                 CHECK(d.sites[i].x == gold.sites[i].x);
                 CHECK(d.sites[i].y == gold.sites[i].y);
@@ -1083,8 +1152,36 @@ static void testDriftMatchesGoldInitialMap() {
                 CHECK(d.sites[i].cap == gold.sites[i].cap);
                 CHECK(d.sites[i].gold == gold.sites[i].gold);
             }
+            for (int seat = 0; seat < 2; ++seat) {
+                std::vector<std::string> gSites, dSites;
+                gold.observe(seat,
+                             [&](const royale::Site& s) {
+                                 gSites.push_back(std::to_string(s.id) + "," +
+                                                  std::to_string(s.gold) + "," +
+                                                  std::to_string(s.cap) + "," +
+                                                  std::to_string(s.kind) + "," +
+                                                  std::to_string(s.side) + "," +
+                                                  std::to_string(s.a) + "," +
+                                                  std::to_string(s.b));
+                             },
+                             [](const Unit&) {});
+                d.observe(seat,
+                          [&](const royale::Site& s) {
+                              dSites.push_back(std::to_string(s.id) + "," +
+                                               std::to_string(s.gold) + "," +
+                                               std::to_string(s.cap) + "," +
+                                               std::to_string(s.kind) + "," +
+                                               std::to_string(s.side) + "," +
+                                               std::to_string(s.a) + "," +
+                                               std::to_string(s.b));
+                          },
+                          [](const Unit&) {});
+                CHECK(dSites == gSites);
+            }
         }
-    }
+    };
+    for (int seed = 1; seed <= 1000; ++seed) checkOpeningsMatch(seed);
+    for (int seed : {13, 662, 952683306, 202612271}) checkOpeningsMatch(seed);
 }
 
 int main() {

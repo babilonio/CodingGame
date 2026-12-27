@@ -333,7 +333,34 @@ struct PairOutcomeInput {
     Outcome candidate_outcome = Outcome::Loss;
     std::optional<int> baseline_queen_death_turn;
     std::optional<int> candidate_queen_death_turn;
+    int configured_horizon = 250;
+    int baseline_actual_terminal_turn = 0;  // 0 => queen_death_turn or configured_horizon
+    int candidate_actual_terminal_turn = 0; // 0 => queen_death_turn or configured_horizon
 };
+
+inline PairOutcomeInput make_pair_outcome_input(const std::string& pair_id,
+                                                const GameMetrics& baseline,
+                                                const GameMetrics& candidate) {
+    auto parse_outcome = [](const std::string& s) {
+        if (s == "win") return Outcome::Win;
+        if (s == "draw") return Outcome::Draw;
+        if (s == "loss") return Outcome::Loss;
+        throw std::invalid_argument("unknown outcome string: " + s);
+    };
+    if (baseline.configured_horizon != candidate.configured_horizon) {
+        throw std::invalid_argument("paired configured_horizon mismatch");
+    }
+    PairOutcomeInput p;
+    p.pair_id = pair_id;
+    p.baseline_outcome = parse_outcome(baseline.outcome);
+    p.candidate_outcome = parse_outcome(candidate.outcome);
+    p.baseline_queen_death_turn = baseline.queen_death_turn;
+    p.candidate_queen_death_turn = candidate.queen_death_turn;
+    p.configured_horizon = baseline.configured_horizon;
+    p.baseline_actual_terminal_turn = baseline.actual_terminal_turn;
+    p.candidate_actual_terminal_turn = candidate.actual_terminal_turn;
+    return p;
+}
 
 struct PairOutcomeMetrics {
     int pairs_total = 0;
@@ -354,8 +381,46 @@ struct PairOutcomeMetrics {
 inline PairOutcomeMetrics compute_pair_outcomes(const std::vector<PairOutcomeInput>& pairs) {
     PairOutcomeMetrics out;
     out.pairs_total = static_cast<int>(pairs.size());
-    out.baseline_exposed_pairs = out.pairs_total;
     for (const auto& pair : pairs) {
+        if (pair.configured_horizon < 1) {
+            throw std::invalid_argument("paired configured_horizon must be positive");
+        }
+        auto resolve_terminal = [&](Outcome outcome,
+                                    const std::optional<int>& death,
+                                    int raw_terminal,
+                                    const char* side_name) -> int {
+            if (death.has_value()) {
+                if (*death < 1 || *death > pair.configured_horizon) {
+                    throw std::invalid_argument(std::string(side_name) +
+                                                " queen_death_turn out of range");
+                }
+                if (outcome == Outcome::Win) {
+                    throw std::invalid_argument(std::string(side_name) +
+                                                " own queen death cannot have win outcome");
+                }
+            }
+            const int resolved =
+                raw_terminal > 0
+                    ? raw_terminal
+                    : (death.has_value() ? *death : pair.configured_horizon);
+            if (resolved < 1 || resolved > pair.configured_horizon) {
+                throw std::invalid_argument(std::string(side_name) +
+                                            " actual_terminal_turn out of range");
+            }
+            if (death.has_value() && *death != resolved) {
+                throw std::invalid_argument(std::string(side_name) +
+                                            " queen_death_turn inconsistent with actual_terminal_turn");
+            }
+            return resolved;
+        };
+        const int base_end = resolve_terminal(pair.baseline_outcome,
+                                              pair.baseline_queen_death_turn,
+                                              pair.baseline_actual_terminal_turn,
+                                              "baseline");
+        const int cand_end = resolve_terminal(pair.candidate_outcome,
+                                              pair.candidate_queen_death_turn,
+                                              pair.candidate_actual_terminal_turn,
+                                              "candidate");
         const bool baseline_early =
             pair.baseline_queen_death_turn.has_value() &&
             *pair.baseline_queen_death_turn <= kEarlyCatastropheTurn;
@@ -371,8 +436,12 @@ inline PairOutcomeMetrics compute_pair_outcomes(const std::vector<PairOutcomeInp
         if (!baseline_early && candidate_early) {
             ++out.paired_survival_regressions;
         }
-        if (!pair.baseline_queen_death_turn.has_value() &&
-            !pair.candidate_queen_death_turn.has_value()) {
+        const bool baseline_exposed = base_end >= kLateStartTurn;
+        const bool candidate_exposed = cand_end >= kLateStartTurn;
+        if (baseline_exposed) {
+            ++out.baseline_exposed_pairs;
+        }
+        if (baseline_exposed && candidate_exposed) {
             ++out.common_surviving_pairs;
         }
         switch (pair.baseline_outcome) {
@@ -441,6 +510,10 @@ public:
             throw std::invalid_argument("orphan batch spawn references unknown purchase_id: " +
                                         std::to_string(purchase_id));
         }
+        if (spawned_purchase_ids_.find(purchase_id) != spawned_purchase_ids_.end()) {
+            throw std::invalid_argument("duplicate batch spawn for purchase_id: " +
+                                        std::to_string(purchase_id));
+        }
         if (turn < purchase_it->second.turn) {
             throw std::invalid_argument("batch spawn precedes accepted purchase");
         }
@@ -450,6 +523,7 @@ public:
         BatchSpawned spawn{turn, batch_id, purchase_id, unit, count};
         spawns_.push_back(spawn);
         spawns_by_batch_.emplace(batch_id, spawn);
+        spawned_purchase_ids_.insert(purchase_id);
     }
 
     void record_batch_engagement(int turn, int batch_id, DamageTarget target) {
@@ -457,6 +531,10 @@ public:
         const auto batch_it = require_known_batch(batch_id, "engagement");
         if (turn < batch_it->second.turn) {
             throw std::invalid_argument("batch engagement precedes spawn");
+        }
+        const auto end_it = ended_turn_by_batch_.find(batch_id);
+        if (end_it != ended_turn_by_batch_.end() && turn > end_it->second) {
+            throw std::invalid_argument("batch engagement occurs after batch end");
         }
         engagements_.push_back(BatchEngagement{turn, batch_id, target});
     }
@@ -467,7 +545,12 @@ public:
         if (turn < batch_it->second.turn) {
             throw std::invalid_argument("batch end precedes spawn");
         }
+        if (ended_turn_by_batch_.find(batch_id) != ended_turn_by_batch_.end()) {
+            throw std::invalid_argument("duplicate batch end for batch_id: " +
+                                        std::to_string(batch_id));
+        }
         batch_ends_.push_back(BatchEnded{turn, batch_id});
+        ended_turn_by_batch_.emplace(batch_id, turn);
     }
 
     void record_damage(int turn, int batch_id, UnitKind unit, DamageTarget target, int amount) {
@@ -481,6 +564,10 @@ public:
         }
         if (batch_it->second.unit != unit) {
             throw std::invalid_argument("damage unit does not match batch unit");
+        }
+        const auto end_it = ended_turn_by_batch_.find(batch_id);
+        if (end_it != ended_turn_by_batch_.end() && turn > end_it->second) {
+            throw std::invalid_argument("damage occurs after batch end");
         }
         damages_.push_back(DamageApplied{turn, batch_id, unit, target, amount});
     }
@@ -592,11 +679,13 @@ private:
     std::vector<OrderRequest> orders_;
     std::vector<PurchaseAccepted> purchases_;
     std::map<int, PurchaseAccepted> accepted_purchases_by_id_;
+    std::set<int> spawned_purchase_ids_;
     std::vector<BuildCompleted> builds_;
     std::vector<BatchSpawned> spawns_;
     std::map<int, BatchSpawned> spawns_by_batch_;
     std::vector<BatchEngagement> engagements_;
     std::vector<BatchEnded> batch_ends_;
+    std::map<int, int> ended_turn_by_batch_;
     std::vector<DamageApplied> damages_;
     std::vector<ProjectEvent> projects_;
     std::vector<IncomeSnapshot> income_;
@@ -649,6 +738,10 @@ inline GameMetrics TurnEventRecorder::compute() const {
     }
     if (death_turn > 0) {
         m.queen_death_turn = death_turn;
+    }
+    if (meta_.actual_terminal_turn > 0 && death_turn > 0 &&
+        death_turn > meta_.actual_terminal_turn) {
+        throw std::invalid_argument("queen_death_turn exceeds actual_terminal_turn");
     }
     const int configured_terminal = meta_.actual_terminal_turn > 0
                                        ? meta_.actual_terminal_turn
@@ -732,17 +825,6 @@ inline GameMetrics TurnEventRecorder::compute() const {
     }
 
     std::map<int, int> first_engagement_by_batch;
-    for (const auto& engagement : engagements_) {
-        if (engagement.turn < 0 || engagement.turn > end_turn) {
-            continue;
-        }
-        ++m.engagements_total;
-        auto it = first_engagement_by_batch.find(engagement.batch_id);
-        if (it == first_engagement_by_batch.end() || engagement.turn < it->second) {
-            first_engagement_by_batch[engagement.batch_id] = engagement.turn;
-        }
-    }
-
     std::map<int, int> batch_end_by_batch;
     for (const auto& ended : batch_ends_) {
         if (ended.turn < 0 || ended.turn > end_turn) {
@@ -754,12 +836,31 @@ inline GameMetrics TurnEventRecorder::compute() const {
         }
     }
 
+    for (const auto& engagement : engagements_) {
+        if (engagement.turn < 0 || engagement.turn > end_turn) {
+            continue;
+        }
+        const auto end_it = batch_end_by_batch.find(engagement.batch_id);
+        if (end_it != batch_end_by_batch.end() && engagement.turn > end_it->second) {
+            throw std::invalid_argument("batch engagement occurs after batch end");
+        }
+        ++m.engagements_total;
+        auto it = first_engagement_by_batch.find(engagement.batch_id);
+        if (it == first_engagement_by_batch.end() || engagement.turn < it->second) {
+            first_engagement_by_batch[engagement.batch_id] = engagement.turn;
+        }
+    }
+
     for (const auto& damage : damages_) {
         if (damage.turn < 0 || damage.turn > end_turn) {
             continue;
         }
         if (damage.amount < 0) {
             throw std::invalid_argument("damage amount must be non-negative");
+        }
+        const auto end_it = batch_end_by_batch.find(damage.batch_id);
+        if (end_it != batch_end_by_batch.end() && damage.turn > end_it->second) {
+            throw std::invalid_argument("damage occurs after batch end");
         }
         m.actual_damage_total += damage.amount;
         if (damage.unit == UnitKind::Knight && damage.target == DamageTarget::Queen) {
