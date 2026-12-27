@@ -1,0 +1,5652 @@
+{
+  "controls": {
+    "CR007": {
+      "factory_sanitized": {
+        "cohorts": {
+          "all_baseline_exposed": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 205118,
+              "opp_faults": 0,
+              "opp_score": 103444,
+              "opp_warnings": 0,
+              "own_score": 179397,
+              "survived_horizon": 2330,
+              "turns": 849518
+            },
+            "baseline_losses": 994,
+            "baseline_wins": 2529,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 211175,
+              "opp_faults": 0,
+              "opp_score": 128090,
+              "opp_warnings": 0,
+              "own_score": 204594,
+              "survived_horizon": 2775,
+              "turns": 842989
+            },
+            "conversion_rate": "83/142",
+            "converted": 581,
+            "pair_count": 3580,
+            "retained_wins": 2180,
+            "retention_rate": "2180/2529"
+          },
+          "common_surviving": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 189598,
+              "opp_faults": 0,
+              "opp_score": 100055,
+              "opp_warnings": 0,
+              "own_score": 165862,
+              "survived_horizon": 2207,
+              "turns": 770278
+            },
+            "baseline_losses": 926,
+            "baseline_wins": 2245,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 211175,
+              "opp_faults": 0,
+              "opp_score": 127798,
+              "opp_warnings": 0,
+              "own_score": 184735,
+              "survived_horizon": 2775,
+              "turns": 791855
+            },
+            "conversion_rate": "517/926",
+            "converted": 517,
+            "pair_count": 3226,
+            "retained_wins": 1905,
+            "retention_rate": "381/449"
+          },
+          "full_horizon_survivors": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 139930,
+              "opp_faults": 0,
+              "opp_score": 91603,
+              "opp_warnings": 0,
+              "own_score": 106857,
+              "survived_horizon": 1999,
+              "turns": 499750
+            },
+            "baseline_losses": 775,
+            "baseline_wins": 1173,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 139930,
+              "opp_faults": 0,
+              "opp_score": 97254,
+              "opp_warnings": 0,
+              "own_score": 117982,
+              "survived_horizon": 1999,
+              "turns": 499750
+            },
+            "conversion_rate": "413/775",
+            "converted": 413,
+            "pair_count": 1999,
+            "retained_wins": 983,
+            "retention_rate": "983/1173"
+          }
+        },
+        "family": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 35496,
+              "opp_faults": 0,
+              "opp_score": 21314,
+              "opp_warnings": 0,
+              "own_score": 37332,
+              "survived_horizon": 414,
+              "turns": 167968
+            },
+            "baseline_losses": 265,
+            "baseline_score": "31/48",
+            "baseline_wins": 489,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 45299,
+              "opp_faults": 0,
+              "opp_score": 30080,
+              "opp_warnings": 0,
+              "own_score": 41672,
+              "survived_horizon": 597,
+              "turns": 178638
+            },
+            "candidate_score": "331/512",
+            "conversion_rate": "21/53",
+            "converted": 105,
+            "gain": "1/1536",
+            "layouts": 96,
+            "lower": "-17/384",
+            "pair_count": 768,
+            "retained_wins": 381,
+            "retention_rate": "127/163",
+            "upper": "35/768"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 32619,
+              "opp_faults": 0,
+              "opp_score": 17690,
+              "opp_warnings": 0,
+              "own_score": 34448,
+              "survived_horizon": 340,
+              "turns": 162816
+            },
+            "baseline_losses": 243,
+            "baseline_score": "523/768",
+            "baseline_wins": 521,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 45781,
+              "opp_faults": 0,
+              "opp_score": 30366,
+              "opp_warnings": 0,
+              "own_score": 39883,
+              "survived_horizon": 623,
+              "turns": 177522
+            },
+            "candidate_score": "253/384",
+            "conversion_rate": "104/243",
+            "converted": 104,
+            "gain": "-17/768",
+            "layouts": 96,
+            "lower": "-53/768",
+            "pair_count": 768,
+            "retained_wins": 397,
+            "retention_rate": "397/521",
+            "upper": "5/192"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 48743,
+              "opp_faults": 0,
+              "opp_score": 21762,
+              "opp_warnings": 0,
+              "own_score": 73346,
+              "survived_horizon": 557,
+              "turns": 289944
+            },
+            "baseline_losses": 202,
+            "baseline_score": "885/1024",
+            "baseline_wins": 1321,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 58033,
+              "opp_faults": 0,
+              "opp_score": 24557,
+              "opp_warnings": 0,
+              "own_score": 82106,
+              "survived_horizon": 720,
+              "turns": 302124
+            },
+            "candidate_score": "943/1024",
+            "conversion_rate": "147/202",
+            "converted": 147,
+            "gain": "29/512",
+            "layouts": 96,
+            "lower": "9/256",
+            "pair_count": 1536,
+            "retained_wins": 1257,
+            "retention_rate": "1257/1321",
+            "upper": "241/3072"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 37489,
+              "opp_faults": 0,
+              "opp_score": 21534,
+              "opp_warnings": 0,
+              "own_score": 43261,
+              "survived_horizon": 435,
+              "turns": 169810
+            },
+            "baseline_losses": 146,
+            "baseline_score": "1231/1536",
+            "baseline_wins": 609,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 42111,
+              "opp_faults": 0,
+              "opp_score": 26108,
+              "opp_warnings": 0,
+              "own_score": 44941,
+              "survived_horizon": 549,
+              "turns": 175690
+            },
+            "candidate_score": "661/768",
+            "conversion_rate": "49/73",
+            "converted": 98,
+            "gain": "91/1536",
+            "layouts": 96,
+            "lower": "17/768",
+            "pair_count": 768,
+            "retained_wins": 556,
+            "retention_rate": "556/609",
+            "upper": "151/1536"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 38176,
+              "opp_faults": 0,
+              "opp_score": 20262,
+              "opp_warnings": 0,
+              "own_score": 39570,
+              "survived_horizon": 466,
+              "turns": 172727
+            },
+            "baseline_losses": 164,
+            "baseline_score": "299/384",
+            "baseline_wins": 592,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 45681,
+              "opp_faults": 0,
+              "opp_score": 26907,
+              "opp_warnings": 0,
+              "own_score": 43684,
+              "survived_horizon": 596,
+              "turns": 180276
+            },
+            "candidate_score": "1345/1536",
+            "conversion_rate": "30/41",
+            "converted": 120,
+            "gain": "149/1536",
+            "layouts": 96,
+            "lower": "23/384",
+            "pair_count": 768,
+            "retained_wins": 543,
+            "retention_rate": "543/592",
+            "upper": "13/96"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 12595,
+              "opp_faults": 0,
+              "opp_score": 4092,
+              "opp_warnings": 0,
+              "own_score": 30004,
+              "survived_horizon": 118,
+              "turns": 129150
+            },
+            "baseline_losses": 113,
+            "baseline_score": "1307/1536",
+            "baseline_wins": 652,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 12814,
+              "opp_faults": 0,
+              "opp_score": 1613,
+              "opp_warnings": 0,
+              "own_score": 39090,
+              "survived_horizon": 93,
+              "turns": 127987
+            },
+            "candidate_score": "743/768",
+            "conversion_rate": "107/113",
+            "converted": 107,
+            "gain": "179/1536",
+            "layouts": 96,
+            "lower": "31/384",
+            "pair_count": 768,
+            "retained_wins": 633,
+            "retention_rate": "633/652",
+            "upper": "5/32"
+          }
+        ],
+        "gates": [
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "2/25",
+            "value": "403/4608"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "3/100",
+            "value": "263/4608"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "1/20",
+            "value": "113/2304"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "55/2304"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/50",
+            "value": "1/36"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/50",
+            "value": "21/512"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "11/20",
+            "value": "719/768"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/20",
+            "value": "23/256"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "31/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "19/192"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "29/384"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "-1/50",
+            "value": "5/192"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "49/1280"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "17/20",
+            "value": "3767/4184"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "6641/1344"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "217/192"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-7"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "19/20",
+            "value": "236/249"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "19/20",
+            "value": "6979/12718"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "2858"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "1927/672"
+          },
+          {
+            "op": "==",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": "==",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "11/20",
+            "value": "87/128"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "13/25",
+            "value": "101/192"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "23/128"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "7/48"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "35/384"
+          }
+        ],
+        "leave_family_out": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 166942,
+              "opp_faults": 0,
+              "opp_score": 86392,
+              "opp_warnings": 0,
+              "own_score": 218391,
+              "survived_horizon": 1864,
+              "turns": 919688
+            },
+            "baseline_losses": 969,
+            "baseline_score": "11807/15360",
+            "baseline_wins": 3592,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 204038,
+              "opp_faults": 0,
+              "opp_score": 112724,
+              "opp_warnings": 0,
+              "own_score": 247692,
+              "survived_horizon": 2582,
+              "turns": 961961
+            },
+            "candidate_score": "2491/3072",
+            "conversion_rate": "11/19",
+            "converted": 561,
+            "gain": "27/640",
+            "layouts": 96,
+            "lower": "3/128",
+            "pair_count": 4608,
+            "retained_wins": 3224,
+            "retention_rate": "403/449",
+            "upper": "949/15360"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 156375,
+              "opp_faults": 0,
+              "opp_score": 84892,
+              "opp_warnings": 0,
+              "own_score": 184615,
+              "survived_horizon": 1773,
+              "turns": 802471
+            },
+            "baseline_losses": 931,
+            "baseline_score": "481/640",
+            "baseline_wins": 2863,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 191686,
+              "opp_faults": 0,
+              "opp_score": 115074,
+              "opp_warnings": 0,
+              "own_score": 209270,
+              "survived_horizon": 2458,
+              "turns": 840113
+            },
+            "candidate_score": "3079/3840",
+            "conversion_rate": "534/931",
+            "converted": 534,
+            "gain": "193/3840",
+            "layouts": 96,
+            "lower": "229/7680",
+            "pair_count": 3840,
+            "retained_wins": 2510,
+            "retention_rate": "2510/2863",
+            "upper": "551/7680"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 167629,
+              "opp_faults": 0,
+              "opp_score": 85120,
+              "opp_warnings": 0,
+              "own_score": 214700,
+              "survived_horizon": 1895,
+              "turns": 922605
+            },
+            "baseline_losses": 987,
+            "baseline_score": "11737/15360",
+            "baseline_wins": 3575,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 207608,
+              "opp_faults": 0,
+              "opp_score": 113523,
+              "opp_warnings": 0,
+              "own_score": 246435,
+              "survived_horizon": 2629,
+              "turns": 966547
+            },
+            "candidate_score": "4167/5120",
+            "conversion_rate": "583/987",
+            "converted": 583,
+            "gain": "191/3840",
+            "layouts": 96,
+            "lower": "39/1280",
+            "pair_count": 4608,
+            "retained_wins": 3211,
+            "retention_rate": "247/275",
+            "upper": "361/5120"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 169622,
+              "opp_faults": 0,
+              "opp_score": 85340,
+              "opp_warnings": 0,
+              "own_score": 220629,
+              "survived_horizon": 1916,
+              "turns": 924447
+            },
+            "baseline_losses": 868,
+            "baseline_score": "2443/3072",
+            "baseline_wins": 3695,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 204420,
+              "opp_faults": 0,
+              "opp_score": 109551,
+              "opp_warnings": 0,
+              "own_score": 249704,
+              "survived_horizon": 2581,
+              "turns": 963599
+            },
+            "candidate_score": "13159/15360",
+            "conversion_rate": "144/217",
+            "converted": 576,
+            "gain": "59/960",
+            "layouts": 96,
+            "lower": "341/7680",
+            "pair_count": 4608,
+            "retained_wins": 3386,
+            "retention_rate": "3386/3695",
+            "upper": "245/3072"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 192523,
+              "opp_faults": 0,
+              "opp_score": 102562,
+              "opp_warnings": 0,
+              "own_score": 227957,
+              "survived_horizon": 2212,
+              "turns": 963265
+            },
+            "baseline_losses": 1020,
+            "baseline_score": "2317/3072",
+            "baseline_wins": 3532,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 236905,
+              "opp_faults": 0,
+              "opp_score": 138018,
+              "opp_warnings": 0,
+              "own_score": 252286,
+              "survived_horizon": 3085,
+              "turns": 1014250
+            },
+            "candidate_score": "12173/15360",
+            "conversion_rate": "287/510",
+            "converted": 574,
+            "gain": "49/1280",
+            "layouts": 96,
+            "lower": "49/2560",
+            "pair_count": 4608,
+            "retained_wins": 3134,
+            "retention_rate": "1567/1766",
+            "upper": "7/120"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 172499,
+              "opp_faults": 0,
+              "opp_score": 88964,
+              "opp_warnings": 0,
+              "own_score": 223513,
+              "survived_horizon": 1990,
+              "turns": 929599
+            },
+            "baseline_losses": 890,
+            "baseline_score": "12107/15360",
+            "baseline_wins": 3663,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 203938,
+              "opp_faults": 0,
+              "opp_score": 109265,
+              "opp_warnings": 0,
+              "own_score": 251493,
+              "survived_horizon": 2555,
+              "turns": 964715
+            },
+            "candidate_score": "13121/15360",
+            "conversion_rate": "577/890",
+            "converted": 577,
+            "gain": "169/2560",
+            "layouts": 96,
+            "lower": "367/7680",
+            "pair_count": 4608,
+            "retained_wins": 3370,
+            "retention_rate": "3370/3663",
+            "upper": "109/1280"
+          }
+        ],
+        "overall": {
+          "baseline": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "exposed_turns": 205118,
+            "opp_faults": 0,
+            "opp_score": 106654,
+            "opp_warnings": 0,
+            "own_score": 257961,
+            "survived_horizon": 2330,
+            "turns": 1092415
+          },
+          "baseline_losses": 1133,
+          "baseline_score": "4733/6144",
+          "baseline_wins": 4184,
+          "candidate": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "exposed_turns": 249719,
+            "opp_faults": 0,
+            "opp_score": 139631,
+            "opp_warnings": 0,
+            "own_score": 291376,
+            "survived_horizon": 3178,
+            "turns": 1142237
+          },
+          "candidate_score": "15145/18432",
+          "conversion_rate": "681/1133",
+          "converted": 681,
+          "gain": "473/9216",
+          "layouts": 96,
+          "lower": "69/2048",
+          "pair_count": 5376,
+          "retained_wins": 3767,
+          "retention_rate": "3767/4184",
+          "upper": "431/6144"
+        },
+        "profile": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51143,
+              "opp_faults": 0,
+              "opp_score": 28138,
+              "opp_warnings": 0,
+              "own_score": 64401,
+              "survived_horizon": 597,
+              "turns": 271669
+            },
+            "baseline_losses": 320,
+            "baseline_score": "1711/2304",
+            "baseline_wins": 1012,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 61995,
+              "opp_faults": 0,
+              "opp_score": 34779,
+              "opp_warnings": 0,
+              "own_score": 73911,
+              "survived_horizon": 795,
+              "turns": 283379
+            },
+            "candidate_score": "425/512",
+            "conversion_rate": "13/20",
+            "converted": 208,
+            "gain": "403/4608",
+            "layouts": 96,
+            "lower": "263/4608",
+            "pair_count": 1344,
+            "retained_wins": 917,
+            "retention_rate": "917/1012",
+            "upper": "17/144"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51751,
+              "opp_faults": 0,
+              "opp_score": 27119,
+              "opp_warnings": 0,
+              "own_score": 64751,
+              "survived_horizon": 582,
+              "turns": 272798
+            },
+            "baseline_losses": 280,
+            "baseline_score": "3581/4608",
+            "baseline_wins": 1052,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 61489,
+              "opp_faults": 0,
+              "opp_score": 35469,
+              "opp_warnings": 0,
+              "own_score": 73517,
+              "survived_horizon": 784,
+              "turns": 283094
+            },
+            "candidate_score": "423/512",
+            "conversion_rate": "169/280",
+            "converted": 169,
+            "gain": "113/2304",
+            "layouts": 96,
+            "lower": "55/2304",
+            "pair_count": 1344,
+            "retained_wins": 949,
+            "retention_rate": "949/1052",
+            "upper": "29/384"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51723,
+              "opp_faults": 0,
+              "opp_score": 25506,
+              "opp_warnings": 0,
+              "own_score": 64450,
+              "survived_horizon": 568,
+              "turns": 274258
+            },
+            "baseline_losses": 258,
+            "baseline_score": "3631/4608",
+            "baseline_wins": 1067,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 62838,
+              "opp_faults": 0,
+              "opp_score": 34466,
+              "opp_warnings": 0,
+              "own_score": 71576,
+              "survived_horizon": 788,
+              "turns": 287152
+            },
+            "candidate_score": "1253/1536",
+            "conversion_rate": "25/43",
+            "converted": 150,
+            "gain": "1/36",
+            "layouts": 96,
+            "lower": "-1/576",
+            "pair_count": 1344,
+            "retained_wins": 947,
+            "retention_rate": "947/1067",
+            "upper": "269/4608"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 50501,
+              "opp_faults": 0,
+              "opp_score": 25891,
+              "opp_warnings": 0,
+              "own_score": 64359,
+              "survived_horizon": 583,
+              "turns": 273690
+            },
+            "baseline_losses": 275,
+            "baseline_score": "3565/4608",
+            "baseline_wins": 1053,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 63397,
+              "opp_faults": 0,
+              "opp_score": 34917,
+              "opp_warnings": 0,
+              "own_score": 72372,
+              "survived_horizon": 811,
+              "turns": 288612
+            },
+            "candidate_score": "1877/2304",
+            "conversion_rate": "14/25",
+            "converted": 154,
+            "gain": "21/512",
+            "layouts": 96,
+            "lower": "73/4608",
+            "pair_count": 1344,
+            "retained_wins": 954,
+            "retention_rate": "106/117",
+            "upper": "17/256"
+          }
+        ],
+        "seat": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 102882,
+              "opp_faults": 0,
+              "opp_score": 52918,
+              "opp_warnings": 0,
+              "own_score": 128305,
+              "survived_horizon": 1162,
+              "turns": 546942
+            },
+            "baseline_losses": 567,
+            "baseline_score": "2365/3072",
+            "baseline_wins": 2092,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 126116,
+              "opp_faults": 0,
+              "opp_score": 69655,
+              "opp_warnings": 0,
+              "own_score": 145319,
+              "survived_horizon": 1602,
+              "turns": 574091
+            },
+            "candidate_score": "7505/9216",
+            "conversion_rate": "113/189",
+            "converted": 339,
+            "gain": "205/4608",
+            "layouts": 96,
+            "lower": "217/9216",
+            "pair_count": 2688,
+            "retained_wins": 1869,
+            "retention_rate": "1869/2092",
+            "upper": "611/9216"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 102236,
+              "opp_faults": 0,
+              "opp_score": 53736,
+              "opp_warnings": 0,
+              "own_score": 129656,
+              "survived_horizon": 1168,
+              "turns": 545473
+            },
+            "baseline_losses": 566,
+            "baseline_score": "37/48",
+            "baseline_wins": 2092,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 123603,
+              "opp_faults": 0,
+              "opp_score": 69976,
+              "opp_warnings": 0,
+              "own_score": 146057,
+              "survived_horizon": 1576,
+              "turns": 568146
+            },
+            "candidate_score": "955/1152",
+            "conversion_rate": "171/283",
+            "converted": 342,
+            "gain": "67/1152",
+            "layouts": 96,
+            "lower": "39/1024",
+            "pair_count": 2688,
+            "retained_wins": 1898,
+            "retention_rate": "949/1046",
+            "upper": "737/9216"
+          }
+        ],
+        "stratum": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 92075,
+              "opp_faults": 0,
+              "opp_score": 63629,
+              "opp_warnings": 0,
+              "own_score": 142218,
+              "survived_horizon": 1075,
+              "turns": 442299
+            },
+            "baseline_losses": 401,
+            "baseline_score": "5417/6912",
+            "baseline_wins": 1598,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 105356,
+              "opp_faults": 0,
+              "opp_score": 82399,
+              "opp_warnings": 0,
+              "own_score": 156033,
+              "survived_horizon": 1353,
+              "turns": 455236
+            },
+            "candidate_score": "2843/3456",
+            "conversion_rate": "232/401",
+            "converted": 232,
+            "gain": "269/6912",
+            "layouts": 36,
+            "lower": "1/96",
+            "pair_count": 2016,
+            "retained_wins": 1450,
+            "retention_rate": "725/799",
+            "upper": "235/3456"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 60076,
+              "opp_faults": 0,
+              "opp_score": 27096,
+              "opp_warnings": 0,
+              "own_score": 76521,
+              "survived_horizon": 681,
+              "turns": 338017
+            },
+            "baseline_losses": 312,
+            "baseline_score": "4613/5760",
+            "baseline_wins": 1353,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 75173,
+              "opp_faults": 0,
+              "opp_score": 36862,
+              "opp_warnings": 0,
+              "own_score": 86235,
+              "survived_horizon": 948,
+              "turns": 353628
+            },
+            "candidate_score": "2399/2880",
+            "conversion_rate": "63/104",
+            "converted": 189,
+            "gain": "37/1152",
+            "layouts": 30,
+            "lower": "3/640",
+            "pair_count": 1680,
+            "retained_wins": 1219,
+            "retention_rate": "1219/1353",
+            "upper": "19/320"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 52967,
+              "opp_faults": 0,
+              "opp_score": 15929,
+              "opp_warnings": 0,
+              "own_score": 39222,
+              "survived_horizon": 574,
+              "turns": 312099
+            },
+            "baseline_losses": 420,
+            "baseline_score": "4169/5760",
+            "baseline_wins": 1233,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 69190,
+              "opp_faults": 0,
+              "opp_score": 20370,
+              "opp_warnings": 0,
+              "own_score": 49108,
+              "survived_horizon": 877,
+              "turns": 333373
+            },
+            "candidate_score": "4661/5760",
+            "conversion_rate": "13/21",
+            "converted": 260,
+            "gain": "41/480",
+            "layouts": 30,
+            "lower": "299/5760",
+            "pair_count": 1680,
+            "retained_wins": 1098,
+            "retention_rate": "122/137",
+            "upper": "347/2880"
+          }
+        ],
+        "verdict": "FAIL"
+      },
+      "failed_gates": [
+        "conv_gain",
+        "late_k_damage_ratio_exposed",
+        "late_k_useful_ratio_exposed",
+        "opp_hp_delta_boss",
+        "opp_hp_delta_overall",
+        "repeated_failed_projects_delta",
+        "wasted_travel_per_game_delta"
+      ],
+      "family_gains": {
+        "aggressive_adaptive": {
+          "baseline_score": 0.778646,
+          "candidate_score": 0.875651,
+          "gain": 0.097005
+        },
+        "boss_fortress": {
+          "baseline_score": 0.864258,
+          "candidate_score": 0.920898,
+          "gain": 0.056641
+        },
+        "delayed_forward": {
+          "baseline_score": 0.801432,
+          "candidate_score": 0.860677,
+          "gain": 0.059245
+        },
+        "economic_double_punch": {
+          "baseline_score": 0.645833,
+          "candidate_score": 0.646484,
+          "gain": 0.000651
+        },
+        "heavy_defense": {
+          "baseline_score": 0.850911,
+          "candidate_score": 0.967448,
+          "gain": 0.116536
+        },
+        "synchronized_producer": {
+          "baseline_score": 0.68099,
+          "candidate_score": 0.658854,
+          "gain": -0.022135
+        }
+      },
+      "gates": {
+        "boss_compact_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "31/384"
+        },
+        "boss_gold_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/20",
+          "value": "23/256"
+        },
+        "boss_gold_score": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "11/20",
+          "value": "719/768"
+        },
+        "boss_stress_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "19/192"
+        },
+        "cand_faults": {
+          "op": "==",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
+        "cand_warnings": {
+          "op": "==",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
+        "conv_gain": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "1/20",
+          "value": "113/2304"
+        },
+        "conv_lower": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "55/2304"
+        },
+        "drift_a_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/50",
+          "value": "1/36"
+        },
+        "drift_b_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/50",
+          "value": "21/512"
+        },
+        "early_death_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-7"
+        },
+        "gold_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "2/25",
+          "value": "403/4608"
+        },
+        "gold_lower": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "3/100",
+          "value": "263/4608"
+        },
+        "h2h_cr005_gold_score": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "11/20",
+          "value": "87/128"
+        },
+        "h2h_cr007_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "23/128"
+        },
+        "h2h_cr008_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "7/48"
+        },
+        "h2h_cr009_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "35/384"
+        },
+        "h2h_cr010_gold_score": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "13/25",
+          "value": "101/192"
+        },
+        "late_k_damage_ratio_exposed": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "19/20",
+          "value": "6979/12718"
+        },
+        "late_k_useful_ratio_exposed": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "19/20",
+          "value": "236/249"
+        },
+        "lfo_min_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "49/1280"
+        },
+        "opp_hp_delta_boss": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "217/192"
+        },
+        "opp_hp_delta_overall": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "6641/1344"
+        },
+        "repeated_failed_projects_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "2858"
+        },
+        "resistant_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "29/384"
+        },
+        "wasted_travel_per_game_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "1927/672"
+        },
+        "win_retention_overall": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "17/20",
+          "value": "3767/4184"
+        },
+        "worst_family_gold_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "-1/50",
+          "value": "5/192"
+        }
+      },
+      "label": "CR007",
+      "leave_family_out_gains": {
+        "aggressive_adaptive": 0.042188,
+        "boss_fortress": 0.05026,
+        "delayed_forward": 0.04974,
+        "economic_double_punch": 0.061458,
+        "heavy_defense": 0.038281,
+        "synchronized_producer": 0.066016
+      },
+      "metrics": {
+        "boss_compact_gold_gain": 0.080729,
+        "boss_gold_gain": 0.089844,
+        "boss_gold_score": 0.936198,
+        "boss_stress_gold_gain": 0.098958,
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "conv_gain": 0.049045,
+        "conv_lower": 0.023872,
+        "drift_a_gain": 0.027778,
+        "drift_b_gain": 0.041016,
+        "early_death_delta": -7,
+        "gold_gain": 0.087457,
+        "gold_lower": 0.057075,
+        "h2h_ctrl_cr005_gold_delta": 0.179688,
+        "h2h_ctrl_cr005_gold_score": 0.679688,
+        "h2h_ctrl_cr007_gold_delta": 0.179688,
+        "h2h_ctrl_cr007_gold_score": 0.5,
+        "h2h_ctrl_cr008_gold_delta": 0.145833,
+        "h2h_ctrl_cr008_gold_score": 0.427083,
+        "h2h_ctrl_cr009_gold_delta": 0.091146,
+        "h2h_ctrl_cr009_gold_score": 0.588542,
+        "h2h_ctrl_cr010_gold_delta": 0.078125,
+        "h2h_ctrl_cr010_gold_score": 0.526042,
+        "late_k_damage_ratio_exposed": 0.54875,
+        "late_k_useful_ratio_exposed": 0.947791,
+        "lfo_min_gain": 0.038281,
+        "opp_hp_delta_boss": 1.130208,
+        "opp_hp_delta_overall": 4.94122,
+        "pressure_gap_delta": 1.054315,
+        "repeated_failed_projects_delta": 2858,
+        "resistant_gold_gain": 0.075521,
+        "unprotected_retreat_delta": -0.879464,
+        "wasted_travel_per_game_delta": 2.86756,
+        "win_retention_overall": 0.900335,
+        "worst_family_gold_gain": 0.026042
+      },
+      "overall": {
+        "baseline_score": 0.770345,
+        "candidate_score": 0.821669,
+        "conversion_rate": 0.601059,
+        "gain": 0.051324,
+        "lower": 0.033691,
+        "retention_rate": 0.900335,
+        "upper": 0.07015
+      },
+      "profile_gains": {
+        "converged": {
+          "baseline_score": 0.777127,
+          "candidate_score": 0.826172,
+          "gain": 0.049045,
+          "lower": 0.023872,
+          "upper": 0.075521
+        },
+        "drift_a": {
+          "baseline_score": 0.787977,
+          "candidate_score": 0.815755,
+          "gain": 0.027778,
+          "lower": -0.001736,
+          "upper": 0.058377
+        },
+        "drift_b": {
+          "baseline_score": 0.773655,
+          "candidate_score": 0.81467,
+          "gain": 0.041016,
+          "lower": 0.015842,
+          "upper": 0.066406
+        },
+        "gold": {
+          "baseline_score": 0.742622,
+          "candidate_score": 0.830078,
+          "gain": 0.087457,
+          "lower": 0.057075,
+          "upper": 0.118056
+        }
+      },
+      "unlabeled_control": false,
+      "verdict": "FAIL"
+    },
+    "CR008": {
+      "factory_sanitized": {
+        "cohorts": {
+          "all_baseline_exposed": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 205118,
+              "opp_faults": 0,
+              "opp_score": 103444,
+              "opp_warnings": 0,
+              "own_score": 179397,
+              "survived_horizon": 2330,
+              "turns": 849518
+            },
+            "baseline_losses": 994,
+            "baseline_wins": 2529,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 148448,
+              "opp_faults": 0,
+              "opp_score": 68045,
+              "opp_warnings": 0,
+              "own_score": 199969,
+              "survived_horizon": 1639,
+              "turns": 767843
+            },
+            "conversion_rate": "711/994",
+            "converted": 711,
+            "pair_count": 3580,
+            "retained_wins": 2342,
+            "retention_rate": "2342/2529"
+          },
+          "common_surviving": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 160284,
+              "opp_faults": 0,
+              "opp_score": 88616,
+              "opp_warnings": 0,
+              "own_score": 137386,
+              "survived_horizon": 1905,
+              "turns": 642504
+            },
+            "baseline_losses": 827,
+            "baseline_wins": 1806,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 148448,
+              "opp_faults": 0,
+              "opp_score": 67593,
+              "opp_warnings": 0,
+              "own_score": 149302,
+              "survived_horizon": 1639,
+              "turns": 630668
+            },
+            "conversion_rate": "553/827",
+            "converted": 553,
+            "pair_count": 2679,
+            "retained_wins": 1630,
+            "retention_rate": "815/903"
+          },
+          "full_horizon_survivors": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 92820,
+              "opp_faults": 0,
+              "opp_score": 63568,
+              "opp_warnings": 0,
+              "own_score": 71720,
+              "survived_horizon": 1326,
+              "turns": 331500
+            },
+            "baseline_losses": 546,
+            "baseline_wins": 747,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 92820,
+              "opp_faults": 0,
+              "opp_score": 57532,
+              "opp_warnings": 0,
+              "own_score": 76234,
+              "survived_horizon": 1326,
+              "turns": 331500
+            },
+            "conversion_rate": "152/273",
+            "converted": 304,
+            "pair_count": 1326,
+            "retained_wins": 638,
+            "retention_rate": "638/747"
+          }
+        },
+        "family": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 35496,
+              "opp_faults": 0,
+              "opp_score": 21314,
+              "opp_warnings": 0,
+              "own_score": 37332,
+              "survived_horizon": 414,
+              "turns": 167968
+            },
+            "baseline_losses": 265,
+            "baseline_score": "31/48",
+            "baseline_wins": 489,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 27188,
+              "opp_faults": 0,
+              "opp_score": 14019,
+              "opp_warnings": 0,
+              "own_score": 40782,
+              "survived_horizon": 297,
+              "turns": 156474
+            },
+            "candidate_score": "1237/1536",
+            "conversion_rate": "158/265",
+            "converted": 158,
+            "gain": "245/1536",
+            "layouts": 96,
+            "lower": "31/256",
+            "pair_count": 768,
+            "retained_wins": 451,
+            "retention_rate": "451/489",
+            "upper": "307/1536"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 32619,
+              "opp_faults": 0,
+              "opp_score": 17690,
+              "opp_warnings": 0,
+              "own_score": 34448,
+              "survived_horizon": 340,
+              "turns": 162816
+            },
+            "baseline_losses": 243,
+            "baseline_score": "523/768",
+            "baseline_wins": 521,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 24682,
+              "opp_faults": 0,
+              "opp_score": 9368,
+              "opp_warnings": 0,
+              "own_score": 38052,
+              "survived_horizon": 229,
+              "turns": 153010
+            },
+            "candidate_score": "323/384",
+            "conversion_rate": "161/243",
+            "converted": 161,
+            "gain": "41/256",
+            "layouts": 96,
+            "lower": "15/128",
+            "pair_count": 768,
+            "retained_wins": 481,
+            "retention_rate": "481/521",
+            "upper": "105/512"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 48743,
+              "opp_faults": 0,
+              "opp_score": 21762,
+              "opp_warnings": 0,
+              "own_score": 73346,
+              "survived_horizon": 557,
+              "turns": 289944
+            },
+            "baseline_losses": 202,
+            "baseline_score": "885/1024",
+            "baseline_wins": 1321,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 45467,
+              "opp_faults": 0,
+              "opp_score": 18017,
+              "opp_warnings": 0,
+              "own_score": 81175,
+              "survived_horizon": 514,
+              "turns": 286558
+            },
+            "candidate_score": "359/384",
+            "conversion_rate": "82/101",
+            "converted": 164,
+            "gain": "217/3072",
+            "layouts": 96,
+            "lower": "143/3072",
+            "pair_count": 1536,
+            "retained_wins": 1262,
+            "retention_rate": "1262/1321",
+            "upper": "97/1024"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 37489,
+              "opp_faults": 0,
+              "opp_score": 21534,
+              "opp_warnings": 0,
+              "own_score": 43261,
+              "survived_horizon": 435,
+              "turns": 169810
+            },
+            "baseline_losses": 146,
+            "baseline_score": "1231/1536",
+            "baseline_wins": 609,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 32293,
+              "opp_faults": 0,
+              "opp_score": 16889,
+              "opp_warnings": 0,
+              "own_score": 43797,
+              "survived_horizon": 372,
+              "turns": 162345
+            },
+            "candidate_score": "337/384",
+            "conversion_rate": "51/73",
+            "converted": 102,
+            "gain": "39/512",
+            "layouts": 96,
+            "lower": "61/1536",
+            "pair_count": 768,
+            "retained_wins": 560,
+            "retention_rate": "80/87",
+            "upper": "59/512"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 38176,
+              "opp_faults": 0,
+              "opp_score": 20262,
+              "opp_warnings": 0,
+              "own_score": 39570,
+              "survived_horizon": 466,
+              "turns": 172727
+            },
+            "baseline_losses": 164,
+            "baseline_score": "299/384",
+            "baseline_wins": 592,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 29264,
+              "opp_faults": 0,
+              "opp_score": 12802,
+              "opp_warnings": 0,
+              "own_score": 43488,
+              "survived_horizon": 324,
+              "turns": 159539
+            },
+            "candidate_score": "1423/1536",
+            "conversion_rate": "34/41",
+            "converted": 136,
+            "gain": "227/1536",
+            "layouts": 96,
+            "lower": "43/384",
+            "pair_count": 768,
+            "retained_wins": 562,
+            "retention_rate": "281/296",
+            "upper": "71/384"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 12595,
+              "opp_faults": 0,
+              "opp_score": 4092,
+              "opp_warnings": 0,
+              "own_score": 30004,
+              "survived_horizon": 118,
+              "turns": 129150
+            },
+            "baseline_losses": 113,
+            "baseline_score": "1307/1536",
+            "baseline_wins": 652,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 9875,
+              "opp_faults": 0,
+              "opp_score": 1680,
+              "opp_warnings": 0,
+              "own_score": 37710,
+              "survived_horizon": 78,
+              "turns": 125249
+            },
+            "candidate_score": "245/256",
+            "conversion_rate": "100/113",
+            "converted": 100,
+            "gain": "163/1536",
+            "layouts": 96,
+            "lower": "19/256",
+            "pair_count": 768,
+            "retained_wins": 633,
+            "retention_rate": "633/652",
+            "upper": "217/1536"
+          }
+        ],
+        "gates": [
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "2/25",
+            "value": "59/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "3/100",
+            "value": "283/2304"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/20",
+            "value": "187/1536"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "55/576"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/50",
+            "value": "13/128"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/50",
+            "value": "119/1152"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "11/20",
+            "value": "59/64"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/20",
+            "value": "29/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "17/192"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "1/16"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "205/1152"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "-1/50",
+            "value": "29/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "1721/15360"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "17/20",
+            "value": "3949/4184"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-209/28"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-485/192"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-4"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "19/20",
+            "value": "590/747"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "19/20",
+            "value": "11915/12718"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "1640"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "559/672"
+          },
+          {
+            "op": "==",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": "==",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "11/20",
+            "value": "23/32"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "13/25",
+            "value": "245/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "97/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "7/32"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "23/128"
+          }
+        ],
+        "leave_family_out": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 166942,
+              "opp_faults": 0,
+              "opp_score": 86392,
+              "opp_warnings": 0,
+              "own_score": 218391,
+              "survived_horizon": 1864,
+              "turns": 919688
+            },
+            "baseline_losses": 969,
+            "baseline_score": "11807/15360",
+            "baseline_wins": 3592,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 139505,
+              "opp_faults": 0,
+              "opp_score": 59973,
+              "opp_warnings": 0,
+              "own_score": 241516,
+              "survived_horizon": 1490,
+              "turns": 883636
+            },
+            "candidate_score": "2261/2560",
+            "conversion_rate": "685/969",
+            "converted": 685,
+            "gain": "1759/15360",
+            "layouts": 96,
+            "lower": "299/3072",
+            "pair_count": 4608,
+            "retained_wins": 3387,
+            "retention_rate": "3387/3592",
+            "upper": "2/15"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 156375,
+              "opp_faults": 0,
+              "opp_score": 84892,
+              "opp_warnings": 0,
+              "own_score": 184615,
+              "survived_horizon": 1773,
+              "turns": 802471
+            },
+            "baseline_losses": 931,
+            "baseline_score": "481/640",
+            "baseline_wins": 2863,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 123302,
+              "opp_faults": 0,
+              "opp_score": 54758,
+              "opp_warnings": 0,
+              "own_score": 203829,
+              "survived_horizon": 1300,
+              "turns": 756617
+            },
+            "candidate_score": "677/768",
+            "conversion_rate": "657/931",
+            "converted": 657,
+            "gain": "499/3840",
+            "layouts": 96,
+            "lower": "211/1920",
+            "pair_count": 3840,
+            "retained_wins": 2687,
+            "retention_rate": "2687/2863",
+            "upper": "97/640"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 167629,
+              "opp_faults": 0,
+              "opp_score": 85120,
+              "opp_warnings": 0,
+              "own_score": 214700,
+              "survived_horizon": 1895,
+              "turns": 922605
+            },
+            "baseline_losses": 987,
+            "baseline_score": "11737/15360",
+            "baseline_wins": 3575,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 136476,
+              "opp_faults": 0,
+              "opp_score": 55886,
+              "opp_warnings": 0,
+              "own_score": 241207,
+              "survived_horizon": 1442,
+              "turns": 880830
+            },
+            "candidate_score": "1143/1280",
+            "conversion_rate": "719/987",
+            "converted": 719,
+            "gain": "1979/15360",
+            "layouts": 96,
+            "lower": "1693/15360",
+            "pair_count": 4608,
+            "retained_wins": 3389,
+            "retention_rate": "3389/3575",
+            "upper": "571/3840"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 169622,
+              "opp_faults": 0,
+              "opp_score": 85340,
+              "opp_warnings": 0,
+              "own_score": 220629,
+              "survived_horizon": 1916,
+              "turns": 924447
+            },
+            "baseline_losses": 868,
+            "baseline_score": "2443/3072",
+            "baseline_wins": 3695,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 141581,
+              "opp_faults": 0,
+              "opp_score": 58756,
+              "opp_warnings": 0,
+              "own_score": 244222,
+              "survived_horizon": 1517,
+              "turns": 886701
+            },
+            "candidate_score": "2323/2560",
+            "conversion_rate": "663/868",
+            "converted": 663,
+            "gain": "1723/15360",
+            "layouts": 96,
+            "lower": "1433/15360",
+            "pair_count": 4608,
+            "retained_wins": 3498,
+            "retention_rate": "3498/3695",
+            "upper": "2029/15360"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 192523,
+              "opp_faults": 0,
+              "opp_score": 102562,
+              "opp_warnings": 0,
+              "own_score": 227957,
+              "survived_horizon": 2212,
+              "turns": 963265
+            },
+            "baseline_losses": 1020,
+            "baseline_score": "2317/3072",
+            "baseline_wins": 3532,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 158894,
+              "opp_faults": 0,
+              "opp_score": 71095,
+              "opp_warnings": 0,
+              "own_score": 247294,
+              "survived_horizon": 1736,
+              "turns": 917926
+            },
+            "candidate_score": "421/480",
+            "conversion_rate": "721/1020",
+            "converted": 721,
+            "gain": "629/5120",
+            "layouts": 96,
+            "lower": "527/5120",
+            "pair_count": 4608,
+            "retained_wins": 3316,
+            "retention_rate": "829/883",
+            "upper": "737/5120"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 172499,
+              "opp_faults": 0,
+              "opp_score": 88964,
+              "opp_warnings": 0,
+              "own_score": 223513,
+              "survived_horizon": 1990,
+              "turns": 929599
+            },
+            "baseline_losses": 890,
+            "baseline_score": "12107/15360",
+            "baseline_wins": 3663,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 144087,
+              "opp_faults": 0,
+              "opp_score": 63407,
+              "opp_warnings": 0,
+              "own_score": 246952,
+              "survived_horizon": 1585,
+              "turns": 890165
+            },
+            "candidate_score": "3457/3840",
+            "conversion_rate": "66/89",
+            "converted": 660,
+            "gain": "1721/15360",
+            "layouts": 96,
+            "lower": "1457/15360",
+            "pair_count": 4608,
+            "retained_wins": 3468,
+            "retention_rate": "1156/1221",
+            "upper": "667/5120"
+          }
+        ],
+        "overall": {
+          "baseline": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "exposed_turns": 205118,
+            "opp_faults": 0,
+            "opp_score": 106654,
+            "opp_warnings": 0,
+            "own_score": 257961,
+            "survived_horizon": 2330,
+            "turns": 1092415
+          },
+          "baseline_losses": 1133,
+          "baseline_score": "4733/6144",
+          "baseline_wins": 4184,
+          "candidate": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "exposed_turns": 168769,
+            "opp_faults": 0,
+            "opp_score": 72775,
+            "opp_warnings": 0,
+            "own_score": 285004,
+            "survived_horizon": 1814,
+            "turns": 1043175
+          },
+          "candidate_score": "4103/4608",
+          "conversion_rate": "821/1133",
+          "converted": 821,
+          "gain": "2213/18432",
+          "layouts": 96,
+          "lower": "1889/18432",
+          "pair_count": 5376,
+          "retained_wins": 3949,
+          "retention_rate": "3949/4184",
+          "upper": "2563/18432"
+        },
+        "profile": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51143,
+              "opp_faults": 0,
+              "opp_score": 28138,
+              "opp_warnings": 0,
+              "own_score": 64401,
+              "survived_horizon": 597,
+              "turns": 271669
+            },
+            "baseline_losses": 320,
+            "baseline_score": "1711/2304",
+            "baseline_wins": 1012,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 41329,
+              "opp_faults": 0,
+              "opp_score": 18106,
+              "opp_warnings": 0,
+              "own_score": 71478,
+              "survived_horizon": 449,
+              "turns": 257885
+            },
+            "candidate_score": "2065/2304",
+            "conversion_rate": "243/320",
+            "converted": 243,
+            "gain": "59/384",
+            "layouts": 96,
+            "lower": "283/2304",
+            "pair_count": 1344,
+            "retained_wins": 952,
+            "retention_rate": "238/253",
+            "upper": "427/2304"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51751,
+              "opp_faults": 0,
+              "opp_score": 27119,
+              "opp_warnings": 0,
+              "own_score": 64751,
+              "survived_horizon": 582,
+              "turns": 272798
+            },
+            "baseline_losses": 280,
+            "baseline_score": "3581/4608",
+            "baseline_wins": 1052,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 42264,
+              "opp_faults": 0,
+              "opp_score": 18505,
+              "opp_warnings": 0,
+              "own_score": 72080,
+              "survived_horizon": 447,
+              "turns": 260404
+            },
+            "candidate_score": "2071/2304",
+            "conversion_rate": "211/280",
+            "converted": 211,
+            "gain": "187/1536",
+            "layouts": 96,
+            "lower": "55/576",
+            "pair_count": 1344,
+            "retained_wins": 997,
+            "retention_rate": "997/1052",
+            "upper": "691/4608"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51723,
+              "opp_faults": 0,
+              "opp_score": 25506,
+              "opp_warnings": 0,
+              "own_score": 64450,
+              "survived_horizon": 568,
+              "turns": 274258
+            },
+            "baseline_losses": 258,
+            "baseline_score": "3631/4608",
+            "baseline_wins": 1067,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 42343,
+              "opp_faults": 0,
+              "opp_score": 17962,
+              "opp_warnings": 0,
+              "own_score": 70666,
+              "survived_horizon": 452,
+              "turns": 262151
+            },
+            "candidate_score": "4099/4608",
+            "conversion_rate": "91/129",
+            "converted": 182,
+            "gain": "13/128",
+            "layouts": 96,
+            "lower": "19/256",
+            "pair_count": 1344,
+            "retained_wins": 1005,
+            "retention_rate": "1005/1067",
+            "upper": "25/192"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 50501,
+              "opp_faults": 0,
+              "opp_score": 25891,
+              "opp_warnings": 0,
+              "own_score": 64359,
+              "survived_horizon": 583,
+              "turns": 273690
+            },
+            "baseline_losses": 275,
+            "baseline_score": "3565/4608",
+            "baseline_wins": 1053,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 42833,
+              "opp_faults": 0,
+              "opp_score": 18202,
+              "opp_warnings": 0,
+              "own_score": 70780,
+              "survived_horizon": 466,
+              "turns": 262735
+            },
+            "candidate_score": "449/512",
+            "conversion_rate": "37/55",
+            "converted": 185,
+            "gain": "119/1152",
+            "layouts": 96,
+            "lower": "373/4608",
+            "pair_count": 1344,
+            "retained_wins": 995,
+            "retention_rate": "995/1053",
+            "upper": "97/768"
+          }
+        ],
+        "seat": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 102882,
+              "opp_faults": 0,
+              "opp_score": 52918,
+              "opp_warnings": 0,
+              "own_score": 128305,
+              "survived_horizon": 1162,
+              "turns": 546942
+            },
+            "baseline_losses": 567,
+            "baseline_score": "2365/3072",
+            "baseline_wins": 2092,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 84461,
+              "opp_faults": 0,
+              "opp_score": 36591,
+              "opp_warnings": 0,
+              "own_score": 142776,
+              "survived_horizon": 911,
+              "turns": 522474
+            },
+            "candidate_score": "1025/1152",
+            "conversion_rate": "59/81",
+            "converted": 413,
+            "gain": "1105/9216",
+            "layouts": 96,
+            "lower": "151/1536",
+            "pair_count": 2688,
+            "retained_wins": 1971,
+            "retention_rate": "1971/2092",
+            "upper": "55/384"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 102236,
+              "opp_faults": 0,
+              "opp_score": 53736,
+              "opp_warnings": 0,
+              "own_score": 129656,
+              "survived_horizon": 1168,
+              "turns": 545473
+            },
+            "baseline_losses": 566,
+            "baseline_score": "37/48",
+            "baseline_wins": 2092,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 84308,
+              "opp_faults": 0,
+              "opp_score": 36184,
+              "opp_warnings": 0,
+              "own_score": 142228,
+              "survived_horizon": 903,
+              "turns": 520701
+            },
+            "candidate_score": "2053/2304",
+            "conversion_rate": "204/283",
+            "converted": 408,
+            "gain": "277/2304",
+            "layouts": 96,
+            "lower": "917/9216",
+            "pair_count": 2688,
+            "retained_wins": 1978,
+            "retention_rate": "989/1046",
+            "upper": "1313/9216"
+          }
+        ],
+        "stratum": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 92075,
+              "opp_faults": 0,
+              "opp_score": 63629,
+              "opp_warnings": 0,
+              "own_score": 142218,
+              "survived_horizon": 1075,
+              "turns": 442299
+            },
+            "baseline_losses": 401,
+            "baseline_score": "5417/6912",
+            "baseline_wins": 1598,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 74833,
+              "opp_faults": 0,
+              "opp_score": 43546,
+              "opp_warnings": 0,
+              "own_score": 153472,
+              "survived_horizon": 818,
+              "turns": 420097
+            },
+            "candidate_score": "3095/3456",
+            "conversion_rate": "280/401",
+            "converted": 280,
+            "gain": "773/6912",
+            "layouts": 36,
+            "lower": "73/864",
+            "pair_count": 2016,
+            "retained_wins": 1525,
+            "retention_rate": "1525/1598",
+            "upper": "121/864"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 60076,
+              "opp_faults": 0,
+              "opp_score": 27096,
+              "opp_warnings": 0,
+              "own_score": 76521,
+              "survived_horizon": 681,
+              "turns": 338017
+            },
+            "baseline_losses": 312,
+            "baseline_score": "4613/5760",
+            "baseline_wins": 1353,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 48930,
+              "opp_faults": 0,
+              "opp_score": 18713,
+              "opp_warnings": 0,
+              "own_score": 84607,
+              "survived_horizon": 521,
+              "turns": 320234
+            },
+            "candidate_score": "431/480",
+            "conversion_rate": "223/312",
+            "converted": 223,
+            "gain": "559/5760",
+            "layouts": 30,
+            "lower": "401/5760",
+            "pair_count": 1680,
+            "retained_wins": 1281,
+            "retention_rate": "427/451",
+            "upper": "737/5760"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 52967,
+              "opp_faults": 0,
+              "opp_score": 15929,
+              "opp_warnings": 0,
+              "own_score": 39222,
+              "survived_horizon": 574,
+              "turns": 312099
+            },
+            "baseline_losses": 420,
+            "baseline_score": "4169/5760",
+            "baseline_wins": 1233,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 45006,
+              "opp_faults": 0,
+              "opp_score": 10516,
+              "opp_warnings": 0,
+              "own_score": 46925,
+              "survived_horizon": 475,
+              "turns": 302844
+            },
+            "candidate_score": "505/576",
+            "conversion_rate": "53/70",
+            "converted": 318,
+            "gain": "881/5760",
+            "layouts": 30,
+            "lower": "343/2880",
+            "pair_count": 1680,
+            "retained_wins": 1143,
+            "retention_rate": "127/137",
+            "upper": "109/576"
+          }
+        ],
+        "verdict": "FAIL"
+      },
+      "failed_gates": [
+        "late_k_damage_ratio_exposed",
+        "late_k_useful_ratio_exposed",
+        "repeated_failed_projects_delta",
+        "wasted_travel_per_game_delta"
+      ],
+      "family_gains": {
+        "aggressive_adaptive": {
+          "baseline_score": 0.778646,
+          "candidate_score": 0.926432,
+          "gain": 0.147786
+        },
+        "boss_fortress": {
+          "baseline_score": 0.864258,
+          "candidate_score": 0.934896,
+          "gain": 0.070638
+        },
+        "delayed_forward": {
+          "baseline_score": 0.801432,
+          "candidate_score": 0.877604,
+          "gain": 0.076172
+        },
+        "economic_double_punch": {
+          "baseline_score": 0.645833,
+          "candidate_score": 0.805339,
+          "gain": 0.159505
+        },
+        "heavy_defense": {
+          "baseline_score": 0.850911,
+          "candidate_score": 0.957031,
+          "gain": 0.10612
+        },
+        "synchronized_producer": {
+          "baseline_score": 0.68099,
+          "candidate_score": 0.841146,
+          "gain": 0.160156
+        }
+      },
+      "gates": {
+        "boss_compact_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "17/192"
+        },
+        "boss_gold_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/20",
+          "value": "29/384"
+        },
+        "boss_gold_score": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "11/20",
+          "value": "59/64"
+        },
+        "boss_stress_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "1/16"
+        },
+        "cand_faults": {
+          "op": "==",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
+        "cand_warnings": {
+          "op": "==",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
+        "conv_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/20",
+          "value": "187/1536"
+        },
+        "conv_lower": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "55/576"
+        },
+        "drift_a_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/50",
+          "value": "13/128"
+        },
+        "drift_b_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/50",
+          "value": "119/1152"
+        },
+        "early_death_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-4"
+        },
+        "gold_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "2/25",
+          "value": "59/384"
+        },
+        "gold_lower": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "3/100",
+          "value": "283/2304"
+        },
+        "h2h_cr005_gold_score": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "11/20",
+          "value": "23/32"
+        },
+        "h2h_cr007_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "97/384"
+        },
+        "h2h_cr008_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "7/32"
+        },
+        "h2h_cr009_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "23/128"
+        },
+        "h2h_cr010_gold_score": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "13/25",
+          "value": "245/384"
+        },
+        "late_k_damage_ratio_exposed": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "19/20",
+          "value": "11915/12718"
+        },
+        "late_k_useful_ratio_exposed": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "19/20",
+          "value": "590/747"
+        },
+        "lfo_min_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "1721/15360"
+        },
+        "opp_hp_delta_boss": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-485/192"
+        },
+        "opp_hp_delta_overall": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-209/28"
+        },
+        "repeated_failed_projects_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "1640"
+        },
+        "resistant_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "205/1152"
+        },
+        "wasted_travel_per_game_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "559/672"
+        },
+        "win_retention_overall": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "17/20",
+          "value": "3949/4184"
+        },
+        "worst_family_gold_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "-1/50",
+          "value": "29/384"
+        }
+      },
+      "label": "CR008",
+      "leave_family_out_gains": {
+        "aggressive_adaptive": 0.114518,
+        "boss_fortress": 0.129948,
+        "delayed_forward": 0.128841,
+        "economic_double_punch": 0.112174,
+        "heavy_defense": 0.122852,
+        "synchronized_producer": 0.112044
+      },
+      "metrics": {
+        "boss_compact_gold_gain": 0.088542,
+        "boss_gold_gain": 0.075521,
+        "boss_gold_score": 0.921875,
+        "boss_stress_gold_gain": 0.0625,
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "conv_gain": 0.121745,
+        "conv_lower": 0.095486,
+        "drift_a_gain": 0.101562,
+        "drift_b_gain": 0.103299,
+        "early_death_delta": -4,
+        "gold_gain": 0.153646,
+        "gold_lower": 0.12283,
+        "h2h_ctrl_cr005_gold_delta": 0.21875,
+        "h2h_ctrl_cr005_gold_score": 0.71875,
+        "h2h_ctrl_cr007_gold_delta": 0.252604,
+        "h2h_ctrl_cr007_gold_score": 0.572917,
+        "h2h_ctrl_cr008_gold_delta": 0.21875,
+        "h2h_ctrl_cr008_gold_score": 0.5,
+        "h2h_ctrl_cr009_gold_delta": 0.179688,
+        "h2h_ctrl_cr009_gold_score": 0.677083,
+        "h2h_ctrl_cr010_gold_delta": 0.190104,
+        "h2h_ctrl_cr010_gold_score": 0.638021,
+        "late_k_damage_ratio_exposed": 0.936861,
+        "late_k_useful_ratio_exposed": 0.789826,
+        "lfo_min_gain": 0.112044,
+        "opp_hp_delta_boss": -2.526042,
+        "opp_hp_delta_overall": -7.464286,
+        "pressure_gap_delta": -11.02753,
+        "repeated_failed_projects_delta": 1640,
+        "resistant_gold_gain": 0.177951,
+        "unprotected_retreat_delta": -0.578869,
+        "wasted_travel_per_game_delta": 0.831845,
+        "win_retention_overall": 0.943834,
+        "worst_family_gold_gain": 0.075521
+      },
+      "overall": {
+        "baseline_score": 0.770345,
+        "candidate_score": 0.890408,
+        "conversion_rate": 0.724625,
+        "gain": 0.120063,
+        "lower": 0.102485,
+        "retention_rate": 0.943834,
+        "upper": 0.139052
+      },
+      "profile_gains": {
+        "converged": {
+          "baseline_score": 0.777127,
+          "candidate_score": 0.898872,
+          "gain": 0.121745,
+          "lower": 0.095486,
+          "upper": 0.149957
+        },
+        "drift_a": {
+          "baseline_score": 0.787977,
+          "candidate_score": 0.88954,
+          "gain": 0.101562,
+          "lower": 0.074219,
+          "upper": 0.130208
+        },
+        "drift_b": {
+          "baseline_score": 0.773655,
+          "candidate_score": 0.876953,
+          "gain": 0.103299,
+          "lower": 0.080946,
+          "upper": 0.126302
+        },
+        "gold": {
+          "baseline_score": 0.742622,
+          "candidate_score": 0.896267,
+          "gain": 0.153646,
+          "lower": 0.12283,
+          "upper": 0.18533
+        }
+      },
+      "unlabeled_control": false,
+      "verdict": "FAIL"
+    },
+    "CR009": {
+      "factory_sanitized": {
+        "cohorts": {
+          "all_baseline_exposed": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 205118,
+              "opp_faults": 0,
+              "opp_score": 103444,
+              "opp_warnings": 0,
+              "own_score": 179397,
+              "survived_horizon": 2330,
+              "turns": 849518
+            },
+            "baseline_losses": 994,
+            "baseline_wins": 2529,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 194483,
+              "opp_faults": 0,
+              "opp_score": 96033,
+              "opp_warnings": 0,
+              "own_score": 181143,
+              "survived_horizon": 2208,
+              "turns": 834448
+            },
+            "conversion_rate": "233/994",
+            "converted": 233,
+            "pair_count": 3580,
+            "retained_wins": 2436,
+            "retention_rate": "812/843"
+          },
+          "common_surviving": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 196968,
+              "opp_faults": 0,
+              "opp_score": 101013,
+              "opp_warnings": 0,
+              "own_score": 173521,
+              "survived_horizon": 2260,
+              "turns": 805908
+            },
+            "baseline_losses": 944,
+            "baseline_wins": 2385,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 194483,
+              "opp_faults": 0,
+              "opp_score": 95166,
+              "opp_warnings": 0,
+              "own_score": 174574,
+              "survived_horizon": 2208,
+              "turns": 803423
+            },
+            "conversion_rate": "51/236",
+            "converted": 204,
+            "pair_count": 3383,
+            "retained_wins": 2300,
+            "retention_rate": "460/477"
+          },
+          "full_horizon_survivors": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 147350,
+              "opp_faults": 0,
+              "opp_score": 91784,
+              "opp_warnings": 0,
+              "own_score": 113431,
+              "survived_horizon": 2105,
+              "turns": 526250
+            },
+            "baseline_losses": 728,
+            "baseline_wins": 1325,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 147350,
+              "opp_faults": 0,
+              "opp_score": 89673,
+              "opp_warnings": 0,
+              "own_score": 113786,
+              "survived_horizon": 2105,
+              "turns": 526250
+            },
+            "conversion_rate": "115/728",
+            "converted": 115,
+            "pair_count": 2105,
+            "retained_wins": 1266,
+            "retention_rate": "1266/1325"
+          }
+        },
+        "family": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 35496,
+              "opp_faults": 0,
+              "opp_score": 21314,
+              "opp_warnings": 0,
+              "own_score": 37332,
+              "survived_horizon": 414,
+              "turns": 167968
+            },
+            "baseline_losses": 265,
+            "baseline_score": "31/48",
+            "baseline_wins": 489,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 33460,
+              "opp_faults": 0,
+              "opp_score": 19047,
+              "opp_warnings": 0,
+              "own_score": 37967,
+              "survived_horizon": 392,
+              "turns": 165668
+            },
+            "candidate_score": "1063/1536",
+            "conversion_rate": "11/53",
+            "converted": 55,
+            "gain": "71/1536",
+            "layouts": 96,
+            "lower": "3/128",
+            "pair_count": 768,
+            "retained_wins": 469,
+            "retention_rate": "469/489",
+            "upper": "109/1536"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 32619,
+              "opp_faults": 0,
+              "opp_score": 17690,
+              "opp_warnings": 0,
+              "own_score": 34448,
+              "survived_horizon": 340,
+              "turns": 162816
+            },
+            "baseline_losses": 243,
+            "baseline_score": "523/768",
+            "baseline_wins": 521,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 30321,
+              "opp_faults": 0,
+              "opp_score": 15416,
+              "opp_warnings": 0,
+              "own_score": 34540,
+              "survived_horizon": 306,
+              "turns": 160199
+            },
+            "candidate_score": "1135/1536",
+            "conversion_rate": "23/81",
+            "converted": 69,
+            "gain": "89/1536",
+            "layouts": 96,
+            "lower": "53/1536",
+            "pair_count": 768,
+            "retained_wins": 498,
+            "retention_rate": "498/521",
+            "upper": "65/768"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 48743,
+              "opp_faults": 0,
+              "opp_score": 21762,
+              "opp_warnings": 0,
+              "own_score": 73346,
+              "survived_horizon": 557,
+              "turns": 289944
+            },
+            "baseline_losses": 202,
+            "baseline_score": "885/1024",
+            "baseline_wins": 1321,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 48506,
+              "opp_faults": 0,
+              "opp_score": 21215,
+              "opp_warnings": 0,
+              "own_score": 73703,
+              "survived_horizon": 550,
+              "turns": 289559
+            },
+            "candidate_score": "2671/3072",
+            "conversion_rate": "25/202",
+            "converted": 25,
+            "gain": "1/192",
+            "layouts": 96,
+            "lower": "-1/384",
+            "pair_count": 1536,
+            "retained_wins": 1305,
+            "retention_rate": "1305/1321",
+            "upper": "5/384"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 37489,
+              "opp_faults": 0,
+              "opp_score": 21534,
+              "opp_warnings": 0,
+              "own_score": 43261,
+              "survived_horizon": 435,
+              "turns": 169810
+            },
+            "baseline_losses": 146,
+            "baseline_score": "1231/1536",
+            "baseline_wins": 609,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 37284,
+              "opp_faults": 0,
+              "opp_score": 21039,
+              "opp_warnings": 0,
+              "own_score": 43344,
+              "survived_horizon": 435,
+              "turns": 169575
+            },
+            "candidate_score": "1249/1536",
+            "conversion_rate": "19/146",
+            "converted": 19,
+            "gain": "3/256",
+            "layouts": 96,
+            "lower": "-1/256",
+            "pair_count": 768,
+            "retained_wins": 599,
+            "retention_rate": "599/609",
+            "upper": "43/1536"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 38176,
+              "opp_faults": 0,
+              "opp_score": 20262,
+              "opp_warnings": 0,
+              "own_score": 39570,
+              "survived_horizon": 466,
+              "turns": 172727
+            },
+            "baseline_losses": 164,
+            "baseline_score": "299/384",
+            "baseline_wins": 592,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 36357,
+              "opp_faults": 0,
+              "opp_score": 18483,
+              "opp_warnings": 0,
+              "own_score": 39819,
+              "survived_horizon": 439,
+              "turns": 169186
+            },
+            "candidate_score": "213/256",
+            "conversion_rate": "33/82",
+            "converted": 66,
+            "gain": "41/768",
+            "layouts": 96,
+            "lower": "1/32",
+            "pair_count": 768,
+            "retained_wins": 566,
+            "retention_rate": "283/296",
+            "upper": "39/512"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 12595,
+              "opp_faults": 0,
+              "opp_score": 4092,
+              "opp_warnings": 0,
+              "own_score": 30004,
+              "survived_horizon": 118,
+              "turns": 129150
+            },
+            "baseline_losses": 113,
+            "baseline_score": "1307/1536",
+            "baseline_wins": 652,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 12408,
+              "opp_faults": 0,
+              "opp_score": 3983,
+              "opp_warnings": 0,
+              "own_score": 30687,
+              "survived_horizon": 114,
+              "turns": 128161
+            },
+            "candidate_score": "335/384",
+            "conversion_rate": "30/113",
+            "converted": 30,
+            "gain": "11/512",
+            "layouts": 96,
+            "lower": "1/192",
+            "pair_count": 768,
+            "retained_wins": 638,
+            "retention_rate": "319/326",
+            "upper": "59/1536"
+          }
+        ],
+        "gates": [
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "2/25",
+            "value": "91/2304"
+          },
+          {
+            "op": ">",
+            "status": "FAIL",
+            "threshold": "3/100",
+            "value": "13/576"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "1/20",
+            "value": "149/4608"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "23/1536"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/50",
+            "value": "1/36"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/50",
+            "value": "143/4608"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "11/20",
+            "value": "41/48"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "1/20",
+            "value": "1/128"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "1/192"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "1/96"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "19/384"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "-1/50",
+            "value": "1/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "53/1920"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "17/20",
+            "value": "4075/4184"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-171/112"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-241/384"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-1"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "19/20",
+            "value": "745/747"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "19/20",
+            "value": "6407/6359"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "47"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "97/448"
+          },
+          {
+            "op": "==",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": "==",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "11/20",
+            "value": "193/384"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "13/25",
+            "value": "59/128"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "35/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "1/24"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "1/384"
+          }
+        ],
+        "leave_family_out": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 166942,
+              "opp_faults": 0,
+              "opp_score": 86392,
+              "opp_warnings": 0,
+              "own_score": 218391,
+              "survived_horizon": 1864,
+              "turns": 919688
+            },
+            "baseline_losses": 969,
+            "baseline_score": "11807/15360",
+            "baseline_wins": 3592,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 161979,
+              "opp_faults": 0,
+              "opp_score": 80700,
+              "opp_warnings": 0,
+              "own_score": 220241,
+              "survived_horizon": 1797,
+              "turns": 913162
+            },
+            "candidate_score": "2449/3072",
+            "conversion_rate": "66/323",
+            "converted": 198,
+            "gain": "73/2560",
+            "layouts": 96,
+            "lower": "59/3072",
+            "pair_count": 4608,
+            "retained_wins": 3509,
+            "retention_rate": "3509/3592",
+            "upper": "587/15360"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 156375,
+              "opp_faults": 0,
+              "opp_score": 84892,
+              "opp_warnings": 0,
+              "own_score": 184615,
+              "survived_horizon": 1773,
+              "turns": 802471
+            },
+            "baseline_losses": 931,
+            "baseline_score": "481/640",
+            "baseline_wins": 2863,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 149830,
+              "opp_faults": 0,
+              "opp_score": 77968,
+              "opp_warnings": 0,
+              "own_score": 186357,
+              "survived_horizon": 1686,
+              "turns": 792789
+            },
+            "candidate_score": "1213/1536",
+            "conversion_rate": "239/931",
+            "converted": 239,
+            "gain": "293/7680",
+            "layouts": 96,
+            "lower": "209/7680",
+            "pair_count": 3840,
+            "retained_wins": 2770,
+            "retention_rate": "2770/2863",
+            "upper": "383/7680"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 167629,
+              "opp_faults": 0,
+              "opp_score": 85120,
+              "opp_warnings": 0,
+              "own_score": 214700,
+              "survived_horizon": 1895,
+              "turns": 922605
+            },
+            "baseline_losses": 987,
+            "baseline_score": "11737/15360",
+            "baseline_wins": 3575,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 161052,
+              "opp_faults": 0,
+              "opp_score": 78144,
+              "opp_warnings": 0,
+              "own_score": 216716,
+              "survived_horizon": 1801,
+              "turns": 912773
+            },
+            "candidate_score": "4101/5120",
+            "conversion_rate": "35/141",
+            "converted": 245,
+            "gain": "283/7680",
+            "layouts": 96,
+            "lower": "7/256",
+            "pair_count": 4608,
+            "retained_wins": 3476,
+            "retention_rate": "316/325",
+            "upper": "719/15360"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 169622,
+              "opp_faults": 0,
+              "opp_score": 85340,
+              "opp_warnings": 0,
+              "own_score": 220629,
+              "survived_horizon": 1916,
+              "turns": 924447
+            },
+            "baseline_losses": 868,
+            "baseline_score": "2443/3072",
+            "baseline_wins": 3695,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 164876,
+              "opp_faults": 0,
+              "opp_score": 80136,
+              "opp_warnings": 0,
+              "own_score": 222093,
+              "survived_horizon": 1844,
+              "turns": 916680
+            },
+            "candidate_score": "845/1024",
+            "conversion_rate": "209/868",
+            "converted": 209,
+            "gain": "23/768",
+            "layouts": 96,
+            "lower": "107/5120",
+            "pair_count": 4608,
+            "retained_wins": 3606,
+            "retention_rate": "3606/3695",
+            "upper": "19/480"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 192523,
+              "opp_faults": 0,
+              "opp_score": 102562,
+              "opp_warnings": 0,
+              "own_score": 227957,
+              "survived_horizon": 2212,
+              "turns": 963265
+            },
+            "baseline_losses": 1020,
+            "baseline_score": "2317/3072",
+            "baseline_wins": 3532,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 185928,
+              "opp_faults": 0,
+              "opp_score": 95200,
+              "opp_warnings": 0,
+              "own_score": 229373,
+              "survived_horizon": 2122,
+              "turns": 954187
+            },
+            "candidate_score": "12121/15360",
+            "conversion_rate": "39/170",
+            "converted": 234,
+            "gain": "67/1920",
+            "layouts": 96,
+            "lower": "377/15360",
+            "pair_count": 4608,
+            "retained_wins": 3437,
+            "retention_rate": "3437/3532",
+            "upper": "709/15360"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 172499,
+              "opp_faults": 0,
+              "opp_score": 88964,
+              "opp_warnings": 0,
+              "own_score": 223513,
+              "survived_horizon": 1990,
+              "turns": 929599
+            },
+            "baseline_losses": 890,
+            "baseline_score": "12107/15360",
+            "baseline_wins": 3663,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 168015,
+              "opp_faults": 0,
+              "opp_score": 83767,
+              "opp_warnings": 0,
+              "own_score": 225520,
+              "survived_horizon": 1930,
+              "turns": 922149
+            },
+            "candidate_score": "4177/5120",
+            "conversion_rate": "39/178",
+            "converted": 195,
+            "gain": "53/1920",
+            "layouts": 96,
+            "lower": "19/1024",
+            "pair_count": 4608,
+            "retained_wins": 3577,
+            "retention_rate": "3577/3663",
+            "upper": "115/3072"
+          }
+        ],
+        "overall": {
+          "baseline": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "exposed_turns": 205118,
+            "opp_faults": 0,
+            "opp_score": 106654,
+            "opp_warnings": 0,
+            "own_score": 257961,
+            "survived_horizon": 2330,
+            "turns": 1092415
+          },
+          "baseline_losses": 1133,
+          "baseline_score": "4733/6144",
+          "baseline_wins": 4184,
+          "candidate": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "exposed_turns": 198336,
+            "opp_faults": 0,
+            "opp_score": 99183,
+            "opp_warnings": 0,
+            "own_score": 260060,
+            "survived_horizon": 2236,
+            "turns": 1082348
+          },
+          "candidate_score": "14801/18432",
+          "conversion_rate": "24/103",
+          "converted": 264,
+          "gain": "301/9216",
+          "layouts": 96,
+          "lower": "217/9216",
+          "pair_count": 5376,
+          "retained_wins": 4075,
+          "retention_rate": "4075/4184",
+          "upper": "65/1536"
+        },
+        "profile": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51143,
+              "opp_faults": 0,
+              "opp_score": 28138,
+              "opp_warnings": 0,
+              "own_score": 64401,
+              "survived_horizon": 597,
+              "turns": 271669
+            },
+            "baseline_losses": 320,
+            "baseline_score": "1711/2304",
+            "baseline_wins": 1012,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 49490,
+              "opp_faults": 0,
+              "opp_score": 26086,
+              "opp_warnings": 0,
+              "own_score": 65202,
+              "survived_horizon": 564,
+              "turns": 269026
+            },
+            "candidate_score": "901/1152",
+            "conversion_rate": "9/40",
+            "converted": 72,
+            "gain": "91/2304",
+            "layouts": 96,
+            "lower": "13/576",
+            "pair_count": 1344,
+            "retained_wins": 987,
+            "retention_rate": "987/1012",
+            "upper": "131/2304"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51751,
+              "opp_faults": 0,
+              "opp_score": 27119,
+              "opp_warnings": 0,
+              "own_score": 64751,
+              "survived_horizon": 582,
+              "turns": 272798
+            },
+            "baseline_losses": 280,
+            "baseline_score": "3581/4608",
+            "baseline_wins": 1052,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 50201,
+              "opp_faults": 0,
+              "opp_score": 25452,
+              "opp_warnings": 0,
+              "own_score": 65638,
+              "survived_horizon": 563,
+              "turns": 271290
+            },
+            "candidate_score": "1865/2304",
+            "conversion_rate": "33/140",
+            "converted": 66,
+            "gain": "149/4608",
+            "layouts": 96,
+            "lower": "23/1536",
+            "pair_count": 1344,
+            "retained_wins": 1026,
+            "retention_rate": "513/526",
+            "upper": "115/2304"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51723,
+              "opp_faults": 0,
+              "opp_score": 25506,
+              "opp_warnings": 0,
+              "own_score": 64450,
+              "survived_horizon": 568,
+              "turns": 274258
+            },
+            "baseline_losses": 258,
+            "baseline_score": "3631/4608",
+            "baseline_wins": 1067,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 49334,
+              "opp_faults": 0,
+              "opp_score": 23521,
+              "opp_warnings": 0,
+              "own_score": 64596,
+              "survived_horizon": 541,
+              "turns": 270775
+            },
+            "candidate_score": "1253/1536",
+            "conversion_rate": "31/129",
+            "converted": 62,
+            "gain": "1/36",
+            "layouts": 96,
+            "lower": "13/1152",
+            "pair_count": 1344,
+            "retained_wins": 1037,
+            "retention_rate": "1037/1067",
+            "upper": "205/4608"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 50501,
+              "opp_faults": 0,
+              "opp_score": 25891,
+              "opp_warnings": 0,
+              "own_score": 64359,
+              "survived_horizon": 583,
+              "turns": 273690
+            },
+            "baseline_losses": 275,
+            "baseline_score": "3565/4608",
+            "baseline_wins": 1053,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 49311,
+              "opp_faults": 0,
+              "opp_score": 24124,
+              "opp_warnings": 0,
+              "own_score": 64624,
+              "survived_horizon": 568,
+              "turns": 271257
+            },
+            "candidate_score": "103/128",
+            "conversion_rate": "64/275",
+            "converted": 64,
+            "gain": "143/4608",
+            "layouts": 96,
+            "lower": "17/1152",
+            "pair_count": 1344,
+            "retained_wins": 1025,
+            "retention_rate": "1025/1053",
+            "upper": "55/1152"
+          }
+        ],
+        "seat": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 102882,
+              "opp_faults": 0,
+              "opp_score": 52918,
+              "opp_warnings": 0,
+              "own_score": 128305,
+              "survived_horizon": 1162,
+              "turns": 546942
+            },
+            "baseline_losses": 567,
+            "baseline_score": "2365/3072",
+            "baseline_wins": 2092,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 99310,
+              "opp_faults": 0,
+              "opp_score": 49089,
+              "opp_warnings": 0,
+              "own_score": 129472,
+              "survived_horizon": 1117,
+              "turns": 541486
+            },
+            "candidate_score": "827/1024",
+            "conversion_rate": "145/567",
+            "converted": 145,
+            "gain": "29/768",
+            "layouts": 96,
+            "lower": "13/512",
+            "pair_count": 2688,
+            "retained_wins": 2037,
+            "retention_rate": "2037/2092",
+            "upper": "157/3072"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 102236,
+              "opp_faults": 0,
+              "opp_score": 53736,
+              "opp_warnings": 0,
+              "own_score": 129656,
+              "survived_horizon": 1168,
+              "turns": 545473
+            },
+            "baseline_losses": 566,
+            "baseline_score": "37/48",
+            "baseline_wins": 2092,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 99026,
+              "opp_faults": 0,
+              "opp_score": 50094,
+              "opp_warnings": 0,
+              "own_score": 130588,
+              "survived_horizon": 1119,
+              "turns": 540862
+            },
+            "candidate_score": "3679/4608",
+            "conversion_rate": "119/566",
+            "converted": 119,
+            "gain": "127/4608",
+            "layouts": 96,
+            "lower": "83/4608",
+            "pair_count": 2688,
+            "retained_wins": 2038,
+            "retention_rate": "1019/1046",
+            "upper": "173/4608"
+          }
+        ],
+        "stratum": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 92075,
+              "opp_faults": 0,
+              "opp_score": 63629,
+              "opp_warnings": 0,
+              "own_score": 142218,
+              "survived_horizon": 1075,
+              "turns": 442299
+            },
+            "baseline_losses": 401,
+            "baseline_score": "5417/6912",
+            "baseline_wins": 1598,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 90762,
+              "opp_faults": 0,
+              "opp_score": 60001,
+              "opp_warnings": 0,
+              "own_score": 143393,
+              "survived_horizon": 1043,
+              "turns": 440678
+            },
+            "candidate_score": "175/216",
+            "conversion_rate": "88/401",
+            "converted": 88,
+            "gain": "61/2304",
+            "layouts": 36,
+            "lower": "17/1152",
+            "pair_count": 2016,
+            "retained_wins": 1557,
+            "retention_rate": "1557/1598",
+            "upper": "263/6912"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 60076,
+              "opp_faults": 0,
+              "opp_score": 27096,
+              "opp_warnings": 0,
+              "own_score": 76521,
+              "survived_horizon": 681,
+              "turns": 338017
+            },
+            "baseline_losses": 312,
+            "baseline_score": "4613/5760",
+            "baseline_wins": 1353,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 57168,
+              "opp_faults": 0,
+              "opp_score": 24643,
+              "opp_warnings": 0,
+              "own_score": 77049,
+              "survived_horizon": 644,
+              "turns": 333535
+            },
+            "candidate_score": "1207/1440",
+            "conversion_rate": "7/24",
+            "converted": 91,
+            "gain": "43/1152",
+            "layouts": 30,
+            "lower": "97/5760",
+            "pair_count": 1680,
+            "retained_wins": 1319,
+            "retention_rate": "1319/1353",
+            "upper": "35/576"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 52967,
+              "opp_faults": 0,
+              "opp_score": 15929,
+              "opp_warnings": 0,
+              "own_score": 39222,
+              "survived_horizon": 574,
+              "turns": 312099
+            },
+            "baseline_losses": 420,
+            "baseline_score": "4169/5760",
+            "baseline_wins": 1233,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 50406,
+              "opp_faults": 0,
+              "opp_score": 14539,
+              "opp_warnings": 0,
+              "own_score": 39618,
+              "survived_horizon": 549,
+              "turns": 308135
+            },
+            "candidate_score": "4373/5760",
+            "conversion_rate": "17/84",
+            "converted": 85,
+            "gain": "17/480",
+            "layouts": 30,
+            "lower": "41/1920",
+            "pair_count": 1680,
+            "retained_wins": 1199,
+            "retention_rate": "1199/1233",
+            "upper": "29/576"
+          }
+        ],
+        "verdict": "FAIL"
+      },
+      "failed_gates": [
+        "boss_gold_gain",
+        "conv_gain",
+        "gold_gain",
+        "gold_lower",
+        "h2h_cr005_gold_score",
+        "h2h_cr010_gold_score",
+        "repeated_failed_projects_delta",
+        "wasted_travel_per_game_delta"
+      ],
+      "family_gains": {
+        "aggressive_adaptive": {
+          "baseline_score": 0.778646,
+          "candidate_score": 0.832031,
+          "gain": 0.053385
+        },
+        "boss_fortress": {
+          "baseline_score": 0.864258,
+          "candidate_score": 0.869466,
+          "gain": 0.005208
+        },
+        "delayed_forward": {
+          "baseline_score": 0.801432,
+          "candidate_score": 0.813151,
+          "gain": 0.011719
+        },
+        "economic_double_punch": {
+          "baseline_score": 0.645833,
+          "candidate_score": 0.692057,
+          "gain": 0.046224
+        },
+        "heavy_defense": {
+          "baseline_score": 0.850911,
+          "candidate_score": 0.872396,
+          "gain": 0.021484
+        },
+        "synchronized_producer": {
+          "baseline_score": 0.68099,
+          "candidate_score": 0.738932,
+          "gain": 0.057943
+        }
+      },
+      "gates": {
+        "boss_compact_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "1/192"
+        },
+        "boss_gold_gain": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "1/20",
+          "value": "1/128"
+        },
+        "boss_gold_score": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "11/20",
+          "value": "41/48"
+        },
+        "boss_stress_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "1/96"
+        },
+        "cand_faults": {
+          "op": "==",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
+        "cand_warnings": {
+          "op": "==",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
+        "conv_gain": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "1/20",
+          "value": "149/4608"
+        },
+        "conv_lower": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "23/1536"
+        },
+        "drift_a_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/50",
+          "value": "1/36"
+        },
+        "drift_b_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/50",
+          "value": "143/4608"
+        },
+        "early_death_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-1"
+        },
+        "gold_gain": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "2/25",
+          "value": "91/2304"
+        },
+        "gold_lower": {
+          "op": ">",
+          "status": "FAIL",
+          "threshold": "3/100",
+          "value": "13/576"
+        },
+        "h2h_cr005_gold_score": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "11/20",
+          "value": "193/384"
+        },
+        "h2h_cr007_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "35/384"
+        },
+        "h2h_cr008_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "1/24"
+        },
+        "h2h_cr009_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "1/384"
+        },
+        "h2h_cr010_gold_score": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "13/25",
+          "value": "59/128"
+        },
+        "late_k_damage_ratio_exposed": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "19/20",
+          "value": "6407/6359"
+        },
+        "late_k_useful_ratio_exposed": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "19/20",
+          "value": "745/747"
+        },
+        "lfo_min_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "53/1920"
+        },
+        "opp_hp_delta_boss": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-241/384"
+        },
+        "opp_hp_delta_overall": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-171/112"
+        },
+        "repeated_failed_projects_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "47"
+        },
+        "resistant_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "19/384"
+        },
+        "wasted_travel_per_game_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "97/448"
+        },
+        "win_retention_overall": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "17/20",
+          "value": "4075/4184"
+        },
+        "worst_family_gold_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "-1/50",
+          "value": "1/384"
+        }
+      },
+      "label": "CR009",
+      "leave_family_out_gains": {
+        "aggressive_adaptive": 0.028516,
+        "boss_fortress": 0.038151,
+        "delayed_forward": 0.036849,
+        "economic_double_punch": 0.029948,
+        "heavy_defense": 0.034896,
+        "synchronized_producer": 0.027604
+      },
+      "metrics": {
+        "boss_compact_gold_gain": 0.005208,
+        "boss_gold_gain": 0.007812,
+        "boss_gold_score": 0.854167,
+        "boss_stress_gold_gain": 0.010417,
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "conv_gain": 0.032335,
+        "conv_lower": 0.014974,
+        "drift_a_gain": 0.027778,
+        "drift_b_gain": 0.031033,
+        "early_death_delta": -1,
+        "gold_gain": 0.039497,
+        "gold_lower": 0.022569,
+        "h2h_ctrl_cr005_gold_delta": 0.002604,
+        "h2h_ctrl_cr005_gold_score": 0.502604,
+        "h2h_ctrl_cr007_gold_delta": 0.091146,
+        "h2h_ctrl_cr007_gold_score": 0.411458,
+        "h2h_ctrl_cr008_gold_delta": 0.041667,
+        "h2h_ctrl_cr008_gold_score": 0.322917,
+        "h2h_ctrl_cr009_gold_delta": 0.002604,
+        "h2h_ctrl_cr009_gold_score": 0.5,
+        "h2h_ctrl_cr010_gold_delta": 0.013021,
+        "h2h_ctrl_cr010_gold_score": 0.460938,
+        "late_k_damage_ratio_exposed": 1.007548,
+        "late_k_useful_ratio_exposed": 0.997323,
+        "lfo_min_gain": 0.027604,
+        "opp_hp_delta_boss": -0.627604,
+        "opp_hp_delta_overall": -1.526786,
+        "pressure_gap_delta": -2.594494,
+        "repeated_failed_projects_delta": 47,
+        "resistant_gold_gain": 0.049479,
+        "unprotected_retreat_delta": 0.03869,
+        "wasted_travel_per_game_delta": 0.216518,
+        "win_retention_overall": 0.973948,
+        "worst_family_gold_gain": 0.002604
+      },
+      "overall": {
+        "baseline_score": 0.770345,
+        "candidate_score": 0.803006,
+        "conversion_rate": 0.23301,
+        "gain": 0.032661,
+        "lower": 0.023546,
+        "retention_rate": 0.973948,
+        "upper": 0.042318
+      },
+      "profile_gains": {
+        "converged": {
+          "baseline_score": 0.777127,
+          "candidate_score": 0.809462,
+          "gain": 0.032335,
+          "lower": 0.014974,
+          "upper": 0.049913
+        },
+        "drift_a": {
+          "baseline_score": 0.787977,
+          "candidate_score": 0.815755,
+          "gain": 0.027778,
+          "lower": 0.011285,
+          "upper": 0.044488
+        },
+        "drift_b": {
+          "baseline_score": 0.773655,
+          "candidate_score": 0.804688,
+          "gain": 0.031033,
+          "lower": 0.014757,
+          "upper": 0.047743
+        },
+        "gold": {
+          "baseline_score": 0.742622,
+          "candidate_score": 0.782118,
+          "gain": 0.039497,
+          "lower": 0.022569,
+          "upper": 0.056858
+        }
+      },
+      "unlabeled_control": true,
+      "verdict": "FAIL"
+    },
+    "CR010": {
+      "factory_sanitized": {
+        "cohorts": {
+          "all_baseline_exposed": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 205118,
+              "opp_faults": 0,
+              "opp_score": 103444,
+              "opp_warnings": 0,
+              "own_score": 179397,
+              "survived_horizon": 2330,
+              "turns": 849518
+            },
+            "baseline_losses": 994,
+            "baseline_wins": 2529,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 181712,
+              "opp_faults": 0,
+              "opp_score": 89782,
+              "opp_warnings": 0,
+              "own_score": 185575,
+              "survived_horizon": 2082,
+              "turns": 816659
+            },
+            "conversion_rate": "3/7",
+            "converted": 426,
+            "pair_count": 3580,
+            "retained_wins": 2334,
+            "retention_rate": "778/843"
+          },
+          "common_surviving": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 187399,
+              "opp_faults": 0,
+              "opp_score": 98322,
+              "opp_warnings": 0,
+              "own_score": 163882,
+              "survived_horizon": 2174,
+              "turns": 761239
+            },
+            "baseline_losses": 899,
+            "baseline_wins": 2235,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 181712,
+              "opp_faults": 0,
+              "opp_score": 89021,
+              "opp_warnings": 0,
+              "own_score": 166704,
+              "survived_horizon": 2082,
+              "turns": 755552
+            },
+            "conversion_rate": "349/899",
+            "converted": 349,
+            "pair_count": 3188,
+            "retained_wins": 2054,
+            "retention_rate": "2054/2235"
+          },
+          "full_horizon_survivors": {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 128940,
+              "opp_faults": 0,
+              "opp_score": 82558,
+              "opp_warnings": 0,
+              "own_score": 99097,
+              "survived_horizon": 1842,
+              "turns": 460500
+            },
+            "baseline_losses": 654,
+            "baseline_wins": 1140,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 128940,
+              "opp_faults": 0,
+              "opp_score": 79440,
+              "opp_warnings": 0,
+              "own_score": 100133,
+              "survived_horizon": 1842,
+              "turns": 460500
+            },
+            "conversion_rate": "193/654",
+            "converted": 193,
+            "pair_count": 1842,
+            "retained_wins": 1016,
+            "retention_rate": "254/285"
+          }
+        },
+        "family": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 35496,
+              "opp_faults": 0,
+              "opp_score": 21314,
+              "opp_warnings": 0,
+              "own_score": 37332,
+              "survived_horizon": 414,
+              "turns": 167968
+            },
+            "baseline_losses": 265,
+            "baseline_score": "31/48",
+            "baseline_wins": 489,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 33184,
+              "opp_faults": 0,
+              "opp_score": 17834,
+              "opp_warnings": 0,
+              "own_score": 38355,
+              "survived_horizon": 380,
+              "turns": 165510
+            },
+            "candidate_score": "373/512",
+            "conversion_rate": "101/265",
+            "converted": 101,
+            "gain": "127/1536",
+            "layouts": 96,
+            "lower": "3/64",
+            "pair_count": 768,
+            "retained_wins": 450,
+            "retention_rate": "150/163",
+            "upper": "61/512"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 32619,
+              "opp_faults": 0,
+              "opp_score": 17690,
+              "opp_warnings": 0,
+              "own_score": 34448,
+              "survived_horizon": 340,
+              "turns": 162816
+            },
+            "baseline_losses": 243,
+            "baseline_score": "523/768",
+            "baseline_wins": 521,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 29300,
+              "opp_faults": 0,
+              "opp_score": 14374,
+              "opp_warnings": 0,
+              "own_score": 35252,
+              "survived_horizon": 292,
+              "turns": 160018
+            },
+            "candidate_score": "593/768",
+            "conversion_rate": "113/243",
+            "converted": 113,
+            "gain": "35/384",
+            "layouts": 96,
+            "lower": "5/96",
+            "pair_count": 768,
+            "retained_wins": 476,
+            "retention_rate": "476/521",
+            "upper": "17/128"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 48743,
+              "opp_faults": 0,
+              "opp_score": 21762,
+              "opp_warnings": 0,
+              "own_score": 73346,
+              "survived_horizon": 557,
+              "turns": 289944
+            },
+            "baseline_losses": 202,
+            "baseline_score": "885/1024",
+            "baseline_wins": 1321,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 46948,
+              "opp_faults": 0,
+              "opp_score": 19679,
+              "opp_warnings": 0,
+              "own_score": 75698,
+              "survived_horizon": 534,
+              "turns": 286292
+            },
+            "candidate_score": "911/1024",
+            "conversion_rate": "103/202",
+            "converted": 103,
+            "gain": "13/512",
+            "layouts": 96,
+            "lower": "23/3072",
+            "pair_count": 1536,
+            "retained_wins": 1259,
+            "retention_rate": "1259/1321",
+            "upper": "45/1024"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 37489,
+              "opp_faults": 0,
+              "opp_score": 21534,
+              "opp_warnings": 0,
+              "own_score": 43261,
+              "survived_horizon": 435,
+              "turns": 169810
+            },
+            "baseline_losses": 146,
+            "baseline_score": "1231/1536",
+            "baseline_wins": 609,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 36511,
+              "opp_faults": 0,
+              "opp_score": 20617,
+              "opp_warnings": 0,
+              "own_score": 43537,
+              "survived_horizon": 428,
+              "turns": 168936
+            },
+            "candidate_score": "157/192",
+            "conversion_rate": "41/146",
+            "converted": 41,
+            "gain": "25/1536",
+            "layouts": 96,
+            "lower": "-5/768",
+            "pair_count": 768,
+            "retained_wins": 582,
+            "retention_rate": "194/203",
+            "upper": "59/1536"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 38176,
+              "opp_faults": 0,
+              "opp_score": 20262,
+              "opp_warnings": 0,
+              "own_score": 39570,
+              "survived_horizon": 466,
+              "turns": 172727
+            },
+            "baseline_losses": 164,
+            "baseline_score": "299/384",
+            "baseline_wins": 592,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 35715,
+              "opp_faults": 0,
+              "opp_score": 17928,
+              "opp_warnings": 0,
+              "own_score": 40019,
+              "survived_horizon": 431,
+              "turns": 169199
+            },
+            "candidate_score": "215/256",
+            "conversion_rate": "83/164",
+            "converted": 83,
+            "gain": "47/768",
+            "layouts": 96,
+            "lower": "13/384",
+            "pair_count": 768,
+            "retained_wins": 554,
+            "retention_rate": "277/296",
+            "upper": "137/1536"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 12595,
+              "opp_faults": 0,
+              "opp_score": 4092,
+              "opp_warnings": 0,
+              "own_score": 30004,
+              "survived_horizon": 118,
+              "turns": 129150
+            },
+            "baseline_losses": 113,
+            "baseline_score": "1307/1536",
+            "baseline_wins": 652,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 12641,
+              "opp_faults": 0,
+              "opp_score": 3427,
+              "opp_warnings": 0,
+              "own_score": 31360,
+              "survived_horizon": 111,
+              "turns": 129419
+            },
+            "candidate_score": "57/64",
+            "conversion_rate": "54/113",
+            "converted": 54,
+            "gain": "61/1536",
+            "layouts": 96,
+            "lower": "1/64",
+            "pair_count": 768,
+            "retained_wins": 627,
+            "retention_rate": "627/652",
+            "upper": "33/512"
+          }
+        ],
+        "gates": [
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "2/25",
+            "value": "293/4608"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "3/100",
+            "value": "47/1152"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "1/20",
+            "value": "191/4608"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "5/288"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/50",
+            "value": "223/4608"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "1/50",
+            "value": "265/4608"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "11/20",
+            "value": "673/768"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "1/20",
+            "value": "23/768"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "13/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "5/192"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "23/288"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "-1/50",
+            "value": "1/48"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "173/3840"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "17/20",
+            "value": "987/1046"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-2797/1344"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-643/384"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-3"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "19/20",
+            "value": "78/83"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "19/20",
+            "value": "12399/12718"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "401"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "715/1344"
+          },
+          {
+            "op": "==",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": "==",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "11/20",
+            "value": "53/96"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "13/25",
+            "value": "1/2"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "59/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "31/384"
+          },
+          {
+            "op": ">",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "1/24"
+          }
+        ],
+        "leave_family_out": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 166942,
+              "opp_faults": 0,
+              "opp_score": 86392,
+              "opp_warnings": 0,
+              "own_score": 218391,
+              "survived_horizon": 1864,
+              "turns": 919688
+            },
+            "baseline_losses": 969,
+            "baseline_score": "11807/15360",
+            "baseline_wins": 3592,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 158584,
+              "opp_faults": 0,
+              "opp_score": 75931,
+              "opp_warnings": 0,
+              "own_score": 224202,
+              "survived_horizon": 1745,
+              "turns": 910175
+            },
+            "candidate_score": "4197/5120",
+            "conversion_rate": "412/969",
+            "converted": 412,
+            "gain": "49/960",
+            "layouts": 96,
+            "lower": "137/3840",
+            "pair_count": 4608,
+            "retained_wins": 3394,
+            "retention_rate": "1697/1796",
+            "upper": "1033/15360"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 156375,
+              "opp_faults": 0,
+              "opp_score": 84892,
+              "opp_warnings": 0,
+              "own_score": 184615,
+              "survived_horizon": 1773,
+              "turns": 802471
+            },
+            "baseline_losses": 931,
+            "baseline_score": "481/640",
+            "baseline_wins": 2863,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 147351,
+              "opp_faults": 0,
+              "opp_score": 74180,
+              "opp_warnings": 0,
+              "own_score": 188523,
+              "survived_horizon": 1642,
+              "turns": 793082
+            },
+            "candidate_score": "2073/2560",
+            "conversion_rate": "8/19",
+            "converted": 392,
+            "gain": "149/2560",
+            "layouts": 96,
+            "lower": "109/2560",
+            "pair_count": 3840,
+            "retained_wins": 2689,
+            "retention_rate": "2689/2863",
+            "upper": "571/7680"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 167629,
+              "opp_faults": 0,
+              "opp_score": 85120,
+              "opp_warnings": 0,
+              "own_score": 214700,
+              "survived_horizon": 1895,
+              "turns": 922605
+            },
+            "baseline_losses": 987,
+            "baseline_score": "11737/15360",
+            "baseline_wins": 3575,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 157788,
+              "opp_faults": 0,
+              "opp_score": 73242,
+              "opp_warnings": 0,
+              "own_score": 220684,
+              "survived_horizon": 1748,
+              "turns": 910438
+            },
+            "candidate_score": "12659/15360",
+            "conversion_rate": "454/987",
+            "converted": 454,
+            "gain": "461/7680",
+            "layouts": 96,
+            "lower": "341/7680",
+            "pair_count": 4608,
+            "retained_wins": 3366,
+            "retention_rate": "306/325",
+            "upper": "1177/15360"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 169622,
+              "opp_faults": 0,
+              "opp_score": 85340,
+              "opp_warnings": 0,
+              "own_score": 220629,
+              "survived_horizon": 1916,
+              "turns": 924447
+            },
+            "baseline_losses": 868,
+            "baseline_score": "2443/3072",
+            "baseline_wins": 3695,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 161115,
+              "opp_faults": 0,
+              "opp_score": 76025,
+              "opp_warnings": 0,
+              "own_score": 225866,
+              "survived_horizon": 1796,
+              "turns": 913864
+            },
+            "candidate_score": "4311/5120",
+            "conversion_rate": "197/434",
+            "converted": 394,
+            "gain": "359/7680",
+            "layouts": 96,
+            "lower": "17/512",
+            "pair_count": 4608,
+            "retained_wins": 3498,
+            "retention_rate": "3498/3695",
+            "upper": "469/7680"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 192523,
+              "opp_faults": 0,
+              "opp_score": 102562,
+              "opp_warnings": 0,
+              "own_score": 227957,
+              "survived_horizon": 2212,
+              "turns": 963265
+            },
+            "baseline_losses": 1020,
+            "baseline_score": "2317/3072",
+            "baseline_wins": 3532,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 181658,
+              "opp_faults": 0,
+              "opp_score": 90432,
+              "opp_warnings": 0,
+              "own_score": 232861,
+              "survived_horizon": 2065,
+              "turns": 949955
+            },
+            "candidate_score": "829/1024",
+            "conversion_rate": "147/340",
+            "converted": 441,
+            "gain": "85/1536",
+            "layouts": 96,
+            "lower": "299/7680",
+            "pair_count": 4608,
+            "retained_wins": 3321,
+            "retention_rate": "3321/3532",
+            "upper": "371/5120"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 172499,
+              "opp_faults": 0,
+              "opp_score": 88964,
+              "opp_warnings": 0,
+              "own_score": 223513,
+              "survived_horizon": 1990,
+              "turns": 929599
+            },
+            "baseline_losses": 890,
+            "baseline_score": "12107/15360",
+            "baseline_wins": 3663,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 164999,
+              "opp_faults": 0,
+              "opp_score": 79485,
+              "opp_warnings": 0,
+              "own_score": 228969,
+              "survived_horizon": 1884,
+              "turns": 919356
+            },
+            "candidate_score": "12799/15360",
+            "conversion_rate": "191/445",
+            "converted": 382,
+            "gain": "173/3840",
+            "layouts": 96,
+            "lower": "61/1920",
+            "pair_count": 4608,
+            "retained_wins": 3472,
+            "retention_rate": "3472/3663",
+            "upper": "181/3072"
+          }
+        ],
+        "overall": {
+          "baseline": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "exposed_turns": 205118,
+            "opp_faults": 0,
+            "opp_score": 106654,
+            "opp_warnings": 0,
+            "own_score": 257961,
+            "survived_horizon": 2330,
+            "turns": 1092415
+          },
+          "baseline_losses": 1133,
+          "baseline_score": "4733/6144",
+          "baseline_wins": 4184,
+          "candidate": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "exposed_turns": 194299,
+            "opp_faults": 0,
+            "opp_score": 93859,
+            "opp_warnings": 0,
+            "own_score": 264221,
+            "survived_horizon": 2176,
+            "turns": 1079374
+          },
+          "candidate_score": "5057/6144",
+          "conversion_rate": "45/103",
+          "converted": 495,
+          "gain": "27/512",
+          "layouts": 96,
+          "lower": "79/2048",
+          "pair_count": 5376,
+          "retained_wins": 3948,
+          "retention_rate": "987/1046",
+          "upper": "1247/18432"
+        },
+        "profile": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51143,
+              "opp_faults": 0,
+              "opp_score": 28138,
+              "opp_warnings": 0,
+              "own_score": 64401,
+              "survived_horizon": 597,
+              "turns": 271669
+            },
+            "baseline_losses": 320,
+            "baseline_score": "1711/2304",
+            "baseline_wins": 1012,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 49612,
+              "opp_faults": 0,
+              "opp_score": 25341,
+              "opp_warnings": 0,
+              "own_score": 66094,
+              "survived_horizon": 557,
+              "turns": 270901
+            },
+            "candidate_score": "3715/4608",
+            "conversion_rate": "131/320",
+            "converted": 131,
+            "gain": "293/4608",
+            "layouts": 96,
+            "lower": "47/1152",
+            "pair_count": 1344,
+            "retained_wins": 956,
+            "retention_rate": "239/253",
+            "upper": "401/4608"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51751,
+              "opp_faults": 0,
+              "opp_score": 27119,
+              "opp_warnings": 0,
+              "own_score": 64751,
+              "survived_horizon": 582,
+              "turns": 272798
+            },
+            "baseline_losses": 280,
+            "baseline_score": "3581/4608",
+            "baseline_wins": 1052,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 48540,
+              "opp_faults": 0,
+              "opp_score": 24125,
+              "opp_warnings": 0,
+              "own_score": 66445,
+              "survived_horizon": 536,
+              "turns": 269237
+            },
+            "candidate_score": "943/1152",
+            "conversion_rate": "9/20",
+            "converted": 126,
+            "gain": "191/4608",
+            "layouts": 96,
+            "lower": "5/288",
+            "pair_count": 1344,
+            "retained_wins": 983,
+            "retention_rate": "983/1052",
+            "upper": "101/1536"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 51723,
+              "opp_faults": 0,
+              "opp_score": 25506,
+              "opp_warnings": 0,
+              "own_score": 64450,
+              "survived_horizon": 568,
+              "turns": 274258
+            },
+            "baseline_losses": 258,
+            "baseline_score": "3631/4608",
+            "baseline_wins": 1067,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 47692,
+              "opp_faults": 0,
+              "opp_score": 21735,
+              "opp_warnings": 0,
+              "own_score": 65851,
+              "survived_horizon": 519,
+              "turns": 268998
+            },
+            "candidate_score": "1927/2304",
+            "conversion_rate": "58/129",
+            "converted": 116,
+            "gain": "223/4608",
+            "layouts": 96,
+            "lower": "65/2304",
+            "pair_count": 1344,
+            "retained_wins": 1012,
+            "retention_rate": "92/97",
+            "upper": "107/1536"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 50501,
+              "opp_faults": 0,
+              "opp_score": 25891,
+              "opp_warnings": 0,
+              "own_score": 64359,
+              "survived_horizon": 583,
+              "turns": 273690
+            },
+            "baseline_losses": 275,
+            "baseline_score": "3565/4608",
+            "baseline_wins": 1053,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 48455,
+              "opp_faults": 0,
+              "opp_score": 22658,
+              "opp_warnings": 0,
+              "own_score": 65831,
+              "survived_horizon": 564,
+              "turns": 270238
+            },
+            "candidate_score": "1915/2304",
+            "conversion_rate": "122/275",
+            "converted": 122,
+            "gain": "265/4608",
+            "layouts": 96,
+            "lower": "173/4608",
+            "pair_count": 1344,
+            "retained_wins": 997,
+            "retention_rate": "997/1053",
+            "upper": "181/2304"
+          }
+        ],
+        "seat": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 102882,
+              "opp_faults": 0,
+              "opp_score": 52918,
+              "opp_warnings": 0,
+              "own_score": 128305,
+              "survived_horizon": 1162,
+              "turns": 546942
+            },
+            "baseline_losses": 567,
+            "baseline_score": "2365/3072",
+            "baseline_wins": 2092,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 96468,
+              "opp_faults": 0,
+              "opp_score": 45648,
+              "opp_warnings": 0,
+              "own_score": 131380,
+              "survived_horizon": 1067,
+              "turns": 539157
+            },
+            "candidate_score": "2537/3072",
+            "conversion_rate": "86/189",
+            "converted": 258,
+            "gain": "43/768",
+            "layouts": 96,
+            "lower": "39/1024",
+            "pair_count": 2688,
+            "retained_wins": 1970,
+            "retention_rate": "985/1046",
+            "upper": "229/3072"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 102236,
+              "opp_faults": 0,
+              "opp_score": 53736,
+              "opp_warnings": 0,
+              "own_score": 129656,
+              "survived_horizon": 1168,
+              "turns": 545473
+            },
+            "baseline_losses": 566,
+            "baseline_score": "37/48",
+            "baseline_wins": 2092,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 97831,
+              "opp_faults": 0,
+              "opp_score": 48211,
+              "opp_warnings": 0,
+              "own_score": 132841,
+              "survived_horizon": 1109,
+              "turns": 540217
+            },
+            "candidate_score": "105/128",
+            "conversion_rate": "237/566",
+            "converted": 237,
+            "gain": "19/384",
+            "layouts": 96,
+            "lower": "19/576",
+            "pair_count": 2688,
+            "retained_wins": 1978,
+            "retention_rate": "989/1046",
+            "upper": "619/9216"
+          }
+        ],
+        "stratum": [
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 92075,
+              "opp_faults": 0,
+              "opp_score": 63629,
+              "opp_warnings": 0,
+              "own_score": 142218,
+              "survived_horizon": 1075,
+              "turns": 442299
+            },
+            "baseline_losses": 401,
+            "baseline_score": "5417/6912",
+            "baseline_wins": 1598,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 87680,
+              "opp_faults": 0,
+              "opp_score": 56403,
+              "opp_warnings": 0,
+              "own_score": 146120,
+              "survived_horizon": 1011,
+              "turns": 437672
+            },
+            "candidate_score": "2887/3456",
+            "conversion_rate": "183/401",
+            "converted": 183,
+            "gain": "119/2304",
+            "layouts": 36,
+            "lower": "25/864",
+            "pair_count": 2016,
+            "retained_wins": 1504,
+            "retention_rate": "16/17",
+            "upper": "29/384"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 60076,
+              "opp_faults": 0,
+              "opp_score": 27096,
+              "opp_warnings": 0,
+              "own_score": 76521,
+              "survived_horizon": 681,
+              "turns": 338017
+            },
+            "baseline_losses": 312,
+            "baseline_score": "4613/5760",
+            "baseline_wins": 1353,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 56235,
+              "opp_faults": 0,
+              "opp_score": 23493,
+              "opp_warnings": 0,
+              "own_score": 77758,
+              "survived_horizon": 621,
+              "turns": 332598
+            },
+            "candidate_score": "41/48",
+            "conversion_rate": "41/78",
+            "converted": 164,
+            "gain": "307/5760",
+            "layouts": 30,
+            "lower": "79/2880",
+            "pair_count": 1680,
+            "retained_wins": 1276,
+            "retention_rate": "116/123",
+            "upper": "53/640"
+          },
+          {
+            "baseline": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 52967,
+              "opp_faults": 0,
+              "opp_score": 15929,
+              "opp_warnings": 0,
+              "own_score": 39222,
+              "survived_horizon": 574,
+              "turns": 312099
+            },
+            "baseline_losses": 420,
+            "baseline_score": "4169/5760",
+            "baseline_wins": 1233,
+            "candidate": {
+              "cand_faults": 0,
+              "cand_warnings": 0,
+              "exposed_turns": 50384,
+              "opp_faults": 0,
+              "opp_score": 13963,
+              "opp_warnings": 0,
+              "own_score": 40343,
+              "survived_horizon": 544,
+              "turns": 309104
+            },
+            "candidate_score": "4477/5760",
+            "conversion_rate": "37/105",
+            "converted": 148,
+            "gain": "77/1440",
+            "layouts": 30,
+            "lower": "167/5760",
+            "pair_count": 1680,
+            "retained_wins": 1168,
+            "retention_rate": "1168/1233",
+            "upper": "91/1152"
+          }
+        ],
+        "verdict": "FAIL"
+      },
+      "failed_gates": [
+        "boss_gold_gain",
+        "conv_gain",
+        "gold_gain",
+        "h2h_cr010_gold_score",
+        "late_k_useful_ratio_exposed",
+        "repeated_failed_projects_delta",
+        "wasted_travel_per_game_delta"
+      ],
+      "family_gains": {
+        "aggressive_adaptive": {
+          "baseline_score": 0.778646,
+          "candidate_score": 0.839844,
+          "gain": 0.061198
+        },
+        "boss_fortress": {
+          "baseline_score": 0.864258,
+          "candidate_score": 0.889648,
+          "gain": 0.025391
+        },
+        "delayed_forward": {
+          "baseline_score": 0.801432,
+          "candidate_score": 0.817708,
+          "gain": 0.016276
+        },
+        "economic_double_punch": {
+          "baseline_score": 0.645833,
+          "candidate_score": 0.728516,
+          "gain": 0.082682
+        },
+        "heavy_defense": {
+          "baseline_score": 0.850911,
+          "candidate_score": 0.890625,
+          "gain": 0.039714
+        },
+        "synchronized_producer": {
+          "baseline_score": 0.68099,
+          "candidate_score": 0.772135,
+          "gain": 0.091146
+        }
+      },
+      "gates": {
+        "boss_compact_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "13/384"
+        },
+        "boss_gold_gain": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "1/20",
+          "value": "23/768"
+        },
+        "boss_gold_score": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "11/20",
+          "value": "673/768"
+        },
+        "boss_stress_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "5/192"
+        },
+        "cand_faults": {
+          "op": "==",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
+        "cand_warnings": {
+          "op": "==",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
+        "conv_gain": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "1/20",
+          "value": "191/4608"
+        },
+        "conv_lower": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "5/288"
+        },
+        "drift_a_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/50",
+          "value": "223/4608"
+        },
+        "drift_b_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "1/50",
+          "value": "265/4608"
+        },
+        "early_death_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-3"
+        },
+        "gold_gain": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "2/25",
+          "value": "293/4608"
+        },
+        "gold_lower": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "3/100",
+          "value": "47/1152"
+        },
+        "h2h_cr005_gold_score": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "11/20",
+          "value": "53/96"
+        },
+        "h2h_cr007_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "59/384"
+        },
+        "h2h_cr008_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "31/384"
+        },
+        "h2h_cr009_gold_delta": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "1/24"
+        },
+        "h2h_cr010_gold_score": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "13/25",
+          "value": "1/2"
+        },
+        "late_k_damage_ratio_exposed": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "19/20",
+          "value": "12399/12718"
+        },
+        "late_k_useful_ratio_exposed": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "19/20",
+          "value": "78/83"
+        },
+        "lfo_min_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "173/3840"
+        },
+        "opp_hp_delta_boss": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-643/384"
+        },
+        "opp_hp_delta_overall": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-2797/1344"
+        },
+        "repeated_failed_projects_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "401"
+        },
+        "resistant_gold_gain": {
+          "op": ">",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "23/288"
+        },
+        "wasted_travel_per_game_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "715/1344"
+        },
+        "win_retention_overall": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "17/20",
+          "value": "987/1046"
+        },
+        "worst_family_gold_gain": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "-1/50",
+          "value": "1/48"
+        }
+      },
+      "label": "CR010",
+      "leave_family_out_gains": {
+        "aggressive_adaptive": 0.051042,
+        "boss_fortress": 0.058203,
+        "delayed_forward": 0.060026,
+        "economic_double_punch": 0.046745,
+        "heavy_defense": 0.055339,
+        "synchronized_producer": 0.045052
+      },
+      "metrics": {
+        "boss_compact_gold_gain": 0.033854,
+        "boss_gold_gain": 0.029948,
+        "boss_gold_score": 0.876302,
+        "boss_stress_gold_gain": 0.026042,
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "conv_gain": 0.04145,
+        "conv_lower": 0.017361,
+        "drift_a_gain": 0.048394,
+        "drift_b_gain": 0.057509,
+        "early_death_delta": -3,
+        "gold_gain": 0.063585,
+        "gold_lower": 0.040799,
+        "h2h_ctrl_cr005_gold_delta": 0.052083,
+        "h2h_ctrl_cr005_gold_score": 0.552083,
+        "h2h_ctrl_cr007_gold_delta": 0.153646,
+        "h2h_ctrl_cr007_gold_score": 0.473958,
+        "h2h_ctrl_cr008_gold_delta": 0.080729,
+        "h2h_ctrl_cr008_gold_score": 0.361979,
+        "h2h_ctrl_cr009_gold_delta": 0.041667,
+        "h2h_ctrl_cr009_gold_score": 0.539062,
+        "h2h_ctrl_cr010_gold_delta": 0.052083,
+        "h2h_ctrl_cr010_gold_score": 0.5,
+        "late_k_damage_ratio_exposed": 0.974917,
+        "late_k_useful_ratio_exposed": 0.939759,
+        "lfo_min_gain": 0.045052,
+        "opp_hp_delta_boss": -1.674479,
+        "opp_hp_delta_overall": -2.081101,
+        "pressure_gap_delta": -4.02753,
+        "repeated_failed_projects_delta": 401,
+        "resistant_gold_gain": 0.079861,
+        "unprotected_retreat_delta": -0.055804,
+        "wasted_travel_per_game_delta": 0.531994,
+        "win_retention_overall": 0.943595,
+        "worst_family_gold_gain": 0.020833
+      },
+      "overall": {
+        "baseline_score": 0.770345,
+        "candidate_score": 0.823079,
+        "conversion_rate": 0.436893,
+        "gain": 0.052734,
+        "lower": 0.038574,
+        "retention_rate": 0.943595,
+        "upper": 0.067654
+      },
+      "profile_gains": {
+        "converged": {
+          "baseline_score": 0.777127,
+          "candidate_score": 0.818576,
+          "gain": 0.04145,
+          "lower": 0.017361,
+          "upper": 0.065755
+        },
+        "drift_a": {
+          "baseline_score": 0.787977,
+          "candidate_score": 0.836372,
+          "gain": 0.048394,
+          "lower": 0.028212,
+          "upper": 0.069661
+        },
+        "drift_b": {
+          "baseline_score": 0.773655,
+          "candidate_score": 0.831163,
+          "gain": 0.057509,
+          "lower": 0.037543,
+          "upper": 0.078559
+        },
+        "gold": {
+          "baseline_score": 0.742622,
+          "candidate_score": 0.806207,
+          "gain": 0.063585,
+          "lower": 0.040799,
+          "upper": 0.087023
+        }
+      },
+      "unlabeled_control": false,
+      "verdict": "FAIL"
+    }
+  },
+  "cr005_baseline": {
+    "equal_family_profile_scores": {
+      "converged": {
+        "aggressive_adaptive": 0.802083,
+        "boss_fortress": 0.847656,
+        "delayed_forward": 0.804688,
+        "economic_double_punch": 0.666667,
+        "equal_family_mean": 0.777127,
+        "heavy_defense": 0.859375,
+        "synchronized_producer": 0.682292
+      },
+      "drift_a": {
+        "aggressive_adaptive": 0.809896,
+        "boss_fortress": 0.878906,
+        "delayed_forward": 0.815104,
+        "economic_double_punch": 0.674479,
+        "equal_family_mean": 0.787977,
+        "heavy_defense": 0.84375,
+        "synchronized_producer": 0.705729
+      },
+      "drift_b": {
+        "aggressive_adaptive": 0.768229,
+        "boss_fortress": 0.884115,
+        "delayed_forward": 0.822917,
+        "economic_double_punch": 0.614583,
+        "equal_family_mean": 0.773655,
+        "heavy_defense": 0.882812,
+        "synchronized_producer": 0.669271
+      },
+      "gold": {
+        "aggressive_adaptive": 0.734375,
+        "boss_fortress": 0.846354,
+        "delayed_forward": 0.763021,
+        "economic_double_punch": 0.627604,
+        "equal_family_mean": 0.742621,
+        "heavy_defense": 0.817708,
+        "synchronized_producer": 0.666667
+      }
+    },
+    "faults": 0,
+    "gold_by_opponent": {
+      "aggressive_adaptive": 0.734375,
+      "compact_fortress_boss": 0.796875,
+      "delayed_forward": 0.763021,
+      "economic_double_punch": 0.627604,
+      "heavy_defense": 0.817708,
+      "independent_stress_boss": 0.895833,
+      "synchronized_producer": 0.666667
+    },
+    "warnings": 0
+  },
+  "families": {
+    "aggressive_adaptive": [
+      "aggressive_adaptive"
+    ],
+    "boss_fortress": [
+      "compact_fortress_boss",
+      "independent_stress_boss"
+    ],
+    "delayed_forward": [
+      "delayed_forward"
+    ],
+    "economic_double_punch": [
+      "economic_double_punch"
+    ],
+    "heavy_defense": [
+      "heavy_defense"
+    ],
+    "synchronized_producer": [
+      "synchronized_producer"
+    ]
+  },
+  "layouts": 96,
+  "profiles": [
+    "gold",
+    "converged",
+    "drift_a",
+    "drift_b"
+  ],
+  "runner_manifest_sha256": "38eb658dc27606d16f86016000039076c5020ef29f2771a5b442c865ea230b4e",
+  "schema": "cr011-w2-control-audit-v1",
+  "split": "calibration"
+}

@@ -1,0 +1,245 @@
+{
+  "details": {
+    "neg_fixed_heading_dodge": {
+      "actual_failed_gates": [
+        "early_death_delta",
+        "gold_gain",
+        "late_k_damage_ratio_exposed",
+        "late_k_useful_ratio_exposed",
+        "unprotected_retreat_delta"
+      ],
+      "expected_failed_gates": [
+        "early_death_delta",
+        "unprotected_retreat_delta"
+      ],
+      "metrics": {
+        "boss_compact_gold_gain": -0.367188,
+        "boss_gold_gain": -0.230469,
+        "boss_gold_score": 0.615885,
+        "boss_stress_gold_gain": -0.09375,
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "conv_gain": null,
+        "conv_lower": null,
+        "drift_a_gain": null,
+        "drift_b_gain": null,
+        "early_death_delta": 139,
+        "gold_gain": -0.200738,
+        "gold_lower": -0.236328,
+        "late_k_damage_ratio_exposed": 0.746501,
+        "late_k_useful_ratio_exposed": 0.757697,
+        "lfo_min_gain": -0.229948,
+        "opp_hp_delta_boss": 2.492188,
+        "opp_hp_delta_overall": 4.116071,
+        "pressure_gap_delta": -9.084077,
+        "repeated_failed_projects_delta": -1956,
+        "resistant_gold_gain": -0.255208,
+        "unprotected_retreat_delta": 4.236607,
+        "wasted_travel_per_game_delta": -3.518601,
+        "win_retention_overall": 0.642292,
+        "worst_family_gold_gain": -0.338542
+      },
+      "verdict": "FAIL"
+    },
+    "neg_no_double_punch": {
+      "actual_failed_gates": [
+        "gold_gain",
+        "late_k_damage_ratio_exposed",
+        "late_k_useful_ratio_exposed",
+        "pressure_gap_delta",
+        "repeated_failed_projects_delta",
+        "unprotected_retreat_delta",
+        "wasted_travel_per_game_delta"
+      ],
+      "expected_failed_gates": [
+        "pressure_gap_delta",
+        "gold_gain"
+      ],
+      "metrics": {
+        "boss_compact_gold_gain": 0.041667,
+        "boss_gold_gain": 0.018229,
+        "boss_gold_score": 0.864583,
+        "boss_stress_gold_gain": -0.005208,
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "conv_gain": null,
+        "conv_lower": null,
+        "drift_a_gain": null,
+        "drift_b_gain": null,
+        "early_death_delta": -1,
+        "gold_gain": -0.00434,
+        "gold_lower": -0.025825,
+        "late_k_damage_ratio_exposed": 0.917204,
+        "late_k_useful_ratio_exposed": 0.942436,
+        "lfo_min_gain": -0.015625,
+        "opp_hp_delta_boss": -0.052083,
+        "opp_hp_delta_overall": 0.724702,
+        "pressure_gap_delta": 0.868304,
+        "repeated_failed_projects_delta": 378,
+        "resistant_gold_gain": -0.03559,
+        "unprotected_retreat_delta": 0.03497,
+        "wasted_travel_per_game_delta": 0.511161,
+        "win_retention_overall": 0.924901,
+        "worst_family_gold_gain": -0.049479
+      },
+      "verdict": "FAIL"
+    },
+    "neg_no_late_train": {
+      "actual_failed_gates": [
+        "gold_gain",
+        "late_k_damage_ratio_exposed",
+        "late_k_useful_ratio_exposed",
+        "pressure_gap_delta",
+        "repeated_failed_projects_delta",
+        "unprotected_retreat_delta",
+        "wasted_travel_per_game_delta"
+      ],
+      "expected_failed_gates": [
+        "late_k_useful_ratio_exposed",
+        "late_k_damage_ratio_exposed"
+      ],
+      "metrics": {
+        "boss_compact_gold_gain": -0.033854,
+        "boss_gold_gain": -0.027344,
+        "boss_gold_score": 0.81901,
+        "boss_stress_gold_gain": -0.020833,
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "conv_gain": null,
+        "conv_lower": null,
+        "drift_a_gain": null,
+        "drift_b_gain": null,
+        "early_death_delta": 0,
+        "gold_gain": -0.056207,
+        "gold_lower": -0.0727,
+        "late_k_damage_ratio_exposed": 0.302485,
+        "late_k_useful_ratio_exposed": 0.07095,
+        "lfo_min_gain": -0.070052,
+        "opp_hp_delta_boss": 3.963542,
+        "opp_hp_delta_overall": 5.892113,
+        "pressure_gap_delta": 6.271577,
+        "repeated_failed_projects_delta": 207,
+        "resistant_gold_gain": -0.087674,
+        "unprotected_retreat_delta": 0.008929,
+        "wasted_travel_per_game_delta": 0.877976,
+        "win_retention_overall": 0.905138,
+        "worst_family_gold_gain": -0.143229
+      },
+      "verdict": "FAIL"
+    },
+    "neg_no_route_avoid": {
+      "actual_failed_gates": [
+        "early_death_delta",
+        "gold_gain",
+        "late_k_damage_ratio_exposed",
+        "late_k_useful_ratio_exposed",
+        "unprotected_retreat_delta"
+      ],
+      "expected_failed_gates": [
+        "early_death_delta",
+        "gold_gain"
+      ],
+      "metrics": {
+        "boss_compact_gold_gain": -0.752604,
+        "boss_gold_gain": -0.696615,
+        "boss_gold_score": 0.14974,
+        "boss_stress_gold_gain": -0.640625,
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "conv_gain": null,
+        "conv_lower": null,
+        "drift_a_gain": null,
+        "drift_b_gain": null,
+        "early_death_delta": 957,
+        "gold_gain": -0.565755,
+        "gold_lower": -0.603733,
+        "late_k_damage_ratio_exposed": 0.16284,
+        "late_k_useful_ratio_exposed": 0.174699,
+        "lfo_min_gain": -0.575781,
+        "opp_hp_delta_boss": 21.929688,
+        "opp_hp_delta_overall": 20.55878,
+        "pressure_gap_delta": -56.519345,
+        "repeated_failed_projects_delta": -6072,
+        "resistant_gold_gain": -0.547743,
+        "unprotected_retreat_delta": 7.433036,
+        "wasted_travel_per_game_delta": -16.551339,
+        "win_retention_overall": 0.208498,
+        "worst_family_gold_gain": -0.696615
+      },
+      "verdict": "FAIL"
+    },
+    "neg_siege_loop": {
+      "actual_failed_gates": [
+        "early_death_delta",
+        "gold_gain",
+        "late_k_damage_ratio_exposed",
+        "late_k_useful_ratio_exposed",
+        "repeated_failed_projects_delta",
+        "unprotected_retreat_delta",
+        "wasted_travel_per_game_delta"
+      ],
+      "expected_failed_gates": [
+        "repeated_failed_projects_delta",
+        "wasted_travel_per_game_delta"
+      ],
+      "metrics": {
+        "boss_compact_gold_gain": -0.703125,
+        "boss_gold_gain": -0.708333,
+        "boss_gold_score": 0.138021,
+        "boss_stress_gold_gain": -0.713542,
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "conv_gain": null,
+        "conv_lower": null,
+        "drift_a_gain": null,
+        "drift_b_gain": null,
+        "early_death_delta": 159,
+        "gold_gain": -0.641927,
+        "gold_lower": -0.679253,
+        "late_k_damage_ratio_exposed": 0.004954,
+        "late_k_useful_ratio_exposed": 0.005355,
+        "lfo_min_gain": -0.660417,
+        "opp_hp_delta_boss": 17.151042,
+        "opp_hp_delta_overall": 21.514881,
+        "pressure_gap_delta": -13.65253,
+        "repeated_failed_projects_delta": 20653,
+        "resistant_gold_gain": -0.59375,
+        "unprotected_retreat_delta": 7.342262,
+        "wasted_travel_per_game_delta": 27.53497,
+        "win_retention_overall": 0.137352,
+        "worst_family_gold_gain": -0.708333
+      },
+      "verdict": "FAIL"
+    }
+  },
+  "layouts": 96,
+  "profiles": [
+    "gold"
+  ],
+  "runner_manifest_sha256": "38eb658dc27606d16f86016000039076c5020ef29f2771a5b442c865ea230b4e",
+  "schema": "cr011-w2-negative-controls-v1",
+  "split": "calibration",
+  "verdict": "PASS",
+  "verification": {
+    "neg_fixed_heading_dodge": {
+      "missed": [],
+      "status": "PASS"
+    },
+    "neg_no_double_punch": {
+      "missed": [],
+      "status": "PASS"
+    },
+    "neg_no_late_train": {
+      "missed": [],
+      "status": "PASS"
+    },
+    "neg_no_route_avoid": {
+      "missed": [],
+      "status": "PASS"
+    },
+    "neg_siege_loop": {
+      "missed": [],
+      "status": "PASS"
+    }
+  }
+}
