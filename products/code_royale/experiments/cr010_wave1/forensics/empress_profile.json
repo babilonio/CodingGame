@@ -1,0 +1,6566 @@
+{
+  "aggregate_fingerprint": {
+    "first_build_type_counts": {
+      "BARRACKS-ARCHER": 0,
+      "BARRACKS-GIANT": 0,
+      "BARRACKS-KNIGHT": 0,
+      "MINE": 8,
+      "TOWER": 0
+    },
+    "first_turn_summaries": {
+      "first_barracks_any": {
+        "count": 8,
+        "max": 11,
+        "mean": 10.5,
+        "median": 10.5,
+        "min": 10,
+        "q1": 10,
+        "q3": 11,
+        "sum": 84
+      },
+      "first_barracks_knight": {
+        "count": 8,
+        "max": 11,
+        "mean": 10.5,
+        "median": 10.5,
+        "min": 10,
+        "q1": 10,
+        "q3": 11,
+        "sum": 84
+      },
+      "first_mine": {
+        "count": 8,
+        "max": 1,
+        "mean": 1,
+        "median": 1,
+        "min": 1,
+        "q1": 1,
+        "q3": 1,
+        "sum": 8
+      },
+      "first_tower": {
+        "count": 8,
+        "max": 16,
+        "mean": 15.5,
+        "median": 15.5,
+        "min": 15,
+        "q1": 15,
+        "q3": 16,
+        "sum": 124
+      },
+      "first_train": {
+        "count": 8,
+        "max": 12,
+        "mean": 11.5,
+        "median": 11.5,
+        "min": 11,
+        "q1": 11,
+        "q3": 12,
+        "sum": 92
+      }
+    },
+    "giant_archer_usage": {
+      "barracks_archer_build_requests_total": 0,
+      "barracks_giant_build_requests_total": 0,
+      "note": "Across all eight Boss streams only MINE, TOWER and BARRACKS-KNIGHT build types are requested.",
+      "replays_with_any_giant_or_archer_barracks_request": 0
+    },
+    "movement_geometry_pooled": {
+      "commanded_step_between_successive_move_targets": {
+        "count": 1276,
+        "max": 98.4886,
+        "mean": 59.6274,
+        "median": 59.2115,
+        "min": 33.9706,
+        "q1": 58.6877,
+        "q3": 59.9333,
+        "sum": 76084.5071
+      },
+      "commanded_step_on_consecutive_move_turns": {
+        "count": 1062,
+        "max": 98.4886,
+        "mean": 59.5341,
+        "median": 59.2284,
+        "min": 49.7393,
+        "q1": 58.6941,
+        "q3": 59.8164,
+        "sum": 63225.1909
+      },
+      "max_move_streak_per_game": {
+        "count": 8,
+        "max": 33,
+        "mean": 20.625,
+        "median": 20,
+        "min": 13,
+        "q1": 18,
+        "q3": 21.75,
+        "sum": 165
+      },
+      "mean_target_distance_from_map_center": {
+        "count": 1284,
+        "max": 1021.5919,
+        "mean": 664.4776,
+        "median": 686.9545,
+        "min": 151.0033,
+        "q1": 562.8,
+        "q3": 783.2071,
+        "sum": 853189.2982
+      },
+      "move_commands_per_game": {
+        "count": 8,
+        "max": 175,
+        "mean": 160.5,
+        "median": 155.5,
+        "min": 147,
+        "q1": 152,
+        "q3": 172.75,
+        "sum": 1284
+      },
+      "move_share_per_game": {
+        "count": 8,
+        "max": 0.7227,
+        "mean": 0.6463,
+        "median": 0.622,
+        "min": 0.588,
+        "q1": 0.608,
+        "q3": 0.7,
+        "sum": 5.1707
+      },
+      "wait_commands_per_game": {
+        "count": 8,
+        "max": 0,
+        "mean": 0,
+        "median": 0,
+        "min": 0,
+        "q1": 0,
+        "q3": 0,
+        "sum": 0
+      },
+      "zero_commanded_steps_total": 0
+    },
+    "opening_first_40_sequences": [
+      {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "turn": 6
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "turn": 10
+          },
+          {
+            "build": "TOWER",
+            "turn": 15
+          },
+          {
+            "build": "TOWER",
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "turn": 21
+          },
+          {
+            "build": "TOWER",
+            "turn": 31
+          },
+          {
+            "build": "TOWER",
+            "turn": 32
+          },
+          {
+            "build": "TOWER",
+            "turn": 33
+          },
+          {
+            "build": "TOWER",
+            "turn": 34
+          }
+        ],
+        "occurrences": 2,
+        "replays": [
+          "cr007-p0-baseline",
+          "cr007-p0-candidate"
+        ]
+      },
+      {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "turn": 4
+          },
+          {
+            "build": "MINE",
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "turn": 6
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "turn": 11
+          },
+          {
+            "build": "TOWER",
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "turn": 19
+          },
+          {
+            "build": "TOWER",
+            "turn": 22
+          },
+          {
+            "build": "TOWER",
+            "turn": 30
+          },
+          {
+            "build": "TOWER",
+            "turn": 37
+          },
+          {
+            "build": "TOWER",
+            "turn": 38
+          },
+          {
+            "build": "TOWER",
+            "turn": 39
+          },
+          {
+            "build": "TOWER",
+            "turn": 40
+          }
+        ],
+        "occurrences": 2,
+        "replays": [
+          "cr007-p7-baseline",
+          "cr007-p7-candidate"
+        ]
+      },
+      {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "turn": 2
+          },
+          {
+            "build": "MINE",
+            "turn": 3
+          },
+          {
+            "build": "MINE",
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "turn": 6
+          },
+          {
+            "build": "MINE",
+            "turn": 7
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "turn": 11
+          },
+          {
+            "build": "TOWER",
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "turn": 19
+          },
+          {
+            "build": "TOWER",
+            "turn": 21
+          },
+          {
+            "build": "TOWER",
+            "turn": 28
+          },
+          {
+            "build": "TOWER",
+            "turn": 29
+          },
+          {
+            "build": "TOWER",
+            "turn": 30
+          },
+          {
+            "build": "TOWER",
+            "turn": 31
+          },
+          {
+            "build": "TOWER",
+            "turn": 40
+          }
+        ],
+        "occurrences": 1,
+        "replays": [
+          "cr008-p0-baseline"
+        ]
+      },
+      {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "turn": 2
+          },
+          {
+            "build": "MINE",
+            "turn": 3
+          },
+          {
+            "build": "MINE",
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "turn": 6
+          },
+          {
+            "build": "MINE",
+            "turn": 7
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "turn": 11
+          },
+          {
+            "build": "TOWER",
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "turn": 19
+          },
+          {
+            "build": "TOWER",
+            "turn": 21
+          },
+          {
+            "build": "TOWER",
+            "turn": 28
+          },
+          {
+            "build": "TOWER",
+            "turn": 29
+          },
+          {
+            "build": "TOWER",
+            "turn": 30
+          },
+          {
+            "build": "TOWER",
+            "turn": 31
+          }
+        ],
+        "occurrences": 1,
+        "replays": [
+          "cr008-p0-candidate"
+        ]
+      },
+      {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "turn": 2
+          },
+          {
+            "build": "MINE",
+            "turn": 4
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "turn": 10
+          },
+          {
+            "build": "TOWER",
+            "turn": 15
+          },
+          {
+            "build": "TOWER",
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "turn": 24
+          },
+          {
+            "build": "TOWER",
+            "turn": 25
+          },
+          {
+            "build": "TOWER",
+            "turn": 26
+          },
+          {
+            "build": "TOWER",
+            "turn": 27
+          },
+          {
+            "build": "TOWER",
+            "turn": 28
+          },
+          {
+            "build": "TOWER",
+            "turn": 35
+          },
+          {
+            "build": "TOWER",
+            "turn": 36
+          },
+          {
+            "build": "TOWER",
+            "turn": 37
+          },
+          {
+            "build": "TOWER",
+            "turn": 38
+          },
+          {
+            "build": "TOWER",
+            "turn": 39
+          }
+        ],
+        "occurrences": 1,
+        "replays": [
+          "cr008-p7-baseline"
+        ]
+      },
+      {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "turn": 2
+          },
+          {
+            "build": "MINE",
+            "turn": 4
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "turn": 10
+          },
+          {
+            "build": "TOWER",
+            "turn": 15
+          },
+          {
+            "build": "TOWER",
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "turn": 24
+          },
+          {
+            "build": "TOWER",
+            "turn": 25
+          },
+          {
+            "build": "TOWER",
+            "turn": 26
+          },
+          {
+            "build": "TOWER",
+            "turn": 27
+          },
+          {
+            "build": "TOWER",
+            "turn": 28
+          },
+          {
+            "build": "TOWER",
+            "turn": 39
+          }
+        ],
+        "occurrences": 1,
+        "replays": [
+          "cr008-p7-candidate"
+        ]
+      }
+    ],
+    "phase_aggregates": {
+      "T1-50": {
+        "per_game_counts": {
+          "barracks_archer": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "barracks_giant": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "barracks_knight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "mine": [
+            5,
+            5,
+            7,
+            4,
+            6,
+            6,
+            3,
+            3
+          ],
+          "move": [
+            32,
+            32,
+            30,
+            33,
+            27,
+            27,
+            30,
+            31
+          ],
+          "new_barracks_sites": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "new_mine_sites": [
+            3,
+            3,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "new_tower_sites": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "tower": [
+            12,
+            12,
+            12,
+            12,
+            16,
+            16,
+            16,
+            15
+          ],
+          "tower_revisit_orders": [
+            9,
+            9,
+            9,
+            9,
+            13,
+            13,
+            13,
+            12
+          ],
+          "train_commands": [
+            3,
+            3,
+            3,
+            3,
+            7,
+            7,
+            3,
+            3
+          ],
+          "train_site_ids": [
+            3,
+            3,
+            3,
+            3,
+            7,
+            7,
+            3,
+            3
+          ],
+          "wait": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "summary": {
+          "barracks_archer": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "barracks_giant": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "barracks_knight": {
+            "count": 8,
+            "max": 1,
+            "mean": 1,
+            "median": 1,
+            "min": 1,
+            "q1": 1,
+            "q3": 1,
+            "sum": 8
+          },
+          "mine": {
+            "count": 8,
+            "max": 7,
+            "mean": 4.875,
+            "median": 5,
+            "min": 3,
+            "q1": 3.75,
+            "q3": 6,
+            "sum": 39
+          },
+          "move": {
+            "count": 8,
+            "max": 33,
+            "mean": 30.25,
+            "median": 30.5,
+            "min": 27,
+            "q1": 29.25,
+            "q3": 32,
+            "sum": 242
+          },
+          "new_barracks_sites": {
+            "count": 8,
+            "max": 1,
+            "mean": 1,
+            "median": 1,
+            "min": 1,
+            "q1": 1,
+            "q3": 1,
+            "sum": 8
+          },
+          "new_mine_sites": {
+            "count": 8,
+            "max": 3,
+            "mean": 2.375,
+            "median": 2,
+            "min": 2,
+            "q1": 2,
+            "q3": 3,
+            "sum": 19
+          },
+          "new_tower_sites": {
+            "count": 8,
+            "max": 3,
+            "mean": 3,
+            "median": 3,
+            "min": 3,
+            "q1": 3,
+            "q3": 3,
+            "sum": 24
+          },
+          "tower": {
+            "count": 8,
+            "max": 16,
+            "mean": 13.875,
+            "median": 13.5,
+            "min": 12,
+            "q1": 12,
+            "q3": 16,
+            "sum": 111
+          },
+          "tower_revisit_orders": {
+            "count": 8,
+            "max": 13,
+            "mean": 10.875,
+            "median": 10.5,
+            "min": 9,
+            "q1": 9,
+            "q3": 13,
+            "sum": 87
+          },
+          "train_commands": {
+            "count": 8,
+            "max": 7,
+            "mean": 4,
+            "median": 3,
+            "min": 3,
+            "q1": 3,
+            "q3": 4,
+            "sum": 32
+          },
+          "train_site_ids": {
+            "count": 8,
+            "max": 7,
+            "mean": 4,
+            "median": 3,
+            "min": 3,
+            "q1": 3,
+            "q3": 4,
+            "sum": 32
+          },
+          "wait": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          }
+        }
+      },
+      "T121-180": {
+        "per_game_counts": {
+          "barracks_archer": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "barracks_giant": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "barracks_knight": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "mine": [
+            2,
+            0,
+            3,
+            3,
+            2,
+            7,
+            8,
+            5
+          ],
+          "move": [
+            49,
+            42,
+            35,
+            40,
+            56,
+            42,
+            51,
+            34
+          ],
+          "new_barracks_sites": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "new_mine_sites": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "new_tower_sites": [
+            2,
+            2,
+            3,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "tower": [
+            9,
+            18,
+            22,
+            17,
+            1,
+            11,
+            1,
+            20
+          ],
+          "tower_revisit_orders": [
+            7,
+            16,
+            19,
+            16,
+            1,
+            10,
+            0,
+            19
+          ],
+          "train_commands": [
+            2,
+            3,
+            4,
+            4,
+            1,
+            4,
+            4,
+            3
+          ],
+          "train_site_ids": [
+            2,
+            3,
+            4,
+            4,
+            1,
+            4,
+            4,
+            3
+          ],
+          "wait": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "summary": {
+          "barracks_archer": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "barracks_giant": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "barracks_knight": {
+            "count": 8,
+            "max": 1,
+            "mean": 0.25,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0.25,
+            "sum": 2
+          },
+          "mine": {
+            "count": 8,
+            "max": 8,
+            "mean": 3.75,
+            "median": 3,
+            "min": 0,
+            "q1": 2,
+            "q3": 5.5,
+            "sum": 30
+          },
+          "move": {
+            "count": 8,
+            "max": 56,
+            "mean": 43.625,
+            "median": 42,
+            "min": 34,
+            "q1": 38.75,
+            "q3": 49.5,
+            "sum": 349
+          },
+          "new_barracks_sites": {
+            "count": 8,
+            "max": 1,
+            "mean": 0.25,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0.25,
+            "sum": 2
+          },
+          "new_mine_sites": {
+            "count": 8,
+            "max": 1,
+            "mean": 0.75,
+            "median": 1,
+            "min": 0,
+            "q1": 0.75,
+            "q3": 1,
+            "sum": 6
+          },
+          "new_tower_sites": {
+            "count": 8,
+            "max": 3,
+            "mean": 1.375,
+            "median": 1,
+            "min": 0,
+            "q1": 1,
+            "q3": 2,
+            "sum": 11
+          },
+          "tower": {
+            "count": 8,
+            "max": 22,
+            "mean": 12.375,
+            "median": 14,
+            "min": 1,
+            "q1": 7,
+            "q3": 18.5,
+            "sum": 99
+          },
+          "tower_revisit_orders": {
+            "count": 8,
+            "max": 19,
+            "mean": 11,
+            "median": 13,
+            "min": 0,
+            "q1": 5.5,
+            "q3": 16.75,
+            "sum": 88
+          },
+          "train_commands": {
+            "count": 8,
+            "max": 4,
+            "mean": 3.125,
+            "median": 3.5,
+            "min": 1,
+            "q1": 2.75,
+            "q3": 4,
+            "sum": 25
+          },
+          "train_site_ids": {
+            "count": 8,
+            "max": 4,
+            "mean": 3.125,
+            "median": 3.5,
+            "min": 1,
+            "q1": 2.75,
+            "q3": 4,
+            "sum": 25
+          },
+          "wait": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          }
+        }
+      },
+      "T181-250": {
+        "per_game_counts": {
+          "barracks_archer": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "barracks_giant": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "barracks_knight": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          "mine": [
+            4,
+            3,
+            3,
+            6,
+            0,
+            4,
+            9,
+            3
+          ],
+          "move": [
+            48,
+            51,
+            48,
+            53,
+            45,
+            41,
+            38,
+            39
+          ],
+          "new_barracks_sites": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          "new_mine_sites": [
+            2,
+            2,
+            1,
+            2,
+            0,
+            1,
+            2,
+            1
+          ],
+          "new_tower_sites": [
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            3,
+            3
+          ],
+          "tower": [
+            18,
+            16,
+            19,
+            10,
+            13,
+            24,
+            22,
+            28
+          ],
+          "tower_revisit_orders": [
+            18,
+            15,
+            18,
+            9,
+            13,
+            24,
+            19,
+            25
+          ],
+          "train_commands": [
+            2,
+            2,
+            3,
+            4,
+            2,
+            4,
+            4,
+            5
+          ],
+          "train_site_ids": [
+            2,
+            2,
+            3,
+            4,
+            2,
+            4,
+            4,
+            5
+          ],
+          "wait": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "summary": {
+          "barracks_archer": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "barracks_giant": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "barracks_knight": {
+            "count": 8,
+            "max": 1,
+            "mean": 0.375,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 1,
+            "sum": 3
+          },
+          "mine": {
+            "count": 8,
+            "max": 9,
+            "mean": 4,
+            "median": 3.5,
+            "min": 0,
+            "q1": 3,
+            "q3": 4.5,
+            "sum": 32
+          },
+          "move": {
+            "count": 8,
+            "max": 53,
+            "mean": 45.375,
+            "median": 46.5,
+            "min": 38,
+            "q1": 40.5,
+            "q3": 48.75,
+            "sum": 363
+          },
+          "new_barracks_sites": {
+            "count": 8,
+            "max": 1,
+            "mean": 0.375,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 1,
+            "sum": 3
+          },
+          "new_mine_sites": {
+            "count": 8,
+            "max": 2,
+            "mean": 1.375,
+            "median": 1.5,
+            "min": 0,
+            "q1": 1,
+            "q3": 2,
+            "sum": 11
+          },
+          "new_tower_sites": {
+            "count": 8,
+            "max": 3,
+            "mean": 1.125,
+            "median": 1,
+            "min": 0,
+            "q1": 0,
+            "q3": 1.5,
+            "sum": 9
+          },
+          "tower": {
+            "count": 8,
+            "max": 28,
+            "mean": 18.75,
+            "median": 18.5,
+            "min": 10,
+            "q1": 15.25,
+            "q3": 22.5,
+            "sum": 150
+          },
+          "tower_revisit_orders": {
+            "count": 8,
+            "max": 25,
+            "mean": 17.625,
+            "median": 18,
+            "min": 9,
+            "q1": 14.5,
+            "q3": 20.25,
+            "sum": 141
+          },
+          "train_commands": {
+            "count": 8,
+            "max": 5,
+            "mean": 3.25,
+            "median": 3.5,
+            "min": 2,
+            "q1": 2,
+            "q3": 4,
+            "sum": 26
+          },
+          "train_site_ids": {
+            "count": 8,
+            "max": 5,
+            "mean": 3.25,
+            "median": 3.5,
+            "min": 2,
+            "q1": 2,
+            "q3": 4,
+            "sum": 26
+          },
+          "wait": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          }
+        }
+      },
+      "T51-120": {
+        "per_game_counts": {
+          "barracks_archer": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "barracks_giant": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "barracks_knight": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mine": [
+            1,
+            2,
+            1,
+            4,
+            1,
+            3,
+            5,
+            6
+          ],
+          "move": [
+            46,
+            50,
+            39,
+            26,
+            44,
+            43,
+            39,
+            43
+          ],
+          "new_barracks_sites": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "new_mine_sites": [
+            1,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            3
+          ],
+          "new_tower_sites": [
+            1,
+            1,
+            2,
+            4,
+            4,
+            3,
+            2,
+            3
+          ],
+          "tower": [
+            23,
+            18,
+            30,
+            40,
+            25,
+            24,
+            26,
+            21
+          ],
+          "tower_revisit_orders": [
+            22,
+            17,
+            28,
+            36,
+            21,
+            21,
+            24,
+            18
+          ],
+          "train_commands": [
+            4,
+            4,
+            5,
+            4,
+            3,
+            3,
+            4,
+            4
+          ],
+          "train_site_ids": [
+            4,
+            4,
+            5,
+            4,
+            3,
+            3,
+            4,
+            4
+          ],
+          "wait": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "summary": {
+          "barracks_archer": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "barracks_giant": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "barracks_knight": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "mine": {
+            "count": 8,
+            "max": 6,
+            "mean": 2.875,
+            "median": 2.5,
+            "min": 1,
+            "q1": 1,
+            "q3": 4.25,
+            "sum": 23
+          },
+          "move": {
+            "count": 8,
+            "max": 50,
+            "mean": 41.25,
+            "median": 43,
+            "min": 26,
+            "q1": 39,
+            "q3": 44.5,
+            "sum": 330
+          },
+          "new_barracks_sites": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          },
+          "new_mine_sites": {
+            "count": 8,
+            "max": 3,
+            "mean": 1.625,
+            "median": 1.5,
+            "min": 1,
+            "q1": 1,
+            "q3": 2,
+            "sum": 13
+          },
+          "new_tower_sites": {
+            "count": 8,
+            "max": 4,
+            "mean": 2.5,
+            "median": 2.5,
+            "min": 1,
+            "q1": 1.75,
+            "q3": 3.25,
+            "sum": 20
+          },
+          "tower": {
+            "count": 8,
+            "max": 40,
+            "mean": 25.875,
+            "median": 24.5,
+            "min": 18,
+            "q1": 22.5,
+            "q3": 27,
+            "sum": 207
+          },
+          "tower_revisit_orders": {
+            "count": 8,
+            "max": 36,
+            "mean": 23.375,
+            "median": 21.5,
+            "min": 17,
+            "q1": 20.25,
+            "q3": 25,
+            "sum": 187
+          },
+          "train_commands": {
+            "count": 8,
+            "max": 5,
+            "mean": 3.875,
+            "median": 4,
+            "min": 3,
+            "q1": 3.75,
+            "q3": 4,
+            "sum": 31
+          },
+          "train_site_ids": {
+            "count": 8,
+            "max": 5,
+            "mean": 3.875,
+            "median": 4,
+            "min": 3,
+            "q1": 3.75,
+            "q3": 4,
+            "sum": 31
+          },
+          "wait": {
+            "count": 8,
+            "max": 0,
+            "mean": 0,
+            "median": 0,
+            "min": 0,
+            "q1": 0,
+            "q3": 0,
+            "sum": 0
+          }
+        }
+      }
+    },
+    "phase_train_gap_summaries": {
+      "T1-50": {
+        "count": 24,
+        "max": 26,
+        "mean": 11.0833,
+        "median": 11.5,
+        "min": 1,
+        "q1": 1.75,
+        "q3": 14.75,
+        "sum": 266
+      },
+      "T121-180": {
+        "count": 25,
+        "max": 69,
+        "mean": 19.36,
+        "median": 16,
+        "min": 11,
+        "q1": 16,
+        "q3": 19,
+        "sum": 484
+      },
+      "T181-250": {
+        "count": 26,
+        "max": 40,
+        "mean": 19.3846,
+        "median": 16.5,
+        "min": 8,
+        "q1": 15,
+        "q3": 22.75,
+        "sum": 504
+      },
+      "T51-120": {
+        "count": 31,
+        "max": 31,
+        "mean": 16.4516,
+        "median": 16,
+        "min": 11,
+        "q1": 14.5,
+        "q3": 17.5,
+        "sum": 510
+      }
+    },
+    "total_requested_builds_across_8_replays": {
+      "barracks_archer": 0,
+      "barracks_giant": 0,
+      "barracks_knight": 13,
+      "mine": 124,
+      "tower": 567
+    },
+    "total_train_commands_across_8_replays": 114,
+    "total_train_site_ids_across_8_replays": 114,
+    "tower_repair_cadence_pooled": {
+      "episode_return_gap_histogram": {
+        "100": 1,
+        "104": 1,
+        "120": 1,
+        "127": 1,
+        "13": 2,
+        "135": 1,
+        "14": 1,
+        "140": 1,
+        "149": 2,
+        "15": 1,
+        "155": 1,
+        "17": 1,
+        "19": 2,
+        "2": 5,
+        "20": 1,
+        "21": 3,
+        "23": 2,
+        "24": 2,
+        "25": 1,
+        "26": 4,
+        "27": 4,
+        "29": 1,
+        "3": 10,
+        "30": 1,
+        "31": 1,
+        "32": 1,
+        "36": 1,
+        "37": 1,
+        "38": 1,
+        "4": 4,
+        "41": 1,
+        "44": 1,
+        "5": 2,
+        "54": 1,
+        "55": 1,
+        "56": 1,
+        "59": 1,
+        "61": 1,
+        "65": 2,
+        "67": 1,
+        "68": 1,
+        "7": 10,
+        "70": 1,
+        "73": 1,
+        "74": 1,
+        "77": 1,
+        "78": 1,
+        "81": 1,
+        "84": 1,
+        "88": 1,
+        "9": 1,
+        "91": 1,
+        "94": 1,
+        "98": 1
+      },
+      "episode_return_gaps": {
+        "count": 94,
+        "max": 155,
+        "mean": 38.5532,
+        "median": 24.5,
+        "min": 2,
+        "q1": 7,
+        "q3": 64,
+        "sum": 3624
+      },
+      "episodes_per_site": {
+        "count": 64,
+        "max": 16,
+        "mean": 2.4688,
+        "median": 2,
+        "min": 1,
+        "q1": 1,
+        "q3": 3,
+        "sum": 158
+      },
+      "initial_burst_length_histogram": {
+        "1": 14,
+        "2": 2,
+        "3": 1,
+        "4": 10,
+        "5": 6,
+        "6": 2,
+        "7": 29
+      },
+      "initial_burst_lengths": {
+        "count": 64,
+        "max": 7,
+        "mean": 4.7812,
+        "median": 5,
+        "min": 1,
+        "q1": 2.75,
+        "q3": 7,
+        "sum": 306
+      },
+      "initial_burst_orders_total": 306,
+      "requests_per_site": {
+        "count": 64,
+        "max": 26,
+        "mean": 8.8594,
+        "median": 7,
+        "min": 1,
+        "q1": 7,
+        "q3": 10,
+        "sum": 567
+      },
+      "revisit_burst_length_histogram": {
+        "1": 51,
+        "15": 1,
+        "2": 7,
+        "3": 7,
+        "4": 7,
+        "5": 5,
+        "6": 7,
+        "7": 8,
+        "9": 1
+      },
+      "revisit_burst_lengths": {
+        "count": 94,
+        "max": 15,
+        "mean": 2.7766,
+        "median": 1,
+        "min": 1,
+        "q1": 1,
+        "q3": 4,
+        "sum": 261
+      },
+      "revisit_burst_orders_total": 261,
+      "revisit_order_share": 0.4603,
+      "revisit_order_share_per_game": {
+        "count": 8,
+        "max": 0.7097,
+        "mean": 0.4632,
+        "median": 0.4432,
+        "min": 0.3636,
+        "q1": 0.3923,
+        "q3": 0.4791,
+        "sum": 3.7054
+      },
+      "total_tower_orders": 567,
+      "tower_requests_per_game": {
+        "count": 8,
+        "max": 84,
+        "mean": 70.875,
+        "median": 70,
+        "min": 55,
+        "q1": 63.5,
+        "q3": 80,
+        "sum": 567
+      },
+      "unique_tower_sites_per_game": {
+        "count": 8,
+        "max": 10,
+        "mean": 8,
+        "median": 8,
+        "min": 6,
+        "q1": 7,
+        "q3": 9,
+        "sum": 64
+      }
+    }
+  },
+  "cr005_boss_matchups": {
+    "games": [
+      {
+        "boss": {
+          "build_requests": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "barracks_total": 1,
+            "mine": 12,
+            "total": 75,
+            "tower": 62
+          },
+          "first_turns": {
+            "first_barracks_any": 10,
+            "first_barracks_archer": null,
+            "first_barracks_giant": null,
+            "first_barracks_knight": 10,
+            "first_build": 1,
+            "first_mine": 1,
+            "first_move": 2,
+            "first_tower": 15,
+            "first_train": 11,
+            "first_wait": null
+          },
+          "movement": {
+            "commanded_step_median": 59.2073,
+            "max_move_streak": 20,
+            "move_commands": 175,
+            "wait_commands": 0
+          },
+          "phases": {
+            "T1-50": {
+              "barracks_knight": 1,
+              "mine": 5,
+              "move": 32,
+              "tower": 12,
+              "train_commands": 3,
+              "train_site_ids": 3,
+              "wait": 0
+            },
+            "T121-180": {
+              "barracks_knight": 0,
+              "mine": 2,
+              "move": 49,
+              "tower": 9,
+              "train_commands": 2,
+              "train_site_ids": 2,
+              "wait": 0
+            },
+            "T181-250": {
+              "barracks_knight": 0,
+              "mine": 4,
+              "move": 48,
+              "tower": 18,
+              "train_commands": 2,
+              "train_site_ids": 2,
+              "wait": 0
+            },
+            "T51-120": {
+              "barracks_knight": 0,
+              "mine": 1,
+              "move": 46,
+              "tower": 23,
+              "train_commands": 4,
+              "train_site_ids": 4,
+              "wait": 0
+            }
+          },
+          "train_commands": 11,
+          "train_inter_command_gaps": {
+            "count": 10,
+            "max": 30,
+            "mean": 19.2,
+            "median": 17,
+            "min": 13,
+            "q1": 16,
+            "q3": 20.75,
+            "sum": 192
+          },
+          "train_site_ids": 11,
+          "unique_sites": {
+            "barracks": 1,
+            "mine": 6,
+            "tower": 6
+          }
+        },
+        "boss_flat": {
+          "barracks_archer_build_requests": 0,
+          "barracks_build_requests_total": 1,
+          "barracks_giant_build_requests": 0,
+          "barracks_knight_build_requests": 1,
+          "first_barracks_turn": 10,
+          "first_tower_turn": 15,
+          "first_train_turn": 11,
+          "max_move_streak": 20,
+          "mine_build_requests": 12,
+          "move_commands": 175,
+          "tower_build_requests": 62,
+          "train_commands": 11,
+          "train_site_ids": 11,
+          "unique_barracks_sites": 1,
+          "unique_mine_sites": 6,
+          "unique_tower_sites": 6,
+          "wait_commands": 0
+        },
+        "boss_hp": 27.0,
+        "cr005": {
+          "build_requests": {
+            "barracks_archer": 0,
+            "barracks_giant": 4,
+            "barracks_knight": 13,
+            "barracks_total": 17,
+            "mine": 71,
+            "total": 154,
+            "tower": 66
+          },
+          "first_turns": {
+            "first_barracks_any": 4,
+            "first_barracks_archer": null,
+            "first_barracks_giant": 160,
+            "first_barracks_knight": 4,
+            "first_build": 1,
+            "first_mine": 1,
+            "first_move": 14,
+            "first_tower": 15,
+            "first_train": 10,
+            "first_wait": 168
+          },
+          "movement": {
+            "commanded_step_median": 59.6154,
+            "max_move_streak": 12,
+            "move_commands": 94,
+            "wait_commands": 2
+          },
+          "phases": {
+            "T1-50": {
+              "barracks_knight": 6,
+              "mine": 13,
+              "move": 17,
+              "tower": 14,
+              "train_commands": 2,
+              "train_site_ids": 2,
+              "wait": 0
+            },
+            "T121-180": {
+              "barracks_knight": 0,
+              "mine": 10,
+              "move": 22,
+              "tower": 23,
+              "train_commands": 3,
+              "train_site_ids": 3,
+              "wait": 1
+            },
+            "T181-250": {
+              "barracks_knight": 7,
+              "mine": 30,
+              "move": 21,
+              "tower": 11,
+              "train_commands": 7,
+              "train_site_ids": 7,
+              "wait": 1
+            },
+            "T51-120": {
+              "barracks_knight": 0,
+              "mine": 18,
+              "move": 34,
+              "tower": 18,
+              "train_commands": 5,
+              "train_site_ids": 5,
+              "wait": 0
+            }
+          },
+          "train_commands": 17,
+          "train_inter_command_gaps": {
+            "count": 16,
+            "max": 32,
+            "mean": 14.875,
+            "median": 13,
+            "min": 8,
+            "q1": 12.75,
+            "q3": 16.5,
+            "sum": 238
+          },
+          "train_site_ids": 17,
+          "unique_sites": {
+            "barracks": 3,
+            "mine": 10,
+            "tower": 3
+          }
+        },
+        "cr005_flat": {
+          "barracks_archer_build_requests": 0,
+          "barracks_build_requests_total": 17,
+          "barracks_giant_build_requests": 4,
+          "barracks_knight_build_requests": 13,
+          "first_barracks_turn": 4,
+          "first_tower_turn": 15,
+          "first_train_turn": 10,
+          "max_move_streak": 12,
+          "mine_build_requests": 71,
+          "move_commands": 94,
+          "tower_build_requests": 66,
+          "train_commands": 17,
+          "train_site_ids": 17,
+          "unique_barracks_sites": 3,
+          "unique_mine_sites": 10,
+          "unique_tower_sites": 3,
+          "wait_commands": 2
+        },
+        "cr005_hp": 39.0,
+        "outcome": "won",
+        "replay": "cr007-p0-baseline",
+        "seat": 0,
+        "turns": 250
+      },
+      {
+        "boss": {
+          "build_requests": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "barracks_total": 1,
+            "mine": 14,
+            "total": 98,
+            "tower": 83
+          },
+          "first_turns": {
+            "first_barracks_any": 11,
+            "first_barracks_archer": null,
+            "first_barracks_giant": null,
+            "first_barracks_knight": 11,
+            "first_build": 1,
+            "first_mine": 1,
+            "first_move": 2,
+            "first_tower": 16,
+            "first_train": 12,
+            "first_wait": null
+          },
+          "movement": {
+            "commanded_step_median": 59.203,
+            "max_move_streak": 15,
+            "move_commands": 152,
+            "wait_commands": 0
+          },
+          "phases": {
+            "T1-50": {
+              "barracks_knight": 1,
+              "mine": 7,
+              "move": 30,
+              "tower": 12,
+              "train_commands": 3,
+              "train_site_ids": 3,
+              "wait": 0
+            },
+            "T121-180": {
+              "barracks_knight": 0,
+              "mine": 3,
+              "move": 35,
+              "tower": 22,
+              "train_commands": 4,
+              "train_site_ids": 4,
+              "wait": 0
+            },
+            "T181-250": {
+              "barracks_knight": 0,
+              "mine": 3,
+              "move": 48,
+              "tower": 19,
+              "train_commands": 3,
+              "train_site_ids": 3,
+              "wait": 0
+            },
+            "T51-120": {
+              "barracks_knight": 0,
+              "mine": 1,
+              "move": 39,
+              "tower": 30,
+              "train_commands": 5,
+              "train_site_ids": 5,
+              "wait": 0
+            }
+          },
+          "train_commands": 15,
+          "train_inter_command_gaps": {
+            "count": 14,
+            "max": 29,
+            "mean": 16.5714,
+            "median": 16,
+            "min": 7,
+            "q1": 15.25,
+            "q3": 18.5,
+            "sum": 232
+          },
+          "train_site_ids": 15,
+          "unique_sites": {
+            "barracks": 1,
+            "mine": 6,
+            "tower": 9
+          }
+        },
+        "boss_flat": {
+          "barracks_archer_build_requests": 0,
+          "barracks_build_requests_total": 1,
+          "barracks_giant_build_requests": 0,
+          "barracks_knight_build_requests": 1,
+          "first_barracks_turn": 11,
+          "first_tower_turn": 16,
+          "first_train_turn": 12,
+          "max_move_streak": 15,
+          "mine_build_requests": 14,
+          "move_commands": 152,
+          "tower_build_requests": 83,
+          "train_commands": 15,
+          "train_site_ids": 15,
+          "unique_barracks_sites": 1,
+          "unique_mine_sites": 6,
+          "unique_tower_sites": 9,
+          "wait_commands": 0
+        },
+        "boss_hp": 68.0,
+        "cr005": {
+          "build_requests": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 5,
+            "barracks_total": 5,
+            "mine": 86,
+            "total": 141,
+            "tower": 50
+          },
+          "first_turns": {
+            "first_barracks_any": 6,
+            "first_barracks_archer": null,
+            "first_barracks_giant": null,
+            "first_barracks_knight": 6,
+            "first_build": 1,
+            "first_mine": 1,
+            "first_move": 5,
+            "first_tower": 17,
+            "first_train": 11,
+            "first_wait": 192
+          },
+          "movement": {
+            "commanded_step_median": 60,
+            "max_move_streak": 22,
+            "move_commands": 103,
+            "wait_commands": 6
+          },
+          "phases": {
+            "T1-50": {
+              "barracks_knight": 5,
+              "mine": 12,
+              "move": 25,
+              "tower": 8,
+              "train_commands": 3,
+              "train_site_ids": 3,
+              "wait": 0
+            },
+            "T121-180": {
+              "barracks_knight": 0,
+              "mine": 24,
+              "move": 23,
+              "tower": 13,
+              "train_commands": 2,
+              "train_site_ids": 2,
+              "wait": 0
+            },
+            "T181-250": {
+              "barracks_knight": 0,
+              "mine": 31,
+              "move": 19,
+              "tower": 14,
+              "train_commands": 3,
+              "train_site_ids": 3,
+              "wait": 6
+            },
+            "T51-120": {
+              "barracks_knight": 0,
+              "mine": 19,
+              "move": 36,
+              "tower": 15,
+              "train_commands": 1,
+              "train_site_ids": 1,
+              "wait": 0
+            }
+          },
+          "train_commands": 9,
+          "train_inter_command_gaps": {
+            "count": 8,
+            "max": 81,
+            "mean": 27.875,
+            "median": 19,
+            "min": 8,
+            "q1": 16,
+            "q3": 31.5,
+            "sum": 223
+          },
+          "train_site_ids": 9,
+          "unique_sites": {
+            "barracks": 1,
+            "mine": 10,
+            "tower": 6
+          }
+        },
+        "cr005_flat": {
+          "barracks_archer_build_requests": 0,
+          "barracks_build_requests_total": 5,
+          "barracks_giant_build_requests": 0,
+          "barracks_knight_build_requests": 5,
+          "first_barracks_turn": 6,
+          "first_tower_turn": 17,
+          "first_train_turn": 11,
+          "max_move_streak": 22,
+          "mine_build_requests": 86,
+          "move_commands": 103,
+          "tower_build_requests": 50,
+          "train_commands": 9,
+          "train_site_ids": 9,
+          "unique_barracks_sites": 1,
+          "unique_mine_sites": 10,
+          "unique_tower_sites": 6,
+          "wait_commands": 6
+        },
+        "cr005_hp": 12.0,
+        "outcome": "lost",
+        "replay": "cr007-p7-baseline",
+        "seat": 0,
+        "turns": 250
+      },
+      {
+        "boss": {
+          "build_requests": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 2,
+            "barracks_total": 2,
+            "mine": 9,
+            "total": 66,
+            "tower": 55
+          },
+          "first_turns": {
+            "first_barracks_any": 11,
+            "first_barracks_archer": null,
+            "first_barracks_giant": null,
+            "first_barracks_knight": 11,
+            "first_build": 1,
+            "first_mine": 1,
+            "first_move": 4,
+            "first_tower": 16,
+            "first_train": 12,
+            "first_wait": null
+          },
+          "movement": {
+            "commanded_step_median": 59.2368,
+            "max_move_streak": 33,
+            "move_commands": 172,
+            "wait_commands": 0
+          },
+          "phases": {
+            "T1-50": {
+              "barracks_knight": 1,
+              "mine": 6,
+              "move": 27,
+              "tower": 16,
+              "train_commands": 7,
+              "train_site_ids": 7,
+              "wait": 0
+            },
+            "T121-180": {
+              "barracks_knight": 1,
+              "mine": 2,
+              "move": 56,
+              "tower": 1,
+              "train_commands": 1,
+              "train_site_ids": 1,
+              "wait": 0
+            },
+            "T181-250": {
+              "barracks_knight": 0,
+              "mine": 0,
+              "move": 45,
+              "tower": 13,
+              "train_commands": 2,
+              "train_site_ids": 2,
+              "wait": 0
+            },
+            "T51-120": {
+              "barracks_knight": 0,
+              "mine": 1,
+              "move": 44,
+              "tower": 25,
+              "train_commands": 3,
+              "train_site_ids": 3,
+              "wait": 0
+            }
+          },
+          "train_commands": 13,
+          "train_inter_command_gaps": {
+            "count": 12,
+            "max": 69,
+            "mean": 18.3333,
+            "median": 13,
+            "min": 1,
+            "q1": 1.75,
+            "q3": 25.75,
+            "sum": 220
+          },
+          "train_site_ids": 13,
+          "unique_sites": {
+            "barracks": 2,
+            "mine": 4,
+            "tower": 7
+          }
+        },
+        "boss_flat": {
+          "barracks_archer_build_requests": 0,
+          "barracks_build_requests_total": 2,
+          "barracks_giant_build_requests": 0,
+          "barracks_knight_build_requests": 2,
+          "first_barracks_turn": 11,
+          "first_tower_turn": 16,
+          "first_train_turn": 12,
+          "max_move_streak": 33,
+          "mine_build_requests": 9,
+          "move_commands": 172,
+          "tower_build_requests": 55,
+          "train_commands": 13,
+          "train_site_ids": 13,
+          "unique_barracks_sites": 2,
+          "unique_mine_sites": 4,
+          "unique_tower_sites": 7,
+          "wait_commands": 0
+        },
+        "boss_hp": 0.0,
+        "cr005": {
+          "build_requests": {
+            "barracks_archer": 0,
+            "barracks_giant": 8,
+            "barracks_knight": 3,
+            "barracks_total": 11,
+            "mine": 80,
+            "total": 169,
+            "tower": 78
+          },
+          "first_turns": {
+            "first_barracks_any": 5,
+            "first_barracks_archer": null,
+            "first_barracks_giant": 129,
+            "first_barracks_knight": 5,
+            "first_build": 1,
+            "first_mine": 1,
+            "first_move": 4,
+            "first_tower": 14,
+            "first_train": 6,
+            "first_wait": 39
+          },
+          "movement": {
+            "commanded_step_median": 61.8547,
+            "max_move_streak": 10,
+            "move_commands": 66,
+            "wait_commands": 3
+          },
+          "phases": {
+            "T1-50": {
+              "barracks_knight": 1,
+              "mine": 10,
+              "move": 21,
+              "tower": 16,
+              "train_commands": 2,
+              "train_site_ids": 2,
+              "wait": 2
+            },
+            "T121-180": {
+              "barracks_knight": 2,
+              "mine": 10,
+              "move": 7,
+              "tower": 32,
+              "train_commands": 4,
+              "train_site_ids": 6,
+              "wait": 1
+            },
+            "T181-250": {
+              "barracks_knight": 0,
+              "mine": 42,
+              "move": 13,
+              "tower": 3,
+              "train_commands": 6,
+              "train_site_ids": 6,
+              "wait": 0
+            },
+            "T51-120": {
+              "barracks_knight": 0,
+              "mine": 18,
+              "move": 25,
+              "tower": 27,
+              "train_commands": 4,
+              "train_site_ids": 4,
+              "wait": 0
+            }
+          },
+          "train_commands": 16,
+          "train_inter_command_gaps": {
+            "count": 15,
+            "max": 38,
+            "mean": 15.4667,
+            "median": 13,
+            "min": 7,
+            "q1": 9.5,
+            "q3": 16,
+            "sum": 232
+          },
+          "train_site_ids": 18,
+          "unique_sites": {
+            "barracks": 3,
+            "mine": 10,
+            "tower": 3
+          }
+        },
+        "cr005_flat": {
+          "barracks_archer_build_requests": 0,
+          "barracks_build_requests_total": 11,
+          "barracks_giant_build_requests": 8,
+          "barracks_knight_build_requests": 3,
+          "first_barracks_turn": 5,
+          "first_tower_turn": 14,
+          "first_train_turn": 6,
+          "max_move_streak": 10,
+          "mine_build_requests": 80,
+          "move_commands": 66,
+          "tower_build_requests": 78,
+          "train_commands": 16,
+          "train_site_ids": 18,
+          "unique_barracks_sites": 3,
+          "unique_mine_sites": 10,
+          "unique_tower_sites": 3,
+          "wait_commands": 3
+        },
+        "cr005_hp": 55.0,
+        "outcome": "won",
+        "replay": "cr008-p0-baseline",
+        "seat": 0,
+        "turns": 238
+      },
+      {
+        "boss": {
+          "build_requests": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 2,
+            "barracks_total": 2,
+            "mine": 25,
+            "total": 92,
+            "tower": 65
+          },
+          "first_turns": {
+            "first_barracks_any": 10,
+            "first_barracks_archer": null,
+            "first_barracks_giant": null,
+            "first_barracks_knight": 10,
+            "first_build": 1,
+            "first_mine": 1,
+            "first_move": 3,
+            "first_tower": 15,
+            "first_train": 11,
+            "first_wait": null
+          },
+          "movement": {
+            "commanded_step_median": 59.2368,
+            "max_move_streak": 21,
+            "move_commands": 158,
+            "wait_commands": 0
+          },
+          "phases": {
+            "T1-50": {
+              "barracks_knight": 1,
+              "mine": 3,
+              "move": 30,
+              "tower": 16,
+              "train_commands": 3,
+              "train_site_ids": 3,
+              "wait": 0
+            },
+            "T121-180": {
+              "barracks_knight": 0,
+              "mine": 8,
+              "move": 51,
+              "tower": 1,
+              "train_commands": 4,
+              "train_site_ids": 4,
+              "wait": 0
+            },
+            "T181-250": {
+              "barracks_knight": 1,
+              "mine": 9,
+              "move": 38,
+              "tower": 22,
+              "train_commands": 4,
+              "train_site_ids": 4,
+              "wait": 0
+            },
+            "T51-120": {
+              "barracks_knight": 0,
+              "mine": 5,
+              "move": 39,
+              "tower": 26,
+              "train_commands": 4,
+              "train_site_ids": 4,
+              "wait": 0
+            }
+          },
+          "train_commands": 15,
+          "train_inter_command_gaps": {
+            "count": 14,
+            "max": 26,
+            "mean": 16.2857,
+            "median": 16,
+            "min": 11,
+            "q1": 13,
+            "q3": 18.75,
+            "sum": 228
+          },
+          "train_site_ids": 15,
+          "unique_sites": {
+            "barracks": 2,
+            "mine": 7,
+            "tower": 9
+          }
+        },
+        "boss_flat": {
+          "barracks_archer_build_requests": 0,
+          "barracks_build_requests_total": 2,
+          "barracks_giant_build_requests": 0,
+          "barracks_knight_build_requests": 2,
+          "first_barracks_turn": 10,
+          "first_tower_turn": 15,
+          "first_train_turn": 11,
+          "max_move_streak": 21,
+          "mine_build_requests": 25,
+          "move_commands": 158,
+          "tower_build_requests": 65,
+          "train_commands": 15,
+          "train_site_ids": 15,
+          "unique_barracks_sites": 2,
+          "unique_mine_sites": 7,
+          "unique_tower_sites": 9,
+          "wait_commands": 0
+        },
+        "boss_hp": 75.0,
+        "cr005": {
+          "build_requests": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "barracks_total": 1,
+            "mine": 106,
+            "total": 150,
+            "tower": 43
+          },
+          "first_turns": {
+            "first_barracks_any": 4,
+            "first_barracks_archer": null,
+            "first_barracks_giant": null,
+            "first_barracks_knight": 4,
+            "first_build": 1,
+            "first_mine": 1,
+            "first_move": 3,
+            "first_tower": 20,
+            "first_train": 5,
+            "first_wait": 216
+          },
+          "movement": {
+            "commanded_step_median": 59.6154,
+            "max_move_streak": 13,
+            "move_commands": 99,
+            "wait_commands": 1
+          },
+          "phases": {
+            "T1-50": {
+              "barracks_knight": 1,
+              "mine": 21,
+              "move": 15,
+              "tower": 13,
+              "train_commands": 3,
+              "train_site_ids": 3,
+              "wait": 0
+            },
+            "T121-180": {
+              "barracks_knight": 0,
+              "mine": 29,
+              "move": 28,
+              "tower": 3,
+              "train_commands": 2,
+              "train_site_ids": 2,
+              "wait": 0
+            },
+            "T181-250": {
+              "barracks_knight": 0,
+              "mine": 27,
+              "move": 27,
+              "tower": 15,
+              "train_commands": 2,
+              "train_site_ids": 2,
+              "wait": 1
+            },
+            "T51-120": {
+              "barracks_knight": 0,
+              "mine": 29,
+              "move": 29,
+              "tower": 12,
+              "train_commands": 2,
+              "train_site_ids": 2,
+              "wait": 0
+            }
+          },
+          "train_commands": 9,
+          "train_inter_command_gaps": {
+            "count": 8,
+            "max": 56,
+            "mean": 30.25,
+            "median": 26.5,
+            "min": 19,
+            "q1": 25,
+            "q3": 32.5,
+            "sum": 242
+          },
+          "train_site_ids": 9,
+          "unique_sites": {
+            "barracks": 1,
+            "mine": 9,
+            "tower": 5
+          }
+        },
+        "cr005_flat": {
+          "barracks_archer_build_requests": 0,
+          "barracks_build_requests_total": 1,
+          "barracks_giant_build_requests": 0,
+          "barracks_knight_build_requests": 1,
+          "first_barracks_turn": 4,
+          "first_tower_turn": 20,
+          "first_train_turn": 5,
+          "max_move_streak": 13,
+          "mine_build_requests": 106,
+          "move_commands": 99,
+          "tower_build_requests": 43,
+          "train_commands": 9,
+          "train_site_ids": 9,
+          "unique_barracks_sites": 1,
+          "unique_mine_sites": 9,
+          "unique_tower_sites": 5,
+          "wait_commands": 1
+        },
+        "cr005_hp": 36.0,
+        "outcome": "lost",
+        "replay": "cr008-p7-baseline",
+        "seat": 0,
+        "turns": 250
+      }
+    ],
+    "loss_minus_win_mean": {
+      "boss": {
+        "barracks_archer_build_requests": 0,
+        "barracks_build_requests_total": 0,
+        "barracks_giant_build_requests": 0,
+        "barracks_knight_build_requests": 0,
+        "boss_hp": 58,
+        "cr005_hp": -23,
+        "first_barracks_turn": 0,
+        "first_tower_turn": 0,
+        "first_train_turn": 0,
+        "max_move_streak": -8.5,
+        "mine_build_requests": 9,
+        "move_commands": -18.5,
+        "tower_build_requests": 15.5,
+        "train_commands": 3,
+        "train_site_ids": 3,
+        "turns": 6,
+        "unique_barracks_sites": 0,
+        "unique_mine_sites": 1.5,
+        "unique_tower_sites": 2.5,
+        "wait_commands": 0
+      },
+      "cr005": {
+        "barracks_archer_build_requests": 0,
+        "barracks_build_requests_total": -11,
+        "barracks_giant_build_requests": -6,
+        "barracks_knight_build_requests": -5,
+        "boss_hp": 58,
+        "cr005_hp": -23,
+        "first_barracks_turn": 0.5,
+        "first_tower_turn": 4,
+        "first_train_turn": 0,
+        "max_move_streak": 6.5,
+        "mine_build_requests": 20.5,
+        "move_commands": 21,
+        "tower_build_requests": -25.5,
+        "train_commands": -7.5,
+        "train_site_ids": -8.5,
+        "turns": 6,
+        "unique_barracks_sites": -2,
+        "unique_mine_sites": -0.5,
+        "unique_tower_sites": 2.5,
+        "wait_commands": 1
+      }
+    },
+    "losses_mean": {
+      "boss": {
+        "barracks_archer_build_requests": {
+          "mean": 0,
+          "values": [
+            0,
+            0
+          ]
+        },
+        "barracks_build_requests_total": {
+          "mean": 1.5,
+          "values": [
+            1,
+            2
+          ]
+        },
+        "barracks_giant_build_requests": {
+          "mean": 0,
+          "values": [
+            0,
+            0
+          ]
+        },
+        "barracks_knight_build_requests": {
+          "mean": 1.5,
+          "values": [
+            1,
+            2
+          ]
+        },
+        "boss_hp": {
+          "mean": 71.5,
+          "values": [
+            68.0,
+            75.0
+          ]
+        },
+        "cr005_hp": {
+          "mean": 24,
+          "values": [
+            12.0,
+            36.0
+          ]
+        },
+        "first_barracks_turn": {
+          "mean": 10.5,
+          "values": [
+            11,
+            10
+          ]
+        },
+        "first_tower_turn": {
+          "mean": 15.5,
+          "values": [
+            16,
+            15
+          ]
+        },
+        "first_train_turn": {
+          "mean": 11.5,
+          "values": [
+            12,
+            11
+          ]
+        },
+        "max_move_streak": {
+          "mean": 18,
+          "values": [
+            15,
+            21
+          ]
+        },
+        "mine_build_requests": {
+          "mean": 19.5,
+          "values": [
+            14,
+            25
+          ]
+        },
+        "move_commands": {
+          "mean": 155,
+          "values": [
+            152,
+            158
+          ]
+        },
+        "tower_build_requests": {
+          "mean": 74,
+          "values": [
+            83,
+            65
+          ]
+        },
+        "train_commands": {
+          "mean": 15,
+          "values": [
+            15,
+            15
+          ]
+        },
+        "train_site_ids": {
+          "mean": 15,
+          "values": [
+            15,
+            15
+          ]
+        },
+        "turns": {
+          "mean": 250,
+          "values": [
+            250,
+            250
+          ]
+        },
+        "unique_barracks_sites": {
+          "mean": 1.5,
+          "values": [
+            1,
+            2
+          ]
+        },
+        "unique_mine_sites": {
+          "mean": 6.5,
+          "values": [
+            6,
+            7
+          ]
+        },
+        "unique_tower_sites": {
+          "mean": 9,
+          "values": [
+            9,
+            9
+          ]
+        },
+        "wait_commands": {
+          "mean": 0,
+          "values": [
+            0,
+            0
+          ]
+        }
+      },
+      "cr005": {
+        "barracks_archer_build_requests": {
+          "mean": 0,
+          "values": [
+            0,
+            0
+          ]
+        },
+        "barracks_build_requests_total": {
+          "mean": 3,
+          "values": [
+            5,
+            1
+          ]
+        },
+        "barracks_giant_build_requests": {
+          "mean": 0,
+          "values": [
+            0,
+            0
+          ]
+        },
+        "barracks_knight_build_requests": {
+          "mean": 3,
+          "values": [
+            5,
+            1
+          ]
+        },
+        "boss_hp": {
+          "mean": 71.5,
+          "values": [
+            68.0,
+            75.0
+          ]
+        },
+        "cr005_hp": {
+          "mean": 24,
+          "values": [
+            12.0,
+            36.0
+          ]
+        },
+        "first_barracks_turn": {
+          "mean": 5,
+          "values": [
+            6,
+            4
+          ]
+        },
+        "first_tower_turn": {
+          "mean": 18.5,
+          "values": [
+            17,
+            20
+          ]
+        },
+        "first_train_turn": {
+          "mean": 8,
+          "values": [
+            11,
+            5
+          ]
+        },
+        "max_move_streak": {
+          "mean": 17.5,
+          "values": [
+            22,
+            13
+          ]
+        },
+        "mine_build_requests": {
+          "mean": 96,
+          "values": [
+            86,
+            106
+          ]
+        },
+        "move_commands": {
+          "mean": 101,
+          "values": [
+            103,
+            99
+          ]
+        },
+        "tower_build_requests": {
+          "mean": 46.5,
+          "values": [
+            50,
+            43
+          ]
+        },
+        "train_commands": {
+          "mean": 9,
+          "values": [
+            9,
+            9
+          ]
+        },
+        "train_site_ids": {
+          "mean": 9,
+          "values": [
+            9,
+            9
+          ]
+        },
+        "turns": {
+          "mean": 250,
+          "values": [
+            250,
+            250
+          ]
+        },
+        "unique_barracks_sites": {
+          "mean": 1,
+          "values": [
+            1,
+            1
+          ]
+        },
+        "unique_mine_sites": {
+          "mean": 9.5,
+          "values": [
+            10,
+            9
+          ]
+        },
+        "unique_tower_sites": {
+          "mean": 5.5,
+          "values": [
+            6,
+            5
+          ]
+        },
+        "wait_commands": {
+          "mean": 3.5,
+          "values": [
+            6,
+            1
+          ]
+        }
+      }
+    },
+    "note": "Four CR-005 baseline games vs Empress Boss (2W-2L) from different map pairs; descriptive only, not a controlled paired contrast.",
+    "wins_mean": {
+      "boss": {
+        "barracks_archer_build_requests": {
+          "mean": 0,
+          "values": [
+            0,
+            0
+          ]
+        },
+        "barracks_build_requests_total": {
+          "mean": 1.5,
+          "values": [
+            1,
+            2
+          ]
+        },
+        "barracks_giant_build_requests": {
+          "mean": 0,
+          "values": [
+            0,
+            0
+          ]
+        },
+        "barracks_knight_build_requests": {
+          "mean": 1.5,
+          "values": [
+            1,
+            2
+          ]
+        },
+        "boss_hp": {
+          "mean": 13.5,
+          "values": [
+            27.0,
+            0.0
+          ]
+        },
+        "cr005_hp": {
+          "mean": 47,
+          "values": [
+            39.0,
+            55.0
+          ]
+        },
+        "first_barracks_turn": {
+          "mean": 10.5,
+          "values": [
+            10,
+            11
+          ]
+        },
+        "first_tower_turn": {
+          "mean": 15.5,
+          "values": [
+            15,
+            16
+          ]
+        },
+        "first_train_turn": {
+          "mean": 11.5,
+          "values": [
+            11,
+            12
+          ]
+        },
+        "max_move_streak": {
+          "mean": 26.5,
+          "values": [
+            20,
+            33
+          ]
+        },
+        "mine_build_requests": {
+          "mean": 10.5,
+          "values": [
+            12,
+            9
+          ]
+        },
+        "move_commands": {
+          "mean": 173.5,
+          "values": [
+            175,
+            172
+          ]
+        },
+        "tower_build_requests": {
+          "mean": 58.5,
+          "values": [
+            62,
+            55
+          ]
+        },
+        "train_commands": {
+          "mean": 12,
+          "values": [
+            11,
+            13
+          ]
+        },
+        "train_site_ids": {
+          "mean": 12,
+          "values": [
+            11,
+            13
+          ]
+        },
+        "turns": {
+          "mean": 244,
+          "values": [
+            250,
+            238
+          ]
+        },
+        "unique_barracks_sites": {
+          "mean": 1.5,
+          "values": [
+            1,
+            2
+          ]
+        },
+        "unique_mine_sites": {
+          "mean": 5,
+          "values": [
+            6,
+            4
+          ]
+        },
+        "unique_tower_sites": {
+          "mean": 6.5,
+          "values": [
+            6,
+            7
+          ]
+        },
+        "wait_commands": {
+          "mean": 0,
+          "values": [
+            0,
+            0
+          ]
+        }
+      },
+      "cr005": {
+        "barracks_archer_build_requests": {
+          "mean": 0,
+          "values": [
+            0,
+            0
+          ]
+        },
+        "barracks_build_requests_total": {
+          "mean": 14,
+          "values": [
+            17,
+            11
+          ]
+        },
+        "barracks_giant_build_requests": {
+          "mean": 6,
+          "values": [
+            4,
+            8
+          ]
+        },
+        "barracks_knight_build_requests": {
+          "mean": 8,
+          "values": [
+            13,
+            3
+          ]
+        },
+        "boss_hp": {
+          "mean": 13.5,
+          "values": [
+            27.0,
+            0.0
+          ]
+        },
+        "cr005_hp": {
+          "mean": 47,
+          "values": [
+            39.0,
+            55.0
+          ]
+        },
+        "first_barracks_turn": {
+          "mean": 4.5,
+          "values": [
+            4,
+            5
+          ]
+        },
+        "first_tower_turn": {
+          "mean": 14.5,
+          "values": [
+            15,
+            14
+          ]
+        },
+        "first_train_turn": {
+          "mean": 8,
+          "values": [
+            10,
+            6
+          ]
+        },
+        "max_move_streak": {
+          "mean": 11,
+          "values": [
+            12,
+            10
+          ]
+        },
+        "mine_build_requests": {
+          "mean": 75.5,
+          "values": [
+            71,
+            80
+          ]
+        },
+        "move_commands": {
+          "mean": 80,
+          "values": [
+            94,
+            66
+          ]
+        },
+        "tower_build_requests": {
+          "mean": 72,
+          "values": [
+            66,
+            78
+          ]
+        },
+        "train_commands": {
+          "mean": 16.5,
+          "values": [
+            17,
+            16
+          ]
+        },
+        "train_site_ids": {
+          "mean": 17.5,
+          "values": [
+            17,
+            18
+          ]
+        },
+        "turns": {
+          "mean": 244,
+          "values": [
+            250,
+            238
+          ]
+        },
+        "unique_barracks_sites": {
+          "mean": 3,
+          "values": [
+            3,
+            3
+          ]
+        },
+        "unique_mine_sites": {
+          "mean": 10,
+          "values": [
+            10,
+            10
+          ]
+        },
+        "unique_tower_sites": {
+          "mean": 3,
+          "values": [
+            3,
+            3
+          ]
+        },
+        "wait_commands": {
+          "mean": 2.5,
+          "values": [
+            2,
+            3
+          ]
+        }
+      }
+    }
+  },
+  "dataset": {
+    "boss_replays": 8,
+    "boss_seats": [
+      1
+    ],
+    "external_boss_presence": {
+      "cr006_raw_boss_replays": 0,
+      "cr006_raw_replays": 10,
+      "telemetry_boss_rows_all_battles": 0,
+      "telemetry_boss_rows_submission_42109365": 0
+    },
+    "note": "Eight screen Boss replays come from four paired maps (baseline and candidate versions of the same options/seat); all have our bot in seat 0 and the Boss in seat 1.",
+    "paired_map_groups": 4,
+    "unique_game_options": 4
+  },
+  "methodology": {
+    "movement": "Movement geometry uses commanded MOVE target coordinates only. Commanded step is distance between successive MOVE target commands (also reported for consecutive-turn MOVE pairs); it is not actual queen displacement after collisions/clamping. Target distance from map center uses (960, 500).",
+    "requested_orders": "Every BUILD/TRAIN/MOVE/WAIT count is a directly parsed requested order from recorded command streams. BUILD on an existing site can be a growth, repair or failed/renewed request; no accepted-build or cash inference is made.",
+    "tower_cadence": "Per-site TOWER request episodes group consecutive own turns (turn gap <= 1). Episode 0 is the initial establishment burst; later episodes are revisit bursts. gap is next episode start minus previous episode end. This is request cadence, not confirmed HP repair.",
+    "train_metrics": "train_commands counts TRAIN lines with at least one site ID; train_site_ids sums all IDs listed on those lines. An ID request may be rejected while a barracks is busy or unfunded."
+  },
+  "per_replay": [
+    {
+      "analysis": {
+        "build_requests": {
+          "barracks_archer": 0,
+          "barracks_giant": 0,
+          "barracks_knight": 1,
+          "barracks_total": 1,
+          "mine": 12,
+          "total": 75,
+          "tower": 62
+        },
+        "build_shares": {
+          "barracks": 0.0133,
+          "mine": 0.16,
+          "tower": 0.8267
+        },
+        "first_turns": {
+          "first_barracks_any": 10,
+          "first_barracks_archer": null,
+          "first_barracks_giant": null,
+          "first_barracks_knight": 10,
+          "first_build": 1,
+          "first_mine": 1,
+          "first_move": 2,
+          "first_tower": 15,
+          "first_train": 11,
+          "first_wait": null
+        },
+        "movement": {
+          "commanded_step_between_successive_move_targets": {
+            "count": 174,
+            "max": 79.3095,
+            "mean": 59.6648,
+            "median": 59.2073,
+            "min": 33.9706,
+            "q1": 58.4786,
+            "q3": 60.0333,
+            "sum": 10381.6687
+          },
+          "commanded_step_on_consecutive_move_turns": {
+            "count": 144,
+            "max": 78.4092,
+            "mean": 59.6651,
+            "median": 59.2326,
+            "min": 49.7393,
+            "q1": 58.5085,
+            "q3": 60.0333,
+            "sum": 8591.7791
+          },
+          "distinct_move_targets": 171,
+          "max_move_streak": 20,
+          "mean_target_distance_from_map_center": 693.1,
+          "move_commands": 175,
+          "move_run_lengths": {
+            "count": 31,
+            "max": 20,
+            "mean": 5.6452,
+            "median": 4,
+            "min": 2,
+            "q1": 3,
+            "q3": 6,
+            "sum": 175
+          },
+          "move_share": 0.7,
+          "target_bounds": {
+            "x_max": 1916,
+            "x_min": 1279,
+            "y_max": 800,
+            "y_min": 194
+          },
+          "target_centroid": [
+            1632.61,
+            471.54
+          ],
+          "wait_commands": 0,
+          "wait_share": 0,
+          "zero_commanded_steps": 0
+        },
+        "phases": {
+          "T1-50": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 5,
+            "move": 32,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 3,
+            "new_tower_sites": 3,
+            "tower": 12,
+            "tower_revisit_orders": 9,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          },
+          "T121-180": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 2,
+            "move": 49,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 0,
+            "new_tower_sites": 2,
+            "tower": 9,
+            "tower_revisit_orders": 7,
+            "train_commands": 2,
+            "train_site_ids": 2,
+            "wait": 0
+          },
+          "T181-250": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 4,
+            "move": 48,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 2,
+            "new_tower_sites": 0,
+            "tower": 18,
+            "tower_revisit_orders": 18,
+            "train_commands": 2,
+            "train_site_ids": 2,
+            "wait": 0
+          },
+          "T51-120": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 1,
+            "move": 46,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 1,
+            "tower": 23,
+            "tower_revisit_orders": 22,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          }
+        },
+        "requests_per_unique_site": {
+          "barracks": 1,
+          "mine": 2,
+          "tower": 10.3333
+        },
+        "tower_cadence": {
+          "episode_return_gaps": {
+            "count": 16,
+            "max": 135,
+            "mean": 32.3125,
+            "median": 18,
+            "min": 3,
+            "q1": 6.5,
+            "q3": 40.75,
+            "sum": 517
+          },
+          "episodes_per_site": {
+            "count": 6,
+            "max": 11,
+            "mean": 3.6667,
+            "median": 2,
+            "min": 1,
+            "q1": 2,
+            "q3": 3.5,
+            "sum": 22
+          },
+          "initial_burst_lengths": {
+            "count": 6,
+            "max": 7,
+            "mean": 3,
+            "median": 2.5,
+            "min": 1,
+            "q1": 1,
+            "q3": 4,
+            "sum": 18
+          },
+          "initial_burst_orders_total": 18,
+          "repeat_orders_after_first_per_site_total": 56,
+          "requests_per_site": {
+            "count": 6,
+            "max": 26,
+            "mean": 10.3333,
+            "median": 8.5,
+            "min": 1,
+            "q1": 8,
+            "q3": 9.75,
+            "sum": 62
+          },
+          "revisit_burst_lengths": {
+            "count": 16,
+            "max": 9,
+            "mean": 2.75,
+            "median": 1,
+            "min": 1,
+            "q1": 1,
+            "q3": 3.75,
+            "sum": 44
+          },
+          "revisit_burst_orders_total": 44,
+          "revisit_order_share": 0.7097,
+          "tower_requests_total": 62,
+          "tower_sites": 6
+        },
+        "train": {
+          "command_turns": [
+            11,
+            24,
+            50,
+            66,
+            82,
+            98,
+            116,
+            137,
+            157,
+            187,
+            203
+          ],
+          "commands": 11,
+          "consecutive_turn_pairs": 0,
+          "inter_command_gaps": {
+            "count": 10,
+            "max": 30,
+            "mean": 19.2,
+            "median": 17,
+            "min": 13,
+            "q1": 16,
+            "q3": 20.75,
+            "sum": 192
+          },
+          "inter_command_gaps_by_later_phase": {
+            "T1-50": {
+              "count": 2,
+              "max": 26,
+              "mean": 19.5,
+              "median": 19.5,
+              "min": 13,
+              "q1": 16.25,
+              "q3": 22.75,
+              "sum": 39
+            },
+            "T121-180": {
+              "count": 2,
+              "max": 21,
+              "mean": 20.5,
+              "median": 20.5,
+              "min": 20,
+              "q1": 20.25,
+              "q3": 20.75,
+              "sum": 41
+            },
+            "T181-250": {
+              "count": 2,
+              "max": 30,
+              "mean": 23,
+              "median": 23,
+              "min": 16,
+              "q1": 19.5,
+              "q3": 26.5,
+              "sum": 46
+            },
+            "T51-120": {
+              "count": 4,
+              "max": 18,
+              "mean": 16.5,
+              "median": 16,
+              "min": 16,
+              "q1": 16,
+              "q3": 16.5,
+              "sum": 66
+            }
+          },
+          "max_site_ids_per_command": 1,
+          "multi_site_commands": 0,
+          "site_ids": 11,
+          "unique_site_ids": 1
+        },
+        "turns": 250,
+        "unique_sites": {
+          "barracks": 1,
+          "mine": 6,
+          "tower": 6
+        }
+      },
+      "boss_score": 27.0,
+      "boss_seat": 1,
+      "game_options": "seed=202612261",
+      "opening_first_40": {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "site_id": 10,
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "site_id": 9,
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "site_id": 9,
+            "turn": 6
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "site_id": 23,
+            "turn": 10
+          },
+          {
+            "build": "TOWER",
+            "site_id": 19,
+            "turn": 15
+          },
+          {
+            "build": "TOWER",
+            "site_id": 19,
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "site_id": 19,
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "site_id": 19,
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "site_id": 17,
+            "turn": 21
+          },
+          {
+            "build": "TOWER",
+            "site_id": 5,
+            "turn": 31
+          },
+          {
+            "build": "TOWER",
+            "site_id": 5,
+            "turn": 32
+          },
+          {
+            "build": "TOWER",
+            "site_id": 5,
+            "turn": 33
+          },
+          {
+            "build": "TOWER",
+            "site_id": 5,
+            "turn": 34
+          }
+        ],
+        "train_requests": [
+          {
+            "site_ids": [
+              23
+            ],
+            "turn": 11
+          },
+          {
+            "site_ids": [
+              23
+            ],
+            "turn": 24
+          }
+        ]
+      },
+      "opponent_score": 39.0,
+      "pair": 0,
+      "replay": "cr007-p0-baseline",
+      "scores": [
+        39.0,
+        27.0
+      ],
+      "screen": "cr007",
+      "seat": 0,
+      "turns": 250,
+      "version": "baseline"
+    },
+    {
+      "analysis": {
+        "build_requests": {
+          "barracks_archer": 0,
+          "barracks_giant": 0,
+          "barracks_knight": 1,
+          "barracks_total": 1,
+          "mine": 10,
+          "total": 75,
+          "tower": 64
+        },
+        "build_shares": {
+          "barracks": 0.0133,
+          "mine": 0.1333,
+          "tower": 0.8533
+        },
+        "first_turns": {
+          "first_barracks_any": 10,
+          "first_barracks_archer": null,
+          "first_barracks_giant": null,
+          "first_barracks_knight": 10,
+          "first_build": 1,
+          "first_mine": 1,
+          "first_move": 2,
+          "first_tower": 15,
+          "first_train": 11,
+          "first_wait": null
+        },
+        "movement": {
+          "commanded_step_between_successive_move_targets": {
+            "count": 174,
+            "max": 69.4262,
+            "mean": 59.4447,
+            "median": 59.1861,
+            "min": 57.0351,
+            "q1": 58.3481,
+            "q3": 59.9771,
+            "sum": 10343.374
+          },
+          "commanded_step_on_consecutive_move_turns": {
+            "count": 150,
+            "max": 69.4262,
+            "mean": 59.3645,
+            "median": 59.1523,
+            "min": 57.0351,
+            "q1": 58.3481,
+            "q3": 59.7997,
+            "sum": 8904.6733
+          },
+          "distinct_move_targets": 161,
+          "max_move_streak": 19,
+          "mean_target_distance_from_map_center": 678.47,
+          "move_commands": 175,
+          "move_run_lengths": {
+            "count": 25,
+            "max": 19,
+            "mean": 7,
+            "median": 5,
+            "min": 1,
+            "q1": 4,
+            "q3": 9,
+            "sum": 175
+          },
+          "move_share": 0.7,
+          "target_bounds": {
+            "x_max": 1900,
+            "x_min": 1221,
+            "y_max": 936,
+            "y_min": 216
+          },
+          "target_centroid": [
+            1592.64,
+            599.02
+          ],
+          "wait_commands": 0,
+          "wait_share": 0,
+          "zero_commanded_steps": 0
+        },
+        "phases": {
+          "T1-50": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 5,
+            "move": 32,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 3,
+            "new_tower_sites": 3,
+            "tower": 12,
+            "tower_revisit_orders": 9,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          },
+          "T121-180": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 0,
+            "move": 42,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 0,
+            "new_tower_sites": 2,
+            "tower": 18,
+            "tower_revisit_orders": 16,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          },
+          "T181-250": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 3,
+            "move": 51,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 2,
+            "new_tower_sites": 1,
+            "tower": 16,
+            "tower_revisit_orders": 15,
+            "train_commands": 2,
+            "train_site_ids": 2,
+            "wait": 0
+          },
+          "T51-120": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 2,
+            "move": 50,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 1,
+            "tower": 18,
+            "tower_revisit_orders": 17,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          }
+        },
+        "requests_per_unique_site": {
+          "barracks": 1,
+          "mine": 1.6667,
+          "tower": 9.1429
+        },
+        "tower_cadence": {
+          "episode_return_gaps": {
+            "count": 11,
+            "max": 149,
+            "mean": 42.6364,
+            "median": 25,
+            "min": 7,
+            "q1": 20.5,
+            "q3": 42,
+            "sum": 469
+          },
+          "episodes_per_site": {
+            "count": 7,
+            "max": 5,
+            "mean": 2.5714,
+            "median": 2,
+            "min": 1,
+            "q1": 1,
+            "q3": 4,
+            "sum": 18
+          },
+          "initial_burst_lengths": {
+            "count": 7,
+            "max": 7,
+            "mean": 4.8571,
+            "median": 5,
+            "min": 1,
+            "q1": 4,
+            "q3": 6.5,
+            "sum": 34
+          },
+          "initial_burst_orders_total": 34,
+          "repeat_orders_after_first_per_site_total": 57,
+          "requests_per_site": {
+            "count": 7,
+            "max": 16,
+            "mean": 9.1429,
+            "median": 10,
+            "min": 5,
+            "q1": 6.5,
+            "q3": 10,
+            "sum": 64
+          },
+          "revisit_burst_lengths": {
+            "count": 11,
+            "max": 7,
+            "mean": 2.7273,
+            "median": 2,
+            "min": 1,
+            "q1": 1,
+            "q3": 3.5,
+            "sum": 30
+          },
+          "revisit_burst_orders_total": 30,
+          "revisit_order_share": 0.4688,
+          "tower_requests_total": 64,
+          "tower_sites": 7
+        },
+        "train": {
+          "command_turns": [
+            11,
+            24,
+            50,
+            66,
+            82,
+            98,
+            114,
+            130,
+            146,
+            162,
+            185,
+            207
+          ],
+          "commands": 12,
+          "consecutive_turn_pairs": 0,
+          "inter_command_gaps": {
+            "count": 11,
+            "max": 26,
+            "mean": 17.8182,
+            "median": 16,
+            "min": 13,
+            "q1": 16,
+            "q3": 19,
+            "sum": 196
+          },
+          "inter_command_gaps_by_later_phase": {
+            "T1-50": {
+              "count": 2,
+              "max": 26,
+              "mean": 19.5,
+              "median": 19.5,
+              "min": 13,
+              "q1": 16.25,
+              "q3": 22.75,
+              "sum": 39
+            },
+            "T121-180": {
+              "count": 3,
+              "max": 16,
+              "mean": 16,
+              "median": 16,
+              "min": 16,
+              "q1": 16,
+              "q3": 16,
+              "sum": 48
+            },
+            "T181-250": {
+              "count": 2,
+              "max": 23,
+              "mean": 22.5,
+              "median": 22.5,
+              "min": 22,
+              "q1": 22.25,
+              "q3": 22.75,
+              "sum": 45
+            },
+            "T51-120": {
+              "count": 4,
+              "max": 16,
+              "mean": 16,
+              "median": 16,
+              "min": 16,
+              "q1": 16,
+              "q3": 16,
+              "sum": 64
+            }
+          },
+          "max_site_ids_per_command": 1,
+          "multi_site_commands": 0,
+          "site_ids": 12,
+          "unique_site_ids": 1
+        },
+        "turns": 250,
+        "unique_sites": {
+          "barracks": 1,
+          "mine": 6,
+          "tower": 7
+        }
+      },
+      "boss_score": 70.0,
+      "boss_seat": 1,
+      "game_options": "seed=202612261",
+      "opening_first_40": {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "site_id": 10,
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "site_id": 9,
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "site_id": 9,
+            "turn": 6
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "site_id": 23,
+            "turn": 10
+          },
+          {
+            "build": "TOWER",
+            "site_id": 19,
+            "turn": 15
+          },
+          {
+            "build": "TOWER",
+            "site_id": 19,
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "site_id": 19,
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "site_id": 19,
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "site_id": 17,
+            "turn": 21
+          },
+          {
+            "build": "TOWER",
+            "site_id": 5,
+            "turn": 31
+          },
+          {
+            "build": "TOWER",
+            "site_id": 5,
+            "turn": 32
+          },
+          {
+            "build": "TOWER",
+            "site_id": 5,
+            "turn": 33
+          },
+          {
+            "build": "TOWER",
+            "site_id": 5,
+            "turn": 34
+          }
+        ],
+        "train_requests": [
+          {
+            "site_ids": [
+              23
+            ],
+            "turn": 11
+          },
+          {
+            "site_ids": [
+              23
+            ],
+            "turn": 24
+          }
+        ]
+      },
+      "opponent_score": 57.0,
+      "pair": 0,
+      "replay": "cr007-p0-candidate",
+      "scores": [
+        57.0,
+        70.0
+      ],
+      "screen": "cr007",
+      "seat": 0,
+      "turns": 250,
+      "version": "candidate"
+    },
+    {
+      "analysis": {
+        "build_requests": {
+          "barracks_archer": 0,
+          "barracks_giant": 0,
+          "barracks_knight": 1,
+          "barracks_total": 1,
+          "mine": 14,
+          "total": 98,
+          "tower": 83
+        },
+        "build_shares": {
+          "barracks": 0.0102,
+          "mine": 0.1429,
+          "tower": 0.8469
+        },
+        "first_turns": {
+          "first_barracks_any": 11,
+          "first_barracks_archer": null,
+          "first_barracks_giant": null,
+          "first_barracks_knight": 11,
+          "first_build": 1,
+          "first_mine": 1,
+          "first_move": 2,
+          "first_tower": 16,
+          "first_train": 12,
+          "first_wait": null
+        },
+        "movement": {
+          "commanded_step_between_successive_move_targets": {
+            "count": 151,
+            "max": 68.0147,
+            "mean": 59.4843,
+            "median": 59.203,
+            "min": 55.3173,
+            "q1": 58.8982,
+            "q3": 59.9083,
+            "sum": 8982.1242
+          },
+          "commanded_step_on_consecutive_move_turns": {
+            "count": 122,
+            "max": 63.6553,
+            "mean": 59.3943,
+            "median": 59.203,
+            "min": 56.648,
+            "q1": 58.9088,
+            "q3": 59.8352,
+            "sum": 7246.1072
+          },
+          "distinct_move_targets": 137,
+          "max_move_streak": 15,
+          "mean_target_distance_from_map_center": 653.61,
+          "move_commands": 152,
+          "move_run_lengths": {
+            "count": 30,
+            "max": 15,
+            "mean": 5.0667,
+            "median": 4,
+            "min": 1,
+            "q1": 3,
+            "q3": 6,
+            "sum": 152
+          },
+          "move_share": 0.608,
+          "target_bounds": {
+            "x_max": 1872,
+            "x_min": 1193,
+            "y_max": 783,
+            "y_min": 250
+          },
+          "target_centroid": [
+            1596.57,
+            498.5
+          ],
+          "wait_commands": 0,
+          "wait_share": 0,
+          "zero_commanded_steps": 0
+        },
+        "phases": {
+          "T1-50": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 7,
+            "move": 30,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 3,
+            "new_tower_sites": 3,
+            "tower": 12,
+            "tower_revisit_orders": 9,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          },
+          "T121-180": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 3,
+            "move": 35,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 3,
+            "tower": 22,
+            "tower_revisit_orders": 19,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          },
+          "T181-250": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 3,
+            "move": 48,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 1,
+            "tower": 19,
+            "tower_revisit_orders": 18,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          },
+          "T51-120": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 1,
+            "move": 39,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 2,
+            "tower": 30,
+            "tower_revisit_orders": 28,
+            "train_commands": 5,
+            "train_site_ids": 5,
+            "wait": 0
+          }
+        },
+        "requests_per_unique_site": {
+          "barracks": 1,
+          "mine": 2.3333,
+          "tower": 9.2222
+        },
+        "tower_cadence": {
+          "episode_return_gaps": {
+            "count": 14,
+            "max": 94,
+            "mean": 42.0714,
+            "median": 34.5,
+            "min": 2,
+            "q1": 13,
+            "q3": 67.25,
+            "sum": 589
+          },
+          "episodes_per_site": {
+            "count": 9,
+            "max": 6,
+            "mean": 2.5556,
+            "median": 1,
+            "min": 1,
+            "q1": 1,
+            "q3": 5,
+            "sum": 23
+          },
+          "initial_burst_lengths": {
+            "count": 9,
+            "max": 7,
+            "mean": 4.8889,
+            "median": 7,
+            "min": 1,
+            "q1": 3,
+            "q3": 7,
+            "sum": 44
+          },
+          "initial_burst_orders_total": 44,
+          "repeat_orders_after_first_per_site_total": 74,
+          "requests_per_site": {
+            "count": 9,
+            "max": 17,
+            "mean": 9.2222,
+            "median": 7,
+            "min": 3,
+            "q1": 7,
+            "q3": 13,
+            "sum": 83
+          },
+          "revisit_burst_lengths": {
+            "count": 14,
+            "max": 7,
+            "mean": 2.7857,
+            "median": 2,
+            "min": 1,
+            "q1": 1,
+            "q3": 4.75,
+            "sum": 39
+          },
+          "revisit_burst_orders_total": 39,
+          "revisit_order_share": 0.4699,
+          "tower_requests_total": 83,
+          "tower_sites": 9
+        },
+        "train": {
+          "command_turns": [
+            12,
+            19,
+            39,
+            54,
+            66,
+            77,
+            94,
+            110,
+            127,
+            146,
+            162,
+            178,
+            194,
+            215,
+            244
+          ],
+          "commands": 15,
+          "consecutive_turn_pairs": 0,
+          "inter_command_gaps": {
+            "count": 14,
+            "max": 29,
+            "mean": 16.5714,
+            "median": 16,
+            "min": 7,
+            "q1": 15.25,
+            "q3": 18.5,
+            "sum": 232
+          },
+          "inter_command_gaps_by_later_phase": {
+            "T1-50": {
+              "count": 2,
+              "max": 20,
+              "mean": 13.5,
+              "median": 13.5,
+              "min": 7,
+              "q1": 10.25,
+              "q3": 16.75,
+              "sum": 27
+            },
+            "T121-180": {
+              "count": 4,
+              "max": 19,
+              "mean": 17,
+              "median": 16.5,
+              "min": 16,
+              "q1": 16,
+              "q3": 17.5,
+              "sum": 68
+            },
+            "T181-250": {
+              "count": 3,
+              "max": 29,
+              "mean": 22,
+              "median": 21,
+              "min": 16,
+              "q1": 18.5,
+              "q3": 25,
+              "sum": 66
+            },
+            "T51-120": {
+              "count": 5,
+              "max": 17,
+              "mean": 14.2,
+              "median": 15,
+              "min": 11,
+              "q1": 12,
+              "q3": 16,
+              "sum": 71
+            }
+          },
+          "max_site_ids_per_command": 1,
+          "multi_site_commands": 0,
+          "site_ids": 15,
+          "unique_site_ids": 1
+        },
+        "turns": 250,
+        "unique_sites": {
+          "barracks": 1,
+          "mine": 6,
+          "tower": 9
+        }
+      },
+      "boss_score": 68.0,
+      "boss_seat": 1,
+      "game_options": "seed=202612262",
+      "opening_first_40": {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "site_id": 4,
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "site_id": 22,
+            "turn": 4
+          },
+          {
+            "build": "MINE",
+            "site_id": 22,
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "site_id": 22,
+            "turn": 6
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "site_id": 13,
+            "turn": 11
+          },
+          {
+            "build": "TOWER",
+            "site_id": 9,
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "site_id": 9,
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "site_id": 9,
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "site_id": 9,
+            "turn": 19
+          },
+          {
+            "build": "TOWER",
+            "site_id": 16,
+            "turn": 22
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 30
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 37
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 38
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 39
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 40
+          }
+        ],
+        "train_requests": [
+          {
+            "site_ids": [
+              13
+            ],
+            "turn": 12
+          },
+          {
+            "site_ids": [
+              13
+            ],
+            "turn": 19
+          },
+          {
+            "site_ids": [
+              13
+            ],
+            "turn": 39
+          }
+        ]
+      },
+      "opponent_score": 12.0,
+      "pair": 7,
+      "replay": "cr007-p7-baseline",
+      "scores": [
+        12.0,
+        68.0
+      ],
+      "screen": "cr007",
+      "seat": 0,
+      "turns": 250,
+      "version": "baseline"
+    },
+    {
+      "analysis": {
+        "build_requests": {
+          "barracks_archer": 0,
+          "barracks_giant": 0,
+          "barracks_knight": 2,
+          "barracks_total": 2,
+          "mine": 17,
+          "total": 98,
+          "tower": 79
+        },
+        "build_shares": {
+          "barracks": 0.0204,
+          "mine": 0.1735,
+          "tower": 0.8061
+        },
+        "first_turns": {
+          "first_barracks_any": 11,
+          "first_barracks_archer": null,
+          "first_barracks_giant": null,
+          "first_barracks_knight": 11,
+          "first_build": 1,
+          "first_mine": 1,
+          "first_move": 2,
+          "first_tower": 16,
+          "first_train": 12,
+          "first_wait": null
+        },
+        "movement": {
+          "commanded_step_between_successive_move_targets": {
+            "count": 151,
+            "max": 68.0147,
+            "mean": 59.4977,
+            "median": 59.1354,
+            "min": 57.0789,
+            "q1": 58.6302,
+            "q3": 59.6825,
+            "sum": 8984.1521
+          },
+          "commanded_step_on_consecutive_move_turns": {
+            "count": 124,
+            "max": 65,
+            "mean": 59.3205,
+            "median": 59.1354,
+            "min": 57.0789,
+            "q1": 58.5918,
+            "q3": 59.6825,
+            "sum": 7355.7412
+          },
+          "distinct_move_targets": 102,
+          "max_move_streak": 24,
+          "mean_target_distance_from_map_center": 631.62,
+          "move_commands": 152,
+          "move_run_lengths": {
+            "count": 28,
+            "max": 24,
+            "mean": 5.4286,
+            "median": 4,
+            "min": 1,
+            "q1": 2,
+            "q3": 5.25,
+            "sum": 152
+          },
+          "move_share": 0.608,
+          "target_bounds": {
+            "x_max": 1905,
+            "x_min": 1044,
+            "y_max": 782,
+            "y_min": 242
+          },
+          "target_centroid": [
+            1570.26,
+            537.6
+          ],
+          "wait_commands": 0,
+          "wait_share": 0,
+          "zero_commanded_steps": 0
+        },
+        "phases": {
+          "T1-50": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 4,
+            "move": 33,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 2,
+            "new_tower_sites": 3,
+            "tower": 12,
+            "tower_revisit_orders": 9,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          },
+          "T121-180": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 3,
+            "move": 40,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 1,
+            "tower": 17,
+            "tower_revisit_orders": 16,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          },
+          "T181-250": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 6,
+            "move": 53,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 2,
+            "new_tower_sites": 1,
+            "tower": 10,
+            "tower_revisit_orders": 9,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          },
+          "T51-120": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 4,
+            "move": 26,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 2,
+            "new_tower_sites": 4,
+            "tower": 40,
+            "tower_revisit_orders": 36,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          }
+        },
+        "requests_per_unique_site": {
+          "barracks": 1,
+          "mine": 2.4286,
+          "tower": 8.7778
+        },
+        "tower_cadence": {
+          "episode_return_gaps": {
+            "count": 12,
+            "max": 100,
+            "mean": 36.5833,
+            "median": 27,
+            "min": 2,
+            "q1": 17.75,
+            "q3": 57.25,
+            "sum": 439
+          },
+          "episodes_per_site": {
+            "count": 9,
+            "max": 5,
+            "mean": 2.3333,
+            "median": 2,
+            "min": 1,
+            "q1": 1,
+            "q3": 3,
+            "sum": 21
+          },
+          "initial_burst_lengths": {
+            "count": 9,
+            "max": 7,
+            "mean": 5.1111,
+            "median": 7,
+            "min": 1,
+            "q1": 4,
+            "q3": 7,
+            "sum": 46
+          },
+          "initial_burst_orders_total": 46,
+          "repeat_orders_after_first_per_site_total": 70,
+          "requests_per_site": {
+            "count": 9,
+            "max": 14,
+            "mean": 8.7778,
+            "median": 8,
+            "min": 5,
+            "q1": 7,
+            "q3": 11,
+            "sum": 79
+          },
+          "revisit_burst_lengths": {
+            "count": 12,
+            "max": 7,
+            "mean": 2.75,
+            "median": 2,
+            "min": 1,
+            "q1": 1,
+            "q3": 4.25,
+            "sum": 33
+          },
+          "revisit_burst_orders_total": 33,
+          "revisit_order_share": 0.4177,
+          "tower_requests_total": 79,
+          "tower_sites": 9
+        },
+        "train": {
+          "command_turns": [
+            12,
+            19,
+            39,
+            59,
+            74,
+            89,
+            105,
+            121,
+            137,
+            160,
+            176,
+            192,
+            208,
+            226,
+            240
+          ],
+          "commands": 15,
+          "consecutive_turn_pairs": 0,
+          "inter_command_gaps": {
+            "count": 14,
+            "max": 23,
+            "mean": 16.2857,
+            "median": 16,
+            "min": 7,
+            "q1": 15.25,
+            "q3": 17.5,
+            "sum": 228
+          },
+          "inter_command_gaps_by_later_phase": {
+            "T1-50": {
+              "count": 2,
+              "max": 20,
+              "mean": 13.5,
+              "median": 13.5,
+              "min": 7,
+              "q1": 10.25,
+              "q3": 16.75,
+              "sum": 27
+            },
+            "T121-180": {
+              "count": 4,
+              "max": 23,
+              "mean": 17.75,
+              "median": 16,
+              "min": 16,
+              "q1": 16,
+              "q3": 17.75,
+              "sum": 71
+            },
+            "T181-250": {
+              "count": 4,
+              "max": 18,
+              "mean": 16,
+              "median": 16,
+              "min": 14,
+              "q1": 15.5,
+              "q3": 16.5,
+              "sum": 64
+            },
+            "T51-120": {
+              "count": 4,
+              "max": 20,
+              "mean": 16.5,
+              "median": 15.5,
+              "min": 15,
+              "q1": 15,
+              "q3": 17,
+              "sum": 66
+            }
+          },
+          "max_site_ids_per_command": 1,
+          "multi_site_commands": 0,
+          "site_ids": 15,
+          "unique_site_ids": 2
+        },
+        "turns": 250,
+        "unique_sites": {
+          "barracks": 2,
+          "mine": 7,
+          "tower": 9
+        }
+      },
+      "boss_score": 70.0,
+      "boss_seat": 1,
+      "game_options": "seed=202612262",
+      "opening_first_40": {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "site_id": 4,
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "site_id": 22,
+            "turn": 4
+          },
+          {
+            "build": "MINE",
+            "site_id": 22,
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "site_id": 22,
+            "turn": 6
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "site_id": 13,
+            "turn": 11
+          },
+          {
+            "build": "TOWER",
+            "site_id": 9,
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "site_id": 9,
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "site_id": 9,
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "site_id": 9,
+            "turn": 19
+          },
+          {
+            "build": "TOWER",
+            "site_id": 16,
+            "turn": 22
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 30
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 37
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 38
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 39
+          },
+          {
+            "build": "TOWER",
+            "site_id": 14,
+            "turn": 40
+          }
+        ],
+        "train_requests": [
+          {
+            "site_ids": [
+              13
+            ],
+            "turn": 12
+          },
+          {
+            "site_ids": [
+              13
+            ],
+            "turn": 19
+          },
+          {
+            "site_ids": [
+              13
+            ],
+            "turn": 39
+          }
+        ]
+      },
+      "opponent_score": 31.0,
+      "pair": 7,
+      "replay": "cr007-p7-candidate",
+      "scores": [
+        31.0,
+        70.0
+      ],
+      "screen": "cr007",
+      "seat": 0,
+      "turns": 250,
+      "version": "candidate"
+    },
+    {
+      "analysis": {
+        "build_requests": {
+          "barracks_archer": 0,
+          "barracks_giant": 0,
+          "barracks_knight": 2,
+          "barracks_total": 2,
+          "mine": 9,
+          "total": 66,
+          "tower": 55
+        },
+        "build_shares": {
+          "barracks": 0.0303,
+          "mine": 0.1364,
+          "tower": 0.8333
+        },
+        "first_turns": {
+          "first_barracks_any": 11,
+          "first_barracks_archer": null,
+          "first_barracks_giant": null,
+          "first_barracks_knight": 11,
+          "first_build": 1,
+          "first_mine": 1,
+          "first_move": 4,
+          "first_tower": 16,
+          "first_train": 12,
+          "first_wait": null
+        },
+        "movement": {
+          "commanded_step_between_successive_move_targets": {
+            "count": 171,
+            "max": 98.4886,
+            "mean": 60.6387,
+            "median": 59.2368,
+            "min": 53.2259,
+            "q1": 58.6003,
+            "q3": 60.8358,
+            "sum": 10369.2143
+          },
+          "commanded_step_on_consecutive_move_turns": {
+            "count": 143,
+            "max": 98.4886,
+            "mean": 60.4327,
+            "median": 59.2368,
+            "min": 53.2259,
+            "q1": 58.6003,
+            "q3": 60.8194,
+            "sum": 8641.8764
+          },
+          "distinct_move_targets": 166,
+          "max_move_streak": 33,
+          "mean_target_distance_from_map_center": 746.37,
+          "move_commands": 172,
+          "move_run_lengths": {
+            "count": 29,
+            "max": 33,
+            "mean": 5.931,
+            "median": 3,
+            "min": 1,
+            "q1": 2,
+            "q3": 6,
+            "sum": 172
+          },
+          "move_share": 0.7227,
+          "target_bounds": {
+            "x_max": 1935,
+            "x_min": 1127,
+            "y_max": 899,
+            "y_min": 199
+          },
+          "target_centroid": [
+            1676.69,
+            614.58
+          ],
+          "wait_commands": 0,
+          "wait_share": 0,
+          "zero_commanded_steps": 0
+        },
+        "phases": {
+          "T1-50": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 6,
+            "move": 27,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 2,
+            "new_tower_sites": 3,
+            "tower": 16,
+            "tower_revisit_orders": 13,
+            "train_commands": 7,
+            "train_site_ids": 7,
+            "wait": 0
+          },
+          "T121-180": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 2,
+            "move": 56,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 1,
+            "new_tower_sites": 0,
+            "tower": 1,
+            "tower_revisit_orders": 1,
+            "train_commands": 1,
+            "train_site_ids": 1,
+            "wait": 0
+          },
+          "T181-250": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 0,
+            "move": 45,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 0,
+            "new_tower_sites": 0,
+            "tower": 13,
+            "tower_revisit_orders": 13,
+            "train_commands": 2,
+            "train_site_ids": 2,
+            "wait": 0
+          },
+          "T51-120": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 1,
+            "move": 44,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 4,
+            "tower": 25,
+            "tower_revisit_orders": 21,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          }
+        },
+        "requests_per_unique_site": {
+          "barracks": 1,
+          "mine": 2.25,
+          "tower": 7.8571
+        },
+        "tower_cadence": {
+          "episode_return_gaps": {
+            "count": 17,
+            "max": 59,
+            "mean": 11.6471,
+            "median": 4,
+            "min": 3,
+            "q1": 3,
+            "q3": 7,
+            "sum": 198
+          },
+          "episodes_per_site": {
+            "count": 7,
+            "max": 16,
+            "mean": 3.4286,
+            "median": 1,
+            "min": 1,
+            "q1": 1,
+            "q3": 2,
+            "sum": 24
+          },
+          "initial_burst_lengths": {
+            "count": 7,
+            "max": 7,
+            "mean": 5,
+            "median": 7,
+            "min": 1,
+            "q1": 3,
+            "q3": 7,
+            "sum": 35
+          },
+          "initial_burst_orders_total": 35,
+          "repeat_orders_after_first_per_site_total": 48,
+          "requests_per_site": {
+            "count": 7,
+            "max": 22,
+            "mean": 7.8571,
+            "median": 7,
+            "min": 2,
+            "q1": 5,
+            "q3": 7,
+            "sum": 55
+          },
+          "revisit_burst_lengths": {
+            "count": 17,
+            "max": 4,
+            "mean": 1.1765,
+            "median": 1,
+            "min": 1,
+            "q1": 1,
+            "q3": 1,
+            "sum": 20
+          },
+          "revisit_burst_orders_total": 20,
+          "revisit_order_share": 0.3636,
+          "tower_requests_total": 55,
+          "tower_sites": 7
+        },
+        "train": {
+          "command_turns": [
+            12,
+            14,
+            15,
+            16,
+            17,
+            28,
+            41,
+            54,
+            68,
+            92,
+            161,
+            192,
+            232
+          ],
+          "commands": 13,
+          "consecutive_turn_pairs": 3,
+          "inter_command_gaps": {
+            "count": 12,
+            "max": 69,
+            "mean": 18.3333,
+            "median": 13,
+            "min": 1,
+            "q1": 1.75,
+            "q3": 25.75,
+            "sum": 220
+          },
+          "inter_command_gaps_by_later_phase": {
+            "T1-50": {
+              "count": 6,
+              "max": 13,
+              "mean": 4.8333,
+              "median": 1.5,
+              "min": 1,
+              "q1": 1,
+              "q3": 8.75,
+              "sum": 29
+            },
+            "T121-180": {
+              "count": 1,
+              "max": 69,
+              "mean": 69,
+              "median": 69,
+              "min": 69,
+              "q1": 69,
+              "q3": 69,
+              "sum": 69
+            },
+            "T181-250": {
+              "count": 2,
+              "max": 40,
+              "mean": 35.5,
+              "median": 35.5,
+              "min": 31,
+              "q1": 33.25,
+              "q3": 37.75,
+              "sum": 71
+            },
+            "T51-120": {
+              "count": 3,
+              "max": 24,
+              "mean": 17,
+              "median": 14,
+              "min": 13,
+              "q1": 13.5,
+              "q3": 19,
+              "sum": 51
+            }
+          },
+          "max_site_ids_per_command": 1,
+          "multi_site_commands": 0,
+          "site_ids": 13,
+          "unique_site_ids": 1
+        },
+        "turns": 238,
+        "unique_sites": {
+          "barracks": 2,
+          "mine": 4,
+          "tower": 7
+        }
+      },
+      "boss_score": 0.0,
+      "boss_seat": 1,
+      "game_options": "seed=202612263",
+      "opening_first_40": {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "site_id": 5,
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "site_id": 5,
+            "turn": 2
+          },
+          {
+            "build": "MINE",
+            "site_id": 5,
+            "turn": 3
+          },
+          {
+            "build": "MINE",
+            "site_id": 14,
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "site_id": 14,
+            "turn": 6
+          },
+          {
+            "build": "MINE",
+            "site_id": 14,
+            "turn": 7
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "site_id": 9,
+            "turn": 11
+          },
+          {
+            "build": "TOWER",
+            "site_id": 11,
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "site_id": 11,
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "site_id": 11,
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "site_id": 11,
+            "turn": 19
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 21
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 28
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 29
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 30
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 31
+          },
+          {
+            "build": "TOWER",
+            "site_id": 22,
+            "turn": 40
+          }
+        ],
+        "train_requests": [
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 12
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 14
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 15
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 16
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 17
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 28
+          }
+        ]
+      },
+      "opponent_score": 55.0,
+      "pair": 0,
+      "replay": "cr008-p0-baseline",
+      "scores": [
+        55.0,
+        0.0
+      ],
+      "screen": "cr008",
+      "seat": 0,
+      "turns": 238,
+      "version": "baseline"
+    },
+    {
+      "analysis": {
+        "build_requests": {
+          "barracks_archer": 0,
+          "barracks_giant": 0,
+          "barracks_knight": 2,
+          "barracks_total": 2,
+          "mine": 20,
+          "total": 97,
+          "tower": 75
+        },
+        "build_shares": {
+          "barracks": 0.0206,
+          "mine": 0.2062,
+          "tower": 0.7732
+        },
+        "first_turns": {
+          "first_barracks_any": 11,
+          "first_barracks_archer": null,
+          "first_barracks_giant": null,
+          "first_barracks_knight": 11,
+          "first_build": 1,
+          "first_mine": 1,
+          "first_move": 4,
+          "first_tower": 16,
+          "first_train": 12,
+          "first_wait": null
+        },
+        "movement": {
+          "commanded_step_between_successive_move_targets": {
+            "count": 152,
+            "max": 63.561,
+            "mean": 59.2781,
+            "median": 59.2368,
+            "min": 47.0106,
+            "q1": 58.7282,
+            "q3": 59.6825,
+            "sum": 9010.2676
+          },
+          "commanded_step_on_consecutive_move_turns": {
+            "count": 128,
+            "max": 63.1585,
+            "mean": 59.296,
+            "median": 59.2368,
+            "min": 57.3847,
+            "q1": 58.7282,
+            "q3": 59.6825,
+            "sum": 7589.8865
+          },
+          "distinct_move_targets": 149,
+          "max_move_streak": 20,
+          "mean_target_distance_from_map_center": 707.23,
+          "move_commands": 153,
+          "move_run_lengths": {
+            "count": 25,
+            "max": 20,
+            "mean": 6.12,
+            "median": 5,
+            "min": 1,
+            "q1": 3,
+            "q3": 9,
+            "sum": 153
+          },
+          "move_share": 0.612,
+          "target_bounds": {
+            "x_max": 1867,
+            "x_min": 1196,
+            "y_max": 780,
+            "y_min": 236
+          },
+          "target_centroid": [
+            1651.35,
+            545.93
+          ],
+          "wait_commands": 0,
+          "wait_share": 0,
+          "zero_commanded_steps": 0
+        },
+        "phases": {
+          "T1-50": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 6,
+            "move": 27,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 2,
+            "new_tower_sites": 3,
+            "tower": 16,
+            "tower_revisit_orders": 13,
+            "train_commands": 7,
+            "train_site_ids": 7,
+            "wait": 0
+          },
+          "T121-180": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 7,
+            "move": 42,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 1,
+            "tower": 11,
+            "tower_revisit_orders": 10,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          },
+          "T181-250": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 4,
+            "move": 41,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 1,
+            "new_tower_sites": 0,
+            "tower": 24,
+            "tower_revisit_orders": 24,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          },
+          "T51-120": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 3,
+            "move": 43,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 2,
+            "new_tower_sites": 3,
+            "tower": 24,
+            "tower_revisit_orders": 21,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          }
+        },
+        "requests_per_unique_site": {
+          "barracks": 1,
+          "mine": 3.3333,
+          "tower": 10.7143
+        },
+        "tower_cadence": {
+          "episode_return_gaps": {
+            "count": 10,
+            "max": 155,
+            "mean": 74.9,
+            "median": 65.5,
+            "min": 2,
+            "q1": 21.75,
+            "q3": 135,
+            "sum": 749
+          },
+          "episodes_per_site": {
+            "count": 7,
+            "max": 4,
+            "mean": 2.4286,
+            "median": 2,
+            "min": 1,
+            "q1": 2,
+            "q3": 3,
+            "sum": 17
+          },
+          "initial_burst_lengths": {
+            "count": 7,
+            "max": 7,
+            "mean": 5.2857,
+            "median": 6,
+            "min": 1,
+            "q1": 4.5,
+            "q3": 7,
+            "sum": 37
+          },
+          "initial_burst_orders_total": 37,
+          "repeat_orders_after_first_per_site_total": 68,
+          "requests_per_site": {
+            "count": 7,
+            "max": 23,
+            "mean": 10.7143,
+            "median": 8,
+            "min": 4,
+            "q1": 6.5,
+            "q3": 13.5,
+            "sum": 75
+          },
+          "revisit_burst_lengths": {
+            "count": 10,
+            "max": 15,
+            "mean": 3.8,
+            "median": 2,
+            "min": 1,
+            "q1": 1,
+            "q3": 4,
+            "sum": 38
+          },
+          "revisit_burst_orders_total": 38,
+          "revisit_order_share": 0.5067,
+          "tower_requests_total": 75,
+          "tower_sites": 7
+        },
+        "train": {
+          "command_turns": [
+            12,
+            14,
+            15,
+            16,
+            17,
+            28,
+            41,
+            54,
+            68,
+            99,
+            132,
+            156,
+            168,
+            180,
+            194,
+            207,
+            222,
+            248
+          ],
+          "commands": 18,
+          "consecutive_turn_pairs": 3,
+          "inter_command_gaps": {
+            "count": 17,
+            "max": 33,
+            "mean": 13.8824,
+            "median": 13,
+            "min": 1,
+            "q1": 11,
+            "q3": 15,
+            "sum": 236
+          },
+          "inter_command_gaps_by_later_phase": {
+            "T1-50": {
+              "count": 6,
+              "max": 13,
+              "mean": 4.8333,
+              "median": 1.5,
+              "min": 1,
+              "q1": 1,
+              "q3": 8.75,
+              "sum": 29
+            },
+            "T121-180": {
+              "count": 4,
+              "max": 33,
+              "mean": 20.25,
+              "median": 18,
+              "min": 12,
+              "q1": 12,
+              "q3": 26.25,
+              "sum": 81
+            },
+            "T181-250": {
+              "count": 4,
+              "max": 26,
+              "mean": 17,
+              "median": 14.5,
+              "min": 13,
+              "q1": 13.75,
+              "q3": 17.75,
+              "sum": 68
+            },
+            "T51-120": {
+              "count": 3,
+              "max": 31,
+              "mean": 19.3333,
+              "median": 14,
+              "min": 13,
+              "q1": 13.5,
+              "q3": 22.5,
+              "sum": 58
+            }
+          },
+          "max_site_ids_per_command": 1,
+          "multi_site_commands": 0,
+          "site_ids": 18,
+          "unique_site_ids": 1
+        },
+        "turns": 250,
+        "unique_sites": {
+          "barracks": 2,
+          "mine": 6,
+          "tower": 7
+        }
+      },
+      "boss_score": 73.0,
+      "boss_seat": 1,
+      "game_options": "seed=202612263",
+      "opening_first_40": {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "site_id": 5,
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "site_id": 5,
+            "turn": 2
+          },
+          {
+            "build": "MINE",
+            "site_id": 5,
+            "turn": 3
+          },
+          {
+            "build": "MINE",
+            "site_id": 14,
+            "turn": 5
+          },
+          {
+            "build": "MINE",
+            "site_id": 14,
+            "turn": 6
+          },
+          {
+            "build": "MINE",
+            "site_id": 14,
+            "turn": 7
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "site_id": 9,
+            "turn": 11
+          },
+          {
+            "build": "TOWER",
+            "site_id": 11,
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "site_id": 11,
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "site_id": 11,
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "site_id": 11,
+            "turn": 19
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 21
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 28
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 29
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 30
+          },
+          {
+            "build": "TOWER",
+            "site_id": 6,
+            "turn": 31
+          }
+        ],
+        "train_requests": [
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 12
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 14
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 15
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 16
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 17
+          },
+          {
+            "site_ids": [
+              9
+            ],
+            "turn": 28
+          }
+        ]
+      },
+      "opponent_score": 53.0,
+      "pair": 0,
+      "replay": "cr008-p0-candidate",
+      "scores": [
+        53.0,
+        73.0
+      ],
+      "screen": "cr008",
+      "seat": 0,
+      "turns": 250,
+      "version": "candidate"
+    },
+    {
+      "analysis": {
+        "build_requests": {
+          "barracks_archer": 0,
+          "barracks_giant": 0,
+          "barracks_knight": 2,
+          "barracks_total": 2,
+          "mine": 25,
+          "total": 92,
+          "tower": 65
+        },
+        "build_shares": {
+          "barracks": 0.0217,
+          "mine": 0.2717,
+          "tower": 0.7065
+        },
+        "first_turns": {
+          "first_barracks_any": 10,
+          "first_barracks_archer": null,
+          "first_barracks_giant": null,
+          "first_barracks_knight": 10,
+          "first_build": 1,
+          "first_mine": 1,
+          "first_move": 3,
+          "first_tower": 15,
+          "first_train": 11,
+          "first_wait": null
+        },
+        "movement": {
+          "commanded_step_between_successive_move_targets": {
+            "count": 157,
+            "max": 66.2873,
+            "mean": 59.5176,
+            "median": 59.2368,
+            "min": 57.28,
+            "q1": 58.7282,
+            "q3": 59.8415,
+            "sum": 9344.2677
+          },
+          "commanded_step_on_consecutive_move_turns": {
+            "count": 129,
+            "max": 66.2873,
+            "mean": 59.388,
+            "median": 59.2368,
+            "min": 57.28,
+            "q1": 58.8218,
+            "q3": 59.8164,
+            "sum": 7661.0456
+          },
+          "distinct_move_targets": 153,
+          "max_move_streak": 21,
+          "mean_target_distance_from_map_center": 547.0,
+          "move_commands": 158,
+          "move_run_lengths": {
+            "count": 29,
+            "max": 21,
+            "mean": 5.4483,
+            "median": 4,
+            "min": 1,
+            "q1": 3,
+            "q3": 6,
+            "sum": 158
+          },
+          "move_share": 0.632,
+          "target_bounds": {
+            "x_max": 1898,
+            "x_min": 1013,
+            "y_max": 861,
+            "y_min": 151
+          },
+          "target_centroid": [
+            1472.77,
+            488.6
+          ],
+          "wait_commands": 0,
+          "wait_share": 0,
+          "zero_commanded_steps": 0
+        },
+        "phases": {
+          "T1-50": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 3,
+            "move": 30,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 2,
+            "new_tower_sites": 3,
+            "tower": 16,
+            "tower_revisit_orders": 13,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          },
+          "T121-180": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 8,
+            "move": 51,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 1,
+            "tower": 1,
+            "tower_revisit_orders": 0,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          },
+          "T181-250": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 9,
+            "move": 38,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 2,
+            "new_tower_sites": 3,
+            "tower": 22,
+            "tower_revisit_orders": 19,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          },
+          "T51-120": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 5,
+            "move": 39,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 2,
+            "new_tower_sites": 2,
+            "tower": 26,
+            "tower_revisit_orders": 24,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          }
+        },
+        "requests_per_unique_site": {
+          "barracks": 1,
+          "mine": 3.5714,
+          "tower": 7.2222
+        },
+        "tower_cadence": {
+          "episode_return_gaps": {
+            "count": 8,
+            "max": 78,
+            "mean": 27.125,
+            "median": 26,
+            "min": 2,
+            "q1": 7,
+            "q3": 31.25,
+            "sum": 217
+          },
+          "episodes_per_site": {
+            "count": 9,
+            "max": 3,
+            "mean": 1.8889,
+            "median": 2,
+            "min": 1,
+            "q1": 1,
+            "q3": 3,
+            "sum": 17
+          },
+          "initial_burst_lengths": {
+            "count": 9,
+            "max": 7,
+            "mean": 4.3333,
+            "median": 5,
+            "min": 1,
+            "q1": 2,
+            "q3": 7,
+            "sum": 39
+          },
+          "initial_burst_orders_total": 39,
+          "repeat_orders_after_first_per_site_total": 56,
+          "requests_per_site": {
+            "count": 9,
+            "max": 10,
+            "mean": 7.2222,
+            "median": 7,
+            "min": 1,
+            "q1": 7,
+            "q3": 8,
+            "sum": 65
+          },
+          "revisit_burst_lengths": {
+            "count": 8,
+            "max": 7,
+            "mean": 3.25,
+            "median": 2.5,
+            "min": 1,
+            "q1": 1,
+            "q3": 5.25,
+            "sum": 26
+          },
+          "revisit_burst_orders_total": 26,
+          "revisit_order_share": 0.4,
+          "tower_requests_total": 65,
+          "tower_sites": 9
+        },
+        "train": {
+          "command_turns": [
+            11,
+            23,
+            49,
+            68,
+            87,
+            100,
+            118,
+            136,
+            147,
+            163,
+            175,
+            191,
+            204,
+            219,
+            239
+          ],
+          "commands": 15,
+          "consecutive_turn_pairs": 0,
+          "inter_command_gaps": {
+            "count": 14,
+            "max": 26,
+            "mean": 16.2857,
+            "median": 16,
+            "min": 11,
+            "q1": 13,
+            "q3": 18.75,
+            "sum": 228
+          },
+          "inter_command_gaps_by_later_phase": {
+            "T1-50": {
+              "count": 2,
+              "max": 26,
+              "mean": 19,
+              "median": 19,
+              "min": 12,
+              "q1": 15.5,
+              "q3": 22.5,
+              "sum": 38
+            },
+            "T121-180": {
+              "count": 4,
+              "max": 18,
+              "mean": 14.25,
+              "median": 14,
+              "min": 11,
+              "q1": 11.75,
+              "q3": 16.5,
+              "sum": 57
+            },
+            "T181-250": {
+              "count": 4,
+              "max": 20,
+              "mean": 16,
+              "median": 15.5,
+              "min": 13,
+              "q1": 14.5,
+              "q3": 17,
+              "sum": 64
+            },
+            "T51-120": {
+              "count": 4,
+              "max": 19,
+              "mean": 17.25,
+              "median": 18.5,
+              "min": 13,
+              "q1": 16.75,
+              "q3": 19,
+              "sum": 69
+            }
+          },
+          "max_site_ids_per_command": 1,
+          "multi_site_commands": 0,
+          "site_ids": 15,
+          "unique_site_ids": 2
+        },
+        "turns": 250,
+        "unique_sites": {
+          "barracks": 2,
+          "mine": 7,
+          "tower": 9
+        }
+      },
+      "boss_score": 75.0,
+      "boss_seat": 1,
+      "game_options": "seed=202612264",
+      "opening_first_40": {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "site_id": 1,
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "site_id": 1,
+            "turn": 2
+          },
+          {
+            "build": "MINE",
+            "site_id": 5,
+            "turn": 4
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "site_id": 17,
+            "turn": 10
+          },
+          {
+            "build": "TOWER",
+            "site_id": 22,
+            "turn": 15
+          },
+          {
+            "build": "TOWER",
+            "site_id": 22,
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "site_id": 22,
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "site_id": 22,
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 24
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 25
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 26
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 27
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 28
+          },
+          {
+            "build": "TOWER",
+            "site_id": 18,
+            "turn": 35
+          },
+          {
+            "build": "TOWER",
+            "site_id": 18,
+            "turn": 36
+          },
+          {
+            "build": "TOWER",
+            "site_id": 18,
+            "turn": 37
+          },
+          {
+            "build": "TOWER",
+            "site_id": 18,
+            "turn": 38
+          },
+          {
+            "build": "TOWER",
+            "site_id": 18,
+            "turn": 39
+          }
+        ],
+        "train_requests": [
+          {
+            "site_ids": [
+              17
+            ],
+            "turn": 11
+          },
+          {
+            "site_ids": [
+              17
+            ],
+            "turn": 23
+          }
+        ]
+      },
+      "opponent_score": 36.0,
+      "pair": 7,
+      "replay": "cr008-p7-baseline",
+      "scores": [
+        36.0,
+        75.0
+      ],
+      "screen": "cr008",
+      "seat": 0,
+      "turns": 250,
+      "version": "baseline"
+    },
+    {
+      "analysis": {
+        "build_requests": {
+          "barracks_archer": 0,
+          "barracks_giant": 0,
+          "barracks_knight": 2,
+          "barracks_total": 2,
+          "mine": 17,
+          "total": 103,
+          "tower": 84
+        },
+        "build_shares": {
+          "barracks": 0.0194,
+          "mine": 0.165,
+          "tower": 0.8155
+        },
+        "first_turns": {
+          "first_barracks_any": 10,
+          "first_barracks_archer": null,
+          "first_barracks_giant": null,
+          "first_barracks_knight": 10,
+          "first_build": 1,
+          "first_mine": 1,
+          "first_move": 3,
+          "first_tower": 15,
+          "first_train": 11,
+          "first_wait": null
+        },
+        "movement": {
+          "commanded_step_between_successive_move_targets": {
+            "count": 146,
+            "max": 70.4557,
+            "mean": 59.3797,
+            "median": 59.1058,
+            "min": 57.28,
+            "q1": 58.6686,
+            "q3": 59.7516,
+            "sum": 8669.4386
+          },
+          "commanded_step_on_consecutive_move_turns": {
+            "count": 122,
+            "max": 70.4557,
+            "mean": 59.2958,
+            "median": 59.2073,
+            "min": 57.28,
+            "q1": 58.6941,
+            "q3": 59.6783,
+            "sum": 7234.0816
+          },
+          "distinct_move_targets": 141,
+          "max_move_streak": 13,
+          "mean_target_distance_from_map_center": 644.91,
+          "move_commands": 147,
+          "move_run_lengths": {
+            "count": 25,
+            "max": 13,
+            "mean": 5.88,
+            "median": 5,
+            "min": 1,
+            "q1": 4,
+            "q3": 6,
+            "sum": 147
+          },
+          "move_share": 0.588,
+          "target_bounds": {
+            "x_max": 1917,
+            "x_min": 1074,
+            "y_max": 847,
+            "y_min": 86
+          },
+          "target_centroid": [
+            1574.68,
+            472.63
+          ],
+          "wait_commands": 0,
+          "wait_share": 0,
+          "zero_commanded_steps": 0
+        },
+        "phases": {
+          "T1-50": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 3,
+            "move": 31,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 2,
+            "new_tower_sites": 3,
+            "tower": 15,
+            "tower_revisit_orders": 12,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          },
+          "T121-180": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 1,
+            "mine": 5,
+            "move": 34,
+            "new_barracks_sites": 1,
+            "new_mine_sites": 1,
+            "new_tower_sites": 1,
+            "tower": 20,
+            "tower_revisit_orders": 19,
+            "train_commands": 3,
+            "train_site_ids": 3,
+            "wait": 0
+          },
+          "T181-250": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 3,
+            "move": 39,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 1,
+            "new_tower_sites": 3,
+            "tower": 28,
+            "tower_revisit_orders": 25,
+            "train_commands": 5,
+            "train_site_ids": 5,
+            "wait": 0
+          },
+          "T51-120": {
+            "barracks_archer": 0,
+            "barracks_giant": 0,
+            "barracks_knight": 0,
+            "mine": 6,
+            "move": 43,
+            "new_barracks_sites": 0,
+            "new_mine_sites": 3,
+            "new_tower_sites": 3,
+            "tower": 21,
+            "tower_revisit_orders": 18,
+            "train_commands": 4,
+            "train_site_ids": 4,
+            "wait": 0
+          }
+        },
+        "requests_per_unique_site": {
+          "barracks": 1,
+          "mine": 2.4286,
+          "tower": 8.4
+        },
+        "tower_cadence": {
+          "episode_return_gaps": {
+            "count": 6,
+            "max": 127,
+            "mean": 74.3333,
+            "median": 77,
+            "min": 7,
+            "q1": 70.75,
+            "q3": 86.25,
+            "sum": 446
+          },
+          "episodes_per_site": {
+            "count": 10,
+            "max": 3,
+            "mean": 1.6,
+            "median": 1,
+            "min": 1,
+            "q1": 1,
+            "q3": 2,
+            "sum": 16
+          },
+          "initial_burst_lengths": {
+            "count": 10,
+            "max": 7,
+            "mean": 5.3,
+            "median": 7,
+            "min": 1,
+            "q1": 4.25,
+            "q3": 7,
+            "sum": 53
+          },
+          "initial_burst_orders_total": 53,
+          "repeat_orders_after_first_per_site_total": 74,
+          "requests_per_site": {
+            "count": 10,
+            "max": 14,
+            "mean": 8.4,
+            "median": 7,
+            "min": 4,
+            "q1": 7,
+            "q3": 9.5,
+            "sum": 84
+          },
+          "revisit_burst_lengths": {
+            "count": 6,
+            "max": 7,
+            "mean": 5.1667,
+            "median": 5.5,
+            "min": 3,
+            "q1": 3.5,
+            "q3": 6.75,
+            "sum": 31
+          },
+          "revisit_burst_orders_total": 31,
+          "revisit_order_share": 0.369,
+          "tower_requests_total": 84,
+          "tower_sites": 10
+        },
+        "train": {
+          "command_turns": [
+            11,
+            23,
+            49,
+            69,
+            86,
+            99,
+            114,
+            131,
+            149,
+            163,
+            181,
+            189,
+            203,
+            220,
+            243
+          ],
+          "commands": 15,
+          "consecutive_turn_pairs": 0,
+          "inter_command_gaps": {
+            "count": 14,
+            "max": 26,
+            "mean": 16.5714,
+            "median": 17,
+            "min": 8,
+            "q1": 14,
+            "q3": 18,
+            "sum": 232
+          },
+          "inter_command_gaps_by_later_phase": {
+            "T1-50": {
+              "count": 2,
+              "max": 26,
+              "mean": 19,
+              "median": 19,
+              "min": 12,
+              "q1": 15.5,
+              "q3": 22.5,
+              "sum": 38
+            },
+            "T121-180": {
+              "count": 3,
+              "max": 18,
+              "mean": 16.3333,
+              "median": 17,
+              "min": 14,
+              "q1": 15.5,
+              "q3": 17.5,
+              "sum": 49
+            },
+            "T181-250": {
+              "count": 5,
+              "max": 23,
+              "mean": 16,
+              "median": 17,
+              "min": 8,
+              "q1": 14,
+              "q3": 18,
+              "sum": 80
+            },
+            "T51-120": {
+              "count": 4,
+              "max": 20,
+              "mean": 16.25,
+              "median": 16,
+              "min": 13,
+              "q1": 14.5,
+              "q3": 17.75,
+              "sum": 65
+            }
+          },
+          "max_site_ids_per_command": 1,
+          "multi_site_commands": 0,
+          "site_ids": 15,
+          "unique_site_ids": 2
+        },
+        "turns": 250,
+        "unique_sites": {
+          "barracks": 2,
+          "mine": 7,
+          "tower": 10
+        }
+      },
+      "boss_score": 75.0,
+      "boss_seat": 1,
+      "game_options": "seed=202612264",
+      "opening_first_40": {
+        "build_requests": [
+          {
+            "build": "MINE",
+            "site_id": 1,
+            "turn": 1
+          },
+          {
+            "build": "MINE",
+            "site_id": 1,
+            "turn": 2
+          },
+          {
+            "build": "MINE",
+            "site_id": 5,
+            "turn": 4
+          },
+          {
+            "build": "BARRACKS-KNIGHT",
+            "site_id": 17,
+            "turn": 10
+          },
+          {
+            "build": "TOWER",
+            "site_id": 22,
+            "turn": 15
+          },
+          {
+            "build": "TOWER",
+            "site_id": 22,
+            "turn": 16
+          },
+          {
+            "build": "TOWER",
+            "site_id": 22,
+            "turn": 17
+          },
+          {
+            "build": "TOWER",
+            "site_id": 22,
+            "turn": 18
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 24
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 25
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 26
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 27
+          },
+          {
+            "build": "TOWER",
+            "site_id": 20,
+            "turn": 28
+          },
+          {
+            "build": "TOWER",
+            "site_id": 18,
+            "turn": 39
+          }
+        ],
+        "train_requests": [
+          {
+            "site_ids": [
+              17
+            ],
+            "turn": 11
+          },
+          {
+            "site_ids": [
+              17
+            ],
+            "turn": 23
+          }
+        ]
+      },
+      "opponent_score": 10.0,
+      "pair": 7,
+      "replay": "cr008-p7-candidate",
+      "scores": [
+        10.0,
+        75.0
+      ],
+      "screen": "cr008",
+      "seat": 0,
+      "turns": 250,
+      "version": "candidate"
+    }
+  ]
+}
