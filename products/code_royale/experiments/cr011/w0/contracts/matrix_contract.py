@@ -108,8 +108,41 @@ ARENA_FIELDS = [
 STRING_FIELDS = {"opponent", "profile"}
 FLOAT_FIELDS = {"score"}
 INT_FIELDS = set(ARENA_FIELDS) - STRING_FIELDS - FLOAT_FIELDS
+NONNEG_FIELDS = (
+    "turns",
+    "late_k",
+    "late_requests",
+    "knights",
+    "giants",
+    "archers",
+    "orders",
+    "batches",
+    "gold",
+    "hits",
+    "giant_tower_hits",
+    "builds_mine",
+    "builds_tower",
+    "builds_bar_k",
+    "builds_bar_g",
+    "repairs",
+    "travels",
+    "idle_cash_turns",
+    "cand_warnings",
+    "opp_warnings",
+)
+FLAG_FIELDS = ("early", "late", "cand_faults", "opp_faults")
 SCORE_TOKENS = {"0": 0.0, "0.5": 0.5, "1": 1.0}
 SCHEMA = "cr011-matrix-contract-v1"
+# Compiler search-path environment variables stripped from every dependency
+# and compile subprocess (and recorded in the manifest policy).
+SANITIZED_COMPILER_ENV_VARS = (
+    "CPATH",
+    "CPLUS_INCLUDE_PATH",
+    "C_INCLUDE_PATH",
+    "OBJC_INCLUDE_PATH",
+    "COMPILER_PATH",
+    "GCC_EXEC_PREFIX",
+)
 
 
 class MatrixContractError(ValueError):
@@ -214,6 +247,68 @@ def expected_keys(
     return keys
 
 
+def validate_row_schema(row: Mapping[str, Any], label: str) -> tuple:
+    """Validate the exact row schema, types, enums and bounds.
+
+    Shared by CSV parsing and fresh in-memory validation so both paths accept
+    and reject identically.
+    """
+    if not isinstance(row, Mapping):
+        raise MatrixContractError(f"{label}: row must be a mapping")
+    try:
+        key = row_key(row)
+    except (KeyError, TypeError) as exc:
+        raise MatrixContractError(f"{label}: malformed row") from exc
+    unknown = set(row) - set(ARENA_FIELDS)
+    if unknown:
+        raise MatrixContractError(
+            f"{label}: row {key} has unknown fields {sorted(unknown)!r}"
+        )
+    for field in ARENA_FIELDS:
+        if field not in row:
+            raise MatrixContractError(f"{label}: row {key} missing field {field}")
+    for field in STRING_FIELDS:
+        value = row[field]
+        if not isinstance(value, str) or value == "":
+            raise MatrixContractError(
+                f"{label}: row {key} field {field} must be a non-empty string, "
+                f"got {value!r}"
+            )
+    for field in INT_FIELDS:
+        _require_int(row[field], field, label, key)
+    score = row["score"]
+    if type(score) is bool or not isinstance(score, (int, float)):
+        raise MatrixContractError(f"{label}: row {key} non-numeric score {score!r}")
+    if not math.isfinite(float(score)) or score not in (0.0, 0.5, 1.0):
+        raise MatrixContractError(
+            f"{label}: row {key} non-canonical score value {score!r}"
+        )
+    if row["seat"] not in DEFAULT_SEATS:
+        raise MatrixContractError(
+            f"{label}: row {key} invalid seat={row['seat']!r}"
+        )
+    if row["axis"] not in (1, 2):
+        raise MatrixContractError(
+            f"{label}: row {key} invalid axis={row['axis']!r}"
+        )
+    if row["profile"] not in DEFAULT_PROFILES:
+        raise MatrixContractError(
+            f"{label}: row {key} invalid profile={row['profile']!r}"
+        )
+    for field in FLAG_FIELDS:
+        if row[field] not in (0, 1):
+            raise MatrixContractError(
+                f"{label}: row {key} invalid flag {field}={row[field]!r} "
+                "(expected 0 or 1)"
+            )
+    for field in NONNEG_FIELDS:
+        if row[field] < 0:
+            raise MatrixContractError(
+                f"{label}: row {key} negative {field}={row[field]!r}"
+            )
+    return key
+
+
 def parse_rows(text: str) -> list[dict[str, Any]]:
     reader = csv.reader(io.StringIO(text), strict=True)
     try:
@@ -235,10 +330,6 @@ def parse_rows(text: str) -> list[dict[str, Any]]:
         row: dict[str, Any] = {}
         for field, value in zip(ARENA_FIELDS, raw):
             if field in STRING_FIELDS:
-                if value == "":
-                    raise MatrixContractError(
-                        f"arena CSV schema error at line {line_no}: empty {field}"
-                    )
                 row[field] = value
             elif field == "score":
                 if value not in SCORE_TOKENS:
@@ -258,57 +349,7 @@ def parse_rows(text: str) -> list[dict[str, Any]]:
                         f"{value!r} for {field}"
                     )
                 row[field] = int(value)
-        if row["seat"] not in DEFAULT_SEATS:
-            raise MatrixContractError(
-                f"arena CSV schema error at line {line_no}: invalid seat {row['seat']}"
-            )
-        if row["axis"] not in (1, 2):
-            raise MatrixContractError(
-                f"arena CSV schema error at line {line_no}: invalid axis {row['axis']}"
-            )
-        if row["profile"] not in DEFAULT_PROFILES:
-            raise MatrixContractError(
-                f"arena CSV schema error at line {line_no}: invalid profile "
-                f"{row['profile']}"
-            )
-        if row["score"] not in (0.0, 0.5, 1.0):
-            raise MatrixContractError(
-                f"arena CSV schema error at line {line_no}: invalid score {row['score']}"
-            )
-        if row["early"] not in (0, 1) or row["late"] not in (0, 1):
-            raise MatrixContractError(
-                f"arena CSV schema error at line {line_no}: invalid early/late flag"
-            )
-        if row["cand_faults"] not in (0, 1) or row["opp_faults"] not in (0, 1):
-            raise MatrixContractError(
-                f"arena CSV schema error at line {line_no}: invalid fault flag"
-            )
-        for nonneg in (
-            "turns",
-            "late_k",
-            "late_requests",
-            "knights",
-            "giants",
-            "archers",
-            "orders",
-            "batches",
-            "gold",
-            "hits",
-            "giant_tower_hits",
-            "builds_mine",
-            "builds_tower",
-            "builds_bar_k",
-            "builds_bar_g",
-            "repairs",
-            "travels",
-            "idle_cash_turns",
-            "cand_warnings",
-            "opp_warnings",
-        ):
-            if row[nonneg] < 0:
-                raise MatrixContractError(
-                    f"arena CSV schema error at line {line_no}: negative {nonneg}"
-                )
+        validate_row_schema(row, f"arena CSV line {line_no}")
         rows.append(row)
     return rows
 
@@ -351,28 +392,8 @@ def _require_int(value: Any, name: str, label: str, key: Any) -> int:
 
 
 def validate_row_semantics(row: Mapping[str, Any], label: str) -> None:
-    try:
-        key = row_key(row)
-    except (KeyError, TypeError) as exc:
-        raise MatrixContractError(f"{label}: malformed row") from exc
-    for field in ARENA_FIELDS:
-        if field not in row:
-            raise MatrixContractError(f"{label}: row {key} missing field {field}")
-        if field in INT_FIELDS:
-            _require_int(row[field], field, label, key)
+    key = validate_row_schema(row, label)
     score = row["score"]
-    if type(score) is bool or not isinstance(score, (int, float)):
-        raise MatrixContractError(f"{label}: row {key} non-numeric score {score!r}")
-    if not math.isfinite(float(score)) or score not in (0.0, 0.5, 1.0):
-        raise MatrixContractError(
-            f"{label}: row {key} non-canonical score value {score!r}"
-        )
-    if row["seat"] not in DEFAULT_SEATS:
-        raise MatrixContractError(f"{label}: row {key} invalid seat")
-    if row["axis"] not in (1, 2):
-        raise MatrixContractError(f"{label}: row {key} invalid axis")
-    if row["profile"] not in DEFAULT_PROFILES:
-        raise MatrixContractError(f"{label}: row {key} invalid profile")
 
     turns = row["turns"]
     own_hp = row["own_hp"]
@@ -524,6 +545,64 @@ def validate_row_semantics(row: Mapping[str, Any], label: str) -> None:
                 f"{row['late_requests']} > late_k+giants+archers={max_late_req}"
             )
 
+    # Causal production invariants.
+    knights = row["knights"]
+    giants = row["giants"]
+    batches = row["batches"]
+    hits = row["hits"]
+    giant_tower_hits = row["giant_tower_hits"]
+    builds_tower = row["builds_tower"]
+    builds_bar_k = row["builds_bar_k"]
+    builds_bar_g = row["builds_bar_g"]
+    no_faults = cand_faults == 0 and opp_faults == 0
+    if knights > 0 and builds_bar_k <= 0:
+        raise MatrixContractError(
+            f"{label}: row {key} knights={knights} requires builds_bar_k>=1"
+        )
+    if giants > 0 and builds_bar_g <= 0:
+        raise MatrixContractError(
+            f"{label}: row {key} giants={giants} requires builds_bar_g>=1"
+        )
+    if hits > 0 and (knights <= 0 or batches <= 0 or builds_bar_k <= 0):
+        raise MatrixContractError(
+            f"{label}: row {key} hits={hits} requires Knight production "
+            f"(knights={knights}, batches={batches}, "
+            f"builds_bar_k={builds_bar_k})"
+        )
+    if giant_tower_hits > 0 and (
+        giants <= 0 or batches <= 0 or builds_bar_g <= 0
+    ):
+        raise MatrixContractError(
+            f"{label}: row {key} giant_tower_hits={giant_tower_hits} requires "
+            f"Giant production (giants={giants}, batches={batches}, "
+            f"builds_bar_g={builds_bar_g})"
+        )
+
+    # Causal combat invariants (non-fault rows only).
+    if no_faults:
+        if turns < 2 and (own_hp != start_hp or enemy_hp != start_hp):
+            raise MatrixContractError(
+                f"{label}: row {key} turns={turns}<2 has impossible HP change "
+                f"own_hp={own_hp} enemy_hp={enemy_hp} start_hp={start_hp}"
+            )
+        if enemy_hp < start_hp and hits <= 0 and builds_tower <= 0:
+            raise MatrixContractError(
+                f"{label}: row {key} enemy_hp={enemy_hp} < start_hp={start_hp} "
+                "without hits or tower damage source"
+            )
+        if hits > 0 and enemy_hp >= start_hp:
+            raise MatrixContractError(
+                f"{label}: row {key} hits={hits} contradicts "
+                f"enemy_hp={enemy_hp} at start_hp={start_hp}"
+            )
+        max_enemy_hp_after_hits = max(0, start_hp - hits)
+        if enemy_hp > max_enemy_hp_after_hits:
+            raise MatrixContractError(
+                f"{label}: row {key} enemy_hp={enemy_hp} exceeds "
+                f"start_hp-hits={max_enemy_hp_after_hits} "
+                f"(start_hp={start_hp}, hits={hits})"
+            )
+
 
 def validate_matrix(
     rows: Iterable[Mapping[str, Any]],
@@ -548,6 +627,8 @@ def validate_matrix(
     expected = expected_keys(
         seeds, panel=panel, axis2_refs=axis2_refs, profiles=profiles, seats=seats
     )
+    if not expected:
+        raise MatrixContractError(f"{label}: empty expected matrix")
     seen: set[tuple] = set()
     for index, row in enumerate(rows):
         try:
@@ -593,6 +674,15 @@ def validate_required_groups(
     hp_bands = list(DEFAULT_HP_BANDS if hp_bands is None else hp_bands)
     if not rows:
         raise MatrixContractError("required groups: empty matrix")
+    if (
+        not profiles
+        or not seats
+        or not hp_bands
+        or (not panel and not axis2_refs)
+    ):
+        raise MatrixContractError(
+            "required groups: empty expected group configuration"
+        )
     counts: dict[str, int] = {}
 
     def count_group(group_name: str, group_key: Any) -> None:
@@ -1084,6 +1174,16 @@ def _resolve_path(path: str | os.PathLike[str]) -> Path:
     return p.resolve()
 
 
+def sanitized_compile_env(
+    base: Mapping[str, str] | None = None,
+) -> dict[str, str]:
+    """Return a subprocess environment without ambient compiler search paths."""
+    env = dict(os.environ if base is None else base)
+    for name in SANITIZED_COMPILER_ENV_VARS:
+        env.pop(name, None)
+    return env
+
+
 @lru_cache(maxsize=None)
 def compiler_version(compiler: str = "g++") -> str:
     proc = subprocess.run(
@@ -1091,6 +1191,7 @@ def compiler_version(compiler: str = "g++") -> str:
         check=False,
         text=True,
         capture_output=True,
+        env=sanitized_compile_env(),
     )
     if proc.returncode != 0:
         raise MatrixContractError(
@@ -1137,6 +1238,7 @@ class CompileSpec:
             "defines": list(self.defines),
             "include_dirs": [display_path(_resolve_path(d)) for d in self.include_dirs],
             "tag": self.tag,
+            "sanitized_env_vars": list(SANITIZED_COMPILER_ENV_VARS),
         }
 
 
@@ -1147,6 +1249,7 @@ def discover_preprocessor_dependencies(spec: CompileSpec) -> list[Path]:
         cwd=ROOT,
         text=True,
         capture_output=True,
+        env=sanitized_compile_env(),
     )
     if proc.returncode != 0:
         raise MatrixContractError(
@@ -1231,6 +1334,7 @@ def dependency_manifest_for(
         "config": config,
         "compiler_flags": config["compiler_flags"],
         "compiler_version": comp_ver,
+        "sanitized_env_vars": list(SANITIZED_COMPILER_ENV_VARS),
         "files": files,
         "sha256": digest.hexdigest(),
     }
@@ -1259,6 +1363,38 @@ def binary_cache_path(
     return Path(build_dir) / f"{tag}_{key}"
 
 
+def binary_digest_path(binary: Path) -> Path:
+    binary = Path(binary)
+    return binary.with_name(binary.name + ".bin.sha256")
+
+
+def write_binary_digest(binary: Path) -> Path:
+    binary = Path(binary)
+    digest = sha256_file(binary)
+    sidecar = binary_digest_path(binary)
+    tmp = sidecar.with_name(f"{sidecar.name}.tmp{os.getpid()}")
+    tmp.write_text(digest + "\n", encoding="utf-8")
+    os.replace(tmp, sidecar)
+    return sidecar
+
+
+def verify_binary_digest(binary: Path) -> bool:
+    binary = Path(binary)
+    try:
+        if not binary.is_file() or binary.stat().st_size <= 0:
+            return False
+        sidecar = binary_digest_path(binary)
+        if not sidecar.is_file():
+            return False
+        expected = sidecar.read_text(encoding="utf-8").strip()
+        if not re.fullmatch(r"[0-9a-f]{64}", expected):
+            return False
+        actual = sha256_file(binary)
+        return hmac.compare_digest(expected, actual)
+    except OSError:
+        return False
+
+
 def compile_spec(
     spec: CompileSpec,
     manifest: Mapping[str, Any] | None = None,
@@ -1280,7 +1416,11 @@ def compile_spec(
     )
     build_dir.mkdir(parents=True, exist_ok=True)
     binary = binary_cache_path(spec, manifest, build_dir)
-    if binary.is_file() and not force_rebuild:
+    if (
+        binary.is_file()
+        and not force_rebuild
+        and verify_binary_digest(binary)
+    ):
         return binary
     tmp = binary.with_name(f"{binary.name}.tmp{os.getpid()}")
     proc = subprocess.run(
@@ -1289,6 +1429,7 @@ def compile_spec(
         cwd=ROOT,
         text=True,
         capture_output=True,
+        env=sanitized_compile_env(),
     )
     if proc.returncode != 0:
         try:
@@ -1299,7 +1440,20 @@ def compile_spec(
             f"compile failed for {display_path(spec.resolved_source())}: "
             f"{proc.stderr.strip()}"
         )
-    os.replace(tmp, binary)
+    try:
+        if not tmp.is_file() or tmp.stat().st_size <= 0:
+            raise MatrixContractError(
+                f"compile produced empty binary for "
+                f"{display_path(spec.resolved_source())}"
+            )
+        os.replace(tmp, binary)
+    except BaseException:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+    write_binary_digest(binary)
     return binary
 
 
@@ -1316,7 +1470,9 @@ __all__ = [
     "MatrixContractError",
     "RNG_MASK_48",
     "SCORE_TOKENS",
+    "SANITIZED_COMPILER_ENV_VARS",
     "binary_cache_path",
+    "binary_digest_path",
     "bootstrap_ci_exact",
     "cache_digest_path",
     "ci_lower_meets_exact",
@@ -1336,13 +1492,17 @@ __all__ = [
     "parse_rows",
     "row_key",
     "rows_to_csv",
+    "sanitized_compile_env",
     "sha256_bytes",
     "sha256_file",
     "validate_cached_matrix",
     "validate_matrix",
     "validate_required_groups",
+    "validate_row_schema",
     "validate_row_semantics",
+    "verify_binary_digest",
     "verify_cache_digest",
+    "write_binary_digest",
     "write_cache_digest",
     "write_matrix_cache",
 ]

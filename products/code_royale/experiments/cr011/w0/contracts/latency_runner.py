@@ -55,6 +55,13 @@ KNOWN_CONTROLS = {
         "cr011_cr010",
     ),
 }
+CONTROL_ID_BY_ADAPTER_NAMESPACE = {
+    "cr011_cr005": "CR005",
+    "cr011_cr007": "CR007",
+    "cr011_cr008": "CR008",
+    "cr011_cr009": "CR009",
+    "cr011_cr010": "CR010",
+}
 
 # Fixed deterministic synthetic geometry (24 sites on the 1920 x 1000 world).
 SITE_DEFS = [
@@ -466,14 +473,46 @@ class _InteractiveProcess:
                 return line
             self._fill(deadline)
 
-    def close_and_wait(self, timeout: float = 5.0) -> tuple[int, bytes]:
+    def close_and_wait(self, timeout: float = 5.0) -> tuple[int, bytes, bytes]:
         assert self.proc.stdin is not None
         try:
             self.proc.stdin.close()
         except OSError:
             pass
+        deadline = time.monotonic() + timeout
+        trailing = bytes(self.buf)
+        self.buf.clear()
+        if self.proc.stdout is not None:
+            fd = self.proc.stdout.fileno()
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    try:
+                        self.proc.kill()
+                    except OSError:
+                        pass
+                    try:
+                        self.proc.wait(timeout=timeout)
+                    except Exception:
+                        pass
+                    raise TimeoutError("timed out draining bot stdout at exit")
+                ready, _, _ = select.select([fd], [], [], remaining)
+                if not ready:
+                    try:
+                        self.proc.kill()
+                    except OSError:
+                        pass
+                    try:
+                        self.proc.wait(timeout=timeout)
+                    except Exception:
+                        pass
+                    raise TimeoutError("timed out draining bot stdout at exit")
+                chunk = os.read(fd, 65536)
+                if not chunk:
+                    break
+                trailing += chunk
         try:
-            self.proc.wait(timeout=timeout)
+            self.proc.wait(timeout=max(0.0, deadline - time.monotonic()))
         except subprocess.TimeoutExpired:
             self.proc.kill()
             self.proc.wait(timeout=timeout)
@@ -484,7 +523,7 @@ class _InteractiveProcess:
             self.proc.stderr.close()
         if self.proc.stdout is not None:
             self.proc.stdout.close()
-        return self.proc.returncode, stderr
+        return self.proc.returncode, stderr, trailing
 
     def abort(self) -> None:
         try:
@@ -528,7 +567,7 @@ def _measure_binary(
                 raw = proc.readline(timeout) + proc.readline(timeout)
                 later_ms.append((time.monotonic() - start) * 1000.0)
                 outputs.append(raw)
-            returncode, stderr = proc.close_and_wait(timeout=5.0)
+            returncode, stderr, trailing = proc.close_and_wait(timeout=5.0)
             if returncode != 0:
                 raise RuntimeError(
                     f"binary {binary} exited {returncode} in scenario "
@@ -538,6 +577,11 @@ def _measure_binary(
                 raise RuntimeError(
                     f"binary {binary} wrote stderr in scenario {scenario.name}: "
                     f"{stderr.decode('utf-8', 'replace').strip()}"
+                )
+            if trailing:
+                raise RuntimeError(
+                    f"binary {binary} emitted trailing stdout bytes in scenario "
+                    f"{scenario.name}: {trailing!r}"
                 )
         except Exception:
             proc.abort()
@@ -567,9 +611,10 @@ def _measure_binary(
     return metrics, all_outputs
 
 
-def _adapter_driver_source(adapter_namespace: str) -> str:
+def _adapter_driver_source(control_id: str) -> str:
     return f"""// Generated CR-011 adapter protocol driver (untracked build artifact).
 #include "public_view.hpp"
+#include "controls.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -590,7 +635,7 @@ int main() {{
         if (!(std::cin >> id >> x >> y >> r)) return 1;
         geometry[id] = Geometry{{x, y, r}};
     }}
-    cr011::ControlAdapter<{adapter_namespace}::Player> bot;
+    auto bot = cr011::make_control(cr011::ControlId::{control_id});
     int turn = 0;
     while (true) {{
         int gold = 0, touched = -1;
@@ -637,7 +682,7 @@ int main() {{
             view.units.push_back(u);
         }}
         cr011::enforce_public_visibility(view);
-        auto decision = bot.play(view);
+        auto decision = bot->play(view);
         std::cout << cr011::format_decision(decision) << std::flush;
     }}
     return 0;
@@ -727,6 +772,9 @@ def run_latency(
         adapter_namespace = mapped[1]
     if label is None:
         label = KNOWN_CONTROLS.get(source, (source.stem, ""))[0]
+    control_id = CONTROL_ID_BY_ADAPTER_NAMESPACE.get(adapter_namespace)
+    if control_id is None:
+        raise ValueError(f"unknown adapter namespace: {adapter_namespace}")
     safe_label = re.sub(r"[^A-Za-z0-9_.-]+", "_", label)
     build_dir = (
         ROOT / DEFAULT_BUILD_SUBDIR if build_dir is None else Path(build_dir)
@@ -737,7 +785,7 @@ def run_latency(
     adapter_binary = build_dir / f"adapter_{safe_label}"
     driver_source = build_dir / f"adapter_{safe_label}.cpp"
     driver_source.write_text(
-        _adapter_driver_source(adapter_namespace), encoding="utf-8"
+        _adapter_driver_source(control_id), encoding="utf-8"
     )
 
     _compile([*CXX, str(source), "-o", str(standalone_binary)], label)
@@ -747,6 +795,7 @@ def run_latency(
             "-I",
             str(HERE),
             str(driver_source),
+            str(HERE / "controls.cpp"),
             "-o",
             str(adapter_binary),
         ],

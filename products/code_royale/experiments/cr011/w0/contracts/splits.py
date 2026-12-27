@@ -149,25 +149,50 @@ def public_source_entries() -> list[dict]:
     return entries
 
 
+MAX_PRIVATE_SCAN_BYTES = 5 * 1024 * 1024
+
+
 def scan_runs_dir(runs_dir: Path) -> set[int]:
-    """Read-only recursive seed extraction from local run files."""
+    """Read-only recursive seed extraction from local run files.
+
+    Unreadable entries and files larger than 5 MiB raise instead of being
+    silently skipped, and signed seed tokens are parsed safely.
+    """
     runs_dir = Path(runs_dir)
     if not runs_dir.is_dir():
         raise ValueError(f"runs directory does not exist: {runs_dir}")
     seeds: set[int] = set()
-    token_post = re.compile(rb'"seed"\s*:\s*(\d+)')
-    token_eq = re.compile(rb"seed=(\d+)")
-    for dirpath, _dirnames, filenames in os.walk(runs_dir):
-        for filename in filenames:
+    token_post = re.compile(rb'"seed"\s*:\s*([+-]?[0-9]+)')
+    token_eq = re.compile(rb"seed=([+-]?[0-9]+)")
+
+    def on_walk_error(exc: OSError) -> None:
+        raise ValueError(f"cannot scan private runs directory: {exc}") from exc
+
+    for dirpath, _dirnames, filenames in os.walk(runs_dir, onerror=on_walk_error):
+        for filename in sorted(filenames):
             path = Path(dirpath) / filename
             try:
                 if not path.is_file():
-                    continue
-                if path.stat().st_size > 5 * 1024 * 1024:
-                    continue
+                    raise ValueError(
+                        f"private scan entry is not a regular file: {path}"
+                    )
+                size = path.stat().st_size
+                if size > MAX_PRIVATE_SCAN_BYTES:
+                    raise ValueError(
+                        f"private scan file exceeds 5 MiB limit "
+                        f"({size} bytes): {path}"
+                    )
                 blob = path.read_bytes()
-            except OSError:
-                continue
+            except ValueError:
+                raise
+            except OSError as exc:
+                raise ValueError(
+                    f"cannot read private scan file: {path}: {exc}"
+                ) from exc
+            if len(blob) > MAX_PRIVATE_SCAN_BYTES:
+                raise ValueError(
+                    f"private scan file grew beyond 5 MiB limit: {path}"
+                )
             for match in token_eq.finditer(blob):
                 seeds.add(int(match.group(1)))
             for match in token_post.finditer(blob):

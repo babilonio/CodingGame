@@ -11,10 +11,13 @@ from __future__ import annotations
 from collections import Counter
 import hashlib
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -33,6 +36,7 @@ SMALL_SEEDS = [188919497, 443557112, 615184768]
 
 def _base_row(key) -> dict:
     seed, seat, axis, opponent, profile = key
+    hp = mc.hp_for_seed(seed)
     return {
         "seed": seed,
         "seat": seat,
@@ -40,9 +44,9 @@ def _base_row(key) -> dict:
         "opponent": opponent,
         "profile": profile,
         "turns": 250,
-        "own_hp": 10,
-        "enemy_hp": 0,
-        "score": 1.0,
+        "own_hp": hp,
+        "enemy_hp": hp,
+        "score": 0.5,
         "early": 0,
         "late": 0,
         "late_k": 0,
@@ -279,7 +283,7 @@ class MatrixContractTests(unittest.TestCase):
                 "late_requests=0",
             ),
             ({"repairs": 999}, "queen_actions"),
-            ({"builds_mine": 1, "gold": 999999, "turns": 10, "late": 0}, "exceeds"),
+            ({"builds_mine": 1, "gold": 999999}, "exceeds"),
         ]
         for patch, needle in cases:
             row = dict(valid)
@@ -457,6 +461,284 @@ class MatrixContractTests(unittest.TestCase):
             b_mut = mc.compile_spec(spec_o2, m_mut, build_dir=build_dir)
             self.assertNotEqual(b_o2, b_mut)
 
+    def test_p1_3_schema_bounds_shared_between_memory_and_csv(self):
+        seed = SMALL_SEEDS[0]
+        valid = _base_row((seed, 0, 1, "empress", "gold"))
+        mc.validate_row_semantics(valid, "valid")
+        cases = [
+            ({"opp_warnings": -1}, "opp_warnings"),
+            ({"cand_warnings": -1}, "cand_warnings"),
+            ({"cand_faults": 9}, "cand_faults"),
+            ({"opp_faults": -1}, "opp_faults"),
+            ({"early": 2}, "early"),
+            ({"late": -1}, "late"),
+            ({"seat": 2}, "seat"),
+            ({"axis": 3}, "axis"),
+            ({"profile": "bogus"}, "profile"),
+            ({"turns": -1}, "turns"),
+        ]
+        for patch, field in cases:
+            row = dict(valid)
+            row.update(patch)
+            with self.assertRaises(ValueError, msg=f"memory case={patch}") as ctx:
+                mc.validate_row_semantics(row, "memory")
+            self.assertIn(field, str(ctx.exception))
+            with self.assertRaises(ValueError, msg=f"csv case={patch}") as ctx:
+                mc.parse_rows(mc.rows_to_csv([row]))
+            self.assertIn(field, str(ctx.exception))
+            with self.assertRaises(ValueError, msg=f"matrix case={patch}"):
+                mc.validate_matrix(
+                    [row],
+                    [seed],
+                    panel=["empress"],
+                    axis2_refs=[],
+                    profiles=["gold"],
+                    seats=[0],
+                )
+
+    def test_p1_3_empty_expected_matrix_rejected(self):
+        with self.assertRaises(ValueError) as ctx:
+            mc.validate_matrix([], [1], profiles=[])
+        self.assertIn("empty expected matrix", str(ctx.exception))
+        with self.assertRaises(ValueError) as ctx:
+            mc.validate_matrix([], [1], panel=[], axis2_refs=[])
+        self.assertIn("empty expected matrix", str(ctx.exception))
+        with self.assertRaises(ValueError):
+            mc.validate_required_groups([], profiles=[])
+
+    def test_p1_3_causal_production_and_combat_invariants(self):
+        seed = SMALL_SEEDS[0]
+        base = _base_row((seed, 0, 1, "empress", "gold"))
+        hp = mc.hp_for_seed(seed)
+
+        def assert_rejected(row, needle):
+            with self.assertRaises(ValueError) as ctx:
+                mc.validate_row_semantics(dict(row), "in-memory")
+            self.assertIn(needle, str(ctx.exception))
+            parsed = mc.parse_rows(mc.rows_to_csv([row]))
+            with self.assertRaises(ValueError) as csv_ctx:
+                mc.validate_row_semantics(parsed[0], "csv-roundtrip")
+            self.assertIn(needle, str(csv_ctx.exception))
+
+        # (1) turns=1 with enemy_hp=0 and zero combat/faults.
+        row1 = dict(base)
+        row1.update(
+            {
+                "turns": 1,
+                "own_hp": hp,
+                "enemy_hp": 0,
+                "score": 1.0,
+                "early": 0,
+                "late": 0,
+            }
+        )
+        assert_rejected(row1, "turns=1<2")
+
+        # (2) purchased/spawned Knight batch without any Knight barracks.
+        row2 = dict(base)
+        row2.update(
+            {
+                "knights": 4,
+                "orders": 4,
+                "batches": 1,
+                "builds_mine": 2,
+                "gold": 220,
+                "builds_bar_k": 0,
+            }
+        )
+        assert_rejected(row2, "builds_bar_k")
+        valid_knight = dict(row2)
+        valid_knight["builds_bar_k"] = 1
+        mc.validate_row_semantics(valid_knight, "valid-knight-production")
+
+        # (3) hits > 0 while enemy_hp == start_hp (non-fault).
+        row3 = dict(base)
+        row3.update(
+            {
+                "knights": 4,
+                "orders": 4,
+                "batches": 1,
+                "builds_mine": 2,
+                "gold": 220,
+                "builds_bar_k": 1,
+                "hits": 1,
+            }
+        )
+        assert_rejected(row3, "contradicts enemy_hp")
+        valid_hit = dict(row3)
+        valid_hit.update(
+            {
+                "own_hp": hp,
+                "enemy_hp": hp - 1,
+                "score": 1.0,
+            }
+        )
+        mc.validate_row_semantics(valid_hit, "valid-hit-damage")
+
+        # Additional causal guard: enemy damage needs a damage source.
+        row4 = dict(base)
+        row4.update({"enemy_hp": hp - 1, "score": 1.0})
+        assert_rejected(row4, "without hits or tower damage source")
+
+    def test_p1_4_compiler_env_sanitized_in_manifest_and_compile(self):
+        build_root = mc.ROOT / "build" / "cr011" / "w0" / "contracts"
+        build_root.mkdir(parents=True, exist_ok=True)
+        for env_name in ("CPATH", "CPLUS_INCLUDE_PATH"):
+            with self.subTest(env_name=env_name):
+                with tempfile.TemporaryDirectory(
+                    prefix="cr011-env-build-", dir=build_root
+                ) as btmp, tempfile.TemporaryDirectory(
+                    prefix="cr011-env-src-"
+                ) as stmp:
+                    stmp_path = Path(stmp)
+                    inc = stmp_path / "inc"
+                    inc.mkdir()
+                    header = inc / "ambient_policy.hpp"
+                    header.write_text(
+                        "#define POLICY_VALUE 42\n", encoding="utf-8"
+                    )
+                    wrapper = stmp_path / "wrapper.cpp"
+                    wrapper.write_text(
+                        "#if defined(__has_include)\n"
+                        "# if __has_include(<ambient_policy.hpp>)\n"
+                        "#  include <ambient_policy.hpp>\n"
+                        "#  define AMBIENT_VALUE POLICY_VALUE\n"
+                        "# else\n"
+                        "#  define AMBIENT_VALUE 0\n"
+                        "# endif\n"
+                        "#else\n"
+                        "# define AMBIENT_VALUE 0\n"
+                        "#endif\n"
+                        "#include <iostream>\n"
+                        "int main(){ std::cout << AMBIENT_VALUE << '\\n'; }\n",
+                        encoding="utf-8",
+                    )
+                    old = os.environ.get(env_name)
+                    try:
+                        os.environ[env_name] = str(inc)
+                        spec = mc.CompileSpec(source=wrapper, tag="envpolicy")
+                        manifest = mc.dependency_manifest_for(spec)
+                        self.assertEqual(
+                            manifest["sanitized_env_vars"],
+                            list(mc.SANITIZED_COMPILER_ENV_VARS),
+                        )
+                        self.assertEqual(
+                            manifest["config"]["sanitized_env_vars"],
+                            list(mc.SANITIZED_COMPILER_ENV_VARS),
+                        )
+                        paths = {
+                            entry["path"] for entry in manifest["files"]
+                        }
+                        self.assertFalse(
+                            any(
+                                p.endswith("ambient_policy.hpp") for p in paths
+                            )
+                        )
+                        binary = mc.compile_spec(
+                            spec, manifest, build_dir=Path(btmp)
+                        )
+                        first = subprocess.run(
+                            [str(binary)],
+                            capture_output=True,
+                            text=True,
+                            check=True,
+                        )
+                        self.assertEqual(first.stdout, "0\n")
+
+                        # Mutate the ambient-environment header: manifest and
+                        # cached binary must stay unchanged.
+                        header.write_text(
+                            "#define POLICY_VALUE 7\n", encoding="utf-8"
+                        )
+                        manifest2 = mc.dependency_manifest_for(spec)
+                        self.assertEqual(manifest["sha256"], manifest2["sha256"])
+                        binary2 = mc.compile_spec(
+                            spec, manifest2, build_dir=Path(btmp)
+                        )
+                        self.assertEqual(binary, binary2)
+                        second = subprocess.run(
+                            [str(binary2)],
+                            capture_output=True,
+                            text=True,
+                            check=True,
+                        )
+                        self.assertEqual(second.stdout, "0\n")
+                    finally:
+                        if old is None:
+                            os.environ.pop(env_name, None)
+                        else:
+                            os.environ[env_name] = old
+
+    def test_p1_4_binary_sidecar_rejects_corrupt_cached_executable(self):
+        build_root = mc.ROOT / "build" / "cr011" / "w0" / "contracts"
+        build_root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(
+            prefix="cr011-bin-sidecar-", dir=build_root
+        ) as btmp, tempfile.TemporaryDirectory(
+            prefix="cr011-bin-src-"
+        ) as stmp:
+            stmp_path = Path(stmp)
+            wrapper = stmp_path / "tiny.cpp"
+            wrapper.write_text(
+                "#include <iostream>\n"
+                "int main(){ std::cout << 11 << '\\n'; }\n",
+                encoding="utf-8",
+            )
+            spec = mc.CompileSpec(source=wrapper, tag="binsha")
+            manifest = mc.dependency_manifest_for(spec)
+            build_dir = Path(btmp)
+            binary = mc.compile_spec(spec, manifest, build_dir=build_dir)
+            sidecar = mc.binary_digest_path(binary)
+            self.assertTrue(sidecar.is_file())
+            self.assertRegex(
+                sidecar.read_text(encoding="utf-8").strip(),
+                r"^[0-9a-f]{64}$",
+            )
+            self.assertTrue(mc.verify_binary_digest(binary))
+
+            def run_binary():
+                return subprocess.run(
+                    [str(binary)],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ).stdout
+
+            self.assertEqual(run_binary(), "11\n")
+
+            # 0-byte truncated cached executable with the old valid sidecar.
+            binary.write_bytes(b"")
+            self.assertFalse(mc.verify_binary_digest(binary))
+            rebuilt = mc.compile_spec(spec, manifest, build_dir=build_dir)
+            self.assertEqual(rebuilt, binary)
+            self.assertGreater(binary.stat().st_size, 0)
+            self.assertTrue(mc.verify_binary_digest(binary))
+            self.assertEqual(run_binary(), "11\n")
+
+            # Partially truncated executable (SHA-256 mismatch).
+            data = binary.read_bytes()
+            binary.write_bytes(data[:-1])
+            self.assertFalse(mc.verify_binary_digest(binary))
+            rebuilt = mc.compile_spec(spec, manifest, build_dir=build_dir)
+            self.assertEqual(rebuilt, binary)
+            self.assertEqual(run_binary(), "11\n")
+
+            # Mismatched sidecar digest.
+            sidecar.write_text("0" * 64 + "\n", encoding="utf-8")
+            self.assertFalse(mc.verify_binary_digest(binary))
+            rebuilt = mc.compile_spec(spec, manifest, build_dir=build_dir)
+            self.assertEqual(rebuilt, binary)
+            self.assertTrue(mc.verify_binary_digest(binary))
+            self.assertEqual(run_binary(), "11\n")
+
+            # Missing sidecar.
+            sidecar.unlink()
+            self.assertFalse(mc.verify_binary_digest(binary))
+            rebuilt = mc.compile_spec(spec, manifest, build_dir=build_dir)
+            self.assertEqual(rebuilt, binary)
+            self.assertTrue(mc.verify_binary_digest(binary))
+            self.assertEqual(run_binary(), "11\n")
+
 
 class SplitLedgerTests(unittest.TestCase):
     def _assert_balanced(self, seeds):
@@ -572,6 +854,40 @@ class SplitLedgerTests(unittest.TestCase):
                     (out_a / name).read_bytes(), (out_b / name).read_bytes()
                 )
 
+    def test_p2_8_private_scan_rejects_oversized_unreadable_and_parses_signed(self):
+        with tempfile.TemporaryDirectory(prefix="cr011-scan-") as tmp:
+            tmp_path = Path(tmp)
+            data = tmp_path / "data.txt"
+            payload = (
+                b'"seed": -123456789 '
+                + b"seed="
+                + b"-42 "
+                + b"seed="
+                + b"+987654321"
+            )
+            data.write_bytes(payload)
+            self.assertEqual(
+                splits.scan_runs_dir(tmp_path),
+                {-123456789, -42, 987654321},
+            )
+
+            # Oversized (>5 MiB) file must raise, not be skipped.
+            big = tmp_path / "big.bin"
+            with big.open("wb") as handle:
+                handle.truncate(splits.MAX_PRIVATE_SCAN_BYTES + 1)
+            with self.assertRaises(ValueError) as ctx:
+                splits.scan_runs_dir(tmp_path)
+            self.assertIn("5 MiB", str(ctx.exception))
+            big.unlink()
+
+            # Unreadable file must raise, not be skipped.
+            with mock.patch.object(
+                Path, "read_bytes", side_effect=PermissionError("denied")
+            ):
+                with self.assertRaises(ValueError) as ctx:
+                    splits.scan_runs_dir(tmp_path)
+            self.assertIn("cannot read private scan file", str(ctx.exception))
+
 
 class LatencyRunnerTests(unittest.TestCase):
     def test_latency_runner_cr005_and_cr010(self):
@@ -600,6 +916,37 @@ class LatencyRunnerTests(unittest.TestCase):
             self.assertLess(result["turn0_ms"], 1000.0)
             self.assertLess(result["per_turn"]["max"], 50.0)
             self.assertTrue(result["limits"]["all_ok"])
+
+    def test_p2_7_trailing_stdout_bytes_at_exit_rejected(self):
+        source = mc.ROOT / "products/code_royale/releases/42109365.cpp"
+        text = source.read_text(encoding="utf-8")
+        needle = (
+            "        cout<<orders.first<<'\\n'<<orders.second<<endl;\n"
+            "    }\n"
+            "}"
+        )
+        self.assertIn(needle, text)
+        replaced = (
+            "        cout<<orders.first<<'\\n'<<orders.second<<endl;\n"
+            "    }\n"
+            '    cout<<"EXTRA\\n";\n'
+            "}"
+        )
+        modified = text.replace(needle, replaced, 1)
+        with tempfile.TemporaryDirectory(prefix="cr011-trailing-") as tmp:
+            tmp_path = Path(tmp)
+            extra_source = tmp_path / "standalone_extra.cpp"
+            extra_source.write_text(modified, encoding="utf-8")
+            with self.assertRaises(RuntimeError) as ctx:
+                latency_runner.run_latency(
+                    extra_source,
+                    label="trailing_extra",
+                    adapter_namespace="cr011_cr005",
+                    turns_per_scenario=2,
+                    build_dir=tmp_path / "build",
+                )
+            self.assertIn("trailing stdout", str(ctx.exception))
+            self.assertIn("EXTRA", str(ctx.exception))
 
 
 if __name__ == "__main__":

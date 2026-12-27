@@ -1,11 +1,13 @@
 // CR-011 Wave 0 public-view contract, hidden-state mutation, frozen-control
 // adapter equivalence and protocol formatting tests.
 //
-// Build (strict):
+// Build (strict; links controls.cpp once):
 //   g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror
 //     products/code_royale/experiments/cr011/w0/contracts/test_public_view.cpp
+//     products/code_royale/experiments/cr011/w0/contracts/controls.cpp
 //     -o build/cr011/w0/contracts/test_public_view
 #include "public_view.hpp"
+#include "controls.hpp"
 
 #include <array>
 #include <cstdint>
@@ -17,7 +19,10 @@
 
 // Separate read-only copies of the frozen controls for direct comparison.
 // Macro-renaming is only an inclusion technique; the source files are
-// untouched. LOCAL_ARENA was defined by public_view.hpp above.
+// untouched. LOCAL_ARENA suppresses their standalone main() functions.
+#ifndef LOCAL_ARENA
+#define LOCAL_ARENA 1
+#endif
 #define strategy direct_cr005
 #include "../../../../releases/42109365.cpp"
 #undef strategy
@@ -120,6 +125,88 @@ void test_visibility_masking() {
           "neutral far site hides gold/cap");
 }
 
+void test_visibility_fails_closed_without_unique_own_queen() {
+    // Astra reproducer: distant enemy mine with reserve=199, cap=4, rate=3
+    // and an empty unit vector must have every hidden field masked.
+    {
+        std::vector<cr011::PublicSite> sites;
+        auto enemy_mine = make_site(0, 900.0, 900.0);
+        enemy_mine.side = 1;
+        enemy_mine.kind = 0;
+        enemy_mine.gold = 199;
+        enemy_mine.cap = 4;
+        enemy_mine.value = 3;
+        sites.push_back(enemy_mine);
+        auto neutral = make_site(1, 1200.0, 200.0);
+        neutral.gold = 222;
+        neutral.cap = 5;
+        sites.push_back(neutral);
+        auto own_mine = make_site(2, 1500.0, 900.0);
+        own_mine.side = 0;
+        own_mine.kind = 0;
+        own_mine.gold = 180;
+        own_mine.cap = 3;
+        own_mine.value = 2;
+        sites.push_back(own_mine);
+
+        const auto view =
+            cr011::make_public_view(1, 250, 100, -1, sites, {});
+        check(view.sites[0].gold == -1 && view.sites[0].cap == -1 &&
+                  view.sites[0].value == -1,
+              "missing own queen masks enemy mine reserve/cap/rate");
+        check(view.sites[1].gold == -1 && view.sites[1].cap == -1,
+              "missing own queen masks neutral site resources");
+        check(view.sites[2].gold == 180 && view.sites[2].cap == 3 &&
+                  view.sites[2].value == 2,
+              "missing own queen keeps own site public");
+    }
+    // Ambiguous (two own queens) must fail closed the same way.
+    {
+        std::vector<cr011::PublicUnit> units;
+        cr011::PublicUnit qa;
+        qa.x = 200.0;
+        qa.y = 200.0;
+        qa.side = 0;
+        qa.type = -1;
+        qa.hp = 50;
+        units.push_back(qa);
+        cr011::PublicUnit qb = qa;
+        qb.x = 400.0;
+        qb.y = 400.0;
+        units.push_back(qb);
+
+        std::vector<cr011::PublicSite> sites;
+        auto near_enemy = make_site(0, 250.0, 200.0);
+        near_enemy.side = 1;
+        near_enemy.kind = 0;
+        near_enemy.gold = 321;
+        near_enemy.cap = 6;
+        near_enemy.value = 2;
+        sites.push_back(near_enemy);
+
+        const auto view = cr011::make_public_view(1, 250, 100, -1, sites,
+                                                  units);
+        check(view.sites[0].gold == -1 && view.sites[0].cap == -1 &&
+                  view.sites[0].value == -1,
+              "ambiguous own queens mask enemy mine even when nearby");
+    }
+    // Existing pointing-API enforcement path also fails closed.
+    {
+        cr011::PublicView view;
+        auto enemy_mine = make_site(0, 900.0, 900.0);
+        enemy_mine.side = 1;
+        enemy_mine.kind = 0;
+        enemy_mine.gold = 199;
+        enemy_mine.cap = 4;
+        enemy_mine.value = 3;
+        view.sites.push_back(enemy_mine);
+        cr011::enforce_public_visibility(view);
+        check(view.sites[0].gold == -1 && view.sites[0].cap == -1 &&
+                  view.sites[0].value == -1,
+              "direct enforce_public_visibility fails closed without own queen");
+    }
+}
+
 template <class SiteT, class UnitT, class GameT>
 void observe_for_direct(const GameT& game, int seat, std::vector<SiteT>& sites,
                         std::vector<UnitT>& units) {
@@ -152,20 +239,21 @@ void observe_for_direct(const GameT& game, int seat, std::vector<SiteT>& sites,
         });
 }
 
-// Exact equivalence between ControlAdapter and direct frozen Player::play on
-// identical simulator observations, checked on every simulated turn.
-template <class DirectPlayer, class DirectSite, class DirectUnit, class Adapter>
-void check_direct_equivalence(int seed, int seat, const std::string& label) {
+// Exact equivalence between make_control adapter and direct frozen
+// Player::play on identical simulator observations, checked every turn.
+template <class DirectPlayer, class DirectSite, class DirectUnit>
+void check_direct_equivalence(int seed, int seat, const std::string& label,
+                              cr011::ControlId control_id) {
     royale::Game game(seed, royale::liveGold);
     DirectPlayer direct_controller;
     DirectPlayer opponent_controller;
-    Adapter adapter_controller;
+    auto adapter_controller = cr011::make_control(control_id);
     std::vector<DirectSite> sites;
     std::vector<DirectUnit> units;
     int turns = 0;
     while (!game.done()) {
         auto view = cr011::observe_public_view(game, seat, 250);
-        auto decision = adapter_controller.play(view);
+        auto decision = adapter_controller->play(view);
 
         observe_for_direct(game, seat, sites, units);
         auto direct_orders =
@@ -201,13 +289,13 @@ struct DecisionSequenceResult {
     std::vector<std::string> formatted;
 };
 
-template <class Adapter>
 DecisionSequenceResult run_adapter_sequence(
+    cr011::ControlId control_id,
     const std::vector<cr011::PublicView>& views) {
-    Adapter adapter;
+    auto adapter = cr011::make_control(control_id);
     DecisionSequenceResult result;
     for (const auto& view : views) {
-        auto d = adapter.play(view);
+        auto d = adapter->play(view);
         result.decisions.push_back(d);
         result.formatted.push_back(cr011::format_decision(d));
     }
@@ -222,10 +310,10 @@ void require_same_view_and_decisions(const cr011::PublicView& base,
     }
     const std::vector<cr011::PublicView> a{base};
     const std::vector<cr011::PublicView> b{mutated};
-    const auto base5 = run_adapter_sequence<cr011::Cr005Adapter>(a);
-    const auto mut5 = run_adapter_sequence<cr011::Cr005Adapter>(b);
-    const auto base10 = run_adapter_sequence<cr011::Cr010Adapter>(a);
-    const auto mut10 = run_adapter_sequence<cr011::Cr010Adapter>(b);
+    const auto base5 = run_adapter_sequence(cr011::ControlId::CR005, a);
+    const auto mut5 = run_adapter_sequence(cr011::ControlId::CR005, b);
+    const auto base10 = run_adapter_sequence(cr011::ControlId::CR010, a);
+    const auto mut10 = run_adapter_sequence(cr011::ControlId::CR010, b);
     if (base5.decisions[0] != mut5.decisions[0] ||
         base5.formatted[0] != mut5.formatted[0] ||
         base10.decisions[0] != mut10.decisions[0] ||
@@ -327,16 +415,17 @@ void test_hidden_state_mutations() {
 void test_adapter_smoke_all_controls() {
     royale::Game game(314159265, royale::liveGold);
     auto view = cr011::observe_public_view(game, 0, 250);
-    cr011::Cr005Adapter a5;
-    cr011::Cr007Adapter a7;
-    cr011::Cr008Adapter a8;
-    cr011::Cr009Adapter a9;
-    cr011::Cr010Adapter a10;
-    for (const auto& text : {cr011::format_decision(a5.play(view)),
-                             cr011::format_decision(a7.play(view)),
-                             cr011::format_decision(a8.play(view)),
-                             cr011::format_decision(a9.play(view)),
-                             cr011::format_decision(a10.play(view))}) {
+    const std::array<cr011::ControlId, 5> ids = {
+        cr011::ControlId::CR005, cr011::ControlId::CR007,
+        cr011::ControlId::CR008, cr011::ControlId::CR009,
+        cr011::ControlId::CR010};
+    const std::array<const char*, 5> names = {"CR005", "CR007", "CR008",
+                                              "CR009", "CR010"};
+    for (std::size_t i = 0; i < ids.size(); ++i) {
+        check(cr011::control_name(ids[i]) == names[i], "control name");
+        auto adapter = cr011::make_control(ids[i]);
+        require(adapter != nullptr, "control constructed");
+        const std::string text = cr011::format_decision(adapter->play(view));
         check(text.size() >= 12 && text.back() == '\n', "adapter emitted two lines");
         const auto nl = text.find('\n');
         check(nl != std::string::npos && text.find('\n', nl + 1) == text.size() - 1,
@@ -402,6 +491,37 @@ void test_protocol_formatting() {
     check(!parse_train_action("WAIT", t), "reject non-TRAIN line");
     check(!parse_train_action("TRAIN -1", t), "reject negative train id");
     check(!parse_train_action("TRAIN x", t), "reject non-numeric train id");
+    // Strict token boundaries and checked integer parsing.
+    check(!parse_queen_action("BUILD 1MINE", q),
+          "reject BUILD missing whitespace boundary");
+    check(!parse_queen_action("BUILD 1 MINE2", q),
+          "reject BUILD malformed type");
+    check(!parse_queen_action("MOVE 1x 2", q),
+          "reject MOVE malformed x token");
+    check(!parse_queen_action("MOVE 1 2x", q),
+          "reject MOVE malformed y token");
+    check(!parse_queen_action("MOVE 1  2", q),
+          "reject MOVE double space");
+    check(!parse_queen_action("WAIT ", q), "reject trailing space");
+    check(!parse_queen_action("MOVE 2147483648 1", q),
+          "reject overflowing MOVE x");
+    check(!parse_queen_action("MOVE -2147483649 1", q),
+          "reject underflowing MOVE x");
+    check(parse_queen_action("MOVE -123 456", q) &&
+              q == QueenAction::move(-123, 456),
+          "accept negative MOVE coordinates");
+    check(!parse_train_action("TRAIN 999999999999999999999999", t),
+          "reject overflowing TRAIN id at eof");
+    check(!parse_train_action("TRAIN 3 999999999999999999999999", t),
+          "reject overflowing trailing TRAIN id");
+    check(!parse_train_action("TRAIN 1x", t),
+          "reject TRAIN id with suffix");
+    check(!parse_train_action("TRAIN 1 2 3x", t),
+          "reject trailing malformed TRAIN id");
+    check(!parse_train_action("TRAIN ", t),
+          "reject TRAIN trailing space");
+    check(!parse_train_action("TRAIN  1", t),
+          "reject TRAIN double space");
 }
 
 }  // namespace
@@ -409,6 +529,7 @@ void test_protocol_formatting() {
 int main() {
     try {
         test_visibility_masking();
+        test_visibility_fails_closed_without_unique_own_queen();
         test_protocol_formatting();
         test_adapter_smoke_all_controls();
 
@@ -418,14 +539,12 @@ int main() {
             for (int seat : {0, 1}) {
                 check_direct_equivalence<direct_cr005::Player,
                                          direct_cr005::Site,
-                                         direct_cr005::Unit,
-                                         cr011::Cr005Adapter>(
-                    seed, seat, "CR-005");
+                                         direct_cr005::Unit>(
+                    seed, seat, "CR-005", cr011::ControlId::CR005);
                 check_direct_equivalence<direct_cr010::Player,
                                          direct_cr010::Site,
-                                         direct_cr010::Unit,
-                                         cr011::Cr010Adapter>(
-                    seed, seat, "CR-010");
+                                         direct_cr010::Unit>(
+                    seed, seat, "CR-010", cr011::ControlId::CR010);
             }
         }
 

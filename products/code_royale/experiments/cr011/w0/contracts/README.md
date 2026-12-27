@@ -7,8 +7,11 @@ calls are made, and no frozen control or other worker directory is modified.
 
 | File | Role |
 | --- | --- |
-| [`public_view.hpp`](public_view.hpp) | `cr011::PublicView`, `PublicSite`, `PublicUnit`, `QueenAction`, `TrainAction`, `Decision`, `IPolicy`/`IOpponent`, `ControlAdapter<PlayerT>`, protocol formatting. Includes frozen CR-005/007/008/009/010 read-only via `-DLOCAL_ARENA`. |
-| [`test_public_view.cpp`](test_public_view.cpp) | C++17 unit, hidden-state mutation, direct `strategy::Player::play` equivalence and protocol formatting tests. |
+| [`public_view.hpp`](public_view.hpp) | Header-only, multi-TU-safe `cr011::PublicView`, `PublicSite`, `PublicUnit`, `QueenAction`, `TrainAction`, `Decision`, `IPolicy`/`IOpponent`, generic `ControlAdapter<PlayerT>`, strict protocol parsing/formatting and fail-closed visibility. Contains no frozen-control includes or out-of-line definitions. |
+| [`controls.hpp`](controls.hpp) | Lightweight frozen-control facade: `ControlId`, `control_name(ControlId)`, `make_control(ControlId)`. |
+| [`controls.cpp`](controls.cpp) | Single translation unit that includes frozen CR-005/007/008/009/010 read-only under isolated namespaces with `LOCAL_ARENA` (`main` suppressed). Link once per binary. |
+| [`test_public_view.cpp`](test_public_view.cpp) | C++17 unit, missing/ambiguous-queen visibility, hidden-state mutation, direct `strategy::Player::play` equivalence and strict protocol parsing/formatting tests. |
+| [`test_multi_tu_a.cpp`](test_multi_tu_a.cpp), [`test_multi_tu_b.cpp`](test_multi_tu_b.cpp) | Multi-TU compile/link integration test including `public_view.hpp`, `controls.hpp`, physics adapter and metrics header, and exercising `observe_public_view(game, seat)` with `cr011::physics::Game`. |
 | [`splits.py`](splits.py) | Deterministic split generator and exclusion registry. Accepts optional `--runs-dir <path>` on the CLI only. |
 | [`calibration.seeds`](calibration.seeds) | 96 fresh layouts, exactly 6 per starting HP `25..100`, RNG seed `2026122711`. |
 | [`dev.seeds`](dev.seeds) | 96 fresh layouts, exactly 6 per starting HP `25..100`, RNG seed `2026122712`. |
@@ -31,21 +34,26 @@ timer; `sub` is barracks subtype. `PublicUnit.side` is `0` own / `1` enemy and
 Visibility enforces the simulator/protocol 300-unit fog rule: any site not
 owned by the observer and at distance `>= 300` from the own queen has
 `gold=-1`, `cap=-1`, and mine `value=-1`. Tower HP and barracks timers remain
-public. No seed, enemy gold, hidden reserves, simulator state, future state or
-candidate identity is present.
+public. Visibility fails closed: if the own queen is missing or ambiguous
+(zero or multiple own queen units), every non-owned site has its hidden
+resource fields masked. No seed, enemy gold, hidden reserves, simulator state,
+future state or candidate identity is present.
 
 `observe_public_view(game, seat, total_turns)` extracts this view through a
 template on `Game::observe` without exposing simulator headers in the public
-contract. `make_public_view(...)` builds/sanitizes a view from raw public
-lists. `IPolicy` (aliased as `IOpponent`) exposes
-`Decision play(const PublicView& view)`. `ControlAdapter<PlayerT>` wraps each
-frozen control (`Cr005Adapter` … `Cr010Adapter`) and reconstructs the exact
-frozen `Site`/`Unit` vectors in observation order.
+contract; the two-argument overload uses `game.spec.turns` for
+`cr011::physics::Game`. `make_public_view(...)` builds/sanitizes a view from
+raw public lists. `IPolicy` (aliased as `IOpponent`) exposes
+`Decision play(const PublicView& view)`. `controls.hpp` /
+`controls.cpp` expose `make_control(ControlId)` wrapping each frozen control
+(`CR005`…`CR010`) and reconstructing the exact frozen `Site`/`Unit` vectors in
+observation order.
 
 `format_decision(const Decision&)` emits the exact newline-terminated
 two-line protocol output: `WAIT|MOVE x y|BUILD id TYPE` followed by
-`TRAIN [id ...]`. `parse_queen_action` / `parse_train_action` parse the same
-grammar; malformed tokens are rejected.
+`TRAIN [id ...]`. `parse_queen_action` / `parse_train_action` enforce exact
+single-space token boundaries, reject malformed/overflowing integer tokens
+such as `BUILD 1MINE`, and require canonical non-negative ids.
 
 ## Splits and exclusion ledger
 
@@ -76,10 +84,16 @@ optional read-only `--runs-dir` recursive scan supplied at runtime.
   exact 32-column arena schema. `validate_matrix` enforces exact key equality
   (missing/extra/duplicate keys rejected) and `validate_required_groups`
   fails closed on empty groups / zero denominators.
+* Shared `validate_row_schema` / `validate_row_semantics` enforce all schema,
+  type, enum, flag, non-negative and physics bounds identically for in-memory
+  rows and CSV round-trips. Empty expected matrices/groups fail closed.
 * `validate_row_semantics` enforces turn bounds, HP bounds derived from
   `hp_for_seed`, score/HP agreement, death flags, purchase/batch/late bounds,
   queen-action and idle bounds, first-turn/spawn latency, gold conservation,
-  mined-gold and hit upper bounds, and warning-free late request consistency.
+  mined-gold and hit upper bounds, warning-free late request consistency, and
+  causal production/combat invariants (Knight/Giant barracks before purchases,
+  hit/Giant-strike production sources, HP damage needing a damage source, and
+  first-turn HP immutability).
 * Cache files use a `.sha256` JSON sidecar binding both CSV bytes and the
   dependency manifest digest. `validate_cached_matrix` rejects missing,
   corrupt or mismatched sidecars, and still runs full parse/semantic checks
@@ -90,9 +104,15 @@ optional read-only `--runs-dir` recursive scan supplied at runtime.
   always fails a strict lower-bound gate regardless of floating-point noise.
 * `CompileSpec` builds `g++ -MM` transitive manifests using the exact compile
   flags (`-std=c++17`, `-O2`, warning flags, defines, include dirs) plus the
-  pinned compiler version. `compile_spec` derives binary cache paths from that
-  manifest, so changing `-O2` to `-O0`, changing a `-D` define or editing a
-  transitively included header cannot reuse a stale binary.
+  pinned compiler version, strips ambient compiler search variables (`CPATH`,
+  `CPLUS_INCLUDE_PATH`, `C_INCLUDE_PATH`, `OBJC_INCLUDE_PATH`, `COMPILER_PATH`,
+  `GCC_EXEC_PREFIX`) in both `-MM` and compile subprocesses, and records that
+  policy in the manifest. `compile_spec` derives binary cache paths from that
+  manifest and verifies a `.bin.sha256` binary digest sidecar before reuse,
+  rebuilding missing, mismatched, empty or truncated cached executables.
+* Private `--runs-dir` scans raise on unreadable entries, non-regular files or
+  files larger than 5 MiB, and parse signed seed tokens safely. `latency_runner`
+  drains stdout at process exit and rejects any trailing bytes/lines.
 
 ## Latency and equivalence baseline
 
@@ -119,16 +139,33 @@ python3 products/code_royale/experiments/cr011/w0/contracts/latency_runner.py \
 ## Verification performed
 
 ```sh
-# Strict C++17 compile
+# Strict C++17 compile (link controls.cpp once)
 g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
   products/code_royale/experiments/cr011/w0/contracts/test_public_view.cpp \
+  products/code_royale/experiments/cr011/w0/contracts/controls.cpp \
   -o build/cr011/w0/contracts/test_public_view
 
 # ASan + UBSan
 g++ -std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror \
   -fsanitize=address,undefined -fno-sanitize-recover=all \
   products/code_royale/experiments/cr011/w0/contracts/test_public_view.cpp \
+  products/code_royale/experiments/cr011/w0/contracts/controls.cpp \
   -o build/cr011/w0/contracts/test_public_view_asan
+
+# Multi-TU compile/link (repeat with -O1 -g -fsanitize=... for sanitizers)
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
+  -c products/code_royale/experiments/cr011/w0/contracts/test_multi_tu_a.cpp \
+  -o build/cr011/w0/contracts/multi_tu/a.o
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
+  -c products/code_royale/experiments/cr011/w0/contracts/test_multi_tu_b.cpp \
+  -o build/cr011/w0/contracts/multi_tu/b.o
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
+  -c products/code_royale/experiments/cr011/w0/contracts/controls.cpp \
+  -o build/cr011/w0/contracts/multi_tu/controls.o
+g++ build/cr011/w0/contracts/multi_tu/a.o \
+  build/cr011/w0/contracts/multi_tu/b.o \
+  build/cr011/w0/contracts/multi_tu/controls.o \
+  -o build/cr011/w0/contracts/multi_tu/test_multi_tu
 
 # Python regression suite
 python3 -m unittest -v \
@@ -142,6 +179,7 @@ python3 products/code_royale/experiments/cr011/w0/contracts/splits.py \
 python3 -m factory.publish hygiene --staged
 ```
 
-Observed: strict compile clean; ASan+UBSan `80` checks pass; 11 Python
-contract tests pass; repeated C++ runs and repeated split generation match
-byte-for-byte; staged hygiene reports `{"checked": 11, "issues": []}`.
+Observed: strict compile clean; ASan+UBSan `105` checks pass; multi-TU strict
+and ASan+UBSan link/run clean; 18 Python contract tests pass; repeated C++
+runs and repeated split generation match byte-for-byte; staged hygiene reports
+`0` issues.
