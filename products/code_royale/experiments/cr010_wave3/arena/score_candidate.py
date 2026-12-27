@@ -38,6 +38,7 @@ import os
 from pathlib import Path
 import random
 import re
+import shlex
 import subprocess
 import sys
 from typing import Any
@@ -580,18 +581,23 @@ def validate_row_semantics(row: dict[str, Any], label: str) -> None:
     late = row["late"]
     cand_faults = row["cand_faults"]
     opp_faults = row["opp_faults"]
-    if not (0 <= turns <= 250):
-        raise ValueError(f"{label}: row {key} turns={turns} outside [0, 250]")
+    start_hp = hp_for_seed(row["seed"])
+    if not (1 <= turns <= 250):
+        raise ValueError(f"{label}: row {key} turns={turns} outside [1, 250]")
     if cand_faults == 1:
         if own_hp != -1:
             raise ValueError(f"{label}: row {key} cand_faults=1 requires own_hp=-1 (got {own_hp})")
-    elif own_hp < 0:
-        raise ValueError(f"{label}: row {key} cand_faults=0 requires own_hp>=0 (got {own_hp})")
+    elif not (0 <= own_hp <= start_hp):
+        raise ValueError(
+            f"{label}: row {key} cand_faults=0 requires 0<=own_hp<={start_hp} (got {own_hp})"
+        )
     if opp_faults == 1:
         if enemy_hp != -1:
             raise ValueError(f"{label}: row {key} opp_faults=1 requires enemy_hp=-1 (got {enemy_hp})")
-    elif enemy_hp < 0:
-        raise ValueError(f"{label}: row {key} opp_faults=0 requires enemy_hp>=0 (got {enemy_hp})")
+    elif not (0 <= enemy_hp <= start_hp):
+        raise ValueError(
+            f"{label}: row {key} opp_faults=0 requires 0<=enemy_hp<={start_hp} (got {enemy_hp})"
+        )
     expected_score = 1.0 if own_hp > enemy_hp else (0.0 if own_hp < enemy_hp else 0.5)
     if score != expected_score:
         raise ValueError(
@@ -615,9 +621,17 @@ def validate_row_semantics(row: dict[str, Any], label: str) -> None:
             f"{label}: row {key} purchase sum {row['knights']}+{row['giants']}+{row['archers']} "
             f"!= orders={row['orders']}"
         )
+    if row["batches"] > row["orders"]:
+        raise ValueError(
+            f"{label}: row {key} batches={row['batches']} > orders={row['orders']}"
+        )
     if row["late_k"] > row["knights"]:
         raise ValueError(
             f"{label}: row {key} late_k={row['late_k']} > knights={row['knights']}"
+        )
+    if row["late_k"] > row["late_requests"]:
+        raise ValueError(
+            f"{label}: row {key} late_k={row['late_k']} > late_requests={row['late_requests']}"
         )
     if turns <= 180 and (row["late_k"] != 0 or row["late_requests"] != 0):
         raise ValueError(
@@ -692,6 +706,76 @@ def empress_compile_defines(
     }
 
 
+_INCLUDE_EXTENSIONS = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"}
+_LOCAL_INCLUDE_RE = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.MULTILINE)
+
+
+def discover_local_includes(seed_paths) -> list[Path]:
+    discovered: set[Path] = set()
+    queue: list[Path] = []
+    for raw in seed_paths:
+        resolved = Path(raw).resolve()
+        if resolved.is_file() and resolved.suffix.lower() in _INCLUDE_EXTENSIONS:
+            if resolved not in discovered:
+                discovered.add(resolved)
+                queue.append(resolved)
+    while queue:
+        current = queue.pop()
+        try:
+            text = current.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for match in _LOCAL_INCLUDE_RE.finditer(text):
+            inc = match.group(1)
+            for base in (current.parent, ROOT):
+                candidate = (base / inc).resolve()
+                if candidate.is_file():
+                    if candidate not in discovered:
+                        discovered.add(candidate)
+                        if candidate.suffix.lower() in _INCLUDE_EXTENSIONS:
+                            queue.append(candidate)
+                    break
+    return sorted(discovered)
+
+
+def discover_preprocessor_includes(candidate: Path, empress_header: Path) -> list[Path]:
+    cmd = [
+        "g++",
+        "-std=c++17",
+        "-MM",
+        f"-DCANDIDATE_HEADER={json.dumps(str(Path(candidate).resolve()))}",
+        f"-DIND_EMPRESS_HEADER={json.dumps(str(Path(empress_header).resolve()))}",
+        str(ARENA_SOURCE),
+    ]
+    proc = subprocess.run(
+        cmd,
+        check=False,
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        raise ValueError(
+            f"failed to discover preprocessor dependencies for {display_path(candidate)}: "
+            f"{proc.stderr.strip()}"
+        )
+    joined = re.sub(r"\\\r?\n", " ", proc.stdout)
+    _, sep, rhs = joined.partition(":")
+    if not sep:
+        raise ValueError(
+            f"unexpected g++ -MM output for {display_path(candidate)}: {proc.stdout.strip()}"
+        )
+    resolved_paths: set[Path] = set()
+    for token in shlex.split(rhs):
+        p = Path(token)
+        if not p.is_absolute():
+            p = (ROOT / p)
+        resolved = p.resolve()
+        if resolved.is_file():
+            resolved_paths.add(resolved)
+    return sorted(resolved_paths)
+
+
 def manifest_for(
     role_paths,
     seeds_path: Path,
@@ -715,9 +799,11 @@ def manifest_for(
         ("scorer_source", SCORE_SOURCE),
         ("seeds_file", Path(seeds_path)),
     ]
-    all_roles = base_roles + list(role_paths)
+    role_list = list(role_paths)
+    all_roles = base_roles + role_list
     by_path: dict[str, dict[str, Any]] = {}
-    for role, path in all_roles:
+
+    def add_entry(role: str, path: Path) -> Path:
         resolved = Path(path).resolve()
         if not resolved.is_file():
             raise ValueError(f"missing dependency for {role}: {display_path(resolved)}")
@@ -732,12 +818,21 @@ def manifest_for(
         )
         if role not in entry["roles"]:
             entry["roles"].append(role)
+        return resolved
+
+    seed_resolved = [add_entry(role, path) for role, path in all_roles]
+    for inc_path in discover_local_includes(seed_resolved):
+        add_entry("transitive_include", inc_path)
+    for role, path in role_list:
+        if role == "candidate_source":
+            for inc_path in discover_preprocessor_includes(Path(path), Path(empress_header)):
+                add_entry("transitive_include", inc_path)
     files = [by_path[key] for key in sorted(by_path)]
     emp_cfg = empress_compile_defines(
         empress_header, empress_ns, empress_class, empress_name
     )
     digest = hashlib.sha256()
-    digest.update(b"cr010-wave3-dependency-manifest-v2\n")
+    digest.update(b"cr010-wave3-dependency-manifest-v3\n")
     for entry in files:
         digest.update(entry["path"].encode("utf-8"))
         digest.update(b"\0")
@@ -752,7 +847,7 @@ def manifest_for(
         + b"\n"
     )
     return {
-        "schema": "cr010-wave3-dependency-manifest-v2",
+        "schema": "cr010-wave3-dependency-manifest-v3",
         "compiler_flags": list(CXX),
         "empress_config": emp_cfg,
         "files": files,
@@ -774,9 +869,16 @@ def compile_arena(
     build_dir = BUILD if build_dir is None else Path(build_dir)
     build_dir.mkdir(parents=True, exist_ok=True)
     empress_header = DEFAULT_EMP_HEADER if empress_header is None else Path(empress_header)
+    dep_digest = hashlib.sha256()
+    for inc_path in discover_local_includes([candidate, empress_header]):
+        dep_digest.update(display_path(inc_path).encode("utf-8"))
+        dep_digest.update(b"\0")
+        dep_digest.update(sha256_path(inc_path).encode("ascii"))
+        dep_digest.update(b"\n")
     key_material = "\0".join(
         [
             manifest["sha256"],
+            dep_digest.hexdigest(),
             tag,
             display_path(candidate),
             display_path(empress_header),
@@ -1766,7 +1868,7 @@ def evaluate_gates(scorecard: dict[str, Any]) -> dict[str, Any]:
                 gain_hp2_sum * 100, 2 * n_pairs, pcfg["min_gain_pp"], pcfg["gain_strict"]
             )
         else:
-            gain_ok = ge_threshold(gain, pcfg["min_gain_pp"], pcfg["gain_strict"])
+            gain_ok = False
         if (
             isinstance(ci_exact, dict)
             and isinstance(ci_exact.get("lower_half_points"), int)
@@ -2096,13 +2198,7 @@ def evaluate_gates(scorecard: dict[str, Any]) -> dict[str, Any]:
                     ctotal, btotal, cfg["min_ratio"], cfg["ratio_strict"]
                 )
             else:
-                field_ok = (
-                    _scope_ok(ov)
-                    and finite_number(cmean)
-                    and finite_number(bmean)
-                    and float(bmean) > 0.0
-                    and ge_threshold(ratio, cfg["min_ratio"], cfg["ratio_strict"])
-                )
+                field_ok = False
             fields_results[spec_name] = {
                 "field": row_field,
                 "candidate_total": ctotal,

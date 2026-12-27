@@ -58,13 +58,20 @@ dependency manifest and baseline cache key.
 * Seeds are rejected on raw integer duplicates, 48-bit effective RNG duplicates
   (`seed & ((1 << 48) - 1)`), or mismatch with `--expected-layouts`.
 * Both fresh and cached matrices pass identical semantic row-invariant checks
-  (`score` vs `own_hp`/`enemy_hp`, `early`/`late` flags, `turns` range, fault
-  flags, `knights+giants+archers == orders`, and `T<=180` late-activity bounds).
+  (`1 <= turns <= 250`, `0 <= own_hp/enemy_hp <= hp_for_seed(seed)` except `-1`
+  on fault, `score` vs `own_hp`/`enemy_hp`, `early`/`late` flags,
+  `knights+giants+archers == orders`, `batches <= orders`, `late_k <= knights`,
+  `late_k <= late_requests`, and `T<=180` late-activity bounds).
+* Transitive dependency manifest (`cr010-wave3-dependency-manifest-v3`) hashes
+  quoted local `#include` trees and `g++ -MM` preprocessor dependencies of the
+  candidate and independent Empress header (and `compile_arena` hashes local
+  transitive includes into the binary cache key).
 * Cached baseline CSVs require a matching `.sha256` sidecar digest bound to
   both the CSV bytes and the full manifest hash (including Empress macros).
 * Whole-layout bootstrap CIs operate on exact integer half-points, and
   `overall_gain`, `production`, `win_retention`, and `late_knights` thresholds
-  are evaluated with exact `fractions.Fraction` arithmetic.
+  are evaluated fail-closed with exact integer / `fractions.Fraction`
+  arithmetic (no legacy float fallbacks).
 
 ### Per-game telemetry columns
 
@@ -185,22 +192,23 @@ Axis 2 both profiles) for CR-005 through CR-009.
 | Control | Verdict | Failed gates | Axis 1 gold gain pp (CI lo) | Axis 1 conv gain pp (CI lo) | Axis 2 gold vs CR-005 | Axis 2 conv vs CR-005 | Axis 2 gold vs CR-007 (CR-005 base) | Axis 2 conv vs CR-007 (CR-005 base) | Enemy HP Δ gold/conv | Late-K gold/conv |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | CR-005 | HOLD | `overall_gain`, `direct_empress`, `axis2_h2h` | 0.00 (0.00) | 0.00 (0.00) | 0.500 | 0.500 | 0.354 (0.354) | 0.250 (0.250) | 0.00 / 0.00 | 1.000 / 1.000 |
-| CR-006 | HOLD | `overall_gain`, `direct_empress`, `enemy_hp`, `late_knights`, `win_retention`, `survival`, `production`, `subgroups`, `axis2_h2h` | −2.95 (−9.38) | +3.99 (−2.00) | 0.547 | 0.458 | 0.370 (0.354) | 0.365 (0.250) | +5.02 / +4.65 | 0.682 / 0.624 |
-| **CR-007** | **HOLD** | `enemy_hp`, `late_knights`, `win_retention`, `production` | +12.76 (+7.90) | +13.89 (+7.81) | 0.646 | 0.750 | 0.500 (0.354) | 0.500 (0.250) | **+1.85 / +2.35** | 0.983 / 0.978 |
-| **CR-008** | **HOLD** | `late_knights`, `production` | +16.49 (+11.46) | +18.40 (+12.85) | 0.693 | 0.729 | 0.557 (0.354) | 0.552 (0.250) | −5.17 / −3.36 | **0.862 / 0.805** |
-| CR-009 | PASS | — | +6.16 (+3.99) | +5.56 (+2.43) | 0.552 | 0.542 | 0.370 (0.354) | 0.286 (0.250) | −2.80 / −2.52 | 1.013 / 1.040 |
+| CR-006 | HOLD | `overall_gain`, `direct_empress`, `enemy_hp`, `late_knights`, `win_retention`, `survival`, `production`, `subgroups`, `axis2_h2h` | −3.39 (−10.50) | +2.60 (−3.91) | 0.547 | 0.458 | 0.370 (0.354) | 0.365 (0.250) | +5.04 / +4.91 | 0.667 / 0.615 |
+| **CR-007** | **HOLD** | `enemy_hp`, `late_knights`, `win_retention`, `production` | +12.76 (+7.29) | +13.28 (+7.55) | 0.646 | 0.750 | 0.500 (0.354) | 0.500 (0.250) | **+2.28 / +2.88** | 0.967 / 0.978 |
+| **CR-008** | **HOLD** | `late_knights`, `win_retention`, `production` | +16.84 (+11.72) | +18.06 (+12.50) | 0.693 | 0.729 | 0.557 (0.354) | 0.552 (0.250) | −5.39 / −3.07 | **0.847 / 0.780** |
+| CR-009 | **HOLD** | `survival` | +5.90 (+3.82) | +5.38 (+2.26) | 0.552 | 0.542 | 0.370 (0.354) | 0.286 (0.250) | −2.40 / −2.53 | 1.025 / 1.045 |
 
 Required control-audit regressions verified by `test_arena_integrity.py`:
 
-* **CR-007 fails `enemy_hp`**: enemy terminal HP deltas are +1.85 (`gold`
-  overall), +2.35 (`converged` overall), +0.71/+0.98 on Empress proxies, and
+* **CR-007 fails `enemy_hp`**: enemy terminal HP deltas are +2.28 (`gold`
+  overall), +2.88 (`converged` overall), +1.98/+2.57 on Empress proxies, and
   marginal enemy-HP subgroups also violate the tightened rules.
-* **CR-008 fails `late_knights`**: T181+ Knight retention is 0.862 `gold`
-  overall and 0.805 `converged` overall (both < 0.95), with subgroup ratios
+* **CR-008 fails `late_knights`**: T181+ Knight retention is 0.847 `gold`
+  overall and 0.780 `converged` overall (both < 0.95), with subgroup ratios
   also below the fail-closed thresholds.
-* **CR-009** clears all 11 gates on the dev seeds; this is not a reserved-seed
-  qualification and does not override its sealed evaluation hold. No live claim
-  is made.
+* **CR-009 fails `survival`** on the locked `empress_v3` dev panel solely on
+  converged late deaths (61 vs baseline 60; gold deaths are 2/64 vs baseline
+  12/67, converged early deaths 6 vs baseline 20). This is a dev-seed audit
+  only, not a reserved-seed qualification and not a live claim.
 
 ## Verification performed
 
@@ -222,13 +230,14 @@ g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
   products/code_royale/experiments/cr010_wave3/arena/two_axis_arena.cpp \
   -o build/cr010_wave3/arena/asan_build
 
-# Regression suite (11 tests)
+# Regression suite (22 tests)
 python3 -m unittest -v \
   products/code_royale/experiments/cr010_wave3/arena/test_arena_integrity.py
 
 # Regenerate control audit
 python3 products/code_royale/experiments/cr010_wave3/arena/score_candidate.py \
-  --audit --out products/code_royale/experiments/cr010_wave3/arena/control_audit.json
+  --audit --refresh-baseline \
+  --out products/code_royale/experiments/cr010_wave3/arena/control_audit.json
 
 # Repository hygiene
 python3 -m factory.publish hygiene
@@ -236,9 +245,10 @@ python3 -m factory.publish hygiene --staged
 ```
 
 Observed: strict C++ build clean; Python compile OK; ASan/UBSan 120/120 rows
-with empty stderr, 0 warnings, 0 faults; all 11 unit tests pass; control audit
-reproduces CR-007 `enemy_hp` failure and CR-008 `late_knights` failure; both
-hygiene invocations report `"issues": []`.
+with empty stderr, 0 warnings, 0 faults; all 22 unit tests pass; control audit
+(`cr010-wave3-dependency-manifest-v3`) reproduces CR-007 `enemy_hp` failure,
+CR-008 `late_knights` failure, and CR-009 `survival` failure (61 vs 60
+converged late deaths); both hygiene invocations report `"issues": []`.
 
 ## Caveats
 
@@ -248,5 +258,5 @@ hygiene invocations report `"issues": []`.
 * `giant_tower_hits` on rare Towers cleared in the same step is inferred from
   the minimum HP-accounting strikes plus surviving Giant contacts, because
   `sim.hpp` is frozen and exposes no direct Giant-strike event counter.
-* CR-009 passing this dev-seed arena does not authorize ADVANCE; reserved-seed
-  qualification and independent review remain required.
+* Always inspect the JSON `verdict` (`PASS` vs `HOLD`) and all 11 gate booleans
+  in addition to process exit code; `HOLD` exits cleanly with status 0.

@@ -7,6 +7,8 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import copy
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -32,7 +34,7 @@ def _base_row(key) -> dict:
         "opponent": opponent,
         "profile": profile,
         "turns": 250,
-        "own_hp": 50,
+        "own_hp": 20,
         "enemy_hp": 0,
         "score": 1.0,
         "early": 0,
@@ -114,7 +116,7 @@ class SyntheticScoreTests(unittest.TestCase):
                 row.update(
                     {
                         "own_hp": 0,
-                        "enemy_hp": 50,
+                        "enemy_hp": 20,
                         "score": 0.0,
                         "turns": 50,
                         "early": 1,
@@ -127,7 +129,7 @@ class SyntheticScoreTests(unittest.TestCase):
                 row.update(
                     {
                         "own_hp": 0,
-                        "enemy_hp": 50,
+                        "enemy_hp": 20,
                         "score": 0.0,
                         "turns": 150,
                         "early": 0,
@@ -140,7 +142,7 @@ class SyntheticScoreTests(unittest.TestCase):
                 row.update(
                     {
                         "own_hp": 10,
-                        "enemy_hp": 50,
+                        "enemy_hp": 20,
                         "score": 0.0,
                         "turns": 250,
                         "early": 0,
@@ -181,7 +183,7 @@ class SyntheticScoreTests(unittest.TestCase):
             # training is well-defined.
             if seat == 0:
                 return {
-                    "own_hp": 50,
+                    "own_hp": 20,
                     "enemy_hp": 0,
                     "score": 1.0,
                     "turns": 180,
@@ -190,7 +192,7 @@ class SyntheticScoreTests(unittest.TestCase):
                 }
             return {
                 "own_hp": 0,
-                "enemy_hp": 50,
+                "enemy_hp": 20,
                 "score": 0.0,
                 "turns": 250,
                 "early": 0,
@@ -299,15 +301,15 @@ class SyntheticScoreTests(unittest.TestCase):
                     # achieve exact layout sum = +3 half-points across 12 games
                     # (6 opps x 2 seats) using +1 on 3 games and 0 on 9 games.
                     if opponent in ("empress", "rampart") and seat == 0:
-                        return {"own_hp": 30, "enemy_hp": 10, "score": 1.0, "turns": 250}
+                        return {"own_hp": 20, "enemy_hp": 10, "score": 1.0, "turns": 250}
                     if opponent == "grow" and seat == 0:
-                        return {"own_hp": 30, "enemy_hp": 10, "score": 1.0, "turns": 250}
+                        return {"own_hp": 20, "enemy_hp": 10, "score": 1.0, "turns": 250}
                     return {"own_hp": 10, "enemy_hp": 10, "score": 0.5, "turns": 250}
                 # -1 half-point across 12 games: 1 loss, 11 draws.
                 if opponent == "empress" and seat == 0:
-                    return {"own_hp": 10, "enemy_hp": 30, "score": 0.0, "turns": 250}
+                    return {"own_hp": 10, "enemy_hp": 20, "score": 0.0, "turns": 250}
                 return {"own_hp": 10, "enemy_hp": 10, "score": 0.5, "turns": 250}
-            return {"own_hp": 30, "enemy_hp": 10, "score": 1.0, "turns": 250}
+            return {"own_hp": 20, "enemy_hp": 10, "score": 1.0, "turns": 250}
 
         cand_rows = _rows(seeds, cand_transform)
         # Double-check layout half-point sums match Astra's exact sequence:
@@ -497,6 +499,162 @@ class SyntheticScoreTests(unittest.TestCase):
                     self.assertEqual(field_info["baseline_total"], 30740)
                     self.assertTrue(field_info["ok"])
 
+    def test_p0_impossible_turn_zero_death_rejected_and_no_false_pass(self):
+        seeds = SYNTH_SEEDS
+        base_rows = _rows(seeds, lambda key, row: {})
+        cand_rows = _rows(seeds, lambda key, row: {})
+        # Flip one converged row to a T173 death so survival fails on late deaths (1 > 0).
+        for row in cand_rows:
+            if row["axis"] == 1 and row["profile"] == "converged" and row["opponent"] == "blitz" and row["seat"] == 1:
+                row.update(
+                    {
+                        "turns": 173,
+                        "own_hp": 0,
+                        "enemy_hp": 20,
+                        "score": 0.0,
+                        "early": 0,
+                        "late": 1,
+                        "late_k": 0,
+                        "late_requests": 0,
+                    }
+                )
+                break
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-t0-") as tmp:
+            card = self._build_card(Path(tmp), seeds, cand_rows, base_rows, "p0_t173_hold")
+            self.assertEqual(card["verdict"], "HOLD")
+            self.assertIn("survival", card["failed_gates"])
+            mutated = [dict(r) for r in cand_rows]
+            for row in mutated:
+                if row["axis"] == 1 and row["profile"] == "converged" and row["opponent"] == "blitz" and row["seat"] == 1:
+                    row.update({"turns": 0, "early": 1, "late": 0, "late_k": 0, "late_requests": 0})
+                    break
+            with self.assertRaises(ValueError) as ctx:
+                sc.validate_matrix(mutated, seeds, label="turn_zero_death")
+            self.assertIn("turns=0", str(ctx.exception))
+
+    def test_p0_impossible_hp_batches_late_requests_rejected(self):
+        seed = SYNTH_SEEDS[0]
+        base = _base_row((seed, 0, 1, "empress", "gold"))
+        cases = [
+            ({"own_hp": 1000, "enemy_hp": 0, "score": 1.0}, "own_hp"),
+            ({"own_hp": 0, "enemy_hp": 1000, "score": 0.0, "late": 1}, "enemy_hp"),
+            ({"batches": 500}, "batches=500"),
+            ({"late_k": 1, "late_requests": 0}, "late_requests=0"),
+        ]
+        for patch, needle in cases:
+            row = dict(base)
+            row.update(patch)
+            with self.assertRaises(ValueError, msg=f"case={patch}") as ctx:
+                sc.validate_row_semantics(row, "impossible_row")
+            self.assertIn(needle, str(ctx.exception))
+
+    def test_p1_wrapper_candidate_transitive_include_mutates_manifest_and_binary_key(self):
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-wrap-") as tmp:
+            tmp_path = Path(tmp)
+            build_dir = tmp_path / "build"
+            sub = tmp_path / "sub.hpp"
+            wrapper = tmp_path / "wrapper.cpp"
+            cr009_rel = sc.CR009_SOURCE.resolve()
+            sub.write_text(f'#include "{cr009_rel}"\n// rev 1\n', encoding="utf-8")
+            wrapper.write_text('#include "sub.hpp"\n', encoding="utf-8")
+            m1 = sc.manifest_for(
+                [("candidate_source", wrapper)],
+                sc.DEFAULT_SEEDS,
+                sc.DEFAULT_EMP_HEADER,
+            )
+            paths1 = {entry["path"] for entry in m1["files"]}
+            self.assertIn(sc.display_path(sub), paths1)
+            self.assertEqual(m1["schema"], "cr010-wave3-dependency-manifest-v3")
+            b1 = sc.compile_arena(wrapper, "wraptest", m1, build_dir=build_dir)
+
+            # Mutate only the included header; wrapper.cpp stays byte-identical.
+            wrapper_before = wrapper.read_bytes()
+            sub.write_text(f'#include "{cr009_rel}"\n// rev 2\n', encoding="utf-8")
+            self.assertEqual(wrapper.read_bytes(), wrapper_before)
+            m2 = sc.manifest_for(
+                [("candidate_source", wrapper)],
+                sc.DEFAULT_SEEDS,
+                sc.DEFAULT_EMP_HEADER,
+            )
+            self.assertNotEqual(m1["sha256"], m2["sha256"])
+            b2 = sc.compile_arena(wrapper, "wraptest", m2, build_dir=build_dir)
+            self.assertNotEqual(b1, b2)
+
+    def test_p2_missing_integer_totals_fail_closed_without_float_fallback(self):
+        seeds = SYNTH_SEEDS
+        base_rows = _rows(
+            seeds,
+            lambda key, row: (
+                {"own_hp": 20, "enemy_hp": 10, "score": 1.0}
+                if key[1] == 0
+                else {"own_hp": 10, "enemy_hp": 20, "score": 0.0}
+            ),
+        )
+        cand_rows = _rows(
+            seeds, lambda key, row: {"own_hp": 20, "enemy_hp": 10, "score": 1.0}
+        )
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-noint-") as tmp:
+            card = self._build_card(Path(tmp), seeds, cand_rows, base_rows, "p2_no_fallback")
+            self.assertEqual(card["verdict"], "PASS")
+
+            no_gain_int = copy.deepcopy(card)
+            del no_gain_int["axis1"]["gold"]["overall"]["gain_half_points_sum"]
+            gates_g = sc.evaluate_gates(no_gain_int)["gates"]
+            self.assertFalse(gates_g["overall_gain"]["passed"])
+            self.assertFalse(
+                gates_g["overall_gain"]["details"]["profiles"]["gold"]["checks"]["gain_ok"]
+            )
+
+            no_prod_int = copy.deepcopy(card)
+            del no_prod_int["axis1"]["gold"]["overall"]["production"]["mined_gold"]["candidate_total"]
+            del no_prod_int["axis1"]["gold"]["overall"]["production"]["mined_gold"]["baseline_total"]
+            gates_p = sc.evaluate_gates(no_prod_int)["gates"]
+            self.assertFalse(gates_p["production"]["passed"])
+            self.assertFalse(
+                gates_p["production"]["details"]["profiles"]["gold"]["fields"]["mined_gold"]["ok"]
+            )
+
+    def test_p2_empress_v3_run_qualify_notes_reflect_actual_seeds(self):
+        rq_path = sc.ROOT / "products/code_royale/experiments/cr010_wave3/empress_v3/run_qualify.py"
+        spec = importlib.util.spec_from_file_location("empress_v3_run_qualify", rq_path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        def _metric():
+            return {
+                "score": 0.30,
+                "trains": {"full_length_mean": 14.0, "full_length_late_mean": 3.0},
+                "peak_towers": {"mean": 5.5},
+                "requests": {"barracks_archer_mean": 0.0, "barracks_giant_mean": 0.0, "wait_mean": 0.0},
+                "hygiene": {
+                    "empress_faults": 0,
+                    "empress_warnings": 0,
+                    "opponent_faults": 0,
+                    "opponent_warnings": 0,
+                    "invalid_commands": 0,
+                },
+            }
+
+        raw = {
+            "seeds_count": 2,
+            "results": [
+                {"engine": "empress_v3", "opponent": "cr005", "profile": "gold", "metrics": _metric()},
+                {"engine": "empress_v3", "opponent": "cr005", "profile": "converged", "metrics": _metric()},
+                {"engine": "empress_v2", "opponent": "cr005", "profile": "gold", "metrics": _metric()},
+                {"engine": "empress_v2", "opponent": "cr005", "profile": "converged", "metrics": _metric()},
+            ],
+        }
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-emp-notes-") as tmp:
+            custom_seeds = Path(tmp) / "custom_two.seeds"
+            custom_seeds.write_text("12345 67890\n", encoding="utf-8")
+            payload = mod.add_metadata(raw, custom_seeds)
+            joined = " ".join(payload["metadata"]["notes"])
+            self.assertIn("custom_two.seeds", joined)
+            self.assertIn("2 layouts", joined)
+            self.assertNotIn("48 layouts", joined)
+
 
 class ArenaFailFastTests(unittest.TestCase):
     @classmethod
@@ -578,12 +736,17 @@ class ControlAuditRegressionTests(unittest.TestCase):
             )
         cr007 = controls["cr007"]
         cr008 = controls["cr008"]
+        cr009 = controls["cr009"]
+        self.assertEqual(audit["manifest"]["schema"], "cr010-wave3-dependency-manifest-v3")
         self.assertEqual(cr007["verdict"], "HOLD")
         self.assertIn("enemy_hp", cr007["failed_gates"])
         self.assertFalse(cr007["gates"]["enemy_hp"])
         self.assertEqual(cr008["verdict"], "HOLD")
         self.assertIn("late_knights", cr008["failed_gates"])
         self.assertFalse(cr008["gates"]["late_knights"])
+        self.assertEqual(cr009["verdict"], "HOLD")
+        self.assertIn("survival", cr009["failed_gates"])
+        self.assertFalse(cr009["gates"]["survival"])
         self.assertTrue(
             audit["summary"]["known_live_screen_failures_rejected"]["cr007"]
         )
