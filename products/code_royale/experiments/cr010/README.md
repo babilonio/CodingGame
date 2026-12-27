@@ -1,8 +1,8 @@
-# CR-010 · PASS (Offline Sealed Qualification)
+# CR-010 · HOLD (Offline PASS, Live Screen INCONCLUSIVE → Pivot to CR-011)
 
 Frozen standalone candidate [candidate.cpp](candidate.cpp) **PASSED all 11/11 non-compensatory gates** on the one-shot sealed **320-layout** two-axis offline qualification (25,600 games total: 12,800 candidate + 12,800 baseline across `gold` and `converged` physics profiles, zero warnings, zero faults).
 
-**Live bot status:** Production Gold release [42109365.cpp](../../releases/42109365.cpp) remains **unchanged**. Passing offline qualification does **not** trigger live release directly — the next step is a fresh unseen **16-game live Gold + Empress Boss paired screen** against `42109365`, followed by independent cross-provider pre-release review if the live screen passes.
+**Live bot status:** Production Gold release [42109365.cpp](../../releases/42109365.cpp) remains **unchanged**. The subsequent live Gold + Empress Boss paired screen stopped `INCONCLUSIVE` on Game 9 (Pair 4 opponent timeout) after `0/4` loss conversion on Pairs 0–3, so **CR-010 is held** and we are pivoting to a clean architectural redesign (**CR-011**).
 
 ## Provenance
 
@@ -60,6 +60,19 @@ Frozen standalone candidate [candidate.cpp](candidate.cpp) **PASSED all 11/11 no
 
 Full breakdown is recorded in [qualification.md](qualification.md) and [qualification.json](qualification.json). Intervals resample entire layouts (10,000 resamples, integer half-points) and do not capture simulator-vs-live or opponent uncertainty.
 
-## Next Step
+## Live Gold + Empress Boss Screen (Partial — INCONCLUSIVE → HOLD)
 
-Run a fresh unseen **16-game live Gold + Empress Boss paired screen** against `42109365` (8 matched pairs: 6 ranked + 2 Boss, zero seed/game overlap, pre-play SHA-256 recorded). If the live screen passes, run an independent cross-provider pre-release review before promoting to CodinGame.
+- **Job:** `job-1798373115736082510-dea801a9` (stopped after Pair 4 opponent timeout; zero candidate faults)
+- **Pre-play plan:** `preplay_plan_sha256: 5141311627c67191476cf973f3969c0c2662cfa0c009a0713d71e9f0c85b87d8` · `cohort_sha256: ccf56515290f9a4c3fc6f87dabae19cb6c954e20a130f3a7ff213221333ef379`
+- **Rules:** `Gold:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37`
+- **Interruption:** Game 9 (Pair 4, `952709999`, baseline vs `2049267`) ended with an opponent timeout (`scores=[11.0, -1.0]` at T241), blocking the job as `INCONCLUSIVE` before Pairs 4–7 completed.
+
+| Pair | Match | Seat | Baseline (`42109365`) | CR-010 (`0dfc9e3a`) | Gain | Notes |
+| --- | --- | ---: | --- | --- | ---: | --- |
+| 0 | Empress Boss (`seed=202612271`) | 0 | L `14–70` (T250, TR 12, late 2) | L `44–66` (T250, TR 17, late 6) | 0 | `+30` own HP, `−4` enemy HP, 33 `BARRACKS-GIANT` orders across 8 aborted trips |
+| 1 | `952685166` (`7002915`) | 1 | L `0–50` (T190, TR 6, late 0) | L `10–50` (T250, TR 11, late 3) | 0 | Survived +60 turns to T250, `+10` own HP |
+| 2 | `953532231` (`7050693`) | 0 | L `0–1` (T97, TR 4) | L `0–10` (T95, TR 7) | 0 | Both died before T100; enemy kept `+9` HP |
+| 3 | `952679350` (`1887747`) | 1 | L `0–28` (T220, TR 13, late 3) | L `0–48` (T87, TR 3, late 0) | 0 | Early-death regression after T27 `substeps=1` divergence |
+
+- **Totals (Pairs 0–3):** `0W–4L` vs `0W–4L` (`0/4` conversions), own HP `14 → 54` (`+40`), enemy HP `149 → 174` (`+25`), TRAIN requests `35 → 38`, late T181+ TRAIN `5 → 9`.
+- **Decision:** **HOLD** — keep production Gold release `42109365` unchanged and pivot to a clean architectural redesign (**CR-011**) rather than re-running incremental tweaks on the `CR-005` shell.
