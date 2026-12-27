@@ -84,6 +84,8 @@
         ],
         "status": "excluded_incomplete",
         "reason": "opponent_timeout",
+        "timeout_reason_provenance": "observed",
+        "opponent_timeout_observed": true,
         "counted_in_50_games": false,
         "completed_game": false,
         "observed_replay_found": true,
@@ -114,6 +116,22 @@
     },
     "screen_report_hashes_verified": {
       "value": 32,
+      "provenance": "observed"
+    },
+    "replay_sha256_computed": {
+      "value": 50,
+      "provenance": "observed"
+    },
+    "replay_sha256_verified_against_expected": {
+      "value": 32,
+      "provenance": "observed"
+    },
+    "source_sha256_verified": {
+      "value": 8,
+      "provenance": "observed"
+    },
+    "scores_verified": {
+      "value": 50,
       "provenance": "observed"
     },
     "screen_scores_verified": {

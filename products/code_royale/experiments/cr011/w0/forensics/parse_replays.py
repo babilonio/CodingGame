@@ -20,7 +20,9 @@ import csv
 import hashlib
 import json
 import math
+import os
 import re
+import shlex
 import statistics
 import subprocess
 import sys
@@ -30,6 +32,11 @@ HERE = Path(__file__).resolve().parent
 EXPERIMENTS_DIR = HERE.parents[2]
 REPO_ROOT = HERE.parents[5]
 BUILD_DIR = REPO_ROOT / "build" / "cr011" / "w0" / "forensics"
+RECONSTRUCT_COMPILER = "g++"
+RECONSTRUCT_FLAGS = (
+    "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+)
+RECONSTRUCT_STAMP_SCHEMA = "cr011-w0-reconstruct-deps-v1"
 
 PROVENANCE_LEVELS = ("observed", "reconstructed", "inferred")
 WARNING_RE = re.compile(r"\$(\d): \[WARNING\] ([^\n]+)")
@@ -539,7 +546,8 @@ def load_games(runs_dir):
                         f"replay for report_sha256, found {len(matches)}")
                 path = matches[0]
                 raw = path.read_bytes()
-                if hashlib.sha256(raw).hexdigest() != digest:
+                computed_digest = hashlib.sha256(raw).hexdigest()
+                if computed_digest != digest:
                     raise ValueError("Screen report hash mismatch")
                 verification["screen_report_hashes_verified"] += 1
                 verification["screen_replays_matched"] += 1
@@ -577,9 +585,11 @@ def load_games(runs_dir):
                     "scores": [float(v) for v in side["scores"]],
                     "recorded_turns": int(side["turns"]),
                     "result": side["result"],
-                    "report_sha256": digest,
-                    "hash_verified": True,
-                    "score_verified": True,
+                    "replay_sha256_computed": computed_digest,
+                    "replay_sha256_expected": digest,
+                    "replay_sha256_verified_against_expected": True,
+                    "source_sha256_verified": False,
+                    "scores_verified": True,
                     "policy_version": policy_version,
                     "commands": parsed["commands"],
                     "warnings": parsed["warnings"],
@@ -653,9 +663,11 @@ def load_games(runs_dir):
                 "scores": [float(v) for v in log["scores"]],
                 "recorded_turns": parsed["turns"],
                 "result": score_result(own_score, enemy_score),
-                "report_sha256": digest,
-                "hash_verified": True,
-                "score_verified": True,
+                "replay_sha256_computed": digest,
+                "replay_sha256_expected": None,
+                "replay_sha256_verified_against_expected": False,
+                "source_sha256_verified": True,
+                "scores_verified": True,
                 "policy_version": 5 if role == "baseline" else 10,
                 "commands": parsed["commands"],
                 "warnings": parsed["warnings"],
@@ -666,12 +678,10 @@ def load_games(runs_dir):
     # 3. cr006_raw ranked replays.
     raw_dir = runs_dir / "cr006_raw"
     manifest = json.loads((raw_dir / "manifest.json").read_text(encoding="utf-8"))
-    matched_hashes = {g["report_sha256"] for g in games}
     for idx, item in enumerate(manifest.get("replays", [])):
         path = raw_dir / Path(item["file"]).name
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
-        matched_hashes.add(digest)
         obj = json.loads(raw.decode("utf-8"))
         log = extract_log(obj)
         me = [a["index"] for a in log.get("agents", []) if a.get("me")]
@@ -705,9 +715,11 @@ def load_games(runs_dir):
             "scores": [float(v) for v in log["scores"]],
             "recorded_turns": parsed["turns"],
             "result": item["result"],
-            "report_sha256": digest,
-            "hash_verified": True,
-            "score_verified": True,
+            "replay_sha256_computed": digest,
+            "replay_sha256_expected": None,
+            "replay_sha256_verified_against_expected": False,
+            "source_sha256_verified": False,
+            "scores_verified": True,
             "policy_version": 5,
             "commands": parsed["commands"],
             "warnings": parsed["warnings"],
@@ -726,7 +738,9 @@ def load_games(runs_dir):
                 "agent_id": item["agent_id"],
                 "plan_scores": item["scores"],
                 "status": "excluded_incomplete",
-                "reason": "opponent_timeout",
+                "reason": "unverified",
+                "timeout_reason_provenance": "unverified",
+                "opponent_timeout_observed": False,
                 "counted_in_50_games": False,
                 "completed_game": False,
                 "observed_replay_found": False,
@@ -752,6 +766,9 @@ def load_games(runs_dir):
                     if written:
                         timeout_notices += len(TIMEOUT_RE.findall(str(written)))
                 record.update({
+                    "reason": "opponent_timeout",
+                    "timeout_reason_provenance": "observed",
+                    "opponent_timeout_observed": True,
                     "observed_replay_found": True,
                     "observed_replay_game_id": int(log.get("game_id", -1)),
                     "observed_scores": [float(v) for v in log.get("scores", [])],
@@ -762,6 +779,15 @@ def load_games(runs_dir):
                 break
             excluded_pair4 = record
             break
+
+    verification["replay_sha256_computed"] = sum(
+        1 for g in games if g["replay_sha256_computed"])
+    verification["replay_sha256_verified_against_expected"] = sum(
+        1 for g in games if g["replay_sha256_verified_against_expected"])
+    verification["source_sha256_verified"] = sum(
+        1 for g in games if g["source_sha256_verified"])
+    verification["scores_verified"] = sum(
+        1 for g in games if g["scores_verified"])
 
     games.sort(key=lambda g: (
         DATASET_ORDER.index(g["dataset"]),
@@ -785,7 +811,53 @@ def load_games(runs_dir):
 # ---------------------------------------------------------------------------
 
 
+def reconstruct_dependencies(source_path):
+    """Return all local headers/sources included by the reconstruct helper."""
+    source_path = Path(source_path).resolve()
+    completed = subprocess.run(
+        [RECONSTRUCT_COMPILER, "-std=c++17", "-MM", source_path.name],
+        cwd=str(source_path.parent), text=True, capture_output=True, check=True,
+    )
+    output = completed.stdout.replace("\\\n", " ")
+    if ":" not in output:
+        raise RuntimeError("g++ -MM did not report dependencies")
+    _, deps_text = output.split(":", 1)
+    base = source_path.parent
+    deps = []
+    seen = set()
+    for token in shlex.split(deps_text):
+        dep = (base / token).resolve()
+        if dep not in seen:
+            seen.add(dep)
+            deps.append(dep)
+    if source_path not in seen:
+        deps.insert(0, source_path)
+    return sorted(deps, key=lambda p: os.path.relpath(str(p), str(base)))
+
+
+def reconstruct_dependency_fingerprint(source_path, flags=None):
+    """Return a deterministic transitive dependency and flag hash manifest."""
+    if flags is None:
+        flags = RECONSTRUCT_FLAGS
+    source_path = Path(source_path).resolve()
+    base = source_path.parent
+    dependencies = []
+    for dep in reconstruct_dependencies(source_path):
+        dependencies.append({
+            "path": os.path.relpath(str(dep), str(base)),
+            "sha256": hashlib.sha256(dep.read_bytes()).hexdigest(),
+        })
+    return {
+        "schema": RECONSTRUCT_STAMP_SCHEMA,
+        "compiler": RECONSTRUCT_COMPILER,
+        "flags": list(flags),
+        "dependencies": dependencies,
+    }
+
+
 def ensure_reconstruct_binary(source_path, build_dir, requested=None):
+    source_path = Path(source_path).resolve()
+    build_dir = Path(build_dir)
     build_dir.mkdir(parents=True, exist_ok=True)
     if requested:
         binary = Path(requested)
@@ -793,11 +865,32 @@ def ensure_reconstruct_binary(source_path, build_dir, requested=None):
             raise FileNotFoundError(f"Reconstruct binary not found: {binary}")
         return binary
     binary = build_dir / "reconstruct"
-    if not binary.is_file() or binary.stat().st_mtime < source_path.stat().st_mtime:
+    stamp_path = build_dir / "reconstruct.deps.json"
+    fingerprint = reconstruct_dependency_fingerprint(source_path)
+    cached = None
+    if stamp_path.is_file():
+        try:
+            cached = json.loads(stamp_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cached = None
+    if binary.is_file() and cached == fingerprint:
+        return binary
+    temp_binary = build_dir / "reconstruct.tmp"
+    try:
+        if temp_binary.exists():
+            temp_binary.unlink()
         subprocess.run([
-            "g++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic",
-            "-Werror", str(source_path), "-o", str(binary),
+            RECONSTRUCT_COMPILER, *RECONSTRUCT_FLAGS, str(source_path),
+            "-o", str(temp_binary),
         ], check=True)
+        os.replace(temp_binary, binary)
+        stamp_path.write_text(
+            json.dumps(fingerprint, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+    finally:
+        if temp_binary.exists():
+            temp_binary.unlink()
     return binary
 
 
@@ -1047,7 +1140,10 @@ def build_summary(games, verification, meta):
             "baseline_openings": metric(len(baselines), "observed"),
             "ranked_replays": metric(len(ranked), "observed"),
             "excluded_incomplete_pair4": metric(
-                meta["excluded_pair4"], "observed"),
+                meta["excluded_pair4"],
+                "observed" if meta["excluded_pair4"]
+                and meta["excluded_pair4"].get("opponent_timeout_observed")
+                else "inferred"),
             "additional_plan_pairs_without_replays": metric(
                 [p["pair_index"] for p in meta["incomplete_plan_pairs"]
                  if p["pair_index"] != 4], "observed"),
@@ -1057,6 +1153,15 @@ def build_summary(games, verification, meta):
                 verification["screen_replays_matched"], "observed"),
             "screen_report_hashes_verified": metric(
                 verification["screen_report_hashes_verified"], "observed"),
+            "replay_sha256_computed": metric(
+                verification["replay_sha256_computed"], "observed"),
+            "replay_sha256_verified_against_expected": metric(
+                verification["replay_sha256_verified_against_expected"],
+                "observed"),
+            "source_sha256_verified": metric(
+                verification["source_sha256_verified"], "observed"),
+            "scores_verified": metric(
+                verification["scores_verified"], "observed"),
             "screen_scores_verified": metric(
                 verification["screen_scores_verified"], "observed"),
             "screen_turns_verified": metric(
@@ -1094,7 +1199,11 @@ def build_summary(games, verification, meta):
                 and verification["screen_replays_matched"] == 32
                 and verification["cr010_replays_matched"] == 8
                 and verification["cr006_raw_replays_matched"] == 10
-                and all(g["hash_verified"] and g["score_verified"]
+                and verification["replay_sha256_computed"] == 50
+                and verification["replay_sha256_verified_against_expected"] == 32
+                and verification["source_sha256_verified"] == 8
+                and verification["scores_verified"] == 50
+                and all(g["replay_sha256_computed"] and g["scores_verified"]
                         for g in games),
                 "observed"),
             "dependency_hashes": metric({
@@ -1605,9 +1714,14 @@ def build_event_rows(games):
             "observed__score1": game["scores"][1],
             "observed__recorded_turns": game["recorded_turns"],
             "observed__result_own": game["result"],
-            "observed__report_sha256": game["report_sha256"],
-            "observed__hash_verified": bool_text(game["hash_verified"]),
-            "observed__score_verified": bool_text(game["score_verified"]),
+            "observed__replay_sha256_computed": game["replay_sha256_computed"],
+            "observed__replay_sha256_expected": (
+                game["replay_sha256_expected"] or ""),
+            "observed__replay_sha256_verified_against_expected": bool_text(
+                game["replay_sha256_verified_against_expected"]),
+            "observed__source_sha256_verified": bool_text(
+                game["source_sha256_verified"]),
+            "observed__scores_verified": bool_text(game["scores_verified"]),
             "observed__warnings_own": own_obs["warnings_total"],
             "observed__warnings_opp": opp_obs["warnings_total"],
             "observed__own_move_orders_t20": own_obs["move_orders_t20"],
@@ -1620,7 +1734,8 @@ def build_event_rows(games):
             "observed__opp_first_three_tower_targets_by_t40": opp_obs["first_three_tower_targets_by_t40"],
             "observed__own_giant_barracks_orders": own_obs["giant_barracks_orders"],
             "observed__opp_giant_barracks_orders": opp_obs["giant_barracks_orders"],
-            "inferred__own_requested_train_ids": own_inf["requested_train_ids"],
+            "observed__own_requested_train_ids": own_inf["requested_train_ids"],
+            "observed__opp_requested_train_ids": opp_inf["requested_train_ids"],
             "inferred__own_valid_purchases": own_inf["valid_purchases"],
             "inferred__own_rejected_train_lines": own_inf["rejected_train_lines"],
             "inferred__own_rejected_requested_ids": own_inf["rejected_requested_ids"],
@@ -1633,7 +1748,6 @@ def build_event_rows(games):
             "inferred__own_second_purchase_interval": own_inf["opening"]["interval"],
             "inferred__own_opening_double_punch_5turn": bool_text(
                 own_inf["opening"]["five_turn_apart"]),
-            "inferred__opp_requested_train_ids": opp_inf["requested_train_ids"],
             "inferred__opp_valid_purchases": opp_inf["valid_purchases"],
             "inferred__opp_rejected_train_lines": opp_inf["rejected_train_lines"],
             "inferred__opp_rejected_requested_ids": opp_inf["rejected_requested_ids"],

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -328,6 +331,11 @@ class LiveRunsIntegrationTests(unittest.TestCase):
         self.assertEqual(self.v(s["corpus"]["completed_games_total"]), 50)
         self.assertEqual(self.v(s["verification"]["screen_replays_matched"]), 32)
         self.assertEqual(self.v(s["verification"]["screen_report_hashes_verified"]), 32)
+        self.assertEqual(self.v(s["verification"]["replay_sha256_computed"]), 50)
+        self.assertEqual(
+            self.v(s["verification"]["replay_sha256_verified_against_expected"]), 32)
+        self.assertEqual(self.v(s["verification"]["source_sha256_verified"]), 8)
+        self.assertEqual(self.v(s["verification"]["scores_verified"]), 50)
         self.assertEqual(self.v(s["verification"]["screen_scores_verified"]), 32)
         self.assertEqual(self.v(s["verification"]["cr010_replays_matched"]), 8)
         self.assertEqual(self.v(s["verification"]["cr006_raw_replays_matched"]), 10)
@@ -362,14 +370,93 @@ class LiveRunsIntegrationTests(unittest.TestCase):
             [23, 23, 32, 32, 15, 16, 20, 20])
         self.assertEqual(
             self.v(cr010_fidelity["median_matching_policy_prefix"]), 21.5)
-        excluded = self.v(s["corpus"]["excluded_incomplete_pair4"])
+        excluded_node = s["corpus"]["excluded_incomplete_pair4"]
+        excluded = self.v(excluded_node)
         self.assertEqual(excluded["original_game_id"], 952709999)
         self.assertFalse(excluded["counted_in_50_games"])
         self.assertFalse(excluded["completed_game"])
         self.assertEqual(excluded["reason"], "opponent_timeout")
+        self.assertEqual(excluded["timeout_reason_provenance"], "observed")
+        self.assertTrue(excluded["opponent_timeout_observed"])
+        self.assertEqual(excluded_node["provenance"], "observed")
         self.assertEqual(excluded["observed_scores"], [11.0, -1.0])
         for section in ("corpus", "verification", "metrics"):
             self.assertEqual(P.untagged_fields(s[section]), [])
+
+    def _shadow_copy(self, name):
+        dest = self.tmp / name
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(self.runs_dir, dest)
+        return dest
+
+    @staticmethod
+    def _find_pair4_replay(runs_dir):
+        for path in sorted(Path(runs_dir).glob("replay-*.json")):
+            try:
+                obj = json.loads(path.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                continue
+            original = obj.get("original") if isinstance(obj, dict) else None
+            if not isinstance(original, dict):
+                continue
+            if int(original.get("game_id", -1)) != 952709999:
+                continue
+            if obj.get("failure") or not obj.get("summary"):
+                return path
+        raise AssertionError("Pair 4 failed replay not found")
+
+    def test_missing_pair4_replay_does_not_report_observed_timeout(self):
+        self.require_runs()
+        shadow = self._shadow_copy("shadow_missing_pair4")
+        self._find_pair4_replay(shadow).unlink()
+        out_dir = self.tmp / "missing_pair4_out"
+        rc = P.main(["--runs-dir", str(shadow), "--out-dir", str(out_dir)])
+        self.assertEqual(rc, 0)
+        summary = json.loads(
+            (out_dir / "summary_50_games.json").read_text(encoding="utf-8"))
+        node = summary["corpus"]["excluded_incomplete_pair4"]
+        excluded = self.v(node)
+        self.assertNotEqual(node["provenance"], "observed")
+        self.assertFalse(excluded["observed_replay_found"])
+        self.assertNotEqual(excluded["reason"], "opponent_timeout")
+        self.assertFalse(excluded["opponent_timeout_observed"])
+        self.assertNotEqual(excluded["timeout_reason_provenance"], "observed")
+        self.assertNotIn("observed_scores", excluded)
+
+    def test_ranked_replay_digest_change_is_never_hash_verified(self):
+        self.require_runs()
+        shadow = self._shadow_copy("shadow_ranked_whitespace")
+        manifest = json.loads(
+            (shadow / "cr006_raw" / "manifest.json").read_text(encoding="utf-8"))
+        first = manifest["replays"][0]
+        path = shadow / "cr006_raw" / Path(first["file"]).name
+        original_raw = path.read_bytes()
+        original_digest = hashlib.sha256(original_raw).hexdigest()
+        modified_raw = original_raw + b" \n"
+        path.write_bytes(modified_raw)
+        modified_digest = hashlib.sha256(modified_raw).hexdigest()
+        self.assertNotEqual(original_digest, modified_digest)
+        games, verification, _meta = P.load_games(shadow)
+        raw_game = next(g for g in games if g["record_key"] == "raw-00")
+        self.assertEqual(raw_game["replay_sha256_computed"], modified_digest)
+        self.assertNotEqual(
+            raw_game["replay_sha256_computed"], original_digest)
+        self.assertFalse(
+            raw_game["replay_sha256_verified_against_expected"])
+        self.assertIsNone(raw_game["replay_sha256_expected"])
+        self.assertFalse(raw_game["source_sha256_verified"])
+        self.assertTrue(raw_game["scores_verified"])
+        self.assertEqual(
+            verification["replay_sha256_verified_against_expected"], 32)
+        self.assertEqual(verification["replay_sha256_computed"], 50)
+        self.assertEqual(verification["source_sha256_verified"], 8)
+        self.assertEqual(verification["scores_verified"], 50)
+        for game in games:
+            if game["dataset"] in ("cr010", "cr006_raw"):
+                self.assertFalse(
+                    game["replay_sha256_verified_against_expected"])
+                self.assertIsNone(game["replay_sha256_expected"])
 
     def test_csv_has_50_rows_and_provenance_prefixed_columns(self):
         self.require_runs()
@@ -388,17 +475,90 @@ class LiveRunsIntegrationTests(unittest.TestCase):
         self.assertEqual(len(set(keys)), 50)
         self.assertEqual(keys[0], "cr007-p0-baseline")
         self.assertEqual(keys[-1], "raw-09")
+        self.assertIn("observed__own_requested_train_ids", fields)
+        self.assertIn("observed__opp_requested_train_ids", fields)
+        self.assertNotIn("inferred__own_requested_train_ids", fields)
+        self.assertNotIn("inferred__opp_requested_train_ids", fields)
+        self.assertIn("observed__replay_sha256_computed", fields)
+        self.assertIn(
+            "observed__replay_sha256_verified_against_expected", fields)
+        self.assertIn("observed__source_sha256_verified", fields)
+        self.assertIn("observed__scores_verified", fields)
+        verified_against_expected = 0
+        for row in rows:
+            expected_flag = row[
+                "observed__replay_sha256_verified_against_expected"]
+            if row["observed__dataset"] in ("cr007", "cr008"):
+                self.assertEqual(expected_flag, "true")
+                verified_against_expected += 1
+            else:
+                self.assertEqual(expected_flag, "false")
+                self.assertEqual(row["observed__replay_sha256_expected"], "")
+            if row["observed__dataset"] == "cr010":
+                self.assertEqual(
+                    row["observed__source_sha256_verified"], "true")
+            else:
+                self.assertEqual(
+                    row["observed__source_sha256_verified"], "false")
+            self.assertEqual(row["observed__scores_verified"], "true")
+        self.assertEqual(verified_against_expected, 32)
         text = csv_path.read_text(encoding="utf-8")
         self.assertNotIn("/home/", text)
         self.assertNotIn("/Users/", text)
 
 
 class ReconstructorSmokeTests(unittest.TestCase):
+    def test_dependency_fingerprint_covers_transitive_headers_and_flags(self):
+        fingerprint = P.reconstruct_dependency_fingerprint(HERE / "reconstruct.cpp")
+        deps = {entry["path"]: entry["sha256"]
+                for entry in fingerprint["dependencies"]}
+        for expected_path in (
+                "reconstruct.cpp",
+                "../../../cr008/sim.hpp",
+                "../../../../releases/42109365.cpp",
+                "../../../cr007/candidate.cpp",
+                "../../../cr008/candidate.cpp",
+                "../../../cr010/candidate.cpp"):
+            self.assertIn(expected_path, deps)
+            self.assertEqual(len(deps[expected_path]), 64)
+        self.assertEqual(fingerprint["flags"], list(P.RECONSTRUCT_FLAGS))
+        changed_flags = P.reconstruct_dependency_fingerprint(
+            HERE / "reconstruct.cpp",
+            flags=("-std=c++17", "-O0"))
+        self.assertNotEqual(fingerprint, changed_flags)
+
+    def test_rebuilds_when_included_header_changes_despite_mtime(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "dummy.cpp"
+            header = root / "dep.hpp"
+            build_dir = root / "build"
+            source.write_text(
+                '#include "dep.hpp"\n'
+                "#include <iostream>\n"
+                'int main() { std::cout << VALUE << "\\n"; }\n',
+                encoding="utf-8")
+            header.write_text("#define VALUE 1\n", encoding="utf-8")
+            binary = P.ensure_reconstruct_binary(source, build_dir)
+            first = subprocess.check_output(
+                [str(binary)], text=True).strip()
+            self.assertEqual(first, "1")
+            stamp = build_dir / "reconstruct.deps.json"
+            self.assertTrue(stamp.is_file())
+            stamp_before = stamp.read_text(encoding="utf-8")
+            old_stat = header.stat()
+            header.write_text("#define VALUE 2\n", encoding="utf-8")
+            os.utime(header, ns=(old_stat.st_atime_ns, old_stat.st_mtime_ns))
+            binary = P.ensure_reconstruct_binary(source, build_dir)
+            second = subprocess.check_output(
+                [str(binary)], text=True).strip()
+            self.assertEqual(second, "2")
+            self.assertNotEqual(stamp.read_text(encoding="utf-8"), stamp_before)
+
     def test_reconstructor_tiny_fixture_fields(self):
         binary = P.ensure_reconstruct_binary(HERE / "reconstruct.cpp", P.BUILD_DIR)
         # One WAIT/TRAIN turn on a valid map seed; profile must be deterministic.
         payload = ("101 0 1 0\nWAIT\nTRAIN\nWAIT\nTRAIN\n")
-        import subprocess
         out1 = subprocess.check_output(
             [str(binary)], input=payload, text=True)
         out2 = subprocess.check_output(

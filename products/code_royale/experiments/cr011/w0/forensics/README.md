@@ -35,19 +35,34 @@ no frozen control or other worker directory is modified.
 `parse_replays.py --runs-dir <private-runs-dir>` loads:
 
 - **32 screen replays** from `CR-007.paired.json` and `CR-008.paired.json`,
-  matching replay files by raw-file `report_sha256` (8 pairs × 2 versions per
-  screen). All 32 hashes, scores, turns and results verified.
+  matching replay files by computed raw-file SHA-256 against the expected
+  `report_sha256` (8 pairs × 2 versions per screen). All 32 computed replay
+  digests match the expected manifest digests
+  (`replay_sha256_verified_against_expected = true`), and all scores, turns
+  and results are verified.
 - **8 completed CR-010 replays** (Pairs 0–3, baseline + candidate) via
   `<runs-dir>/CR-010/plan.json`. For each replay the wrapper `original`
   fields (`game_id`, `options`, `seat`, `opponent`, `scores`), rules, source
-  hash, log/summary scores and turns were verified.
+  hash (`obj.sha256` against the plan's baseline/candidate source digest),
+  log/summary scores and turns were verified. Source-hash verification is
+  reported separately as `source_sha256_verified = true`. The plan contains no
+  expected replay-file digest, so `replay_sha256_computed` is recorded but
+  `replay_sha256_verified_against_expected = false`.
 - **10 `cr006_raw` ranked replays** via `<runs-dir>/cr006_raw/manifest.json`.
-  Seat, game ID, scores and turns verified against the manifest.
+  Seat, game ID, scores and turns verified against the manifest
+  (`scores_verified = true`). The manifest provides no expected replay-file
+  digest and no source hash, so `replay_sha256_computed` is recorded while
+  `replay_sha256_verified_against_expected` and `source_sha256_verified` are
+  both `false`.
 - **Excluded Pair 4 metadata** (`game_id` 952709999, seat 0, numeric opponent
   ID 2049267) is documented separately under `corpus.excluded_incomplete_pair4`
   and is **not** counted among the 50 games. The failed replay record
   (`game_id` 954481489, scores `[11.0, -1.0]`, 1 timeout notice) is metadata
-  only. Plan pairs 5–7 had no replay files and are listed as unstarted.
+  only, and `opponent_timeout` is reported as observed only when that
+  supporting failed replay file is actually present; without it the reason is
+  `unverified`, `opponent_timeout_observed` is `false`, and the corpus entry
+  is downgraded from `observed` provenance. Plan pairs 5–7 had no replay files
+  and are listed as unstarted.
 - **Total: 50 completed games** (20 completed pairs, one baseline opening per
   pair = 20 baseline openings, plus 10 ranked replays).
 
@@ -210,6 +225,20 @@ as observed manifest metadata, not re-derived from replay rows.
    episode grouping follows same-site adjacent turns (target switch splits).
 6. **Unit type attribution:** inferred from prior observed `BARRACKS-*`
    requests; sites repurposed between barracks types are flagged ambiguous.
+7. **Hash verification scope:** all 50 games have a computed replay digest,
+   but expected raw replay digests exist only for the 32 paired screen
+   replays. CR-010 wrappers verify a source-code SHA-256 (8 games), and the 10
+   ranked replays have no expected digest or source hash. All 50 scores are
+   verified. Computed replay digests are never reported as verified against an
+   expected digest where none exists.
+8. **Requested TRAIN IDs and timeout evidence:** requested TRAIN IDs are
+   `observed` in both JSON and CSV (via the `observed__` CSV prefix).
+   `opponent_timeout` is only marked observed when the supporting Pair 4
+   failed replay is present; otherwise the claim is `unverified`.
+9. **Reconstruction freshness:** the helper binary is keyed by a transitive
+   dependency SHA-256 manifest produced with `g++ -MM` (covering frozen
+   `cr008/sim.hpp`, release and candidate sources) plus compiler flags; any
+   change triggers a clean rebuild.
 
 ## Verification
 
@@ -243,8 +272,8 @@ python3 products/code_royale/experiments/cr011/w0/forensics/parse_replays.py \
 python3 -m factory.publish hygiene --staged
 ```
 
-Error-path debug binaries are built only under `build/cr011/w0/forensics/`
-(ignored, never committed).
+Error-path debug binaries and dependency stamps are built only under
+`build/cr011/w0/forensics/` (ignored, never committed).
 
 ## Dependency and artifact hashes
 
@@ -254,5 +283,5 @@ Error-path debug binaries are built only under `build/cr011/w0/forensics/`
 - CR-007 candidate: `23640a3cb2336ce1c79771058081e95a441b94cfe86b367a14bb036219ec05ff`
 - CR-008 candidate: `5d1e7858926e2be4c4d37b6cb168e421bf3d9ff1e221fc3b1d7534bc6382c722`
 - CR-010 candidate: `0dfc9e3a76f178ebb9e67a8018578718321bfc7f5c17b99764e972c71bd2f514`
-- `summary_50_games.json`: `dc7c6970773d715a9b20684e0e7769b6b99aec6e1da12faddca915b1a8364ccf`
-- `paired_events.csv`: `9858cfc1259804a05afa61fd05b34cdf27f3b7ec15f96e9577a295e2ec7f8f6c`
+- `summary_50_games.json`: `197f04392d654f6d83026b81145a517f6f23937c63d4b21b75d663b577a88fbf`
+- `paired_events.csv`: `bfa5720428202387b1e539d0a8adcf306a2c4a2bc594665954c53984683e1c3b`
