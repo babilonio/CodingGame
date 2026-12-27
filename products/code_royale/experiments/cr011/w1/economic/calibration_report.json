@@ -1,0 +1,1581 @@
+{
+  "behavior": {
+    "double_punch": {
+      "converged": {
+        "accepted_purchases_note": 5418,
+        "distinct_new_tower_targets": {
+          "mean": 2.1809895833333335,
+          "median": 3.0,
+          "n": 768,
+          "p10": 0.0,
+          "p90": 3.0
+        },
+        "distributions": {
+          "first_train_income_distribution": {
+            "3": 8,
+            "4": 752
+          },
+          "first_train_mines_distribution": {
+            "2": 656,
+            "3": 104
+          },
+          "first_two_purchase_interval_distribution": {
+            "10": 4,
+            "11": 4,
+            "34": 4,
+            "5": 724,
+            "6": 4,
+            "7": 4,
+            "9": 16
+          }
+        },
+        "double_punch_games": 724,
+        "double_punch_rate": 0.9526315789473684,
+        "exhausted_mine_events": 1027,
+        "explicit_move_fraction_through_t20": 0.6486979166666667,
+        "explicit_moves_through_t20": 9964,
+        "faults_engine": 0,
+        "first_k1_complete_turn": {
+          "mean": 14.5,
+          "median": 14.0,
+          "n": 760,
+          "p10": 12.0,
+          "p90": 17.100000000000023
+        },
+        "first_k1_forward_fraction": {
+          "mean": 0.2668820736842105,
+          "median": 0.2676505,
+          "n": 760,
+          "p10": 0.220222,
+          "p90": 0.329056
+        },
+        "first_mine_request_turn": {
+          "mean": 2.6041666666666665,
+          "median": 2.0,
+          "n": 768,
+          "p10": 1.0,
+          "p90": 4.0
+        },
+        "first_new_tower_request_turn": {
+          "mean": 19.567489114658926,
+          "median": 18.0,
+          "n": 689,
+          "p10": 16.0,
+          "p90": 23.0
+        },
+        "first_train_turn": {
+          "mean": 16.96315789473684,
+          "median": 17.0,
+          "n": 760,
+          "p10": 15.0,
+          "p90": 19.0
+        },
+        "first_two_interval_median": 5.0,
+        "games": 768,
+        "games_with_mine_recovery": 199,
+        "k1_forward_of_mines_games": 760,
+        "k1_forward_of_mines_rate": 1.0,
+        "max_train_sites": 1,
+        "mine_recoveries_completed": 427,
+        "observed_turns_through_t20": 15360,
+        "raid_mine_loss_events": 752,
+        "simultaneous_two_barracks_game_rate": 0.0,
+        "simultaneous_two_barracks_games": 0,
+        "simultaneous_two_barracks_turns": 0,
+        "stage_separated_metrics": {
+          "actual_damage_per_game": 10.993489583333334,
+          "actual_damage_total": 8443,
+          "batches_spawned_total": 5321,
+          "build_orders_requested": 24372,
+          "builds_completed_total": 24372,
+          "engagements_total": 8448,
+          "knight_batches_spawned": 5321,
+          "knight_batches_useful": 1639,
+          "knight_contact_damage_total": 8443,
+          "knight_purchases_accepted": 5418,
+          "late_exposed_turns": 15632,
+          "late_knight_batches_spawned": 699,
+          "late_knight_batches_useful": 130,
+          "late_knight_contact_damage": 949,
+          "late_purchases_accepted": 652,
+          "late_unproductive_purchases": 533,
+          "mine_loss_count": 752,
+          "order_requests_total": 117855,
+          "pressure_active_turns": 21473,
+          "pressure_gap_turns": 63477,
+          "purchases_accepted_total": 5418,
+          "raid_recoveries_completed": 427,
+          "raid_recoveries_pending": 325,
+          "train_orders_requested": 5418,
+          "useful_knight_batch_rate": 0.30802480736703625
+        },
+        "tower_repair_requests": 15257,
+        "tower_requests_total": 16953,
+        "warnings_engine": 0
+      },
+      "drift_a": {
+        "accepted_purchases_note": 1108,
+        "distinct_new_tower_targets": {
+          "mean": 2.5234375,
+          "median": 3.0,
+          "n": 128,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "distributions": {
+          "first_train_income_distribution": {
+            "3": 8,
+            "4": 120
+          },
+          "first_train_mines_distribution": {
+            "2": 120,
+            "3": 8
+          },
+          "first_two_purchase_interval_distribution": {
+            "5": 128
+          }
+        },
+        "double_punch_games": 128,
+        "double_punch_rate": 1.0,
+        "exhausted_mine_events": 233,
+        "explicit_move_fraction_through_t20": 0.6203125,
+        "explicit_moves_through_t20": 1588,
+        "faults_engine": 0,
+        "first_k1_complete_turn": {
+          "mean": 13.9375,
+          "median": 14.0,
+          "n": 128,
+          "p10": 12.0,
+          "p90": 16.0
+        },
+        "first_k1_forward_fraction": {
+          "mean": 0.2538369375,
+          "median": 0.24565199999999998,
+          "n": 128,
+          "p10": 0.214694,
+          "p90": 0.317491
+        },
+        "first_mine_request_turn": {
+          "mean": 2.4375,
+          "median": 2.0,
+          "n": 128,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "first_new_tower_request_turn": {
+          "mean": 18.873949579831933,
+          "median": 17.0,
+          "n": 119,
+          "p10": 16.0,
+          "p90": 21.0
+        },
+        "first_train_turn": {
+          "mean": 16.46875,
+          "median": 16.0,
+          "n": 128,
+          "p10": 14.0,
+          "p90": 19.0
+        },
+        "first_two_interval_median": 5.0,
+        "games": 128,
+        "games_with_mine_recovery": 26,
+        "k1_forward_of_mines_games": 128,
+        "k1_forward_of_mines_rate": 1.0,
+        "max_train_sites": 1,
+        "mine_recoveries_completed": 54,
+        "observed_turns_through_t20": 2560,
+        "raid_mine_loss_events": 122,
+        "simultaneous_two_barracks_game_rate": 0.0,
+        "simultaneous_two_barracks_games": 0,
+        "simultaneous_two_barracks_turns": 0,
+        "stage_separated_metrics": {
+          "actual_damage_per_game": 16.1015625,
+          "actual_damage_total": 2061,
+          "batches_spawned_total": 1099,
+          "build_orders_requested": 4819,
+          "builds_completed_total": 4818,
+          "engagements_total": 2061,
+          "knight_batches_spawned": 1099,
+          "knight_batches_useful": 392,
+          "knight_contact_damage_total": 2061,
+          "knight_purchases_accepted": 1108,
+          "late_exposed_turns": 3871,
+          "late_knight_batches_spawned": 164,
+          "late_knight_batches_useful": 31,
+          "late_knight_contact_damage": 273,
+          "late_purchases_accepted": 159,
+          "late_unproductive_purchases": 131,
+          "mine_loss_count": 122,
+          "order_requests_total": 24356,
+          "pressure_active_turns": 5352,
+          "pressure_gap_turns": 10743,
+          "purchases_accepted_total": 1108,
+          "raid_recoveries_completed": 54,
+          "raid_recoveries_pending": 68,
+          "train_orders_requested": 1108,
+          "useful_knight_batch_rate": 0.35668789808917195
+        },
+        "tower_repair_requests": 3197,
+        "tower_requests_total": 3522,
+        "warnings_engine": 0
+      },
+      "drift_b": {
+        "accepted_purchases_note": 1078,
+        "distinct_new_tower_targets": {
+          "mean": 2.46875,
+          "median": 3.0,
+          "n": 128,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "distributions": {
+          "first_train_income_distribution": {
+            "3": 8,
+            "4": 120
+          },
+          "first_train_mines_distribution": {
+            "2": 120,
+            "3": 8
+          },
+          "first_two_purchase_interval_distribution": {
+            "5": 128
+          }
+        },
+        "double_punch_games": 128,
+        "double_punch_rate": 1.0,
+        "exhausted_mine_events": 227,
+        "explicit_move_fraction_through_t20": 0.625,
+        "explicit_moves_through_t20": 1600,
+        "faults_engine": 0,
+        "first_k1_complete_turn": {
+          "mean": 13.9375,
+          "median": 14.0,
+          "n": 128,
+          "p10": 12.0,
+          "p90": 16.0
+        },
+        "first_k1_forward_fraction": {
+          "mean": 0.2538369375,
+          "median": 0.24565199999999998,
+          "n": 128,
+          "p10": 0.214694,
+          "p90": 0.317491
+        },
+        "first_mine_request_turn": {
+          "mean": 2.4375,
+          "median": 2.0,
+          "n": 128,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "first_new_tower_request_turn": {
+          "mean": 18.43220338983051,
+          "median": 17.0,
+          "n": 118,
+          "p10": 16.0,
+          "p90": 21.0
+        },
+        "first_train_turn": {
+          "mean": 16.46875,
+          "median": 16.0,
+          "n": 128,
+          "p10": 14.0,
+          "p90": 19.0
+        },
+        "first_two_interval_median": 5.0,
+        "games": 128,
+        "games_with_mine_recovery": 25,
+        "k1_forward_of_mines_games": 128,
+        "k1_forward_of_mines_rate": 1.0,
+        "max_train_sites": 1,
+        "mine_recoveries_completed": 70,
+        "observed_turns_through_t20": 2560,
+        "raid_mine_loss_events": 131,
+        "simultaneous_two_barracks_game_rate": 0.0,
+        "simultaneous_two_barracks_games": 0,
+        "simultaneous_two_barracks_turns": 0,
+        "stage_separated_metrics": {
+          "actual_damage_per_game": 15.0546875,
+          "actual_damage_total": 1927,
+          "batches_spawned_total": 1059,
+          "build_orders_requested": 4887,
+          "builds_completed_total": 4887,
+          "engagements_total": 1927,
+          "knight_batches_spawned": 1059,
+          "knight_batches_useful": 368,
+          "knight_contact_damage_total": 1927,
+          "knight_purchases_accepted": 1078,
+          "late_exposed_turns": 3805,
+          "late_knight_batches_spawned": 150,
+          "late_knight_batches_useful": 40,
+          "late_knight_contact_damage": 312,
+          "late_purchases_accepted": 143,
+          "late_unproductive_purchases": 105,
+          "mine_loss_count": 131,
+          "order_requests_total": 24512,
+          "pressure_active_turns": 4943,
+          "pressure_gap_turns": 11763,
+          "purchases_accepted_total": 1078,
+          "raid_recoveries_completed": 70,
+          "raid_recoveries_pending": 61,
+          "train_orders_requested": 1078,
+          "useful_knight_batch_rate": 0.34749763928234184
+        },
+        "tower_repair_requests": 3242,
+        "tower_requests_total": 3560,
+        "warnings_engine": 0
+      },
+      "gold": {
+        "accepted_purchases_note": 5383,
+        "distinct_new_tower_targets": {
+          "mean": 2.1796875,
+          "median": 3.0,
+          "n": 768,
+          "p10": 0.0,
+          "p90": 3.0
+        },
+        "distributions": {
+          "first_train_income_distribution": {
+            "3": 8,
+            "4": 752
+          },
+          "first_train_mines_distribution": {
+            "2": 656,
+            "3": 104
+          },
+          "first_two_purchase_interval_distribution": {
+            "10": 4,
+            "11": 4,
+            "12": 8,
+            "34": 4,
+            "5": 724,
+            "6": 4,
+            "7": 4,
+            "9": 8
+          }
+        },
+        "double_punch_games": 724,
+        "double_punch_rate": 0.9526315789473684,
+        "exhausted_mine_events": 1007,
+        "explicit_move_fraction_through_t20": 0.6486979166666667,
+        "explicit_moves_through_t20": 9964,
+        "faults_engine": 0,
+        "first_k1_complete_turn": {
+          "mean": 14.5,
+          "median": 14.0,
+          "n": 760,
+          "p10": 12.0,
+          "p90": 17.100000000000023
+        },
+        "first_k1_forward_fraction": {
+          "mean": 0.2668820736842105,
+          "median": 0.2676505,
+          "n": 760,
+          "p10": 0.220222,
+          "p90": 0.329056
+        },
+        "first_mine_request_turn": {
+          "mean": 2.6041666666666665,
+          "median": 2.0,
+          "n": 768,
+          "p10": 1.0,
+          "p90": 4.0
+        },
+        "first_new_tower_request_turn": {
+          "mean": 19.544525547445254,
+          "median": 18.0,
+          "n": 685,
+          "p10": 16.0,
+          "p90": 23.0
+        },
+        "first_train_turn": {
+          "mean": 16.96315789473684,
+          "median": 17.0,
+          "n": 760,
+          "p10": 15.0,
+          "p90": 19.0
+        },
+        "first_two_interval_median": 5.0,
+        "games": 768,
+        "games_with_mine_recovery": 213,
+        "k1_forward_of_mines_games": 760,
+        "k1_forward_of_mines_rate": 1.0,
+        "max_train_sites": 1,
+        "mine_recoveries_completed": 439,
+        "observed_turns_through_t20": 15360,
+        "raid_mine_loss_events": 775,
+        "simultaneous_two_barracks_game_rate": 0.0,
+        "simultaneous_two_barracks_games": 0,
+        "simultaneous_two_barracks_turns": 0,
+        "stage_separated_metrics": {
+          "actual_damage_per_game": 11.561197916666666,
+          "actual_damage_total": 8879,
+          "batches_spawned_total": 5291,
+          "build_orders_requested": 24561,
+          "builds_completed_total": 24560,
+          "engagements_total": 8885,
+          "knight_batches_spawned": 5291,
+          "knight_batches_useful": 1664,
+          "knight_contact_damage_total": 8879,
+          "knight_purchases_accepted": 5383,
+          "late_exposed_turns": 15522,
+          "late_knight_batches_spawned": 680,
+          "late_knight_batches_useful": 114,
+          "late_knight_contact_damage": 967,
+          "late_purchases_accepted": 655,
+          "late_unproductive_purchases": 552,
+          "mine_loss_count": 775,
+          "order_requests_total": 117227,
+          "pressure_active_turns": 21910,
+          "pressure_gap_turns": 63161,
+          "purchases_accepted_total": 5383,
+          "raid_recoveries_completed": 439,
+          "raid_recoveries_pending": 336,
+          "train_orders_requested": 5383,
+          "useful_knight_batch_rate": 0.3144963144963145
+        },
+        "tower_repair_requests": 15440,
+        "tower_requests_total": 17129,
+        "warnings_engine": 0
+      }
+    },
+    "synchronized": {
+      "converged": {
+        "accepted_purchases_note": 3446,
+        "distinct_new_tower_targets": {
+          "mean": 1.3190104166666667,
+          "median": 1.0,
+          "n": 768,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "distributions": {
+          "first_train_income_distribution": {
+            "2": 57,
+            "3": 624
+          },
+          "first_train_mines_distribution": {
+            "1": 2,
+            "2": 679
+          },
+          "first_two_purchase_interval_distribution": {
+            "26": 2,
+            "27": 22,
+            "28": 561,
+            "29": 14,
+            "30": 26,
+            "33": 1
+          }
+        },
+        "double_punch_games": 0,
+        "double_punch_rate": 0.0,
+        "exhausted_mine_events": 484,
+        "explicit_move_fraction_through_t20": 0.6880208333333333,
+        "explicit_moves_through_t20": 10568,
+        "faults_engine": 0,
+        "first_k1_complete_turn": {
+          "mean": 16.57856093979442,
+          "median": 16.0,
+          "n": 681,
+          "p10": 13.0,
+          "p90": 19.0
+        },
+        "first_k1_forward_fraction": {
+          "mean": 0.26355827900146844,
+          "median": 0.262191,
+          "n": 681,
+          "p10": 0.209728,
+          "p90": 0.327693
+        },
+        "first_mine_request_turn": {
+          "mean": 1.6458333333333333,
+          "median": 1.0,
+          "n": 768,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "first_new_tower_request_turn": {
+          "mean": 10.1875,
+          "median": 10.0,
+          "n": 768,
+          "p10": 8.0,
+          "p90": 13.0
+        },
+        "first_train_turn": {
+          "mean": 17.57856093979442,
+          "median": 17.0,
+          "n": 681,
+          "p10": 14.0,
+          "p90": 20.0
+        },
+        "first_two_interval_median": 28.0,
+        "games": 768,
+        "games_with_mine_recovery": 278,
+        "k1_forward_of_mines_games": 681,
+        "k1_forward_of_mines_rate": 1.0,
+        "max_train_sites": 2,
+        "mine_recoveries_completed": 482,
+        "observed_turns_through_t20": 15360,
+        "raid_mine_loss_events": 1017,
+        "simultaneous_two_barracks_game_rate": 0.4166666666666667,
+        "simultaneous_two_barracks_games": 320,
+        "simultaneous_two_barracks_turns": 819,
+        "stage_separated_metrics": {
+          "actual_damage_per_game": 8.643229166666666,
+          "actual_damage_total": 6638,
+          "batches_spawned_total": 3358,
+          "build_orders_requested": 16590,
+          "builds_completed_total": 16590,
+          "engagements_total": 6640,
+          "knight_batches_spawned": 3358,
+          "knight_batches_useful": 1469,
+          "knight_contact_damage_total": 6638,
+          "knight_purchases_accepted": 3446,
+          "late_exposed_turns": 3587,
+          "late_knight_batches_spawned": 165,
+          "late_knight_batches_useful": 57,
+          "late_knight_contact_damage": 375,
+          "late_purchases_accepted": 152,
+          "late_unproductive_purchases": 103,
+          "mine_loss_count": 1017,
+          "order_requests_total": 84290,
+          "pressure_active_turns": 17961,
+          "pressure_gap_turns": 43163,
+          "purchases_accepted_total": 3446,
+          "raid_recoveries_completed": 482,
+          "raid_recoveries_pending": 535,
+          "train_orders_requested": 3446,
+          "useful_knight_batch_rate": 0.4374627754615843
+        },
+        "tower_repair_requests": 8802,
+        "tower_requests_total": 9816,
+        "warnings_engine": 0
+      },
+      "drift_a": {
+        "accepted_purchases_note": 759,
+        "distinct_new_tower_targets": {
+          "mean": 1.40625,
+          "median": 1.0,
+          "n": 128,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "distributions": {
+          "first_train_income_distribution": {
+            "2": 8,
+            "3": 112
+          },
+          "first_train_mines_distribution": {
+            "2": 120
+          },
+          "first_two_purchase_interval_distribution": {
+            "25": 2,
+            "26": 2,
+            "28": 108,
+            "30": 8
+          }
+        },
+        "double_punch_games": 0,
+        "double_punch_rate": 0.0,
+        "exhausted_mine_events": 130,
+        "explicit_move_fraction_through_t20": 0.6453125,
+        "explicit_moves_through_t20": 1652,
+        "faults_engine": 0,
+        "first_k1_complete_turn": {
+          "mean": 14.9,
+          "median": 15.0,
+          "n": 120,
+          "p10": 12.0,
+          "p90": 18.0
+        },
+        "first_k1_forward_fraction": {
+          "mean": 0.2579596333333333,
+          "median": 0.252812,
+          "n": 120,
+          "p10": 0.214694,
+          "p90": 0.31893770000000016
+        },
+        "first_mine_request_turn": {
+          "mean": 1.5,
+          "median": 1.0,
+          "n": 128,
+          "p10": 1.0,
+          "p90": 2.0
+        },
+        "first_new_tower_request_turn": {
+          "mean": 9.125,
+          "median": 9.0,
+          "n": 128,
+          "p10": 7.0,
+          "p90": 11.0
+        },
+        "first_train_turn": {
+          "mean": 15.9,
+          "median": 16.0,
+          "n": 120,
+          "p10": 13.0,
+          "p90": 19.0
+        },
+        "first_two_interval_median": 28.0,
+        "games": 128,
+        "games_with_mine_recovery": 44,
+        "k1_forward_of_mines_games": 120,
+        "k1_forward_of_mines_rate": 1.0,
+        "max_train_sites": 2,
+        "mine_recoveries_completed": 67,
+        "observed_turns_through_t20": 2560,
+        "raid_mine_loss_events": 157,
+        "simultaneous_two_barracks_game_rate": 0.5078125,
+        "simultaneous_two_barracks_games": 65,
+        "simultaneous_two_barracks_turns": 184,
+        "stage_separated_metrics": {
+          "actual_damage_per_game": 14.6484375,
+          "actual_damage_total": 1875,
+          "batches_spawned_total": 740,
+          "build_orders_requested": 3122,
+          "builds_completed_total": 3122,
+          "engagements_total": 1875,
+          "knight_batches_spawned": 740,
+          "knight_batches_useful": 394,
+          "knight_contact_damage_total": 1875,
+          "knight_purchases_accepted": 759,
+          "late_exposed_turns": 1099,
+          "late_knight_batches_spawned": 60,
+          "late_knight_batches_useful": 29,
+          "late_knight_contact_damage": 206,
+          "late_purchases_accepted": 54,
+          "late_unproductive_purchases": 27,
+          "mine_loss_count": 157,
+          "order_requests_total": 17096,
+          "pressure_active_turns": 4784,
+          "pressure_gap_turns": 6747,
+          "purchases_accepted_total": 759,
+          "raid_recoveries_completed": 67,
+          "raid_recoveries_pending": 90,
+          "train_orders_requested": 759,
+          "useful_knight_batch_rate": 0.5324324324324324
+        },
+        "tower_repair_requests": 1700,
+        "tower_requests_total": 1880,
+        "warnings_engine": 0
+      },
+      "drift_b": {
+        "accepted_purchases_note": 782,
+        "distinct_new_tower_targets": {
+          "mean": 1.5390625,
+          "median": 1.0,
+          "n": 128,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "distributions": {
+          "first_train_income_distribution": {
+            "2": 8,
+            "3": 112
+          },
+          "first_train_mines_distribution": {
+            "2": 120
+          },
+          "first_two_purchase_interval_distribution": {
+            "25": 2,
+            "26": 2,
+            "28": 106,
+            "30": 8
+          }
+        },
+        "double_punch_games": 0,
+        "double_punch_rate": 0.0,
+        "exhausted_mine_events": 147,
+        "explicit_move_fraction_through_t20": 0.6453125,
+        "explicit_moves_through_t20": 1652,
+        "faults_engine": 0,
+        "first_k1_complete_turn": {
+          "mean": 14.9,
+          "median": 15.0,
+          "n": 120,
+          "p10": 12.0,
+          "p90": 18.0
+        },
+        "first_k1_forward_fraction": {
+          "mean": 0.2579596333333333,
+          "median": 0.252812,
+          "n": 120,
+          "p10": 0.214694,
+          "p90": 0.31893770000000016
+        },
+        "first_mine_request_turn": {
+          "mean": 1.5,
+          "median": 1.0,
+          "n": 128,
+          "p10": 1.0,
+          "p90": 2.0
+        },
+        "first_new_tower_request_turn": {
+          "mean": 9.125,
+          "median": 9.0,
+          "n": 128,
+          "p10": 7.0,
+          "p90": 11.0
+        },
+        "first_train_turn": {
+          "mean": 15.9,
+          "median": 16.0,
+          "n": 120,
+          "p10": 13.0,
+          "p90": 19.0
+        },
+        "first_two_interval_median": 28.0,
+        "games": 128,
+        "games_with_mine_recovery": 41,
+        "k1_forward_of_mines_games": 120,
+        "k1_forward_of_mines_rate": 1.0,
+        "max_train_sites": 2,
+        "mine_recoveries_completed": 79,
+        "observed_turns_through_t20": 2560,
+        "raid_mine_loss_events": 156,
+        "simultaneous_two_barracks_game_rate": 0.5546875,
+        "simultaneous_two_barracks_games": 71,
+        "simultaneous_two_barracks_turns": 213,
+        "stage_separated_metrics": {
+          "actual_damage_per_game": 14.9375,
+          "actual_damage_total": 1912,
+          "batches_spawned_total": 779,
+          "build_orders_requested": 3336,
+          "builds_completed_total": 3336,
+          "engagements_total": 1912,
+          "knight_batches_spawned": 779,
+          "knight_batches_useful": 425,
+          "knight_contact_damage_total": 1912,
+          "knight_purchases_accepted": 782,
+          "late_exposed_turns": 1316,
+          "late_knight_batches_spawned": 54,
+          "late_knight_batches_useful": 33,
+          "late_knight_contact_damage": 310,
+          "late_purchases_accepted": 52,
+          "late_unproductive_purchases": 19,
+          "mine_loss_count": 156,
+          "order_requests_total": 18063,
+          "pressure_active_turns": 5261,
+          "pressure_gap_turns": 6808,
+          "purchases_accepted_total": 782,
+          "raid_recoveries_completed": 79,
+          "raid_recoveries_pending": 77,
+          "train_orders_requested": 782,
+          "useful_knight_batch_rate": 0.5455712451861361
+        },
+        "tower_repair_requests": 1847,
+        "tower_requests_total": 2044,
+        "warnings_engine": 0
+      },
+      "gold": {
+        "accepted_purchases_note": 3477,
+        "distinct_new_tower_targets": {
+          "mean": 1.3125,
+          "median": 1.0,
+          "n": 768,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "distributions": {
+          "first_train_income_distribution": {
+            "2": 55,
+            "3": 627
+          },
+          "first_train_mines_distribution": {
+            "2": 682
+          },
+          "first_two_purchase_interval_distribution": {
+            "26": 2,
+            "27": 26,
+            "28": 563,
+            "29": 14,
+            "30": 14,
+            "32": 1,
+            "33": 2,
+            "34": 2
+          }
+        },
+        "double_punch_games": 0,
+        "double_punch_rate": 0.0,
+        "exhausted_mine_events": 480,
+        "explicit_move_fraction_through_t20": 0.6880208333333333,
+        "explicit_moves_through_t20": 10568,
+        "faults_engine": 0,
+        "first_k1_complete_turn": {
+          "mean": 16.65542521994135,
+          "median": 16.0,
+          "n": 682,
+          "p10": 13.0,
+          "p90": 19.0
+        },
+        "first_k1_forward_fraction": {
+          "mean": 0.2634099574780059,
+          "median": 0.262191,
+          "n": 682,
+          "p10": 0.209728,
+          "p90": 0.327693
+        },
+        "first_mine_request_turn": {
+          "mean": 1.6458333333333333,
+          "median": 1.0,
+          "n": 768,
+          "p10": 1.0,
+          "p90": 3.0
+        },
+        "first_new_tower_request_turn": {
+          "mean": 10.1875,
+          "median": 10.0,
+          "n": 768,
+          "p10": 8.0,
+          "p90": 13.0
+        },
+        "first_train_turn": {
+          "mean": 17.65542521994135,
+          "median": 17.0,
+          "n": 682,
+          "p10": 14.0,
+          "p90": 20.0
+        },
+        "first_two_interval_median": 28.0,
+        "games": 768,
+        "games_with_mine_recovery": 264,
+        "k1_forward_of_mines_games": 682,
+        "k1_forward_of_mines_rate": 1.0,
+        "max_train_sites": 2,
+        "mine_recoveries_completed": 424,
+        "observed_turns_through_t20": 15360,
+        "raid_mine_loss_events": 942,
+        "simultaneous_two_barracks_game_rate": 0.4231770833333333,
+        "simultaneous_two_barracks_games": 325,
+        "simultaneous_two_barracks_turns": 821,
+        "stage_separated_metrics": {
+          "actual_damage_per_game": 8.5859375,
+          "actual_damage_total": 6594,
+          "batches_spawned_total": 3368,
+          "build_orders_requested": 16420,
+          "builds_completed_total": 16420,
+          "engagements_total": 6598,
+          "knight_batches_spawned": 3368,
+          "knight_batches_useful": 1450,
+          "knight_contact_damage_total": 6594,
+          "knight_purchases_accepted": 3477,
+          "late_exposed_turns": 3619,
+          "late_knight_batches_spawned": 156,
+          "late_knight_batches_useful": 67,
+          "late_knight_contact_damage": 508,
+          "late_purchases_accepted": 150,
+          "late_unproductive_purchases": 87,
+          "mine_loss_count": 942,
+          "order_requests_total": 84543,
+          "pressure_active_turns": 18167,
+          "pressure_gap_turns": 43601,
+          "purchases_accepted_total": 3477,
+          "raid_recoveries_completed": 424,
+          "raid_recoveries_pending": 518,
+          "train_orders_requested": 3477,
+          "useful_knight_batch_rate": 0.4305225653206651
+        },
+        "tower_repair_requests": 8705,
+        "tower_requests_total": 9713,
+        "warnings_engine": 0
+      }
+    }
+  },
+  "controls": [
+    "CR005",
+    "CR007",
+    "CR008",
+    "CR010"
+  ],
+  "drift_sanity_layouts": 16,
+  "drift_sanity_profiles": [
+    "drift_a",
+    "drift_b"
+  ],
+  "engines": [
+    "double_punch",
+    "synchronized"
+  ],
+  "full_profiles": [
+    "gold",
+    "converged"
+  ],
+  "h2h": {
+    "double_punch": {
+      "converged": {
+        "CR005": {
+          "draws": 0,
+          "early_deaths_t100": 67,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 187,
+          "mean_enemy_hp": 48.567708333333336,
+          "mean_own_hp": 7.026041666666667,
+          "mean_terminal_turn": 151.71875,
+          "score": 0.026041666666666668,
+          "score_pct": 2.604166666666667,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 5
+        },
+        "CR007": {
+          "draws": 0,
+          "early_deaths_t100": 72,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 187,
+          "mean_enemy_hp": 53.109375,
+          "mean_own_hp": 4.734375,
+          "mean_terminal_turn": 144.22395833333334,
+          "score": 0.026041666666666668,
+          "score_pct": 2.604166666666667,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 5
+        },
+        "CR008": {
+          "draws": 1,
+          "early_deaths_t100": 70,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 189,
+          "mean_enemy_hp": 53.239583333333336,
+          "mean_own_hp": 4.109375,
+          "mean_terminal_turn": 140.828125,
+          "score": 0.013020833333333334,
+          "score_pct": 1.3020833333333335,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 2
+        },
+        "CR010": {
+          "draws": 0,
+          "early_deaths_t100": 70,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 187,
+          "mean_enemy_hp": 48.557291666666664,
+          "mean_own_hp": 5.84375,
+          "mean_terminal_turn": 148.83854166666666,
+          "score": 0.026041666666666668,
+          "score_pct": 2.604166666666667,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 5
+        }
+      },
+      "drift_a": {
+        "CR005": {
+          "draws": 0,
+          "early_deaths_t100": 7,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 31,
+          "mean_enemy_hp": 50.21875,
+          "mean_own_hp": 9.0625,
+          "mean_terminal_turn": 183.15625,
+          "score": 0.03125,
+          "score_pct": 3.125,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 1
+        },
+        "CR007": {
+          "draws": 1,
+          "early_deaths_t100": 5,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 31,
+          "mean_enemy_hp": 54.5,
+          "mean_own_hp": 4.03125,
+          "mean_terminal_turn": 189.4375,
+          "score": 0.015625,
+          "score_pct": 1.5625,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 0
+        },
+        "CR008": {
+          "draws": 0,
+          "early_deaths_t100": 7,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 31,
+          "mean_enemy_hp": 55.375,
+          "mean_own_hp": 3.6875,
+          "mean_terminal_turn": 180.875,
+          "score": 0.03125,
+          "score_pct": 3.125,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 1
+        },
+        "CR010": {
+          "draws": 0,
+          "early_deaths_t100": 8,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 30,
+          "mean_enemy_hp": 47.8125,
+          "mean_own_hp": 6.625,
+          "mean_terminal_turn": 173.03125,
+          "score": 0.0625,
+          "score_pct": 6.25,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 2
+        }
+      },
+      "drift_b": {
+        "CR005": {
+          "draws": 0,
+          "early_deaths_t100": 5,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 31,
+          "mean_enemy_hp": 51.71875,
+          "mean_own_hp": 7.71875,
+          "mean_terminal_turn": 187.65625,
+          "score": 0.03125,
+          "score_pct": 3.125,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 1
+        },
+        "CR007": {
+          "draws": 0,
+          "early_deaths_t100": 5,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 32,
+          "mean_enemy_hp": 56.375,
+          "mean_own_hp": 5.59375,
+          "mean_terminal_turn": 185.03125,
+          "score": 0.0,
+          "score_pct": 0.0,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 0
+        },
+        "CR008": {
+          "draws": 0,
+          "early_deaths_t100": 5,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 32,
+          "mean_enemy_hp": 56.375,
+          "mean_own_hp": 6.03125,
+          "mean_terminal_turn": 188.59375,
+          "score": 0.0,
+          "score_pct": 0.0,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 0
+        },
+        "CR010": {
+          "draws": 0,
+          "early_deaths_t100": 6,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 30,
+          "mean_enemy_hp": 48.0625,
+          "mean_own_hp": 4.96875,
+          "mean_terminal_turn": 171.03125,
+          "score": 0.0625,
+          "score_pct": 6.25,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 2
+        }
+      },
+      "gold": {
+        "CR005": {
+          "draws": 0,
+          "early_deaths_t100": 72,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 188,
+          "mean_enemy_hp": 47.557291666666664,
+          "mean_own_hp": 5.380208333333333,
+          "mean_terminal_turn": 147.390625,
+          "score": 0.020833333333333332,
+          "score_pct": 2.083333333333333,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 4
+        },
+        "CR007": {
+          "draws": 0,
+          "early_deaths_t100": 69,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 190,
+          "mean_enemy_hp": 53.515625,
+          "mean_own_hp": 4.046875,
+          "mean_terminal_turn": 147.60416666666666,
+          "score": 0.010416666666666666,
+          "score_pct": 1.0416666666666665,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 2
+        },
+        "CR008": {
+          "draws": 0,
+          "early_deaths_t100": 72,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 184,
+          "mean_enemy_hp": 51.8125,
+          "mean_own_hp": 4.776041666666667,
+          "mean_terminal_turn": 140.28125,
+          "score": 0.041666666666666664,
+          "score_pct": 4.166666666666666,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 8
+        },
+        "CR010": {
+          "draws": 0,
+          "early_deaths_t100": 72,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 188,
+          "mean_enemy_hp": 47.421875,
+          "mean_own_hp": 5.723958333333333,
+          "mean_terminal_turn": 147.24479166666666,
+          "score": 0.020833333333333332,
+          "score_pct": 2.083333333333333,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 4
+        }
+      }
+    },
+    "synchronized": {
+      "converged": {
+        "CR005": {
+          "draws": 0,
+          "early_deaths_t100": 101,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 187,
+          "mean_enemy_hp": 52.369791666666664,
+          "mean_own_hp": 1.6041666666666667,
+          "mean_terminal_turn": 105.75520833333333,
+          "score": 0.026041666666666668,
+          "score_pct": 2.604166666666667,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 5
+        },
+        "CR007": {
+          "draws": 0,
+          "early_deaths_t100": 108,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 188,
+          "mean_enemy_hp": 55.229166666666664,
+          "mean_own_hp": 1.0677083333333333,
+          "mean_terminal_turn": 104.359375,
+          "score": 0.020833333333333332,
+          "score_pct": 2.083333333333333,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 4
+        },
+        "CR008": {
+          "draws": 0,
+          "early_deaths_t100": 106,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 191,
+          "mean_enemy_hp": 55.25,
+          "mean_own_hp": 0.8854166666666666,
+          "mean_terminal_turn": 103.18229166666667,
+          "score": 0.005208333333333333,
+          "score_pct": 0.5208333333333333,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 1
+        },
+        "CR010": {
+          "draws": 0,
+          "early_deaths_t100": 97,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 189,
+          "mean_enemy_hp": 52.427083333333336,
+          "mean_own_hp": 1.2604166666666667,
+          "mean_terminal_turn": 107.765625,
+          "score": 0.015625,
+          "score_pct": 1.5625,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 3
+        }
+      },
+      "drift_a": {
+        "CR005": {
+          "draws": 0,
+          "early_deaths_t100": 8,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 31,
+          "mean_enemy_hp": 55.59375,
+          "mean_own_hp": 1.65625,
+          "mean_terminal_turn": 127.9375,
+          "score": 0.03125,
+          "score_pct": 3.125,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 1
+        },
+        "CR007": {
+          "draws": 1,
+          "early_deaths_t100": 11,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 31,
+          "mean_enemy_hp": 58.125,
+          "mean_own_hp": 1.28125,
+          "mean_terminal_turn": 126.28125,
+          "score": 0.015625,
+          "score_pct": 1.5625,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 0
+        },
+        "CR008": {
+          "draws": 0,
+          "early_deaths_t100": 12,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 31,
+          "mean_enemy_hp": 57.0,
+          "mean_own_hp": 1.875,
+          "mean_terminal_turn": 122.46875,
+          "score": 0.03125,
+          "score_pct": 3.125,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 1
+        },
+        "CR010": {
+          "draws": 0,
+          "early_deaths_t100": 8,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 31,
+          "mean_enemy_hp": 51.90625,
+          "mean_own_hp": 2.4375,
+          "mean_terminal_turn": 133.84375,
+          "score": 0.03125,
+          "score_pct": 3.125,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 1
+        }
+      },
+      "drift_b": {
+        "CR005": {
+          "draws": 0,
+          "early_deaths_t100": 8,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 31,
+          "mean_enemy_hp": 55.71875,
+          "mean_own_hp": 3.625,
+          "mean_terminal_turn": 136.71875,
+          "score": 0.03125,
+          "score_pct": 3.125,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 1
+        },
+        "CR007": {
+          "draws": 0,
+          "early_deaths_t100": 8,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 32,
+          "mean_enemy_hp": 57.375,
+          "mean_own_hp": 1.34375,
+          "mean_terminal_turn": 135.59375,
+          "score": 0.0,
+          "score_pct": 0.0,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 0
+        },
+        "CR008": {
+          "draws": 0,
+          "early_deaths_t100": 7,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 32,
+          "mean_enemy_hp": 56.3125,
+          "mean_own_hp": 1.59375,
+          "mean_terminal_turn": 132.78125,
+          "score": 0.0,
+          "score_pct": 0.0,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 0
+        },
+        "CR010": {
+          "draws": 0,
+          "early_deaths_t100": 8,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 32,
+          "losses": 30,
+          "mean_enemy_hp": 52.09375,
+          "mean_own_hp": 2.71875,
+          "mean_terminal_turn": 134.9375,
+          "score": 0.0625,
+          "score_pct": 6.25,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 2
+        }
+      },
+      "gold": {
+        "CR005": {
+          "draws": 0,
+          "early_deaths_t100": 103,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 184,
+          "mean_enemy_hp": 51.479166666666664,
+          "mean_own_hp": 1.6145833333333333,
+          "mean_terminal_turn": 106.9375,
+          "score": 0.041666666666666664,
+          "score_pct": 4.166666666666666,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 8
+        },
+        "CR007": {
+          "draws": 0,
+          "early_deaths_t100": 106,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 190,
+          "mean_enemy_hp": 56.239583333333336,
+          "mean_own_hp": 0.71875,
+          "mean_terminal_turn": 104.8125,
+          "score": 0.010416666666666666,
+          "score_pct": 1.0416666666666665,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 2
+        },
+        "CR008": {
+          "draws": 0,
+          "early_deaths_t100": 112,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 190,
+          "mean_enemy_hp": 55.072916666666664,
+          "mean_own_hp": 0.9166666666666666,
+          "mean_terminal_turn": 103.50520833333333,
+          "score": 0.010416666666666666,
+          "score_pct": 1.0416666666666665,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 2
+        },
+        "CR010": {
+          "draws": 0,
+          "early_deaths_t100": 103,
+          "faults_control": 0,
+          "faults_engine": 0,
+          "games": 192,
+          "losses": 187,
+          "mean_enemy_hp": 52.734375,
+          "mean_own_hp": 1.84375,
+          "mean_terminal_turn": 106.96354166666667,
+          "score": 0.026041666666666668,
+          "score_pct": 2.604166666666667,
+          "warnings_control": 0,
+          "warnings_engine": 0,
+          "wins": 5
+        }
+      }
+    }
+  },
+  "layouts": 96,
+  "overall": {
+    "double_punch": {
+      "converged": {
+        "draws": 1,
+        "early_deaths_t100": 279,
+        "faults_control": 0,
+        "faults_engine": 0,
+        "games": 768,
+        "losses": 750,
+        "mean_enemy_hp": 50.868489583333336,
+        "mean_own_hp": 5.428385416666667,
+        "mean_terminal_turn": 146.40234375,
+        "score": 0.022786458333333332,
+        "score_pct": 2.278645833333333,
+        "warnings_control": 0,
+        "warnings_engine": 0,
+        "wins": 17
+      },
+      "drift_a": {
+        "draws": 1,
+        "early_deaths_t100": 27,
+        "faults_control": 0,
+        "faults_engine": 0,
+        "games": 128,
+        "losses": 123,
+        "mean_enemy_hp": 51.9765625,
+        "mean_own_hp": 5.8515625,
+        "mean_terminal_turn": 181.625,
+        "score": 0.03515625,
+        "score_pct": 3.515625,
+        "warnings_control": 0,
+        "warnings_engine": 0,
+        "wins": 4
+      },
+      "drift_b": {
+        "draws": 0,
+        "early_deaths_t100": 21,
+        "faults_control": 0,
+        "faults_engine": 0,
+        "games": 128,
+        "losses": 125,
+        "mean_enemy_hp": 53.1328125,
+        "mean_own_hp": 6.078125,
+        "mean_terminal_turn": 183.078125,
+        "score": 0.0234375,
+        "score_pct": 2.34375,
+        "warnings_control": 0,
+        "warnings_engine": 0,
+        "wins": 3
+      },
+      "gold": {
+        "draws": 0,
+        "early_deaths_t100": 285,
+        "faults_control": 0,
+        "faults_engine": 0,
+        "games": 768,
+        "losses": 750,
+        "mean_enemy_hp": 50.076822916666664,
+        "mean_own_hp": 4.981770833333333,
+        "mean_terminal_turn": 145.63020833333334,
+        "score": 0.0234375,
+        "score_pct": 2.34375,
+        "warnings_control": 0,
+        "warnings_engine": 0,
+        "wins": 18
+      }
+    },
+    "synchronized": {
+      "converged": {
+        "draws": 0,
+        "early_deaths_t100": 412,
+        "faults_control": 0,
+        "faults_engine": 0,
+        "games": 768,
+        "losses": 755,
+        "mean_enemy_hp": 53.819010416666664,
+        "mean_own_hp": 1.2044270833333333,
+        "mean_terminal_turn": 105.265625,
+        "score": 0.016927083333333332,
+        "score_pct": 1.6927083333333333,
+        "warnings_control": 0,
+        "warnings_engine": 0,
+        "wins": 13
+      },
+      "drift_a": {
+        "draws": 1,
+        "early_deaths_t100": 39,
+        "faults_control": 0,
+        "faults_engine": 0,
+        "games": 128,
+        "losses": 124,
+        "mean_enemy_hp": 55.65625,
+        "mean_own_hp": 1.8125,
+        "mean_terminal_turn": 127.6328125,
+        "score": 0.02734375,
+        "score_pct": 2.734375,
+        "warnings_control": 0,
+        "warnings_engine": 0,
+        "wins": 3
+      },
+      "drift_b": {
+        "draws": 0,
+        "early_deaths_t100": 31,
+        "faults_control": 0,
+        "faults_engine": 0,
+        "games": 128,
+        "losses": 125,
+        "mean_enemy_hp": 55.375,
+        "mean_own_hp": 2.3203125,
+        "mean_terminal_turn": 135.0078125,
+        "score": 0.0234375,
+        "score_pct": 2.34375,
+        "warnings_control": 0,
+        "warnings_engine": 0,
+        "wins": 3
+      },
+      "gold": {
+        "draws": 0,
+        "early_deaths_t100": 424,
+        "faults_control": 0,
+        "faults_engine": 0,
+        "games": 768,
+        "losses": 751,
+        "mean_enemy_hp": 53.881510416666664,
+        "mean_own_hp": 1.2734375,
+        "mean_terminal_turn": 105.5546875,
+        "score": 0.022135416666666668,
+        "score_pct": 2.213541666666667,
+        "warnings_control": 0,
+        "warnings_engine": 0,
+        "wins": 17
+      }
+    }
+  },
+  "schema": "cr011_w1_economic_calibration_v1",
+  "seats": 2,
+  "source_hashes": {
+    "bench_economic.cpp": "08fa0e6157cad4fd02f4b4f91fb15545bdd5c5fb345b5e487fe01b8d4e1ad280",
+    "calibration.seeds": "4ba23d1f49d6fdac240ce87c41652e43953e431454635fe51e432c202edd4ded",
+    "economic_opponents.hpp": "c10763788d551205f3b9bc9a6b93b27aeddea2812f9371984a0aa2ec508d4e20",
+    "test_economic.cpp": "69e26ab1a7f077e37b0873c139825013ca1000bf0d8ee5425770fbd6201393e2"
+  },
+  "split": "cr011/calibration"
+}
