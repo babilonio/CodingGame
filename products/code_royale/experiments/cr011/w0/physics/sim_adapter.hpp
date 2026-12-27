@@ -391,20 +391,10 @@ struct Game {
                 sites[i].set({mid.x / 2, mid.y / 2});
                 sites[i + 1].set(world - sites[i]);
             }
-            bool changed = false;
-            if (isDrift()) {
-                auto info = driftSiteInfos(objects);
-                changed = driftSweepPass(objects, info, 90, false);
-            } else {
-                changed = sweep(objects, 90);
-            }
-            if (!changed) break;
+            if (!sweep(objects, 90)) break;
         }
         for (auto& s : sites) {
-            if (isDrift())
-                s.set(driftSnapPoint(s));
-            else
-                s.set(s.snap());
+            s.set(s.snap());
             for (int r : {500, 200})
                 if (d2(s, {960, 500}) < r * r) {
                     ++s.cap;

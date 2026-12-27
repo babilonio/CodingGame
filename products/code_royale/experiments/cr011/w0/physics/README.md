@@ -20,8 +20,8 @@ unmodified (`SHA-256 d959c761ecb156cc395aaf834870cbb1ec3424f9b51f21e076679f50d69
 |---|---:|---:|---:|---|---|
 | `gold` | 250 | 25 | 1 | none | Audited nominal Gold mechanics; exact `cr008/sim.hpp` parity. |
 | `converged` | 250 | 25 | 999 | none | Alternative post-birth collision convergence; exact `cr008/sim.hpp` parity. |
-| `drift_a` | 250 | 25 | 1 | ±1 px x/y | **Uncertainty stress test — NOT discovered live referee mechanics.** Rotation-equivariant Jacobi separation (including map initialization) and symmetric snapping around `(960, 500)`. |
-| `drift_b` | 250 | 25 | 0 | ±2 px x/y | **Complementary adverse uncertainty stress test — NOT discovered live referee mechanics.** Rotation-equivariant Jacobi separation (including map initialization) and symmetric snapping around `(960, 500)`. |
+| `drift_a` | 250 | 25 | 1 | ±1 px x/y | **Uncertainty stress test — NOT discovered live referee mechanics.** Exact `gold` Turn-0 map initialization; rotation-equivariant Jacobi separation during play and symmetric snapping around `(960, 500)`. |
+| `drift_b` | 250 | 25 | 0 | ±2 px x/y | **Complementary adverse uncertainty stress test — NOT discovered live referee mechanics.** Exact `gold` Turn-0 map initialization; rotation-equivariant Jacobi separation during play and symmetric snapping around `(960, 500)`. |
 
 `gold` and `converged` are verified bit-for-bit against
 `royale::Game(seed, royale::liveGold)` and
@@ -117,25 +117,25 @@ exact HP pairs**, with breakdowns 376/18/25 (32), 162/4/8 (10), 51/4/7 (8).
 | `converged` | `cr006_raw` | 10 | 241 | 0 | 3 | 6 | 25.0 | 614 | 20 | 0 |
 | `converged` | `cr010_pairs_0_3` | 8 | 64 | 0 | 5 | 8 | 21.5 | 673 | 5 | 0 |
 | `converged` | `all_50` | 50 | 701 | 0 | 26 | 39 | 24.5 | 4147 | 66 | 0 |
-| `drift_a` | `cr007` | 16 | 854 | 0 | 11 | 3 | 3.0 | 3127 | 272 | 0 |
-| `drift_a` | `cr008` | 16 | 940 | 0 | 9 | 4 | 1.5 | 3370 | 321 | 0 |
-| `drift_a` | `cr007_008` | 32 | 1794 | 0 | 20 | 7 | 2.5 | 6497 | 593 | 0 |
-| `drift_a` | `cr006_raw` | 10 | 537 | 0 | 4 | 6 | 1.5 | 1375 | 121 | 0 |
-| `drift_a` | `cr010_pairs_0_3` | 8 | 517 | 0 | 3 | 2 | 2.0 | 1231 | 96 | 0 |
-| `drift_a` | `all_50` | 50 | 2848 | 0 | 27 | 15 | 2.0 | 9103 | 810 | 0 |
-| `drift_b` | `cr007` | 16 | 823 | 0 | 11 | 3 | 3.0 | 3189 | 276 | 0 |
-| `drift_b` | `cr008` | 16 | 952 | 0 | 9 | 3 | 1.5 | 3367 | 321 | 0 |
-| `drift_b` | `cr007_008` | 32 | 1775 | 0 | 20 | 6 | 2.5 | 6556 | 597 | 0 |
-| `drift_b` | `cr006_raw` | 10 | 574 | 0 | 4 | 6 | 1.5 | 1387 | 125 | 0 |
-| `drift_b` | `cr010_pairs_0_3` | 8 | 512 | 0 | 3 | 2 | 2.0 | 1229 | 96 | 0 |
-| `drift_b` | `all_50` | 50 | 2861 | 0 | 27 | 14 | 2.0 | 9172 | 818 | 0 |
+| `drift_a` | `cr007` | 16 | 206 | 0 | 12 | 15 | 26.0 | 1647 | 17 | 0 |
+| `drift_a` | `cr008` | 16 | 250 | 0 | 9 | 12 | 22.0 | 1652 | 30 | 0 |
+| `drift_a` | `cr007_008` | 32 | 456 | 0 | 21 | 27 | 25.0 | 3299 | 47 | 0 |
+| `drift_a` | `cr006_raw` | 10 | 233 | 0 | 4 | 9 | 24.5 | 639 | 17 | 0 |
+| `drift_a` | `cr010_pairs_0_3` | 8 | 92 | 0 | 3 | 8 | 21.5 | 719 | 3 | 0 |
+| `drift_a` | `all_50` | 50 | 781 | 0 | 28 | 44 | 24.0 | 4657 | 67 | 0 |
+| `drift_b` | `cr007` | 16 | 148 | 1 | 11 | 15 | 25.5 | 1522 | 14 | 0 |
+| `drift_b` | `cr008` | 16 | 248 | 0 | 10 | 12 | 22.0 | 1647 | 28 | 0 |
+| `drift_b` | `cr007_008` | 32 | 396 | 1 | 21 | 27 | 25.0 | 3169 | 42 | 0 |
+| `drift_b` | `cr006_raw` | 10 | 242 | 0 | 4 | 9 | 25.0 | 596 | 18 | 0 |
+| `drift_b` | `cr010_pairs_0_3` | 8 | 90 | 0 | 3 | 7 | 22.5 | 644 | 4 | 0 |
+| `drift_b` | `all_50` | 50 | 728 | 1 | 28 | 43 | 24.0 | 4409 | 64 | 0 |
 
 `converged` matches the plan's CR-010 note: all eight CR-010 outcome signs
 correct with summed HP error 64 (versus 51 nominal). `drift_a` and `drift_b`
-differ from `gold` and from each other (all-50 HP error 2848 vs 2861, distinct
-outcome-sign/mismatch/warning rows), confirming both remain non-degenerate
-uncertainty stress tests. Neither drift profile is proposed as a replacement
-physics model.
+preserve exact `gold` Turn-0 map coordinates and differ from `gold` and from
+each other (all-50 HP error 781 vs 728, distinct outcome-sign/mismatch/warning
+rows), confirming both remain realistic, non-degenerate uncertainty stress tests.
+Neither drift profile is proposed as a replacement physics model.
 
 `first_divergence_category` is recorded per profile/corpus as category counts
 relative to nominal `gold` on the same recorded command stream, attributed at
@@ -153,8 +153,8 @@ configurations were evaluated. Four of six slots are used.
 |---:|---|---|---|
 | 1 | `gold` | 250 turns, 25 HP, 1 birth sweep, no jitter | Retained; exact `cr008` parity and nominal 50-game audit. |
 | 2 | `converged` | 250 turns, 25 HP, 999 birth sweeps, no jitter | Retained; exact `cr008` parity, alternative convergence profile. |
-| 3 | `drift_a` v2 | 250 turns, 25 HP, 1 post-spawn Jacobi pass, ±1 px seed/seat/turn/event jitter, domain `0xA5A5D00D5EED1234`, symmetric Jacobi init/clamp/snap | Retained stress test; non-degenerate, 180°-equivariant, deterministic. |
-| 4 | `drift_b` v2 | 250 turns, 25 HP, 0 post-spawn passes, ±2 px jitter, domain `0x5A5AC0FFEE8899AA`, symmetric Jacobi init/clamp/snap | Retained complementary stress test; non-degenerate, 180°-equivariant, deterministic. |
+| 3 | `drift_a` v2 | 250 turns, 25 HP, 1 post-spawn Jacobi pass, ±1 px seed/seat/turn/event jitter, domain `0xA5A5D00D5EED1234`, exact `gold` Turn-0 map, symmetric Jacobi play/clamp/snap | Retained stress test; non-degenerate, 180°-equivariant, deterministic. |
+| 4 | `drift_b` v2 | 250 turns, 25 HP, 0 post-spawn passes, ±2 px jitter, domain `0x5A5AC0FFEE8899AA`, exact `gold` Turn-0 map, symmetric Jacobi play/clamp/snap | Retained complementary stress test; non-degenerate, 180°-equivariant, deterministic. |
 | 5–6 | Unused reserve | — | — |
 
 ## Verification commands

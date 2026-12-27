@@ -1069,6 +1069,24 @@ static void testTelemetryBatchIdentityAndOverkill() {
     }
 }
 
+static void testDriftMatchesGoldInitialMap() {
+    for (int seed : {1, 71, 101, 202, 952683306, 202612271}) {
+        Game gold(seed, Profile::Gold);
+        for (Profile profile : {Profile::DriftA, Profile::DriftB}) {
+            Game d(seed, profile);
+            CHECK(d.sites.size() == gold.sites.size());
+            CHECK(d.q[0].hp == gold.q[0].hp && d.q[1].hp == gold.q[1].hp);
+            for (size_t i = 0; i < gold.sites.size(); ++i) {
+                CHECK(d.sites[i].x == gold.sites[i].x);
+                CHECK(d.sites[i].y == gold.sites[i].y);
+                CHECK(d.sites[i].r == gold.sites[i].r);
+                CHECK(d.sites[i].cap == gold.sites[i].cap);
+                CHECK(d.sites[i].gold == gold.sites[i].gold);
+            }
+        }
+    }
+}
+
 int main() {
     testKotlinPinnedMap();
     testSnapAndStrictContact();
@@ -1083,6 +1101,7 @@ int main() {
     testDriftAstraMirrorReproducer();
     testDriftMirroredStress1000();
     testDriftSeed71CoincidentKnights();
+    testDriftMatchesGoldInitialMap();
     testTelemetryBatchIdentityAndOverkill();
     std::cout << "mechanics_test: OK (all Kotlin-pinned, parity, symmetry, "
                  "determinism, telemetry and drift checks passed)\n";
