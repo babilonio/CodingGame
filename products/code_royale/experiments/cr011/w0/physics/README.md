@@ -1,0 +1,154 @@
+# CR-011 Wave 0 · Physics adapter, mechanics tests and drift profiles
+
+Offline-only worker deliverable (`DS-0B`). No network or CodinGame API calls,
+no edits outside this directory, and `cr008/sim.hpp` is read-only and
+unmodified (`SHA-256 d959c761ecb156cc395aaf834870cbb1ec3424f9b51f21e076679f50d69e19ca`).
+
+## Deliverables
+
+| File | Purpose |
+|---|---|
+| `sim_adapter.hpp` | `cr011::physics::Game` / `Profile` adapter modeling the audited Gold physics with four fixed profiles. |
+| `mechanics_test.cpp` | Kotlin-pinned 200-turn / 30-HP mechanics suite, exact `cr008` parity streams, rotational symmetry, determinism and non-degenerate drift checks. |
+| `audit_50_games.cpp` | Stdio replay command-stream audit runner across the four profiles with policy-prefix measurement. |
+| `run_physics.py` | Offline loader/runner accepting `--runs-dir <path>`; emits sanitized aggregate JSON only. |
+| `audit_50_games.json` | Tracked aggregate 50-game fidelity table and source hashes (no private paths, nicknames, seeds or raw frames). |
+
+## Fixed profiles
+
+| Profile | Turns | Knight HP | Birth sweeps | Spawn jitter | Classification |
+|---|---:|---:|---:|---|---|
+| `gold` | 250 | 25 | 1 | none | Audited nominal Gold mechanics; exact `cr008/sim.hpp` parity. |
+| `converged` | 250 | 25 | 999 | none | Alternative post-birth collision convergence; exact `cr008/sim.hpp` parity. |
+| `drift_a` | 250 | 25 | 1 | ±1 px x/y | **Uncertainty stress test — NOT discovered live referee mechanics.** |
+| `drift_b` | 250 | 25 | 0 | ±2 px x/y | **Complementary adverse uncertainty stress test — NOT discovered live referee mechanics.** |
+
+`gold` and `converged` are verified bit-for-bit against
+`royale::Game(seed, royale::liveGold)` and
+`royale::Game(seed, royale::Profile{250, 25, 999})` across multi-seed
+command streams in `mechanics_test.cpp`.
+
+### Drift perturbation contract
+
+Both drift profiles are deterministic functions of
+`(effective_48bit_seed, seat_normalized, turn, event_idx)`:
+
+- `effective_48bit_seed = static_cast<uint64_t>(seed) & ((1ULL << 48) - 1)`;
+- `event_idx` is the per-side spawn-unit event index;
+- the hash is mixed with splitmix64 from seed, turn, event index and a
+  profile-specific domain constant (different domains for `drift_a` and
+  `drift_b`);
+- seat 0 receives the canonical displacement `(±A, ±A)`; seat 1 receives its
+  180-degree rotation `(-dx, -dy)` at the same `(seed, turn, event_idx)`.
+  This preserves rotational 180° fairness under seat swap and rotation;
+- only spawned positions are displaced; entity ordering and public
+  observation ordering are unchanged.
+
+`drift_a` uses one nominal post-birth sweep with small ±1 px placement jitter.
+`drift_b` uses an independent-domain ±2 px jitter and zero post-birth sweeps,
+leaving overlapping births to stress threshold-sensitive contact/separation.
+These parameters are deliberately labeled as stress tests, not claims about
+the live referee.
+
+## Kotlin-pinned vs Gold mechanics
+
+The explicit `pinnedSpec()` (`{200, 30, 999, 0, 0}`) is test-only and is not
+one of the four fixed arena profiles.
+
+| Mechanic | Kotlin-pinned / explicit spec | Audited Gold (`gold` profile) |
+|---|---|---|
+| Maximum turns | 200 | 250 |
+| Knight starting HP | 30 | 25 |
+| Post-batch birth separation | 999 sweeps | 1 sweep (`converged`: 999) |
+| Movement fifths per turn | 5 | 5 |
+| Contact / collision constants | strict `< r1+r2+5`; weights 4/9/20/100 | identical |
+| Tower range / damage / decay / site radius | identical | identical |
+| Mine payout / exhaustion / demolition | identical | identical |
+| Visibility radius / observation order | strict `< 300`, stable order | identical |
+| Turn ordering / contested build parity / snapping | identical | identical |
+
+The pinned suite tests map symmetry, radii, round-half-up (`floor(x+0.5)`),
+strict 5-unit contact, collision push shares, five movement fifths, tower
+range/damage/decay including site radius, mine payout/exhaustion/demolition,
+strict 300-unit visibility, public observation order and turn ordering.
+
+## 50-game offline fidelity
+
+The audit loads 32 `CR-007`/`CR-008` replays (16 per screen: baseline and
+candidate), 10 `cr006_raw` replays, and 8 completed `CR-010` Pairs 0–3
+replays (baseline and candidate). `gold` reproduces the plan baseline exactly:
+**589 summed abs HP error, 26/50 exact duration, 40/50 outcome signs, 0/50
+exact HP pairs**, with breakdowns 376/18/25 (32), 162/4/8 (10), 51/4/7 (8).
+
+| Profile | Corpus | Games | Sum abs HP error | Exact HP pairs | Exact duration | Outcome signs | Median prefix | Mismatches | Warnings | Faults |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `gold` | `cr007` | 16 | 159 | 0 | 10 | 14 | 25.0 | 1596 | 15 | 0 |
+| `gold` | `cr008` | 16 | 217 | 0 | 8 | 11 | 25.0 | 1310 | 28 | 0 |
+| `gold` | `cr007_008` | 32 | 376 | 0 | 18 | 25 | 25.0 | 2906 | 43 | 0 |
+| `gold` | `cr006_raw` | 10 | 162 | 0 | 4 | 8 | 25.0 | 628 | 19 | 0 |
+| `gold` | `cr010_pairs_0_3` | 8 | 51 | 0 | 4 | 7 | 21.5 | 664 | 6 | 0 |
+| `gold` | `all_50` | 50 | 589 | 0 | 26 | 40 | 25.0 | 4198 | 68 | 0 |
+| `converged` | `cr007` | 16 | 132 | 0 | 10 | 14 | 25.0 | 1619 | 16 | 0 |
+| `converged` | `cr008` | 16 | 264 | 0 | 8 | 11 | 25.0 | 1241 | 25 | 0 |
+| `converged` | `cr007_008` | 32 | 396 | 0 | 18 | 25 | 25.0 | 2860 | 41 | 0 |
+| `converged` | `cr006_raw` | 10 | 241 | 0 | 3 | 6 | 25.0 | 614 | 20 | 0 |
+| `converged` | `cr010_pairs_0_3` | 8 | 64 | 0 | 5 | 8 | 21.5 | 673 | 5 | 0 |
+| `converged` | `all_50` | 50 | 701 | 0 | 26 | 39 | 24.5 | 4147 | 66 | 0 |
+| `drift_a` | `cr007` | 16 | 135 | 0 | 11 | 14 | 26.0 | 1579 | 18 | 0 |
+| `drift_a` | `cr008` | 16 | 314 | 0 | 11 | 12 | 26.0 | 1450 | 34 | 0 |
+| `drift_a` | `cr007_008` | 32 | 449 | 0 | 22 | 26 | 26.0 | 3029 | 52 | 0 |
+| `drift_a` | `cr006_raw` | 10 | 208 | 0 | 4 | 9 | 25.0 | 593 | 27 | 0 |
+| `drift_a` | `cr010_pairs_0_3` | 8 | 78 | 0 | 3 | 6 | 21.5 | 636 | 6 | 0 |
+| `drift_a` | `all_50` | 50 | 735 | 0 | 29 | 41 | 25.5 | 4258 | 85 | 0 |
+| `drift_b` | `cr007` | 16 | 129 | 1 | 11 | 14 | 25.0 | 1262 | 8 | 0 |
+| `drift_b` | `cr008` | 16 | 300 | 0 | 6 | 13 | 26.0 | 1226 | 28 | 0 |
+| `drift_b` | `cr007_008` | 32 | 429 | 1 | 17 | 27 | 26.0 | 2488 | 36 | 0 |
+| `drift_b` | `cr006_raw` | 10 | 161 | 1 | 5 | 8 | 23.0 | 532 | 20 | 0 |
+| `drift_b` | `cr010_pairs_0_3` | 8 | 57 | 0 | 3 | 7 | 23.0 | 748 | 8 | 0 |
+| `drift_b` | `all_50` | 50 | 647 | 2 | 25 | 42 | 25.0 | 3768 | 64 | 0 |
+
+`converged` matches the plan's CR-010 note: all eight CR-010 outcome signs
+correct with summed HP error 64 (versus 51 nominal). `drift_a` and `drift_b`
+differ from `gold` and from each other (all-50 HP error 735 vs 647, distinct
+prefix/sign/mismatch rows), confirming both are non-degenerate uncertainty
+stress tests. Neither drift profile is proposed as a replacement physics
+model.
+
+## Configuration ledger (cap 6)
+
+No hidden sweep and no behavior-changing revision beyond these retained
+configurations were evaluated. Four of six slots are used.
+
+| # | Configuration | Parameters | Outcome |
+|---:|---|---|---|
+| 1 | `gold` | 250 turns, 25 HP, 1 birth sweep, no jitter | Retained; exact `cr008` parity and nominal 50-game audit. |
+| 2 | `converged` | 250 turns, 25 HP, 999 birth sweeps, no jitter | Retained; exact `cr008` parity, alternative convergence profile. |
+| 3 | `drift_a` v1 | 250 turns, 25 HP, 1 sweep, ±1 px seed/seat/turn/event jitter, domain `0xA5A5D00D5EED1234` | Retained stress test; non-degenerate, symmetric, deterministic. |
+| 4 | `drift_b` v1 | 250 turns, 25 HP, 0 sweeps, ±2 px jitter, domain `0x5A5AC0FFEE8899AA` | Retained complementary stress test; non-degenerate, symmetric, deterministic. |
+| 5–6 | Unused reserve | — | — |
+
+## Verification commands
+
+```sh
+D=products/code_royale/experiments/cr011/w0/physics
+B=build/cr011/w0/physics
+mkdir -p "$B"
+
+# Strict C++17
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror "$D/mechanics_test.cpp" -o "$B/mechanics_test"
+"$B/mechanics_test"
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror "$D/audit_50_games.cpp" -o "$B/audit_50_games"
+
+# ASan + UBSan
+g++ -std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer "$D/mechanics_test.cpp" -o "$B/mechanics_test_san"
+"$B/mechanics_test_san"
+g++ -std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer "$D/audit_50_games.cpp" -o "$B/audit_50_games_san"
+
+# 50-game aggregate audit (private runs directory passed on CLI only)
+python3 "$D/run_physics.py" --runs-dir /path/to/private/runs/code_royale
+python3 "$D/run_physics.py" --runs-dir /path/to/private/runs/code_royale \
+  --binary "$B/audit_50_games_san" --out /tmp/opencode/audit_50_sanitized.json
+
+# Hygiene
+python3 -m factory.publish hygiene --staged
+```
