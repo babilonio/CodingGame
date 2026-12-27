@@ -12,9 +12,11 @@
 //     View's touched site is the project target and the build is legal.
 //   * Opening: T1 mine, second early mine with safe upgrades, compact three-
 //     tower triangle, home-side Knight barracks, Knight-only production.
-//   * Mid/late game: projected-income mine replacement, mine-loss recovery,
-//     batched tower repair, a compact tactical kiting/repair evaluator that
-//     prefers overlapping friendly tower coverage, and sustained pressure.
+//   * Mid/late game: depleted/lost-mine detection, in-place upgrades toward
+//     site caps, projected-income mine replacement, batched tower repair, an
+//     orbital/continued-heading tactical kiting evaluator with emergency
+//     repair/tower options that prefers overlapping friendly coverage, a
+//     forward second Knight barracks, and sustained Knight-only pressure.
 #pragma once
 
 #include "../../w0/contracts/public_view.hpp"
@@ -83,17 +85,36 @@ public:
                 if (dist(qx, qy, s.x, s.y) <= range) inFriendlyCover = true;
             }
         }
+        // Finish an in-place mine upgrade whenever the Queen is already
+        // touching the mine and no Knight is on top of her; this keeps
+        // upgrades flowing during brief lulls instead of abandoning them at
+        // the first distant threat.
+        if (view.touched >= 0 && view.remaining >= 12 && ownHp > 20.0 &&
+            nearest > 180.0) {
+            const PublicSite* ts = findSite(view, view.touched);
+            if (ts && ts->side == 0 && ts->kind == 0 &&
+                legalMineUpgrade(*ts) &&
+                !onCooldown(ts->id, Goal::MineUpgrade, view.turn)) {
+                Project p = makeProject(view, qx, qy, Goal::MineUpgrade, ts->id);
+                if (p.active()) {
+                    project_ = p;
+                    issueBuild(decision, *ts);
+                    return decision;
+                }
+            }
+        }
+
         double defenseRange;
         if (!openingComplete) {
-            defenseRange = ownHp <= 15.0 ? 150.0 : 82.0;
-        } else if (ownHp <= 18.0) {
-            defenseRange = 380.0;
+            defenseRange = ownHp <= 15.0 ? 160.0 : 95.0;
+        } else if (ownHp <= 22.0) {
+            defenseRange = 430.0;
         } else if (friendlyTowerCount == 0) {
-            defenseRange = 115.0;
+            defenseRange = 300.0;
         } else if (!inFriendlyCover) {
-            defenseRange = 360.0;
+            defenseRange = 430.0;
         } else {
-            defenseRange = 310.0;
+            defenseRange = 400.0;
         }
         if (nearest <= defenseRange) {
             decision.queen = chooseDefense(view, qx, qy);
@@ -301,6 +322,8 @@ private:
     std::vector<int> extraTowerSite_;
     std::vector<bool> extraTowerBuilt_;
     bool k1Built_ = false;
+    bool m1Built_ = false;
+    bool m2Built_ = false;
 
     Project project_;
     Pending pending_;
@@ -453,6 +476,15 @@ private:
                     lostMineCount_[id] += 1;
                     recoverySite_ = id;
                     recoveryUntil_ = view.turn + 30;
+                } else {
+                    // The mine produced its final gold and cleared naturally:
+                    // remember the site as depleted so later rebuild scoring
+                    // does not travel to an empty site whose reserve is
+                    // hidden until arrival.
+                    SiteMem& m = mem_[static_cast<std::size_t>(id)];
+                    m.gold = 0;
+                    m.kind = -1;
+                    m.side = -1;
                 }
             }
         }
@@ -1017,10 +1049,10 @@ private:
             const double dGuard = dist(s.x, s.y, static_cast<double>(guardX_),
                                        static_cast<double>(guardY_));
             const double dEnemy = dist(s.x, s.y, ex, ey);
-            double sc = travel * 4.0 + 0.30 * dHome + 0.30 * dGuard -
-                        0.28 * dEnemy - 8.0 * expectedCap(s) -
-                        0.010 * expectedReserve(s);
-            if (dGuard > 420.0) sc += (dGuard - 420.0) * 0.20;
+            double sc = travel * 2.5 + 0.12 * dHome + 0.16 * dGuard -
+                        0.10 * dEnemy - 18.0 * expectedCap(s) -
+                        0.012 * expectedReserve(s);
+            if (dGuard > 560.0) sc += (dGuard - 560.0) * 0.10;
             if (s.id == recoverySite_ && view.turn <= recoveryUntil_)
                 sc -= 18.0;
             if (lostMineCount_.count(s.id) && lostMineCount_.at(s.id) >= 2)
@@ -1131,7 +1163,10 @@ private:
         };
 
         // --- Opening cadence ------------------------------------------------
-        if (!siteOwnMine(m1_)) {
+        // Only the first two new mines are opening projects; once built they
+        // are never treated as missing again if they later deplete or are
+        // demolished (midgame replacement is handled by the economy pool).
+        if (!m1Built_ && !siteOwnMine(m1_)) {
             int site = m1_;
             const PublicSite* s = findSite(view, site);
             if (!s || !legalMineNew(*s) || onCooldown(site, Goal::MineNew, turn)) {
@@ -1139,14 +1174,14 @@ private:
             }
             return makeProject(view, qx, qy, Goal::MineNew, site);
         }
-        {
+        if (siteOwnMine(m1_)) {
             const PublicSite* s = findSite(view, m1_);
             if (s && legalMineUpgrade(*s) && s->value < 2 &&
                 !onCooldown(m1_, Goal::MineUpgrade, turn)) {
                 return makeProject(view, qx, qy, Goal::MineUpgrade, m1_);
             }
         }
-        if (!siteOwnMine(m2_)) {
+        if (!m2Built_ && !siteOwnMine(m2_)) {
             int site = m2_;
             const PublicSite* s = findSite(view, site);
             if (!s || !legalMineNew(*s) || onCooldown(site, Goal::MineNew, turn)) {
@@ -1231,9 +1266,37 @@ private:
             }
         }
 
+        // In-place mine upgrades: when the Queen is already touching an own
+        // mine and the immediate area is safe (defense is handled above),
+        // raise its rate toward the site cap before leaving for another task.
+        if (remaining >= 12 && view.touched >= 0) {
+            const PublicSite* ts = findSite(view, view.touched);
+            if (ts && legalMineUpgrade(*ts) &&
+                !onCooldown(ts->id, Goal::MineUpgrade, turn)) {
+                return makeProject(view, qx, qy, Goal::MineUpgrade, ts->id);
+            }
+        }
+
+        // Forward second Knight barracks once the core towers are holding a
+        // solid HP band and the economy is running; it moves every future
+        // batch closer to the enemy without costing gold.
+        if (c.ownK1 && c.knightBarracks < 2 && remaining >= 55 &&
+            c.income >= 4 && c.nearestTowerHp > 300) {
+            int site = k2_;
+            const PublicSite* s = findSite(view, site);
+            if (!s || !legalKnightBarracks(*s) ||
+                onCooldown(site, Goal::KnightBarracks, turn)) {
+                site = findBarracksRebuildSite(view, qx, qy);
+            }
+            if (site >= 0) {
+                Project p = makeProject(view, qx, qy, Goal::KnightBarracks, site);
+                if (p.active()) return p;
+            }
+        }
+
         // --- Tower maintenance: batched repair to a durable HP band --------
-        // Defense maintenance outranks further economic expansion once a
-        // tower starts decaying below its effective coverage band.
+        // Keep the core triangle in the 450-650 HP band; Giant siege repairs
+        // (handled as an out-of-band emergency) still climb toward 800 HP.
         if (c.nearestTowerSite >= 0 && c.nearestTowerHp <= 300 && remaining >= 8) {
             const PublicSite* s = findSite(view, c.nearestTowerSite);
             if (s && legalTowerRepair(*s) &&
@@ -1243,49 +1306,18 @@ private:
         }
 
         // --- Midgame economy: maintain secure income and replace losses -----
-        // Immediately upgrade any newly built mine toward rate 2 when cap
-        // permits; a free +1 rate for one action is better than travelling to
-        // another site.
-        if (remaining >= 12) {
-            int bestSite = -1;
-            double bestScore = 1e30;
-            for (const auto& s : view.sites) {
-                if (!legalMineUpgrade(s)) continue;
-                if (s.value >= 2) continue;
-                if (onCooldown(s.id, Goal::MineUpgrade, turn)) continue;
-                double sc = std::max(0.0, dist(qx, qy, s.x, s.y) - s.r - 30.0) +
-                            0.2 * dist(s.x, s.y, static_cast<double>(homeX_),
-                                       static_cast<double>(homeY_));
-                if (sc < bestScore - 1e-9) {
-                    bestScore = sc;
-                    bestSite = s.id;
-                }
-            }
-            if (bestSite >= 0)
-                return makeProject(view, qx, qy, Goal::MineUpgrade, bestSite);
-        }
-
-        // Forward second Knight barracks for sustained mid/late pressure.
-        if (c.ownK1 && c.knightBarracks < 2 && remaining >= 45 && k2_ >= 0) {
-            const PublicSite* ks2 = findSite(view, k2_);
-            if (ks2 && legalKnightBarracks(*ks2) &&
-                !onCooldown(k2_, Goal::KnightBarracks, turn)) {
-                return makeProject(view, qx, qy, Goal::KnightBarracks, k2_);
-            }
-        }
-
         bool needMine = false;
         if (c.mineCount < 2) {
             needMine = true;
-        } else if (turn <= 190 && remaining >= 20 && c.mineCount < 6) {
+        } else if (turn <= 205 && remaining >= 16 && c.mineCount < 6) {
             // Front-load the reserve build-out while the home defence is
             // strong; these mines fund mid/late pressure for the whole game.
             needMine = true;
-        } else if (remaining >= 18) {
+        } else if (remaining >= 16) {
             const double desired30 =
-                4.2 * static_cast<double>(std::min(30, remaining)) * 0.95;
+                8.0 * static_cast<double>(std::min(30, remaining));
             if (static_cast<double>(c.future30) < desired30) needMine = true;
-            if (c.income < 3) needMine = true;
+            if (c.income < 6) needMine = true;
             if (c.mineCount < 3) needMine = true;
         }
         if (needMine) {
@@ -1296,18 +1328,20 @@ private:
             }
         }
 
-        // Raise a lagging income toward the target rate (rate 2 first).
-        if (c.income < 5 && remaining >= 12) {
+        // Upgrade active mines in place/toward their site cap while income is
+        // below the midgame target band (8-12+ gold/turn).
+        if (c.income < 14 && remaining >= 12) {
             int bestSite = -1;
             double bestScore = 1e30;
             for (const auto& s : view.sites) {
                 if (!legalMineUpgrade(s)) continue;
                 if (onCooldown(s.id, Goal::MineUpgrade, turn)) continue;
-                const int maxWanted = c.income < 5 ? 4 : 2;
-                if (s.value >= maxWanted) continue;
+                if (s.gold <= 0) continue;
                 double sc = std::max(0.0, dist(qx, qy, s.x, s.y) - s.r - 30.0) +
-                            0.35 * dist(s.x, s.y, static_cast<double>(homeX_),
-                                        static_cast<double>(homeY_));
+                            0.30 * dist(s.x, s.y, static_cast<double>(homeX_),
+                                        static_cast<double>(homeY_)) -
+                            0.012 * static_cast<double>(std::min(s.gold, 300));
+                if (s.value < 2) sc -= 4.0;
                 if (sc < bestScore - 1e-9) {
                     bestScore = sc;
                     bestSite = s.id;
@@ -1369,6 +1403,10 @@ private:
             }
         }
         if (completed) {
+            if (p.kind == Goal::MineNew) {
+                if (!m1Built_) m1Built_ = true;
+                else if (!m2Built_) m2Built_ = true;
+            }
             if (p.kind == Goal::TowerNew) {
                 for (int i = 0; i < 3; ++i)
                     if (towerSite_[static_cast<std::size_t>(i)] == p.site)
@@ -1856,7 +1894,20 @@ private:
         double dirY = 0.0;
         bool repair = false;
         bool wait = false;
+        bool heading = false;
+        bool approach = false;
+        double goalX = 0.0;
+        double goalY = 0.0;
+        bool buildTower = false;
+        double buildX = 0.0;
+        double buildY = 0.0;
+        int buildR = 0;
         int repairTower = -1;
+        double orbitCx = 0.0;
+        double orbitCy = 0.0;
+        double orbitR = 0.0;
+        double orbitDir = 0.0;
+        bool orbit = false;
     };
 
     struct SimKnightMoveHelper {
@@ -1920,51 +1971,69 @@ private:
         int qhp = queenHp;
         double score = 0.0;
         const int horizon = 6;
+        double orbitAng = sc.orbitR > 1e-6
+                              ? std::atan2(sc.qy - sc.orbitCy,
+                                           sc.qx - sc.orbitCx)
+                              : 0.0;
         for (int step = 0; step < horizon; ++step) {
             if (step == 0) {
                 if (sc.repair && sc.repairTower >= 0 &&
                     sc.repairTower < static_cast<int>(towers.size())) {
                     SimTower& t = towers[static_cast<std::size_t>(sc.repairTower)];
                     if (t.hp > 0) t.hp = std::min(800, t.hp + 100);
+                } else if (sc.buildTower) {
+                    SimTower t;
+                    t.x = sc.buildX;
+                    t.y = sc.buildY;
+                    t.r = sc.buildR;
+                    t.hp = 200;
+                    t.range = rangeFromHp(t.hp, t.r);
+                    towers.push_back(t);
+                } else if (sc.orbit) {
+                    orbitAng += (kQueenSpeed / std::max(1.0, sc.orbitR)) *
+                                sc.orbitDir;
+                    qx = sc.orbitCx + std::cos(orbitAng) * sc.orbitR;
+                    qy = sc.orbitCy + std::sin(orbitAng) * sc.orbitR;
+                    qx = clampd(qx, 30.0, 1890.0);
+                    qy = clampd(qy, 30.0, 970.0);
+                    projectQueenPoint(qx, qy, view);
                 } else if (!sc.wait && !sc.repair) {
                     qx = sc.targetX;
                     qy = sc.targetY;
                     projectQueenPoint(qx, qy, view);
                 }
             }
-            // Receding-horizon approximation: after the first action, if the
-            // queen is outside friendly coverage she walks back toward the
-            // fortress guard point; once covered she holds while towers fire.
+            // Receding-horizon model: keep executing the root move across the
+            // whole horizon (continuing heading, approaching a goal point, or
+            // orbiting a tower) instead of freezing once inside cover.  A
+            // repair scenario keeps spending its action on the touched tower.
             if (step > 0) {
-                // Model a held position adjacent to a damaged tower as using
-                // the action to repair it (threat-safe repair).
-                for (auto& t : towers) {
-                    if (t.hp <= 0 || t.hp >= 600) continue;
-                    if (dist(qx, qy, t.x, t.y) <= static_cast<double>(t.r) + 35.0) {
-                        t.hp = std::min(800, t.hp + 100);
-                        break;
+                if (sc.repair && sc.repairTower >= 0 &&
+                    sc.repairTower < static_cast<int>(towers.size())) {
+                    SimTower& t = towers[static_cast<std::size_t>(sc.repairTower)];
+                    if (t.hp > 0) t.hp = std::min(800, t.hp + 100);
+                } else if (!sc.wait && !sc.buildTower) {
+                    if (sc.orbit) {
+                        orbitAng += (kQueenSpeed / std::max(1.0, sc.orbitR)) *
+                                    sc.orbitDir;
+                        qx = sc.orbitCx + std::cos(orbitAng) * sc.orbitR;
+                        qy = sc.orbitCy + std::sin(orbitAng) * sc.orbitR;
+                    } else if (sc.heading) {
+                        qx += sc.dirX * kQueenSpeed;
+                        qy += sc.dirY * kQueenSpeed;
+                    } else if (sc.approach) {
+                        const double dx = sc.goalX - qx;
+                        const double dy = sc.goalY - qy;
+                        const double dd = std::sqrt(dx * dx + dy * dy);
+                        if (dd > 1.0) {
+                            const double mv = std::min(kQueenSpeed, dd);
+                            qx += dx / dd * mv;
+                            qy += dy / dd * mv;
+                        }
                     }
-                }
-                int covNow = 0;
-                int liveTowers = 0;
-                for (const auto& t : towers) {
-                    if (t.hp <= 0) continue;
-                    ++liveTowers;
-                    if (dist(qx, qy, t.x, t.y) <= t.range) ++covNow;
-                }
-                const bool safeSpot = liveTowers >= 2 ? covNow >= 2 : covNow >= 1;
-                if (!safeSpot) {
-                    const double gx = static_cast<double>(guardX_);
-                    const double gy = static_cast<double>(guardY_);
-                    const double dd = dist(qx, qy, gx, gy);
-                    if (dd > 1.0) {
-                        const double move = std::min(kQueenSpeed, dd);
-                        qx += (gx - qx) / dd * move;
-                        qy += (gy - qy) / dd * move;
-                        qx = clampd(qx, 30.0, 1890.0);
-                        qy = clampd(qy, 30.0, 970.0);
-                        projectQueenPoint(qx, qy, view);
-                    }
+                    qx = clampd(qx, 30.0, 1890.0);
+                    qy = clampd(qy, 30.0, 970.0);
+                    projectQueenPoint(qx, qy, view);
                 }
             }
 
@@ -2188,30 +2257,30 @@ private:
         int bestMoveY = 0;
         bool bestIsMove = false;
         bool bestIsRepair = false;
+        bool bestIsBuildTower = false;
 
-        // Evaluate the 16 fixed headings persisted over the tactical horizon.
-        for (int i = 0; i < 16; ++i) {
-            const double ang = 2.0 * kPi * static_cast<double>(i) / 16.0;
-            const double dx = std::cos(ang);
-            const double dy = std::sin(ang);
+        auto evaluateHeading = [&](double dx, double dy) {
+            const double dl = std::sqrt(dx * dx + dy * dy);
+            if (dl < 1e-6) return;
+            dx /= dl;
+            dy /= dl;
             double nx = qx + 60.0 * dx;
             double ny = qy + 60.0 * dy;
             double tx = clampd(nx, 30.0, 1890.0);
             double ty = clampd(ny, 30.0, 970.0);
             projectQueenPoint(tx, ty, view);
             if (!segmentClear(qx, qy, tx, ty, circles)) {
-                // Allow a heading whose straight segment grazes a site if the
-                // projected endpoint still makes progress away from it.
-                if (dist(qx, qy, tx, ty) < 18.0) continue;
+                if (dist(qx, qy, tx, ty) < 18.0) return;
             }
             const int mx = clampInt(iround(tx), 30, 1890);
             const int my = clampInt(iround(ty), 30, 970);
-            if (mx == iround(qx) && my == iround(qy)) continue;
+            if (mx == iround(qx) && my == iround(qy)) return;
             DefenseScenario sc;
             sc.qx = qx;
             sc.qy = qy;
             sc.dirX = dx;
             sc.dirY = dy;
+            sc.heading = true;
             sc.targetX = static_cast<double>(mx);
             sc.targetY = static_cast<double>(my);
             const double s = simulateDefense(view, knights, towers, enemyTowers,
@@ -2220,8 +2289,96 @@ private:
                 bestScore = s;
                 bestIsMove = true;
                 bestIsRepair = false;
+                bestIsBuildTower = false;
                 bestMoveX = mx;
                 bestMoveY = my;
+            }
+        };
+
+        // Evaluate the 16 fixed headings persisted over the tactical horizon.
+        for (int i = 0; i < 16; ++i) {
+            const double ang = 2.0 * kPi * static_cast<double>(i) / 16.0;
+            evaluateHeading(std::cos(ang), std::sin(ang));
+        }
+        // Explicit tangents around the nearest pursuing Knight give exact
+        // orbital-kiting directions between the 22.5-degree heading grid.
+        {
+            double kx = 0.0, ky = 0.0, kd = 1e30;
+            for (const auto& k : knights) {
+                if (k.hp <= 0) continue;
+                const double d = dist(k.x, k.y, qx, qy);
+                if (d < kd) {
+                    kd = d;
+                    kx = k.x;
+                    ky = k.y;
+                }
+            }
+            if (kd < 1e29) {
+                const double rx = qx - kx;
+                const double ry = qy - ky;
+                const double rl = std::max(1e-6, std::sqrt(rx * rx + ry * ry));
+                const double ux = rx / rl;
+                const double uy = ry / rl;
+                evaluateHeading(ux, uy);
+                evaluateHeading(-uy, ux);
+                evaluateHeading(uy, -ux);
+                evaluateHeading(-ux, -uy);
+            }
+        }
+
+        // Orbital kiting around the nearest friendly towers.  The orbit is
+        // simulated continuously over the horizon so a route that stays in
+        // overlapping coverage while Knights chase is scored honestly.
+        {
+            std::vector<int> towerOrder;
+            for (std::size_t i = 0; i < towers.size(); ++i) {
+                if (towers[i].hp > 0) towerOrder.push_back(static_cast<int>(i));
+            }
+            std::sort(towerOrder.begin(), towerOrder.end(),
+                      [&](int a, int b) {
+                          const double da =
+                              dist(qx, qy, towers[static_cast<std::size_t>(a)].x,
+                                   towers[static_cast<std::size_t>(a)].y);
+                          const double db =
+                              dist(qx, qy, towers[static_cast<std::size_t>(b)].x,
+                                   towers[static_cast<std::size_t>(b)].y);
+                          return da < db;
+                      });
+            if (towerOrder.size() > 2) towerOrder.resize(2);
+            for (int ti : towerOrder) {
+                const SimTower& tw = towers[static_cast<std::size_t>(ti)];
+                const double baseR = std::max(
+                    static_cast<double>(tw.r) + 45.0,
+                    dist(qx, qy, tw.x, tw.y));
+                for (double sign : {1.0, -1.0}) {
+                    DefenseScenario sc;
+                    sc.qx = qx;
+                    sc.qy = qy;
+                    sc.orbit = true;
+                    sc.orbitCx = tw.x;
+                    sc.orbitCy = tw.y;
+                    sc.orbitR = baseR;
+                    sc.orbitDir = sign;
+                    const double a0 = std::atan2(qy - tw.y, qx - tw.x) +
+                                      (kQueenSpeed / baseR) * sign;
+                    double tx = clampd(tw.x + std::cos(a0) * baseR, 30.0, 1890.0);
+                    double ty = clampd(tw.y + std::sin(a0) * baseR, 30.0, 970.0);
+                    projectQueenPoint(tx, ty, view);
+                    const int mx = clampInt(iround(tx), 30, 1890);
+                    const int my = clampInt(iround(ty), 30, 970);
+                    if (mx == iround(qx) && my == iround(qy)) continue;
+                    const double s = simulateDefense(
+                        view, knights, towers, enemyTowers, giants, knightSites,
+                        sc, queenHp);
+                    if (s > bestScore + 1e-9) {
+                        bestScore = s;
+                        bestIsMove = true;
+                        bestIsRepair = false;
+                        bestIsBuildTower = false;
+                        bestMoveX = mx;
+                        bestMoveY = my;
+                    }
+                }
             }
         }
 
@@ -2232,6 +2389,21 @@ private:
             const double gx = static_cast<double>(guardX_);
             const double gy = static_cast<double>(guardY_);
             if (dist(qx, qy, gx, gy) > 8.0) extraTargets.push_back({gx, gy});
+            if (project_.active() && project_.site >= 0)
+                extraTargets.push_back({project_.ax, project_.ay});
+            for (int i = 0; i < 3; ++i) {
+                if (towerBuilt_[static_cast<std::size_t>(i)]) continue;
+                const int id = towerSite_[static_cast<std::size_t>(i)];
+                const PublicSite* ts = findSite(view, id);
+                if (!ts || !legalTowerNew(*ts)) continue;
+                double dx = qx - ts->x;
+                double dy = qy - ts->y;
+                double dl = std::sqrt(dx * dx + dy * dy);
+                if (dl < 1e-6) { dx = 1.0; dy = 0.0; dl = 1.0; }
+                const double rad = static_cast<double>(ts->r) + 33.0;
+                extraTargets.push_back({ts->x + dx / dl * rad,
+                                        ts->y + dy / dl * rad});
+            }
             for (const auto& s : view.sites) {
                 if (s.side != 0 || s.kind != 1) continue;
                 if (s.value > 480) continue;
@@ -2260,6 +2432,9 @@ private:
             DefenseScenario sc;
             sc.qx = qx;
             sc.qy = qy;
+            sc.approach = true;
+            sc.goalX = tgt.first;
+            sc.goalY = tgt.second;
             sc.targetX = static_cast<double>(mx);
             sc.targetY = static_cast<double>(my);
             const double s = simulateDefense(view, knights, towers, enemyTowers,
@@ -2268,11 +2443,14 @@ private:
                 bestScore = s;
                 bestIsMove = true;
                 bestIsRepair = false;
+                bestIsBuildTower = false;
                 bestMoveX = mx;
                 bestMoveY = my;
             }
         }
 
+        // Emergency repair-on-touch: a damaged friendly tower under the
+        // Queen can be reinforced while Knights surround her.
         if (touchedTowerIdx >= 0 && touchedTowerIdx < static_cast<int>(towers.size())) {
             DefenseScenario sc;
             sc.qx = qx;
@@ -2285,6 +2463,48 @@ private:
                 bestScore = s;
                 bestIsMove = false;
                 bestIsRepair = true;
+                bestIsBuildTower = false;
+            }
+        }
+        // Emergency tower-on-touch: when opening defenses are complete and
+        // the Queen is touching a legal empty site under direct threat, a
+        // defensive tower can be raised immediately instead of fleeing.
+        if (view.touched >= 0) {
+            bool openingTowersDone = true;
+            for (int i = 0; i < 3; ++i) {
+                if (towerSite_[static_cast<std::size_t>(i)] >= 0 &&
+                    !towerBuilt_[static_cast<std::size_t>(i)])
+                    openingTowersDone = false;
+            }
+            const PublicSite* ts = findSite(view, view.touched);
+            bool isCoreTowerSite = false;
+            if (ts) {
+                for (int id : towerSite_)
+                    if (id == ts->id) isCoreTowerSite = true;
+            }
+            bool covered = false;
+            for (const auto& t : towers)
+                if (t.hp > 0 && dist(qx, qy, t.x, t.y) <= t.range) covered = true;
+            if ((openingTowersDone || isCoreTowerSite) && ts &&
+                legalTowerNew(*ts) &&
+                (queenHp <= 35 || !covered ||
+                 nearestEnemyKnight(view, qx, qy) <= 150.0)) {
+                DefenseScenario sc;
+                sc.qx = qx;
+                sc.qy = qy;
+                sc.buildTower = true;
+                sc.buildX = ts->x;
+                sc.buildY = ts->y;
+                sc.buildR = ts->r;
+                const double s = simulateDefense(view, knights, towers,
+                                                 enemyTowers, giants, knightSites,
+                                                 sc, queenHp);
+                if (s > bestScore + 1e-9) {
+                    bestScore = s;
+                    bestIsMove = false;
+                    bestIsRepair = false;
+                    bestIsBuildTower = true;
+                }
             }
         }
         {
@@ -2298,6 +2518,7 @@ private:
                 bestScore = s;
                 bestIsMove = false;
                 bestIsRepair = false;
+                bestIsBuildTower = false;
             }
         }
 
@@ -2305,6 +2526,11 @@ private:
         if (bestIsRepair) {
             const PublicSite* ts = findSite(view, view.touched);
             if (ts && ts->side == 0 && ts->kind == 1 && ts->value < 790)
+                return cr011::QueenAction::build_at(ts->id, cr011::BuildKind::Tower);
+        }
+        if (bestIsBuildTower) {
+            const PublicSite* ts = findSite(view, view.touched);
+            if (ts && legalTowerNew(*ts))
                 return cr011::QueenAction::build_at(ts->id, cr011::BuildKind::Tower);
         }
         return cr011::QueenAction::wait();
