@@ -1,0 +1,5025 @@
+{
+  "schema": "cr010-calibration-scorecard-v1",
+  "stack": {
+    "sim": "products/code_royale/experiments/cr008/sim.hpp",
+    "panel": "products/code_royale/experiments/cr009/panel.hpp",
+    "seeds": "products/code_royale/experiments/cr009/dev.seeds",
+    "layout_count": 48,
+    "seats": [
+      0,
+      1
+    ],
+    "opponents": [
+      "empress",
+      "rampart",
+      "grow",
+      "wall",
+      "blitz"
+    ],
+    "empress_proxies": [
+      "empress",
+      "rampart",
+      "wall"
+    ]
+  },
+  "evidence": {
+    "live_replays_available": true,
+    "live_replay_games": 32,
+    "live_replay_pairs": 16,
+    "published_live_reference": [
+      "CR-007.paired.json",
+      "CR-008.paired.json"
+    ]
+  },
+  "trust": {
+    "verdict": "FAIL",
+    "reasons": [
+      "physics_fidelity: WARN",
+      "physics_fidelity: mean HP error 11.75 exceeds 8.0 PASS bar",
+      "physics_fidelity: exact HP pairs 0/32 below PASS bar",
+      "physics_fidelity: exact duration rate below PASS bar",
+      "physics_fidelity: W/D/L agreement below PASS bar",
+      "physics_fidelity: command mismatch rate above PASS bar",
+      "anti_mirage: FAIL",
+      "anti_mirage: cr007: false-positive inflation 60.9 pp exceeds 10 pp",
+      "anti_mirage: cr008: false-positive inflation 65.5 pp exceeds 10 pp"
+    ],
+    "sections": {
+      "physics_fidelity": "WARN",
+      "anti_mirage": "FAIL",
+      "ladder_monotonicity": "PASS"
+    }
+  },
+  "physics_fidelity": {
+    "status": "WARN",
+    "available": true,
+    "reasons": [
+      "mean HP error 11.75 exceeds 8.0 PASS bar",
+      "exact HP pairs 0/32 below PASS bar",
+      "exact duration rate below PASS bar",
+      "W/D/L agreement below PASS bar",
+      "command mismatch rate above PASS bar"
+    ],
+    "criteria": {
+      "pass": {
+        "mean_abs_hp_error_per_game_max": 8.0,
+        "exact_hp_pair_rate_min": 0.2,
+        "exact_duration_rate_min": 0.65,
+        "wdl_agreement_rate_min": 0.85,
+        "median_prefix_div_minus_1_min": 25.0,
+        "mismatch_rate_max": 0.35,
+        "faults_max": 0
+      },
+      "warn_floor": {
+        "mean_abs_hp_error_per_game_max": 16.0,
+        "exact_duration_rate_min": 0.5,
+        "wdl_agreement_rate_min": 0.75,
+        "median_prefix_div_minus_1_min": 15.0,
+        "mismatch_rate_max": 0.5,
+        "faults_max": 0
+      }
+    },
+    "metrics": {
+      "games": 32,
+      "summed_abs_hp_error": 376,
+      "mean_abs_hp_error_per_game": 11.75,
+      "exact_hp_pairs": 0,
+      "exact_hp_pair_rate": 0,
+      "exact_duration": 18,
+      "exact_duration_rate": 0.5625,
+      "wdl_agreement": 25,
+      "wdl_agreement_rate": 0.78125,
+      "median_prefix_div_minus_1": 25,
+      "mismatch_count": 2906,
+      "decision_count": 6986,
+      "mismatch_rate": 0.415975,
+      "warnings": 43,
+      "faults": 0
+    }
+  },
+  "anti_mirage": {
+    "status": "FAIL",
+    "reasons": [
+      "cr007: false-positive inflation 60.9 pp exceeds 10 pp",
+      "cr008: false-positive inflation 65.5 pp exceeds 10 pp"
+    ],
+    "criteria": {
+      "false_positive_inflation_pp": {
+        "pass_max": 5.0,
+        "warn_max": 10.0
+      },
+      "must_surface": [
+        "cr007_enemy_hp_inflation",
+        "cr008_late_train_collapse"
+      ],
+      "scopes": [
+        "overall",
+        "empress_proxies"
+      ]
+    },
+    "empress_proxy_opponents": [
+      "empress",
+      "rampart",
+      "wall"
+    ],
+    "controls": {
+      "cr007": {
+        "status": "FAIL",
+        "reasons": [
+          "false-positive inflation 60.9 pp exceeds 10 pp"
+        ],
+        "scopes": {
+          "overall": {
+            "sim_gain_pp": 12.8125,
+            "live_gain_pp": -12.5,
+            "false_positive_inflation_pp": 25.3125,
+            "sim_own_hp_delta": 8.502083,
+            "live_own_hp_delta": 18.875,
+            "sim_enemy_hp_delta": 2.104167,
+            "live_enemy_hp_delta": 7.375,
+            "sim_late_k_ratio": 1.002474,
+            "sim_late_requests_ratio": 1.059856
+          },
+          "empress_proxies": {
+            "sim_gain_pp": 10.9375,
+            "live_gain_pp": -50.0,
+            "false_positive_inflation_pp": 60.9375,
+            "sim_own_hp_delta": 5.944445,
+            "live_own_hp_delta": 18.5,
+            "sim_enemy_hp_delta": 0.84375,
+            "live_enemy_hp_delta": 22.5,
+            "sim_late_k_ratio": 1.003733,
+            "sim_late_requests_ratio": 1.016927
+          }
+        },
+        "max_false_positive_inflation_pp": 60.9375,
+        "signals": {
+          "cr007_enemy_hp_inflation_surfaced": true,
+          "cr008_late_train_collapse_surfaced": false,
+          "expected_failure_mode_surfaced": true
+        }
+      },
+      "cr008": {
+        "status": "FAIL",
+        "reasons": [
+          "false-positive inflation 65.5 pp exceeds 10 pp"
+        ],
+        "scopes": {
+          "overall": {
+            "sim_gain_pp": 17.291667,
+            "live_gain_pp": 0.0,
+            "false_positive_inflation_pp": 17.291667,
+            "sim_own_hp_delta": 6.502083,
+            "live_own_hp_delta": 2.875,
+            "sim_enemy_hp_delta": -6.085416,
+            "live_enemy_hp_delta": 16.375,
+            "sim_late_k_ratio": 0.876307,
+            "sim_late_requests_ratio": 0.911839
+          },
+          "empress_proxies": {
+            "sim_gain_pp": 15.451389,
+            "live_gain_pp": -50.0,
+            "false_positive_inflation_pp": 65.451389,
+            "sim_own_hp_delta": 4.381945,
+            "live_own_hp_delta": -14.0,
+            "sim_enemy_hp_delta": -4.993055,
+            "live_enemy_hp_delta": 36.5,
+            "sim_late_k_ratio": 0.844677,
+            "sim_late_requests_ratio": 0.851801
+          }
+        },
+        "max_false_positive_inflation_pp": 65.451389,
+        "signals": {
+          "cr007_enemy_hp_inflation_surfaced": false,
+          "cr008_late_train_collapse_surfaced": true,
+          "expected_failure_mode_surfaced": true
+        }
+      }
+    }
+  },
+  "ladder_monotonicity": {
+    "status": "PASS",
+    "reasons": [],
+    "expected_order": "42109365 > 42109100 > 42047344 > bot.cpp",
+    "observed_order": [
+      "42109365",
+      "42109100",
+      "42047344",
+      "bot.cpp"
+    ],
+    "monotonic_strict": true,
+    "n_layouts": 8,
+    "seats": [
+      0,
+      1
+    ],
+    "opponents": [
+      "empress",
+      "rampart",
+      "grow",
+      "wall",
+      "blitz"
+    ],
+    "scores": {
+      "42109365": 0.425,
+      "42109100": 0.0625,
+      "42047344": 0.0125,
+      "bot.cpp": 0.0
+    },
+    "summaries": {
+      "42109365": {
+        "n": 80,
+        "score": 0.425,
+        "own_hp": 43.225,
+        "enemy_hp": 51.15,
+        "early_deaths": 0,
+        "late_deaths": 14,
+        "knights": 11.7625,
+        "giants": 0.2375,
+        "archers": 0.0,
+        "orders": 12.0,
+        "batches": 11.8,
+        "gold": 916.9375,
+        "hits": 21.4375,
+        "late_k": 2.875,
+        "late_requests": 2.95,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          33,
+          2,
+          45
+        ]
+      },
+      "42109100": {
+        "n": 80,
+        "score": 0.0625,
+        "own_hp": 17.3625,
+        "enemy_hp": 66.9125,
+        "early_deaths": 5,
+        "late_deaths": 48,
+        "knights": 8.2875,
+        "giants": 0.025,
+        "archers": 0.0,
+        "orders": 8.3125,
+        "batches": 8.225,
+        "gold": 614.4375,
+        "hits": 5.5875,
+        "late_k": 1.0,
+        "late_requests": 1.0125,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          5,
+          0,
+          75
+        ]
+      },
+      "42047344": {
+        "n": 80,
+        "score": 0.0125,
+        "own_hp": 10.5375,
+        "enemy_hp": 66.6375,
+        "early_deaths": 15,
+        "late_deaths": 41,
+        "knights": 8.0375,
+        "giants": 0.0,
+        "archers": 0.0,
+        "orders": 8.0375,
+        "batches": 7.9625,
+        "gold": 586.3625,
+        "hits": 5.875,
+        "late_k": 0.7375,
+        "late_requests": 0.7375,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          1,
+          0,
+          79
+        ]
+      },
+      "bot.cpp": {
+        "n": 80,
+        "score": 0.0,
+        "own_hp": 3.15,
+        "enemy_hp": 69.7,
+        "early_deaths": 43,
+        "late_deaths": 26,
+        "knights": 9.0,
+        "giants": 0.0,
+        "archers": 0.0,
+        "orders": 9.0,
+        "batches": 8.8,
+        "gold": 667.5875,
+        "hits": 2.8,
+        "late_k": 0.625,
+        "late_requests": 0.625,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          0,
+          0,
+          80
+        ]
+      }
+    }
+  },
+  "development_controls": {
+    "cr005": {
+      "overall": {
+        "n": 480,
+        "score": 0.454167,
+        "baseline_score": 0.454167,
+        "gain_pp": 0.0,
+        "own_hp": 39.354167,
+        "baseline_own_hp": 39.354167,
+        "own_hp_delta": 0.0,
+        "enemy_hp": 44.120833,
+        "baseline_enemy_hp": 44.120833,
+        "enemy_hp_delta": 0.0,
+        "early_deaths": 12,
+        "baseline_early_deaths": 12,
+        "late_deaths": 67,
+        "baseline_late_deaths": 67,
+        "knights": 11.71875,
+        "giants": 0.25,
+        "archers": 0.0,
+        "orders": 11.96875,
+        "batches": 11.789583,
+        "gold": 916.314583,
+        "hits": 18.4375,
+        "late_k": 2.629167,
+        "late_requests": 2.683333,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          211,
+          14,
+          255
+        ],
+        "baseline_wdl": [
+          211,
+          14,
+          255
+        ],
+        "win_retention": 1.0,
+        "production_ratios": {
+          "knights": 1.0,
+          "batches": 1.0,
+          "gold": 1.0,
+          "hits": 1.0
+        },
+        "late_training": {
+          "n_pairs": 419,
+          "exposure_candidate": 26194,
+          "exposure_baseline": 26194,
+          "late_k_candidate": 1262,
+          "late_k_baseline": 1262,
+          "late_k_rate_candidate": 0.048179,
+          "late_k_rate_baseline": 0.048179,
+          "late_k_ratio": 1.0,
+          "late_requests_candidate": 1288,
+          "late_requests_baseline": 1288,
+          "late_requests_ratio": 1.0
+        },
+        "ci95_lower_pp": 0.0,
+        "ci95_upper_pp": 0.0
+      },
+      "empress_proxies": {
+        "n": 288,
+        "score": 0.489583,
+        "baseline_score": 0.489583,
+        "gain_pp": 0.0,
+        "own_hp": 43.986111,
+        "baseline_own_hp": 43.986111,
+        "own_hp_delta": 0.0,
+        "enemy_hp": 46.128472,
+        "baseline_enemy_hp": 46.128472,
+        "enemy_hp_delta": 0.0,
+        "early_deaths": 8,
+        "baseline_early_deaths": 8,
+        "late_deaths": 22,
+        "baseline_late_deaths": 22,
+        "knights": 11.913194,
+        "giants": 0.236111,
+        "archers": 0.0,
+        "orders": 12.149306,
+        "batches": 11.965278,
+        "gold": 929.496528,
+        "hits": 16.40625,
+        "late_k": 2.673611,
+        "late_requests": 2.736111,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          135,
+          12,
+          141
+        ],
+        "baseline_wdl": [
+          135,
+          12,
+          141
+        ],
+        "win_retention": 1.0,
+        "production_ratios": {
+          "knights": 1.0,
+          "batches": 1.0,
+          "gold": 1.0,
+          "hits": 1.0
+        },
+        "late_training": {
+          "n_pairs": 259,
+          "exposure_candidate": 17134,
+          "exposure_baseline": 17134,
+          "late_k_candidate": 770,
+          "late_k_baseline": 770,
+          "late_k_rate_candidate": 0.04494,
+          "late_k_rate_baseline": 0.04494,
+          "late_k_ratio": 1.0,
+          "late_requests_candidate": 788,
+          "late_requests_baseline": 788,
+          "late_requests_ratio": 1.0
+        }
+      },
+      "by_opponent": {
+        "empress": {
+          "n": 96,
+          "score": 0.604167,
+          "baseline_score": 0.604167,
+          "gain_pp": 0.0,
+          "own_hp": 50.135417,
+          "baseline_own_hp": 50.135417,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 45.90625,
+          "baseline_enemy_hp": 45.90625,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 2,
+          "baseline_early_deaths": 2,
+          "late_deaths": 1,
+          "baseline_late_deaths": 1,
+          "knights": 11.09375,
+          "giants": 0.208333,
+          "archers": 0.0,
+          "orders": 11.302083,
+          "batches": 11.166667,
+          "gold": 857.135417,
+          "hits": 16.666667,
+          "late_k": 2.364583,
+          "late_requests": 2.416667,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            56,
+            4,
+            36
+          ],
+          "baseline_wdl": [
+            56,
+            4,
+            36
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 90,
+            "exposure_candidate": 6053,
+            "exposure_baseline": 6053,
+            "late_k_candidate": 227,
+            "late_k_baseline": 227,
+            "late_k_rate_candidate": 0.037502,
+            "late_k_rate_baseline": 0.037502,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 232,
+            "late_requests_baseline": 232,
+            "late_requests_ratio": 1.0
+          }
+        },
+        "rampart": {
+          "n": 96,
+          "score": 0.541667,
+          "baseline_score": 0.541667,
+          "gain_pp": 0.0,
+          "own_hp": 41.739583,
+          "baseline_own_hp": 41.739583,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 42.15625,
+          "baseline_enemy_hp": 42.15625,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 4,
+          "baseline_early_deaths": 4,
+          "late_deaths": 7,
+          "baseline_late_deaths": 7,
+          "knights": 10.885417,
+          "giants": 0.239583,
+          "archers": 0.0,
+          "orders": 11.125,
+          "batches": 10.927083,
+          "gold": 847.322917,
+          "hits": 20.416667,
+          "late_k": 2.364583,
+          "late_requests": 2.427083,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            50,
+            4,
+            42
+          ],
+          "baseline_wdl": [
+            50,
+            4,
+            42
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 85,
+            "exposure_candidate": 5587,
+            "exposure_baseline": 5587,
+            "late_k_candidate": 227,
+            "late_k_baseline": 227,
+            "late_k_rate_candidate": 0.04063,
+            "late_k_rate_baseline": 0.04063,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 233,
+            "late_requests_baseline": 233,
+            "late_requests_ratio": 1.0
+          }
+        },
+        "grow": {
+          "n": 96,
+          "score": 0.494792,
+          "baseline_score": 0.494792,
+          "gain_pp": 0.0,
+          "own_hp": 32.489583,
+          "baseline_own_hp": 32.489583,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 37.84375,
+          "baseline_enemy_hp": 37.84375,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 3,
+          "baseline_early_deaths": 3,
+          "late_deaths": 21,
+          "baseline_late_deaths": 21,
+          "knights": 10.4375,
+          "giants": 0.260417,
+          "archers": 0.0,
+          "orders": 10.697917,
+          "batches": 10.5625,
+          "gold": 816.104167,
+          "hits": 24.739583,
+          "late_k": 2.15625,
+          "late_requests": 2.208333,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            47,
+            1,
+            48
+          ],
+          "baseline_wdl": [
+            47,
+            1,
+            48
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 76,
+            "exposure_candidate": 4097,
+            "exposure_baseline": 4097,
+            "late_k_candidate": 207,
+            "late_k_baseline": 207,
+            "late_k_rate_candidate": 0.050525,
+            "late_k_rate_baseline": 0.050525,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 212,
+            "late_requests_baseline": 212,
+            "late_requests_ratio": 1.0
+          }
+        },
+        "wall": {
+          "n": 96,
+          "score": 0.322917,
+          "baseline_score": 0.322917,
+          "gain_pp": 0.0,
+          "own_hp": 40.083333,
+          "baseline_own_hp": 40.083333,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 50.322917,
+          "baseline_enemy_hp": 50.322917,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 2,
+          "baseline_early_deaths": 2,
+          "late_deaths": 14,
+          "baseline_late_deaths": 14,
+          "knights": 13.760417,
+          "giants": 0.260417,
+          "archers": 0.0,
+          "orders": 14.020833,
+          "batches": 13.802083,
+          "gold": 1084.03125,
+          "hits": 12.135417,
+          "late_k": 3.291667,
+          "late_requests": 3.364583,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            29,
+            4,
+            63
+          ],
+          "baseline_wdl": [
+            29,
+            4,
+            63
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 84,
+            "exposure_candidate": 5494,
+            "exposure_baseline": 5494,
+            "late_k_candidate": 316,
+            "late_k_baseline": 316,
+            "late_k_rate_candidate": 0.057517,
+            "late_k_rate_baseline": 0.057517,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 323,
+            "late_requests_baseline": 323,
+            "late_requests_ratio": 1.0
+          }
+        },
+        "blitz": {
+          "n": 96,
+          "score": 0.307292,
+          "baseline_score": 0.307292,
+          "gain_pp": 0.0,
+          "own_hp": 32.322917,
+          "baseline_own_hp": 32.322917,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 44.375,
+          "baseline_enemy_hp": 44.375,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 1,
+          "baseline_early_deaths": 1,
+          "late_deaths": 24,
+          "baseline_late_deaths": 24,
+          "knights": 12.416667,
+          "giants": 0.28125,
+          "archers": 0.0,
+          "orders": 12.697917,
+          "batches": 12.489583,
+          "gold": 976.979167,
+          "hits": 18.229167,
+          "late_k": 2.96875,
+          "late_requests": 3.0,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            29,
+            1,
+            66
+          ],
+          "baseline_wdl": [
+            29,
+            1,
+            66
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 84,
+            "exposure_candidate": 4963,
+            "exposure_baseline": 4963,
+            "late_k_candidate": 285,
+            "late_k_baseline": 285,
+            "late_k_rate_candidate": 0.057425,
+            "late_k_rate_baseline": 0.057425,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 288,
+            "late_requests_baseline": 288,
+            "late_requests_ratio": 1.0
+          }
+        }
+      },
+      "by_seat": {
+        "seat0": {
+          "n": 240,
+          "score": 0.43125,
+          "baseline_score": 0.43125,
+          "gain_pp": 0.0,
+          "own_hp": 39.679167,
+          "baseline_own_hp": 39.679167,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 43.445833,
+          "baseline_enemy_hp": 43.445833,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 7,
+          "baseline_early_deaths": 7,
+          "late_deaths": 29,
+          "baseline_late_deaths": 29,
+          "knights": 11.883333,
+          "giants": 0.279167,
+          "archers": 0.0,
+          "orders": 12.1625,
+          "batches": 12.004167,
+          "gold": 935.1,
+          "hits": 19.120833,
+          "late_k": 2.733333,
+          "late_requests": 2.791667,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            101,
+            5,
+            134
+          ],
+          "baseline_wdl": [
+            101,
+            5,
+            134
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 205,
+            "exposure_candidate": 13022,
+            "exposure_baseline": 13022,
+            "late_k_candidate": 656,
+            "late_k_baseline": 656,
+            "late_k_rate_candidate": 0.050376,
+            "late_k_rate_baseline": 0.050376,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 670,
+            "late_requests_baseline": 670,
+            "late_requests_ratio": 1.0
+          }
+        },
+        "seat1": {
+          "n": 240,
+          "score": 0.477083,
+          "baseline_score": 0.477083,
+          "gain_pp": 0.0,
+          "own_hp": 39.029167,
+          "baseline_own_hp": 39.029167,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 44.795833,
+          "baseline_enemy_hp": 44.795833,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 5,
+          "baseline_early_deaths": 5,
+          "late_deaths": 38,
+          "baseline_late_deaths": 38,
+          "knights": 11.554167,
+          "giants": 0.220833,
+          "archers": 0.0,
+          "orders": 11.775,
+          "batches": 11.575,
+          "gold": 897.529167,
+          "hits": 17.754167,
+          "late_k": 2.525,
+          "late_requests": 2.575,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            110,
+            9,
+            121
+          ],
+          "baseline_wdl": [
+            110,
+            9,
+            121
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 214,
+            "exposure_candidate": 13172,
+            "exposure_baseline": 13172,
+            "late_k_candidate": 606,
+            "late_k_baseline": 606,
+            "late_k_rate_candidate": 0.046007,
+            "late_k_rate_baseline": 0.046007,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 618,
+            "late_requests_baseline": 618,
+            "late_requests_ratio": 1.0
+          }
+        }
+      },
+      "by_hp_band": {
+        "low": {
+          "n": 150,
+          "score": 0.533333,
+          "baseline_score": 0.533333,
+          "gain_pp": 0.0,
+          "own_hp": 19.9,
+          "baseline_own_hp": 19.9,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 18.813333,
+          "baseline_enemy_hp": 18.813333,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 5,
+          "baseline_early_deaths": 5,
+          "late_deaths": 21,
+          "baseline_late_deaths": 21,
+          "knights": 11.233333,
+          "giants": 0.246667,
+          "archers": 0.0,
+          "orders": 11.48,
+          "batches": 11.32,
+          "gold": 880.906667,
+          "hits": 16.24,
+          "late_k": 2.426667,
+          "late_requests": 2.5,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            79,
+            2,
+            69
+          ],
+          "baseline_wdl": [
+            79,
+            2,
+            69
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 121,
+            "exposure_candidate": 7243,
+            "exposure_baseline": 7243,
+            "late_k_candidate": 364,
+            "late_k_baseline": 364,
+            "late_k_rate_candidate": 0.050255,
+            "late_k_rate_baseline": 0.050255,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 375,
+            "late_requests_baseline": 375,
+            "late_requests_ratio": 1.0
+          }
+        },
+        "mid": {
+          "n": 150,
+          "score": 0.446667,
+          "baseline_score": 0.446667,
+          "gain_pp": 0.0,
+          "own_hp": 36.626667,
+          "baseline_own_hp": 36.626667,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 41.213333,
+          "baseline_enemy_hp": 41.213333,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 7,
+          "baseline_early_deaths": 7,
+          "late_deaths": 20,
+          "baseline_late_deaths": 20,
+          "knights": 11.793333,
+          "giants": 0.3,
+          "archers": 0.0,
+          "orders": 12.093333,
+          "batches": 11.886667,
+          "gold": 926.54,
+          "hits": 18.826667,
+          "late_k": 2.773333,
+          "late_requests": 2.84,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            65,
+            4,
+            81
+          ],
+          "baseline_wdl": [
+            65,
+            4,
+            81
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 128,
+            "exposure_candidate": 8227,
+            "exposure_baseline": 8227,
+            "late_k_candidate": 416,
+            "late_k_baseline": 416,
+            "late_k_rate_candidate": 0.050565,
+            "late_k_rate_baseline": 0.050565,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 426,
+            "late_requests_baseline": 426,
+            "late_requests_ratio": 1.0
+          }
+        },
+        "high": {
+          "n": 180,
+          "score": 0.394444,
+          "baseline_score": 0.394444,
+          "gain_pp": 0.0,
+          "own_hp": 57.838889,
+          "baseline_own_hp": 57.838889,
+          "own_hp_delta": 0.0,
+          "enemy_hp": 67.633333,
+          "baseline_enemy_hp": 67.633333,
+          "enemy_hp_delta": 0.0,
+          "early_deaths": 0,
+          "baseline_early_deaths": 0,
+          "late_deaths": 26,
+          "baseline_late_deaths": 26,
+          "knights": 12.061111,
+          "giants": 0.211111,
+          "archers": 0.0,
+          "orders": 12.272222,
+          "batches": 12.1,
+          "gold": 937.3,
+          "hits": 19.944444,
+          "late_k": 2.677778,
+          "late_requests": 2.705556,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            67,
+            8,
+            105
+          ],
+          "baseline_wdl": [
+            67,
+            8,
+            105
+          ],
+          "win_retention": 1.0,
+          "production_ratios": {
+            "knights": 1.0,
+            "batches": 1.0,
+            "gold": 1.0,
+            "hits": 1.0
+          },
+          "late_training": {
+            "n_pairs": 170,
+            "exposure_candidate": 10724,
+            "exposure_baseline": 10724,
+            "late_k_candidate": 482,
+            "late_k_baseline": 482,
+            "late_k_rate_candidate": 0.044946,
+            "late_k_rate_baseline": 0.044946,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 487,
+            "late_requests_baseline": 487,
+            "late_requests_ratio": 1.0
+          }
+        }
+      },
+      "worst_subgroup_gain_pp": 0.0,
+      "worst_subgroup_enemy_hp_delta": 0.0,
+      "late_training": {
+        "overall": {
+          "n_pairs": 419,
+          "exposure_candidate": 26194,
+          "exposure_baseline": 26194,
+          "late_k_candidate": 1262,
+          "late_k_baseline": 1262,
+          "late_k_rate_candidate": 0.048179,
+          "late_k_rate_baseline": 0.048179,
+          "late_k_ratio": 1.0,
+          "late_requests_candidate": 1288,
+          "late_requests_baseline": 1288,
+          "late_requests_ratio": 1.0
+        },
+        "empress_proxies": {
+          "n_pairs": 259,
+          "exposure_candidate": 17134,
+          "exposure_baseline": 17134,
+          "late_k_candidate": 770,
+          "late_k_baseline": 770,
+          "late_k_rate_candidate": 0.04494,
+          "late_k_rate_baseline": 0.04494,
+          "late_k_ratio": 1.0,
+          "late_requests_candidate": 788,
+          "late_requests_baseline": 788,
+          "late_requests_ratio": 1.0
+        },
+        "baseline_wins": {
+          "n_pairs": 186,
+          "exposure_candidate": 11499,
+          "exposure_baseline": 11499,
+          "late_k_candidate": 617,
+          "late_k_baseline": 617,
+          "late_k_rate_candidate": 0.053657,
+          "late_k_rate_baseline": 0.053657,
+          "late_k_ratio": 1.0,
+          "late_requests_candidate": 634,
+          "late_requests_baseline": 634,
+          "late_requests_ratio": 1.0
+        },
+        "by_opponent": {
+          "empress": {
+            "n_pairs": 90,
+            "exposure_candidate": 6053,
+            "exposure_baseline": 6053,
+            "late_k_candidate": 227,
+            "late_k_baseline": 227,
+            "late_k_rate_candidate": 0.037502,
+            "late_k_rate_baseline": 0.037502,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 232,
+            "late_requests_baseline": 232,
+            "late_requests_ratio": 1.0
+          },
+          "rampart": {
+            "n_pairs": 85,
+            "exposure_candidate": 5587,
+            "exposure_baseline": 5587,
+            "late_k_candidate": 227,
+            "late_k_baseline": 227,
+            "late_k_rate_candidate": 0.04063,
+            "late_k_rate_baseline": 0.04063,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 233,
+            "late_requests_baseline": 233,
+            "late_requests_ratio": 1.0
+          },
+          "grow": {
+            "n_pairs": 76,
+            "exposure_candidate": 4097,
+            "exposure_baseline": 4097,
+            "late_k_candidate": 207,
+            "late_k_baseline": 207,
+            "late_k_rate_candidate": 0.050525,
+            "late_k_rate_baseline": 0.050525,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 212,
+            "late_requests_baseline": 212,
+            "late_requests_ratio": 1.0
+          },
+          "wall": {
+            "n_pairs": 84,
+            "exposure_candidate": 5494,
+            "exposure_baseline": 5494,
+            "late_k_candidate": 316,
+            "late_k_baseline": 316,
+            "late_k_rate_candidate": 0.057517,
+            "late_k_rate_baseline": 0.057517,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 323,
+            "late_requests_baseline": 323,
+            "late_requests_ratio": 1.0
+          },
+          "blitz": {
+            "n_pairs": 84,
+            "exposure_candidate": 4963,
+            "exposure_baseline": 4963,
+            "late_k_candidate": 285,
+            "late_k_baseline": 285,
+            "late_k_rate_candidate": 0.057425,
+            "late_k_rate_baseline": 0.057425,
+            "late_k_ratio": 1.0,
+            "late_requests_candidate": 288,
+            "late_requests_baseline": 288,
+            "late_requests_ratio": 1.0
+          }
+        },
+        "worst_subgroup_ratio": 1.0,
+        "subgroup_ratios": {
+          "empress": 1.0,
+          "rampart": 1.0,
+          "grow": 1.0,
+          "wall": 1.0,
+          "blitz": 1.0,
+          "seat0": 1.0,
+          "seat1": 1.0,
+          "low": 1.0,
+          "mid": 1.0,
+          "high": 1.0,
+          "empress_proxies": 1.0
+        }
+      }
+    },
+    "cr006": {
+      "overall": {
+        "n": 480,
+        "score": 0.415625,
+        "baseline_score": 0.454167,
+        "gain_pp": -3.854167,
+        "own_hp": 38.03125,
+        "baseline_own_hp": 39.354167,
+        "own_hp_delta": -1.322917,
+        "enemy_hp": 48.214583,
+        "baseline_enemy_hp": 44.120833,
+        "enemy_hp_delta": 4.09375,
+        "early_deaths": 5,
+        "baseline_early_deaths": 12,
+        "late_deaths": 120,
+        "baseline_late_deaths": 67,
+        "knights": 9.289583,
+        "giants": 0.147917,
+        "archers": 0.0,
+        "orders": 9.4375,
+        "batches": 9.39375,
+        "gold": 728.725,
+        "hits": 14.322917,
+        "late_k": 1.7,
+        "late_requests": 1.735417,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          191,
+          17,
+          272
+        ],
+        "baseline_wdl": [
+          211,
+          14,
+          255
+        ],
+        "win_retention": 0.535545,
+        "production_ratios": {
+          "knights": 0.792711,
+          "batches": 0.796784,
+          "gold": 0.795278,
+          "hits": 0.776836
+        },
+        "late_training": {
+          "n_pairs": 369,
+          "exposure_candidate": 23192,
+          "exposure_baseline": 23243,
+          "late_k_candidate": 762,
+          "late_k_baseline": 1115,
+          "late_k_rate_candidate": 0.032856,
+          "late_k_rate_baseline": 0.047971,
+          "late_k_ratio": 0.684911,
+          "late_requests_candidate": 776,
+          "late_requests_baseline": 1136,
+          "late_requests_ratio": 0.683099
+        },
+        "ci95_lower_pp": -11.666667,
+        "ci95_upper_pp": 3.854167
+      },
+      "empress_proxies": {
+        "n": 288,
+        "score": 0.473958,
+        "baseline_score": 0.489583,
+        "gain_pp": -1.5625,
+        "own_hp": 43.579861,
+        "baseline_own_hp": 43.986111,
+        "own_hp_delta": -0.40625,
+        "enemy_hp": 49.034722,
+        "baseline_enemy_hp": 46.128472,
+        "enemy_hp_delta": 2.90625,
+        "early_deaths": 3,
+        "baseline_early_deaths": 8,
+        "late_deaths": 47,
+        "baseline_late_deaths": 22,
+        "knights": 9.253472,
+        "giants": 0.166667,
+        "archers": 0.0,
+        "orders": 9.420139,
+        "batches": 9.378472,
+        "gold": 728.798611,
+        "hits": 13.510417,
+        "late_k": 1.666667,
+        "late_requests": 1.697917,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          129,
+          15,
+          144
+        ],
+        "baseline_wdl": [
+          135,
+          12,
+          141
+        ],
+        "win_retention": 0.577778,
+        "production_ratios": {
+          "knights": 0.776741,
+          "batches": 0.783807,
+          "gold": 0.784079,
+          "hits": 0.823492
+        },
+        "late_training": {
+          "n_pairs": 236,
+          "exposure_candidate": 15115,
+          "exposure_baseline": 15651,
+          "late_k_candidate": 452,
+          "late_k_baseline": 701,
+          "late_k_rate_candidate": 0.029904,
+          "late_k_rate_baseline": 0.044789,
+          "late_k_ratio": 0.667658,
+          "late_requests_candidate": 458,
+          "late_requests_baseline": 718,
+          "late_requests_ratio": 0.637883
+        }
+      },
+      "by_opponent": {
+        "empress": {
+          "n": 96,
+          "score": 0.53125,
+          "baseline_score": 0.604167,
+          "gain_pp": -7.291667,
+          "own_hp": 48.802083,
+          "baseline_own_hp": 50.135417,
+          "own_hp_delta": -1.333334,
+          "enemy_hp": 50.270833,
+          "baseline_enemy_hp": 45.90625,
+          "enemy_hp_delta": 4.364583,
+          "early_deaths": 1,
+          "baseline_early_deaths": 2,
+          "late_deaths": 8,
+          "baseline_late_deaths": 1,
+          "knights": 8.666667,
+          "giants": 0.125,
+          "archers": 0.0,
+          "orders": 8.791667,
+          "batches": 8.760417,
+          "gold": 672.833333,
+          "hits": 12.28125,
+          "late_k": 1.4375,
+          "late_requests": 1.458333,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            48,
+            6,
+            42
+          ],
+          "baseline_wdl": [
+            56,
+            4,
+            36
+          ],
+          "win_retention": 0.607143,
+          "production_ratios": {
+            "knights": 0.781221,
+            "batches": 0.784515,
+            "gold": 0.784979,
+            "hits": 0.736875
+          },
+          "late_training": {
+            "n_pairs": 85,
+            "exposure_candidate": 5608,
+            "exposure_baseline": 5703,
+            "late_k_candidate": 135,
+            "late_k_baseline": 213,
+            "late_k_rate_candidate": 0.024073,
+            "late_k_rate_baseline": 0.037349,
+            "late_k_ratio": 0.644539,
+            "late_requests_candidate": 137,
+            "late_requests_baseline": 217,
+            "late_requests_ratio": 0.631336
+          }
+        },
+        "rampart": {
+          "n": 96,
+          "score": 0.541667,
+          "baseline_score": 0.541667,
+          "gain_pp": 0.0,
+          "own_hp": 44.135417,
+          "baseline_own_hp": 41.739583,
+          "own_hp_delta": 2.395834,
+          "enemy_hp": 47.583333,
+          "baseline_enemy_hp": 42.15625,
+          "enemy_hp_delta": 5.427083,
+          "early_deaths": 2,
+          "baseline_early_deaths": 4,
+          "late_deaths": 17,
+          "baseline_late_deaths": 7,
+          "knights": 8.229167,
+          "giants": 0.09375,
+          "archers": 0.0,
+          "orders": 8.322917,
+          "batches": 8.302083,
+          "gold": 633.78125,
+          "hits": 14.947917,
+          "late_k": 1.520833,
+          "late_requests": 1.552083,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            50,
+            4,
+            42
+          ],
+          "baseline_wdl": [
+            50,
+            4,
+            42
+          ],
+          "win_retention": 0.62,
+          "production_ratios": {
+            "knights": 0.755981,
+            "batches": 0.759771,
+            "gold": 0.747981,
+            "hits": 0.732143
+          },
+          "late_training": {
+            "n_pairs": 77,
+            "exposure_candidate": 4823,
+            "exposure_baseline": 5095,
+            "late_k_candidate": 130,
+            "late_k_baseline": 213,
+            "late_k_rate_candidate": 0.026954,
+            "late_k_rate_baseline": 0.041806,
+            "late_k_ratio": 0.644749,
+            "late_requests_candidate": 133,
+            "late_requests_baseline": 219,
+            "late_requests_ratio": 0.607306
+          }
+        },
+        "grow": {
+          "n": 96,
+          "score": 0.40625,
+          "baseline_score": 0.494792,
+          "gain_pp": -8.854167,
+          "own_hp": 26.104167,
+          "baseline_own_hp": 32.489583,
+          "own_hp_delta": -6.385416,
+          "enemy_hp": 44.916667,
+          "baseline_enemy_hp": 37.84375,
+          "enemy_hp_delta": 7.072917,
+          "early_deaths": 2,
+          "baseline_early_deaths": 3,
+          "late_deaths": 42,
+          "baseline_late_deaths": 21,
+          "knights": 8.4375,
+          "giants": 0.114583,
+          "archers": 0.0,
+          "orders": 8.552083,
+          "batches": 8.489583,
+          "gold": 650.3125,
+          "hits": 17.59375,
+          "late_k": 1.458333,
+          "late_requests": 1.489583,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            39,
+            0,
+            57
+          ],
+          "baseline_wdl": [
+            47,
+            1,
+            48
+          ],
+          "win_retention": 0.531915,
+          "production_ratios": {
+            "knights": 0.808383,
+            "batches": 0.803748,
+            "gold": 0.79685,
+            "hits": 0.711158
+          },
+          "late_training": {
+            "n_pairs": 55,
+            "exposure_candidate": 3308,
+            "exposure_baseline": 2974,
+            "late_k_candidate": 121,
+            "late_k_baseline": 143,
+            "late_k_rate_candidate": 0.036578,
+            "late_k_rate_baseline": 0.048083,
+            "late_k_ratio": 0.76072,
+            "late_requests_candidate": 124,
+            "late_requests_baseline": 144,
+            "late_requests_ratio": 0.861111
+          }
+        },
+        "wall": {
+          "n": 96,
+          "score": 0.348958,
+          "baseline_score": 0.322917,
+          "gain_pp": 2.604167,
+          "own_hp": 37.802083,
+          "baseline_own_hp": 40.083333,
+          "own_hp_delta": -2.28125,
+          "enemy_hp": 49.25,
+          "baseline_enemy_hp": 50.322917,
+          "enemy_hp_delta": -1.072917,
+          "early_deaths": 0,
+          "baseline_early_deaths": 2,
+          "late_deaths": 22,
+          "baseline_late_deaths": 14,
+          "knights": 10.864583,
+          "giants": 0.28125,
+          "archers": 0.0,
+          "orders": 11.145833,
+          "batches": 11.072917,
+          "gold": 879.78125,
+          "hits": 13.302083,
+          "late_k": 2.041667,
+          "late_requests": 2.083333,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            31,
+            5,
+            60
+          ],
+          "baseline_wdl": [
+            29,
+            4,
+            63
+          ],
+          "win_retention": 0.448276,
+          "production_ratios": {
+            "knights": 0.789553,
+            "batches": 0.802264,
+            "gold": 0.811583,
+            "hits": 1.096137
+          },
+          "late_training": {
+            "n_pairs": 74,
+            "exposure_candidate": 4684,
+            "exposure_baseline": 4853,
+            "late_k_candidate": 187,
+            "late_k_baseline": 275,
+            "late_k_rate_candidate": 0.039923,
+            "late_k_rate_baseline": 0.056666,
+            "late_k_ratio": 0.704535,
+            "late_requests_candidate": 188,
+            "late_requests_baseline": 282,
+            "late_requests_ratio": 0.666667
+          }
+        },
+        "blitz": {
+          "n": 96,
+          "score": 0.25,
+          "baseline_score": 0.307292,
+          "gain_pp": -5.729167,
+          "own_hp": 33.3125,
+          "baseline_own_hp": 32.322917,
+          "own_hp_delta": 0.989583,
+          "enemy_hp": 49.052083,
+          "baseline_enemy_hp": 44.375,
+          "enemy_hp_delta": 4.677083,
+          "early_deaths": 0,
+          "baseline_early_deaths": 1,
+          "late_deaths": 31,
+          "baseline_late_deaths": 24,
+          "knights": 10.25,
+          "giants": 0.125,
+          "archers": 0.0,
+          "orders": 10.375,
+          "batches": 10.34375,
+          "gold": 806.916667,
+          "hits": 13.489583,
+          "late_k": 2.041667,
+          "late_requests": 2.09375,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            23,
+            2,
+            71
+          ],
+          "baseline_wdl": [
+            29,
+            1,
+            66
+          ],
+          "win_retention": 0.344828,
+          "production_ratios": {
+            "knights": 0.825503,
+            "batches": 0.82819,
+            "gold": 0.82593,
+            "hits": 0.74
+          },
+          "late_training": {
+            "n_pairs": 78,
+            "exposure_candidate": 4769,
+            "exposure_baseline": 4618,
+            "late_k_candidate": 189,
+            "late_k_baseline": 271,
+            "late_k_rate_candidate": 0.039631,
+            "late_k_rate_baseline": 0.058683,
+            "late_k_ratio": 0.675335,
+            "late_requests_candidate": 194,
+            "late_requests_baseline": 274,
+            "late_requests_ratio": 0.708029
+          }
+        }
+      },
+      "by_seat": {
+        "seat0": {
+          "n": 240,
+          "score": 0.422917,
+          "baseline_score": 0.43125,
+          "gain_pp": -0.833333,
+          "own_hp": 38.95,
+          "baseline_own_hp": 39.679167,
+          "own_hp_delta": -0.729167,
+          "enemy_hp": 47.433333,
+          "baseline_enemy_hp": 43.445833,
+          "enemy_hp_delta": 3.9875,
+          "early_deaths": 3,
+          "baseline_early_deaths": 7,
+          "late_deaths": 56,
+          "baseline_late_deaths": 29,
+          "knights": 9.370833,
+          "giants": 0.170833,
+          "archers": 0.0,
+          "orders": 9.541667,
+          "batches": 9.491667,
+          "gold": 740.029167,
+          "hits": 15.108333,
+          "late_k": 1.641667,
+          "late_requests": 1.683333,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            97,
+            9,
+            134
+          ],
+          "baseline_wdl": [
+            101,
+            5,
+            134
+          ],
+          "win_retention": 0.534653,
+          "production_ratios": {
+            "knights": 0.788569,
+            "batches": 0.790698,
+            "gold": 0.79139,
+            "hits": 0.79015
+          },
+          "late_training": {
+            "n_pairs": 183,
+            "exposure_candidate": 11441,
+            "exposure_baseline": 11724,
+            "late_k_candidate": 362,
+            "late_k_baseline": 590,
+            "late_k_rate_candidate": 0.031641,
+            "late_k_rate_baseline": 0.050324,
+            "late_k_ratio": 0.628736,
+            "late_requests_candidate": 370,
+            "late_requests_baseline": 600,
+            "late_requests_ratio": 0.616667
+          }
+        },
+        "seat1": {
+          "n": 240,
+          "score": 0.408333,
+          "baseline_score": 0.477083,
+          "gain_pp": -6.875,
+          "own_hp": 37.1125,
+          "baseline_own_hp": 39.029167,
+          "own_hp_delta": -1.916667,
+          "enemy_hp": 48.995833,
+          "baseline_enemy_hp": 44.795833,
+          "enemy_hp_delta": 4.2,
+          "early_deaths": 2,
+          "baseline_early_deaths": 5,
+          "late_deaths": 64,
+          "baseline_late_deaths": 38,
+          "knights": 9.208333,
+          "giants": 0.125,
+          "archers": 0.0,
+          "orders": 9.333333,
+          "batches": 9.295833,
+          "gold": 717.420833,
+          "hits": 13.5375,
+          "late_k": 1.758333,
+          "late_requests": 1.7875,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            94,
+            8,
+            138
+          ],
+          "baseline_wdl": [
+            110,
+            9,
+            121
+          ],
+          "win_retention": 0.536364,
+          "production_ratios": {
+            "knights": 0.796971,
+            "batches": 0.803096,
+            "gold": 0.799329,
+            "hits": 0.762497
+          },
+          "late_training": {
+            "n_pairs": 186,
+            "exposure_candidate": 11751,
+            "exposure_baseline": 11519,
+            "late_k_candidate": 400,
+            "late_k_baseline": 525,
+            "late_k_rate_candidate": 0.03404,
+            "late_k_rate_baseline": 0.045577,
+            "late_k_ratio": 0.746862,
+            "late_requests_candidate": 406,
+            "late_requests_baseline": 536,
+            "late_requests_ratio": 0.757463
+          }
+        }
+      },
+      "by_hp_band": {
+        "low": {
+          "n": 150,
+          "score": 0.43,
+          "baseline_score": 0.533333,
+          "gain_pp": -10.333333,
+          "own_hp": 18.74,
+          "baseline_own_hp": 19.9,
+          "own_hp_delta": -1.16,
+          "enemy_hp": 23.44,
+          "baseline_enemy_hp": 18.813333,
+          "enemy_hp_delta": 4.626667,
+          "early_deaths": 2,
+          "baseline_early_deaths": 5,
+          "late_deaths": 43,
+          "baseline_late_deaths": 21,
+          "knights": 8.82,
+          "giants": 0.14,
+          "archers": 0.0,
+          "orders": 8.96,
+          "batches": 8.92,
+          "gold": 689.453333,
+          "hits": 11.606667,
+          "late_k": 1.413333,
+          "late_requests": 1.46,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            63,
+            3,
+            84
+          ],
+          "baseline_wdl": [
+            79,
+            2,
+            69
+          ],
+          "win_retention": 0.544304,
+          "production_ratios": {
+            "knights": 0.785163,
+            "batches": 0.787986,
+            "gold": 0.782663,
+            "hits": 0.714696
+          },
+          "late_training": {
+            "n_pairs": 100,
+            "exposure_candidate": 6099,
+            "exposure_baseline": 5935,
+            "late_k_candidate": 187,
+            "late_k_baseline": 291,
+            "late_k_rate_candidate": 0.030661,
+            "late_k_rate_baseline": 0.049031,
+            "late_k_ratio": 0.625332,
+            "late_requests_candidate": 192,
+            "late_requests_baseline": 299,
+            "late_requests_ratio": 0.64214
+          }
+        },
+        "mid": {
+          "n": 150,
+          "score": 0.403333,
+          "baseline_score": 0.446667,
+          "gain_pp": -4.333333,
+          "own_hp": 35.713333,
+          "baseline_own_hp": 36.626667,
+          "own_hp_delta": -0.913334,
+          "enemy_hp": 44.693333,
+          "baseline_enemy_hp": 41.213333,
+          "enemy_hp_delta": 3.48,
+          "early_deaths": 3,
+          "baseline_early_deaths": 7,
+          "late_deaths": 36,
+          "baseline_late_deaths": 20,
+          "knights": 9.626667,
+          "giants": 0.14,
+          "archers": 0.0,
+          "orders": 9.766667,
+          "batches": 9.7,
+          "gold": 757.273333,
+          "hits": 15.333333,
+          "late_k": 1.826667,
+          "late_requests": 1.846667,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            56,
+            9,
+            85
+          ],
+          "baseline_wdl": [
+            65,
+            4,
+            81
+          ],
+          "win_retention": 0.492308,
+          "production_ratios": {
+            "knights": 0.81628,
+            "batches": 0.81604,
+            "gold": 0.817313,
+            "hits": 0.814448
+          },
+          "late_training": {
+            "n_pairs": 115,
+            "exposure_candidate": 7078,
+            "exposure_baseline": 7567,
+            "late_k_candidate": 252,
+            "late_k_baseline": 385,
+            "late_k_rate_candidate": 0.035603,
+            "late_k_rate_baseline": 0.050879,
+            "late_k_ratio": 0.699766,
+            "late_requests_candidate": 254,
+            "late_requests_baseline": 394,
+            "late_requests_ratio": 0.64467
+          }
+        },
+        "high": {
+          "n": 180,
+          "score": 0.413889,
+          "baseline_score": 0.394444,
+          "gain_pp": 1.944444,
+          "own_hp": 56.038889,
+          "baseline_own_hp": 57.838889,
+          "own_hp_delta": -1.8,
+          "enemy_hp": 71.794444,
+          "baseline_enemy_hp": 67.633333,
+          "enemy_hp_delta": 4.161111,
+          "early_deaths": 0,
+          "baseline_early_deaths": 0,
+          "late_deaths": 41,
+          "baseline_late_deaths": 26,
+          "knights": 9.4,
+          "giants": 0.161111,
+          "archers": 0.0,
+          "orders": 9.561111,
+          "batches": 9.533333,
+          "gold": 737.661111,
+          "hits": 15.744444,
+          "late_k": 1.833333,
+          "late_requests": 1.872222,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            72,
+            5,
+            103
+          ],
+          "baseline_wdl": [
+            67,
+            8,
+            105
+          ],
+          "win_retention": 0.567164,
+          "production_ratios": {
+            "knights": 0.779364,
+            "batches": 0.787879,
+            "gold": 0.787006,
+            "hits": 0.789415
+          },
+          "late_training": {
+            "n_pairs": 154,
+            "exposure_candidate": 10015,
+            "exposure_baseline": 9741,
+            "late_k_candidate": 323,
+            "late_k_baseline": 439,
+            "late_k_rate_candidate": 0.032252,
+            "late_k_rate_baseline": 0.045067,
+            "late_k_ratio": 0.715633,
+            "late_requests_candidate": 330,
+            "late_requests_baseline": 443,
+            "late_requests_ratio": 0.744921
+          }
+        }
+      },
+      "worst_subgroup_gain_pp": -10.333333,
+      "worst_subgroup_enemy_hp_delta": 7.072917,
+      "late_training": {
+        "overall": {
+          "n_pairs": 369,
+          "exposure_candidate": 23192,
+          "exposure_baseline": 23243,
+          "late_k_candidate": 762,
+          "late_k_baseline": 1115,
+          "late_k_rate_candidate": 0.032856,
+          "late_k_rate_baseline": 0.047971,
+          "late_k_ratio": 0.684911,
+          "late_requests_candidate": 776,
+          "late_requests_baseline": 1136,
+          "late_requests_ratio": 0.683099
+        },
+        "empress_proxies": {
+          "n_pairs": 236,
+          "exposure_candidate": 15115,
+          "exposure_baseline": 15651,
+          "late_k_candidate": 452,
+          "late_k_baseline": 701,
+          "late_k_rate_candidate": 0.029904,
+          "late_k_rate_baseline": 0.044789,
+          "late_k_ratio": 0.667658,
+          "late_requests_candidate": 458,
+          "late_requests_baseline": 718,
+          "late_requests_ratio": 0.637883
+        },
+        "baseline_wins": {
+          "n_pairs": 164,
+          "exposure_candidate": 10679,
+          "exposure_baseline": 10150,
+          "late_k_candidate": 349,
+          "late_k_baseline": 538,
+          "late_k_rate_candidate": 0.032681,
+          "late_k_rate_baseline": 0.053005,
+          "late_k_ratio": 0.616565,
+          "late_requests_candidate": 358,
+          "late_requests_baseline": 551,
+          "late_requests_ratio": 0.649728
+        },
+        "by_opponent": {
+          "empress": {
+            "n_pairs": 85,
+            "exposure_candidate": 5608,
+            "exposure_baseline": 5703,
+            "late_k_candidate": 135,
+            "late_k_baseline": 213,
+            "late_k_rate_candidate": 0.024073,
+            "late_k_rate_baseline": 0.037349,
+            "late_k_ratio": 0.644539,
+            "late_requests_candidate": 137,
+            "late_requests_baseline": 217,
+            "late_requests_ratio": 0.631336
+          },
+          "rampart": {
+            "n_pairs": 77,
+            "exposure_candidate": 4823,
+            "exposure_baseline": 5095,
+            "late_k_candidate": 130,
+            "late_k_baseline": 213,
+            "late_k_rate_candidate": 0.026954,
+            "late_k_rate_baseline": 0.041806,
+            "late_k_ratio": 0.644749,
+            "late_requests_candidate": 133,
+            "late_requests_baseline": 219,
+            "late_requests_ratio": 0.607306
+          },
+          "grow": {
+            "n_pairs": 55,
+            "exposure_candidate": 3308,
+            "exposure_baseline": 2974,
+            "late_k_candidate": 121,
+            "late_k_baseline": 143,
+            "late_k_rate_candidate": 0.036578,
+            "late_k_rate_baseline": 0.048083,
+            "late_k_ratio": 0.76072,
+            "late_requests_candidate": 124,
+            "late_requests_baseline": 144,
+            "late_requests_ratio": 0.861111
+          },
+          "wall": {
+            "n_pairs": 74,
+            "exposure_candidate": 4684,
+            "exposure_baseline": 4853,
+            "late_k_candidate": 187,
+            "late_k_baseline": 275,
+            "late_k_rate_candidate": 0.039923,
+            "late_k_rate_baseline": 0.056666,
+            "late_k_ratio": 0.704535,
+            "late_requests_candidate": 188,
+            "late_requests_baseline": 282,
+            "late_requests_ratio": 0.666667
+          },
+          "blitz": {
+            "n_pairs": 78,
+            "exposure_candidate": 4769,
+            "exposure_baseline": 4618,
+            "late_k_candidate": 189,
+            "late_k_baseline": 271,
+            "late_k_rate_candidate": 0.039631,
+            "late_k_rate_baseline": 0.058683,
+            "late_k_ratio": 0.675335,
+            "late_requests_candidate": 194,
+            "late_requests_baseline": 274,
+            "late_requests_ratio": 0.708029
+          }
+        },
+        "worst_subgroup_ratio": 0.625332,
+        "subgroup_ratios": {
+          "empress": 0.644539,
+          "rampart": 0.644749,
+          "grow": 0.76072,
+          "wall": 0.704535,
+          "blitz": 0.675335,
+          "seat0": 0.628736,
+          "seat1": 0.746862,
+          "low": 0.625332,
+          "mid": 0.699766,
+          "high": 0.715633,
+          "empress_proxies": 0.667658
+        }
+      }
+    },
+    "cr007": {
+      "overall": {
+        "n": 480,
+        "score": 0.582292,
+        "baseline_score": 0.454167,
+        "gain_pp": 12.8125,
+        "own_hp": 47.85625,
+        "baseline_own_hp": 39.354167,
+        "own_hp_delta": 8.502083,
+        "enemy_hp": 46.225,
+        "baseline_enemy_hp": 44.120833,
+        "enemy_hp_delta": 2.104167,
+        "early_deaths": 0,
+        "baseline_early_deaths": 12,
+        "late_deaths": 36,
+        "baseline_late_deaths": 67,
+        "knights": 13.210417,
+        "giants": 0.160417,
+        "archers": 0.0,
+        "orders": 13.370833,
+        "batches": 13.34375,
+        "gold": 1058.38125,
+        "hits": 16.277083,
+        "late_k": 3.0,
+        "late_requests": 3.047917,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          269,
+          21,
+          190
+        ],
+        "baseline_wdl": [
+          211,
+          14,
+          255
+        ],
+        "win_retention": 0.753555,
+        "production_ratios": {
+          "knights": 1.127289,
+          "batches": 1.131825,
+          "gold": 1.155041,
+          "hits": 0.882825
+        },
+        "late_training": {
+          "n_pairs": 408,
+          "exposure_candidate": 27123,
+          "exposure_baseline": 25587,
+          "late_k_candidate": 1306,
+          "late_k_baseline": 1229,
+          "late_k_rate_candidate": 0.048151,
+          "late_k_rate_baseline": 0.048032,
+          "late_k_ratio": 1.002474,
+          "late_requests_candidate": 1328,
+          "late_requests_baseline": 1253,
+          "late_requests_ratio": 1.059856
+        },
+        "ci95_lower_pp": 7.291667,
+        "ci95_upper_pp": 18.333333
+      },
+      "empress_proxies": {
+        "n": 288,
+        "score": 0.598958,
+        "baseline_score": 0.489583,
+        "gain_pp": 10.9375,
+        "own_hp": 49.930556,
+        "baseline_own_hp": 43.986111,
+        "own_hp_delta": 5.944445,
+        "enemy_hp": 46.972222,
+        "baseline_enemy_hp": 46.128472,
+        "enemy_hp_delta": 0.84375,
+        "early_deaths": 0,
+        "baseline_early_deaths": 8,
+        "late_deaths": 15,
+        "baseline_late_deaths": 22,
+        "knights": 12.989583,
+        "giants": 0.190972,
+        "archers": 0.0,
+        "orders": 13.180556,
+        "batches": 13.149306,
+        "gold": 1043.746528,
+        "hits": 15.510417,
+        "late_k": 2.864583,
+        "late_requests": 2.923611,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          165,
+          15,
+          108
+        ],
+        "baseline_wdl": [
+          135,
+          12,
+          141
+        ],
+        "win_retention": 0.807407,
+        "production_ratios": {
+          "knights": 1.090353,
+          "batches": 1.098955,
+          "gold": 1.122916,
+          "hits": 0.945397
+        },
+        "late_training": {
+          "n_pairs": 253,
+          "exposure_candidate": 17009,
+          "exposure_baseline": 16782,
+          "late_k_candidate": 764,
+          "late_k_baseline": 751,
+          "late_k_rate_candidate": 0.044917,
+          "late_k_rate_baseline": 0.04475,
+          "late_k_ratio": 1.003733,
+          "late_requests_candidate": 781,
+          "late_requests_baseline": 768,
+          "late_requests_ratio": 1.016927
+        }
+      },
+      "by_opponent": {
+        "empress": {
+          "n": 96,
+          "score": 0.723958,
+          "baseline_score": 0.604167,
+          "gain_pp": 11.979167,
+          "own_hp": 53.395833,
+          "baseline_own_hp": 50.135417,
+          "own_hp_delta": 3.260416,
+          "enemy_hp": 46.729167,
+          "baseline_enemy_hp": 45.90625,
+          "enemy_hp_delta": 0.822917,
+          "early_deaths": 0,
+          "baseline_early_deaths": 2,
+          "late_deaths": 2,
+          "baseline_late_deaths": 1,
+          "knights": 11.458333,
+          "giants": 0.322917,
+          "archers": 0.0,
+          "orders": 11.78125,
+          "batches": 11.770833,
+          "gold": 932.708333,
+          "hits": 15.770833,
+          "late_k": 2.28125,
+          "late_requests": 2.375,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            67,
+            5,
+            24
+          ],
+          "baseline_wdl": [
+            56,
+            4,
+            36
+          ],
+          "win_retention": 0.839286,
+          "production_ratios": {
+            "knights": 1.032864,
+            "batches": 1.054104,
+            "gold": 1.088169,
+            "hits": 0.94625
+          },
+          "late_training": {
+            "n_pairs": 88,
+            "exposure_candidate": 6024,
+            "exposure_baseline": 5922,
+            "late_k_candidate": 214,
+            "late_k_baseline": 219,
+            "late_k_rate_candidate": 0.035525,
+            "late_k_rate_baseline": 0.036981,
+            "late_k_ratio": 0.960623,
+            "late_requests_candidate": 223,
+            "late_requests_baseline": 224,
+            "late_requests_ratio": 0.995536
+          }
+        },
+        "rampart": {
+          "n": 96,
+          "score": 0.723958,
+          "baseline_score": 0.541667,
+          "gain_pp": 18.229167,
+          "own_hp": 48.958333,
+          "baseline_own_hp": 41.739583,
+          "own_hp_delta": 7.21875,
+          "enemy_hp": 41.885417,
+          "baseline_enemy_hp": 42.15625,
+          "enemy_hp_delta": -0.270833,
+          "early_deaths": 0,
+          "baseline_early_deaths": 4,
+          "late_deaths": 6,
+          "baseline_late_deaths": 7,
+          "knights": 11.552083,
+          "giants": 0.25,
+          "archers": 0.0,
+          "orders": 11.802083,
+          "batches": 11.760417,
+          "gold": 929.604167,
+          "hits": 20.5625,
+          "late_k": 2.385417,
+          "late_requests": 2.46875,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            68,
+            3,
+            25
+          ],
+          "baseline_wdl": [
+            50,
+            4,
+            42
+          ],
+          "win_retention": 0.9,
+          "production_ratios": {
+            "knights": 1.061244,
+            "batches": 1.076263,
+            "gold": 1.097107,
+            "hits": 1.007143
+          },
+          "late_training": {
+            "n_pairs": 83,
+            "exposure_candidate": 5565,
+            "exposure_baseline": 5465,
+            "late_k_candidate": 213,
+            "late_k_baseline": 219,
+            "late_k_rate_candidate": 0.038275,
+            "late_k_rate_baseline": 0.040073,
+            "late_k_ratio": 0.955126,
+            "late_requests_candidate": 221,
+            "late_requests_baseline": 225,
+            "late_requests_ratio": 0.982222
+          }
+        },
+        "grow": {
+          "n": 96,
+          "score": 0.630208,
+          "baseline_score": 0.494792,
+          "gain_pp": 13.541667,
+          "own_hp": 43.6875,
+          "baseline_own_hp": 32.489583,
+          "own_hp_delta": 11.197917,
+          "enemy_hp": 40.979167,
+          "baseline_enemy_hp": 37.84375,
+          "enemy_hp_delta": 3.135417,
+          "early_deaths": 0,
+          "baseline_early_deaths": 3,
+          "late_deaths": 14,
+          "baseline_late_deaths": 21,
+          "knights": 11.125,
+          "giants": 0.229167,
+          "archers": 0.0,
+          "orders": 11.354167,
+          "batches": 11.322917,
+          "gold": 895.208333,
+          "hits": 21.541667,
+          "late_k": 2.270833,
+          "late_requests": 2.333333,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            59,
+            3,
+            34
+          ],
+          "baseline_wdl": [
+            47,
+            1,
+            48
+          ],
+          "win_retention": 0.744681,
+          "production_ratios": {
+            "knights": 1.065868,
+            "batches": 1.071992,
+            "gold": 1.096929,
+            "hits": 0.870737
+          },
+          "late_training": {
+            "n_pairs": 72,
+            "exposure_candidate": 4501,
+            "exposure_baseline": 3849,
+            "late_k_candidate": 178,
+            "late_k_baseline": 194,
+            "late_k_rate_candidate": 0.039547,
+            "late_k_rate_baseline": 0.050403,
+            "late_k_ratio": 0.784616,
+            "late_requests_candidate": 183,
+            "late_requests_baseline": 198,
+            "late_requests_ratio": 0.924242
+          }
+        },
+        "wall": {
+          "n": 96,
+          "score": 0.348958,
+          "baseline_score": 0.322917,
+          "gain_pp": 2.604167,
+          "own_hp": 47.4375,
+          "baseline_own_hp": 40.083333,
+          "own_hp_delta": 7.354167,
+          "enemy_hp": 52.302083,
+          "baseline_enemy_hp": 50.322917,
+          "enemy_hp_delta": 1.979166,
+          "early_deaths": 0,
+          "baseline_early_deaths": 2,
+          "late_deaths": 7,
+          "baseline_late_deaths": 14,
+          "knights": 15.958333,
+          "giants": 0.0,
+          "archers": 0.0,
+          "orders": 15.958333,
+          "batches": 15.916667,
+          "gold": 1268.927083,
+          "hits": 10.197917,
+          "late_k": 3.927083,
+          "late_requests": 3.927083,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            30,
+            7,
+            59
+          ],
+          "baseline_wdl": [
+            29,
+            4,
+            63
+          ],
+          "win_retention": 0.586207,
+          "production_ratios": {
+            "knights": 1.159727,
+            "batches": 1.153208,
+            "gold": 1.170563,
+            "hits": 0.840343
+          },
+          "late_training": {
+            "n_pairs": 82,
+            "exposure_candidate": 5420,
+            "exposure_baseline": 5395,
+            "late_k_candidate": 337,
+            "late_k_baseline": 313,
+            "late_k_rate_candidate": 0.062177,
+            "late_k_rate_baseline": 0.058017,
+            "late_k_ratio": 1.071711,
+            "late_requests_candidate": 337,
+            "late_requests_baseline": 319,
+            "late_requests_ratio": 1.056426
+          }
+        },
+        "blitz": {
+          "n": 96,
+          "score": 0.484375,
+          "baseline_score": 0.307292,
+          "gain_pp": 17.708333,
+          "own_hp": 45.802083,
+          "baseline_own_hp": 32.322917,
+          "own_hp_delta": 13.479166,
+          "enemy_hp": 49.229167,
+          "baseline_enemy_hp": 44.375,
+          "enemy_hp_delta": 4.854167,
+          "early_deaths": 0,
+          "baseline_early_deaths": 1,
+          "late_deaths": 7,
+          "baseline_late_deaths": 24,
+          "knights": 15.958333,
+          "giants": 0.0,
+          "archers": 0.0,
+          "orders": 15.958333,
+          "batches": 15.947917,
+          "gold": 1265.458333,
+          "hits": 13.3125,
+          "late_k": 4.135417,
+          "late_requests": 4.135417,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            45,
+            3,
+            48
+          ],
+          "baseline_wdl": [
+            29,
+            1,
+            66
+          ],
+          "win_retention": 0.517241,
+          "production_ratios": {
+            "knights": 1.285235,
+            "batches": 1.276897,
+            "gold": 1.295277,
+            "hits": 0.730286
+          },
+          "late_training": {
+            "n_pairs": 83,
+            "exposure_candidate": 5613,
+            "exposure_baseline": 4956,
+            "late_k_candidate": 364,
+            "late_k_baseline": 284,
+            "late_k_rate_candidate": 0.064849,
+            "late_k_rate_baseline": 0.057304,
+            "late_k_ratio": 1.131669,
+            "late_requests_candidate": 364,
+            "late_requests_baseline": 287,
+            "late_requests_ratio": 1.268293
+          }
+        }
+      },
+      "by_seat": {
+        "seat0": {
+          "n": 240,
+          "score": 0.558333,
+          "baseline_score": 0.43125,
+          "gain_pp": 12.708333,
+          "own_hp": 48.545833,
+          "baseline_own_hp": 39.679167,
+          "own_hp_delta": 8.866666,
+          "enemy_hp": 47.5,
+          "baseline_enemy_hp": 43.445833,
+          "enemy_hp_delta": 4.054167,
+          "early_deaths": 0,
+          "baseline_early_deaths": 7,
+          "late_deaths": 15,
+          "baseline_late_deaths": 29,
+          "knights": 13.133333,
+          "giants": 0.1375,
+          "archers": 0.0,
+          "orders": 13.270833,
+          "batches": 13.245833,
+          "gold": 1044.525,
+          "hits": 15.025,
+          "late_k": 2.9,
+          "late_requests": 2.929167,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            130,
+            8,
+            102
+          ],
+          "baseline_wdl": [
+            101,
+            5,
+            134
+          ],
+          "win_retention": 0.752475,
+          "production_ratios": {
+            "knights": 1.105189,
+            "batches": 1.103436,
+            "gold": 1.11702,
+            "hits": 0.785792
+          },
+          "late_training": {
+            "n_pairs": 199,
+            "exposure_candidate": 13384,
+            "exposure_baseline": 12724,
+            "late_k_candidate": 615,
+            "late_k_baseline": 639,
+            "late_k_rate_candidate": 0.04595,
+            "late_k_rate_baseline": 0.05022,
+            "late_k_ratio": 0.914981,
+            "late_requests_candidate": 622,
+            "late_requests_baseline": 652,
+            "late_requests_ratio": 0.953988
+          }
+        },
+        "seat1": {
+          "n": 240,
+          "score": 0.60625,
+          "baseline_score": 0.477083,
+          "gain_pp": 12.916667,
+          "own_hp": 47.166667,
+          "baseline_own_hp": 39.029167,
+          "own_hp_delta": 8.1375,
+          "enemy_hp": 44.95,
+          "baseline_enemy_hp": 44.795833,
+          "enemy_hp_delta": 0.154167,
+          "early_deaths": 0,
+          "baseline_early_deaths": 5,
+          "late_deaths": 21,
+          "baseline_late_deaths": 38,
+          "knights": 13.2875,
+          "giants": 0.183333,
+          "archers": 0.0,
+          "orders": 13.470833,
+          "batches": 13.441667,
+          "gold": 1072.2375,
+          "hits": 17.529167,
+          "late_k": 3.1,
+          "late_requests": 3.166667,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            139,
+            13,
+            88
+          ],
+          "baseline_wdl": [
+            110,
+            9,
+            121
+          ],
+          "win_retention": 0.754545,
+          "production_ratios": {
+            "knights": 1.150018,
+            "batches": 1.161267,
+            "gold": 1.194655,
+            "hits": 0.987327
+          },
+          "late_training": {
+            "n_pairs": 209,
+            "exposure_candidate": 13739,
+            "exposure_baseline": 12863,
+            "late_k_candidate": 691,
+            "late_k_baseline": 590,
+            "late_k_rate_candidate": 0.050295,
+            "late_k_rate_baseline": 0.045868,
+            "late_k_ratio": 1.096511,
+            "late_requests_candidate": 706,
+            "late_requests_baseline": 601,
+            "late_requests_ratio": 1.174709
+          }
+        }
+      },
+      "by_hp_band": {
+        "low": {
+          "n": 150,
+          "score": 0.683333,
+          "baseline_score": 0.533333,
+          "gain_pp": 15.0,
+          "own_hp": 27.106667,
+          "baseline_own_hp": 19.9,
+          "own_hp_delta": 7.206667,
+          "enemy_hp": 21.18,
+          "baseline_enemy_hp": 18.813333,
+          "enemy_hp_delta": 2.366667,
+          "early_deaths": 0,
+          "baseline_early_deaths": 5,
+          "late_deaths": 11,
+          "baseline_late_deaths": 21,
+          "knights": 12.386667,
+          "giants": 0.113333,
+          "archers": 0.0,
+          "orders": 12.5,
+          "batches": 12.466667,
+          "gold": 984.12,
+          "hits": 13.833333,
+          "late_k": 2.686667,
+          "late_requests": 2.706667,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            97,
+            11,
+            42
+          ],
+          "baseline_wdl": [
+            79,
+            2,
+            69
+          ],
+          "win_retention": 0.746835,
+          "production_ratios": {
+            "knights": 1.102671,
+            "batches": 1.101296,
+            "gold": 1.117167,
+            "hits": 0.851806
+          },
+          "late_training": {
+            "n_pairs": 116,
+            "exposure_candidate": 7505,
+            "exposure_baseline": 7029,
+            "late_k_candidate": 322,
+            "late_k_baseline": 353,
+            "late_k_rate_candidate": 0.042905,
+            "late_k_rate_baseline": 0.050221,
+            "late_k_ratio": 0.854327,
+            "late_requests_candidate": 324,
+            "late_requests_baseline": 362,
+            "late_requests_ratio": 0.895028
+          }
+        },
+        "mid": {
+          "n": 150,
+          "score": 0.57,
+          "baseline_score": 0.446667,
+          "gain_pp": 12.333333,
+          "own_hp": 44.613333,
+          "baseline_own_hp": 36.626667,
+          "own_hp_delta": 7.986666,
+          "enemy_hp": 43.18,
+          "baseline_enemy_hp": 41.213333,
+          "enemy_hp_delta": 1.966667,
+          "early_deaths": 0,
+          "baseline_early_deaths": 7,
+          "late_deaths": 13,
+          "baseline_late_deaths": 20,
+          "knights": 13.153333,
+          "giants": 0.193333,
+          "archers": 0.0,
+          "orders": 13.346667,
+          "batches": 13.3,
+          "gold": 1060.013333,
+          "hits": 16.853333,
+          "late_k": 3.133333,
+          "late_requests": 3.2,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            82,
+            7,
+            61
+          ],
+          "baseline_wdl": [
+            65,
+            4,
+            81
+          ],
+          "win_retention": 0.707692,
+          "production_ratios": {
+            "knights": 1.115319,
+            "batches": 1.118901,
+            "gold": 1.144056,
+            "hits": 0.895184
+          },
+          "late_training": {
+            "n_pairs": 124,
+            "exposure_candidate": 8317,
+            "exposure_baseline": 7974,
+            "late_k_candidate": 442,
+            "late_k_baseline": 402,
+            "late_k_rate_candidate": 0.053144,
+            "late_k_rate_baseline": 0.050414,
+            "late_k_ratio": 1.054158,
+            "late_requests_candidate": 452,
+            "late_requests_baseline": 412,
+            "late_requests_ratio": 1.097087
+          }
+        },
+        "high": {
+          "n": 180,
+          "score": 0.508333,
+          "baseline_score": 0.394444,
+          "gain_pp": 11.388889,
+          "own_hp": 67.85,
+          "baseline_own_hp": 57.838889,
+          "own_hp_delta": 10.011111,
+          "enemy_hp": 69.633333,
+          "baseline_enemy_hp": 67.633333,
+          "enemy_hp_delta": 2.0,
+          "early_deaths": 0,
+          "baseline_early_deaths": 0,
+          "late_deaths": 12,
+          "baseline_late_deaths": 26,
+          "knights": 13.944444,
+          "giants": 0.172222,
+          "archers": 0.0,
+          "orders": 14.116667,
+          "batches": 14.111111,
+          "gold": 1118.905556,
+          "hits": 17.833333,
+          "late_k": 3.15,
+          "late_requests": 3.205556,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            90,
+            3,
+            87
+          ],
+          "baseline_wdl": [
+            67,
+            8,
+            105
+          ],
+          "win_retention": 0.80597,
+          "production_ratios": {
+            "knights": 1.156149,
+            "batches": 1.166208,
+            "gold": 1.193754,
+            "hits": 0.89415
+          },
+          "late_training": {
+            "n_pairs": 168,
+            "exposure_candidate": 11301,
+            "exposure_baseline": 10584,
+            "late_k_candidate": 542,
+            "late_k_baseline": 474,
+            "late_k_rate_candidate": 0.04796,
+            "late_k_rate_baseline": 0.044785,
+            "late_k_ratio": 1.070912,
+            "late_requests_candidate": 552,
+            "late_requests_baseline": 479,
+            "late_requests_ratio": 1.152401
+          }
+        }
+      },
+      "worst_subgroup_gain_pp": 2.604167,
+      "worst_subgroup_enemy_hp_delta": 4.854167,
+      "late_training": {
+        "overall": {
+          "n_pairs": 408,
+          "exposure_candidate": 27123,
+          "exposure_baseline": 25587,
+          "late_k_candidate": 1306,
+          "late_k_baseline": 1229,
+          "late_k_rate_candidate": 0.048151,
+          "late_k_rate_baseline": 0.048032,
+          "late_k_ratio": 1.002474,
+          "late_requests_candidate": 1328,
+          "late_requests_baseline": 1253,
+          "late_requests_ratio": 1.059856
+        },
+        "empress_proxies": {
+          "n_pairs": 253,
+          "exposure_candidate": 17009,
+          "exposure_baseline": 16782,
+          "late_k_candidate": 764,
+          "late_k_baseline": 751,
+          "late_k_rate_candidate": 0.044917,
+          "late_k_rate_baseline": 0.04475,
+          "late_k_ratio": 1.003733,
+          "late_requests_candidate": 781,
+          "late_requests_baseline": 768,
+          "late_requests_ratio": 1.016927
+        },
+        "baseline_wins": {
+          "n_pairs": 179,
+          "exposure_candidate": 11935,
+          "exposure_baseline": 11109,
+          "late_k_candidate": 561,
+          "late_k_baseline": 592,
+          "late_k_rate_candidate": 0.047005,
+          "late_k_rate_baseline": 0.05329,
+          "late_k_ratio": 0.882051,
+          "late_requests_candidate": 574,
+          "late_requests_baseline": 607,
+          "late_requests_ratio": 0.945634
+        },
+        "by_opponent": {
+          "empress": {
+            "n_pairs": 88,
+            "exposure_candidate": 6024,
+            "exposure_baseline": 5922,
+            "late_k_candidate": 214,
+            "late_k_baseline": 219,
+            "late_k_rate_candidate": 0.035525,
+            "late_k_rate_baseline": 0.036981,
+            "late_k_ratio": 0.960623,
+            "late_requests_candidate": 223,
+            "late_requests_baseline": 224,
+            "late_requests_ratio": 0.995536
+          },
+          "rampart": {
+            "n_pairs": 83,
+            "exposure_candidate": 5565,
+            "exposure_baseline": 5465,
+            "late_k_candidate": 213,
+            "late_k_baseline": 219,
+            "late_k_rate_candidate": 0.038275,
+            "late_k_rate_baseline": 0.040073,
+            "late_k_ratio": 0.955126,
+            "late_requests_candidate": 221,
+            "late_requests_baseline": 225,
+            "late_requests_ratio": 0.982222
+          },
+          "grow": {
+            "n_pairs": 72,
+            "exposure_candidate": 4501,
+            "exposure_baseline": 3849,
+            "late_k_candidate": 178,
+            "late_k_baseline": 194,
+            "late_k_rate_candidate": 0.039547,
+            "late_k_rate_baseline": 0.050403,
+            "late_k_ratio": 0.784616,
+            "late_requests_candidate": 183,
+            "late_requests_baseline": 198,
+            "late_requests_ratio": 0.924242
+          },
+          "wall": {
+            "n_pairs": 82,
+            "exposure_candidate": 5420,
+            "exposure_baseline": 5395,
+            "late_k_candidate": 337,
+            "late_k_baseline": 313,
+            "late_k_rate_candidate": 0.062177,
+            "late_k_rate_baseline": 0.058017,
+            "late_k_ratio": 1.071711,
+            "late_requests_candidate": 337,
+            "late_requests_baseline": 319,
+            "late_requests_ratio": 1.056426
+          },
+          "blitz": {
+            "n_pairs": 83,
+            "exposure_candidate": 5613,
+            "exposure_baseline": 4956,
+            "late_k_candidate": 364,
+            "late_k_baseline": 284,
+            "late_k_rate_candidate": 0.064849,
+            "late_k_rate_baseline": 0.057304,
+            "late_k_ratio": 1.131669,
+            "late_requests_candidate": 364,
+            "late_requests_baseline": 287,
+            "late_requests_ratio": 1.268293
+          }
+        },
+        "worst_subgroup_ratio": 0.784616,
+        "subgroup_ratios": {
+          "empress": 0.960623,
+          "rampart": 0.955126,
+          "grow": 0.784616,
+          "wall": 1.071711,
+          "blitz": 1.131669,
+          "seat0": 0.914981,
+          "seat1": 1.096511,
+          "low": 0.854327,
+          "mid": 1.054158,
+          "high": 1.070912,
+          "empress_proxies": 1.003733
+        }
+      }
+    },
+    "cr008": {
+      "overall": {
+        "n": 480,
+        "score": 0.627083,
+        "baseline_score": 0.454167,
+        "gain_pp": 17.291667,
+        "own_hp": 45.85625,
+        "baseline_own_hp": 39.354167,
+        "own_hp_delta": 6.502083,
+        "enemy_hp": 38.035417,
+        "baseline_enemy_hp": 44.120833,
+        "enemy_hp_delta": -6.085416,
+        "early_deaths": 3,
+        "baseline_early_deaths": 12,
+        "late_deaths": 48,
+        "baseline_late_deaths": 67,
+        "knights": 11.166667,
+        "giants": 0.704167,
+        "archers": 0.0,
+        "orders": 11.870833,
+        "batches": 11.797917,
+        "gold": 956.03125,
+        "hits": 24.620833,
+        "late_k": 2.266667,
+        "late_requests": 2.410417,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          292,
+          18,
+          170
+        ],
+        "baseline_wdl": [
+          211,
+          14,
+          255
+        ],
+        "win_retention": 0.791469,
+        "production_ratios": {
+          "knights": 0.952889,
+          "batches": 1.000707,
+          "gold": 1.043344,
+          "hits": 1.335367
+        },
+        "late_training": {
+          "n_pairs": 393,
+          "exposure_candidate": 24655,
+          "exposure_baseline": 24716,
+          "late_k_candidate": 1021,
+          "late_k_baseline": 1168,
+          "late_k_rate_candidate": 0.041411,
+          "late_k_rate_baseline": 0.047257,
+          "late_k_ratio": 0.876307,
+          "late_requests_candidate": 1086,
+          "late_requests_baseline": 1191,
+          "late_requests_ratio": 0.911839
+        },
+        "ci95_lower_pp": 11.770833,
+        "ci95_upper_pp": 22.604167
+      },
+      "empress_proxies": {
+        "n": 288,
+        "score": 0.644097,
+        "baseline_score": 0.489583,
+        "gain_pp": 15.451389,
+        "own_hp": 48.368056,
+        "baseline_own_hp": 43.986111,
+        "own_hp_delta": 4.381945,
+        "enemy_hp": 41.135417,
+        "baseline_enemy_hp": 46.128472,
+        "enemy_hp_delta": -4.993055,
+        "early_deaths": 2,
+        "baseline_early_deaths": 8,
+        "late_deaths": 23,
+        "baseline_late_deaths": 22,
+        "knights": 10.909722,
+        "giants": 0.763889,
+        "archers": 0.0,
+        "orders": 11.673611,
+        "batches": 11.614583,
+        "gold": 943.552083,
+        "hits": 21.454861,
+        "late_k": 2.100694,
+        "late_requests": 2.25,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          181,
+          9,
+          98
+        ],
+        "baseline_wdl": [
+          135,
+          12,
+          141
+        ],
+        "win_retention": 0.814815,
+        "production_ratios": {
+          "knights": 0.915768,
+          "batches": 0.970691,
+          "gold": 1.015122,
+          "hits": 1.307725
+        },
+        "late_training": {
+          "n_pairs": 244,
+          "exposure_candidate": 15595,
+          "exposure_baseline": 16202,
+          "late_k_candidate": 574,
+          "late_k_baseline": 706,
+          "late_k_rate_candidate": 0.036807,
+          "late_k_rate_baseline": 0.043575,
+          "late_k_ratio": 0.844677,
+          "late_requests_candidate": 615,
+          "late_requests_baseline": 722,
+          "late_requests_ratio": 0.851801
+        }
+      },
+      "by_opponent": {
+        "empress": {
+          "n": 96,
+          "score": 0.71875,
+          "baseline_score": 0.604167,
+          "gain_pp": 11.458333,
+          "own_hp": 53.114583,
+          "baseline_own_hp": 50.135417,
+          "own_hp_delta": 2.979166,
+          "enemy_hp": 44.75,
+          "baseline_enemy_hp": 45.90625,
+          "enemy_hp_delta": -1.15625,
+          "early_deaths": 1,
+          "baseline_early_deaths": 2,
+          "late_deaths": 2,
+          "baseline_late_deaths": 1,
+          "knights": 10.479167,
+          "giants": 0.604167,
+          "archers": 0.0,
+          "orders": 11.083333,
+          "batches": 11.0625,
+          "gold": 887.041667,
+          "hits": 17.8125,
+          "late_k": 1.927083,
+          "late_requests": 2.0625,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            68,
+            2,
+            26
+          ],
+          "baseline_wdl": [
+            56,
+            4,
+            36
+          ],
+          "win_retention": 0.875,
+          "production_ratios": {
+            "knights": 0.944601,
+            "batches": 0.990672,
+            "gold": 1.034891,
+            "hits": 1.06875
+          },
+          "late_training": {
+            "n_pairs": 87,
+            "exposure_candidate": 5793,
+            "exposure_baseline": 5852,
+            "late_k_candidate": 180,
+            "late_k_baseline": 212,
+            "late_k_rate_candidate": 0.031072,
+            "late_k_rate_baseline": 0.036227,
+            "late_k_ratio": 0.857704,
+            "late_requests_candidate": 193,
+            "late_requests_baseline": 217,
+            "late_requests_ratio": 0.889401
+          }
+        },
+        "rampart": {
+          "n": 96,
+          "score": 0.697917,
+          "baseline_score": 0.541667,
+          "gain_pp": 15.625,
+          "own_hp": 47.65625,
+          "baseline_own_hp": 41.739583,
+          "own_hp_delta": 5.916667,
+          "enemy_hp": 37.84375,
+          "baseline_enemy_hp": 42.15625,
+          "enemy_hp_delta": -4.3125,
+          "early_deaths": 1,
+          "baseline_early_deaths": 4,
+          "late_deaths": 7,
+          "baseline_late_deaths": 7,
+          "knights": 10.427083,
+          "giants": 0.5625,
+          "archers": 0.0,
+          "orders": 10.989583,
+          "batches": 10.9375,
+          "gold": 875.583333,
+          "hits": 24.729167,
+          "late_k": 1.979167,
+          "late_requests": 2.09375,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            64,
+            6,
+            26
+          ],
+          "baseline_wdl": [
+            50,
+            4,
+            42
+          ],
+          "win_retention": 0.8,
+          "production_ratios": {
+            "knights": 0.957895,
+            "batches": 1.000953,
+            "gold": 1.033353,
+            "hits": 1.211224
+          },
+          "late_training": {
+            "n_pairs": 80,
+            "exposure_candidate": 5067,
+            "exposure_baseline": 5305,
+            "late_k_candidate": 180,
+            "late_k_baseline": 207,
+            "late_k_rate_candidate": 0.035524,
+            "late_k_rate_baseline": 0.03902,
+            "late_k_ratio": 0.910409,
+            "late_requests_candidate": 190,
+            "late_requests_baseline": 212,
+            "late_requests_ratio": 0.896226
+          }
+        },
+        "grow": {
+          "n": 96,
+          "score": 0.619792,
+          "baseline_score": 0.494792,
+          "gain_pp": 12.5,
+          "own_hp": 41.354167,
+          "baseline_own_hp": 32.489583,
+          "own_hp_delta": 8.864584,
+          "enemy_hp": 32.614583,
+          "baseline_enemy_hp": 37.84375,
+          "enemy_hp_delta": -5.229167,
+          "early_deaths": 1,
+          "baseline_early_deaths": 3,
+          "late_deaths": 14,
+          "baseline_late_deaths": 21,
+          "knights": 10.770833,
+          "giants": 0.552083,
+          "archers": 0.0,
+          "orders": 11.322917,
+          "batches": 11.239583,
+          "gold": 897.40625,
+          "hits": 30.104167,
+          "late_k": 2.197917,
+          "late_requests": 2.34375,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            57,
+            5,
+            34
+          ],
+          "baseline_wdl": [
+            47,
+            1,
+            48
+          ],
+          "win_retention": 0.787234,
+          "production_ratios": {
+            "knights": 1.031936,
+            "batches": 1.064103,
+            "gold": 1.099622,
+            "hits": 1.216842
+          },
+          "late_training": {
+            "n_pairs": 73,
+            "exposure_candidate": 4385,
+            "exposure_baseline": 3893,
+            "late_k_candidate": 194,
+            "late_k_baseline": 188,
+            "late_k_rate_candidate": 0.044242,
+            "late_k_rate_baseline": 0.048292,
+            "late_k_ratio": 0.916133,
+            "late_requests_candidate": 207,
+            "late_requests_baseline": 192,
+            "late_requests_ratio": 1.078125
+          }
+        },
+        "wall": {
+          "n": 96,
+          "score": 0.515625,
+          "baseline_score": 0.322917,
+          "gain_pp": 19.270833,
+          "own_hp": 44.333333,
+          "baseline_own_hp": 40.083333,
+          "own_hp_delta": 4.25,
+          "enemy_hp": 40.8125,
+          "baseline_enemy_hp": 50.322917,
+          "enemy_hp_delta": -9.510417,
+          "early_deaths": 0,
+          "baseline_early_deaths": 2,
+          "late_deaths": 14,
+          "baseline_late_deaths": 14,
+          "knights": 11.822917,
+          "giants": 1.125,
+          "archers": 0.0,
+          "orders": 12.947917,
+          "batches": 12.84375,
+          "gold": 1068.03125,
+          "hits": 21.822917,
+          "late_k": 2.395833,
+          "late_requests": 2.59375,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            49,
+            1,
+            46
+          ],
+          "baseline_wdl": [
+            29,
+            4,
+            63
+          ],
+          "win_retention": 0.724138,
+          "production_ratios": {
+            "knights": 0.859198,
+            "batches": 0.930566,
+            "gold": 0.98524,
+            "hits": 1.798283
+          },
+          "late_training": {
+            "n_pairs": 77,
+            "exposure_candidate": 4735,
+            "exposure_baseline": 5045,
+            "late_k_candidate": 214,
+            "late_k_baseline": 287,
+            "late_k_rate_candidate": 0.045195,
+            "late_k_rate_baseline": 0.056888,
+            "late_k_ratio": 0.794462,
+            "late_requests_candidate": 232,
+            "late_requests_baseline": 293,
+            "late_requests_ratio": 0.791809
+          }
+        },
+        "blitz": {
+          "n": 96,
+          "score": 0.583333,
+          "baseline_score": 0.307292,
+          "gain_pp": 27.604167,
+          "own_hp": 42.822917,
+          "baseline_own_hp": 32.322917,
+          "own_hp_delta": 10.5,
+          "enemy_hp": 34.15625,
+          "baseline_enemy_hp": 44.375,
+          "enemy_hp_delta": -10.21875,
+          "early_deaths": 0,
+          "baseline_early_deaths": 1,
+          "late_deaths": 11,
+          "baseline_late_deaths": 24,
+          "knights": 12.333333,
+          "giants": 0.677083,
+          "archers": 0.0,
+          "orders": 13.010417,
+          "batches": 12.90625,
+          "gold": 1052.09375,
+          "hits": 28.635417,
+          "late_k": 2.833333,
+          "late_requests": 2.958333,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            54,
+            4,
+            38
+          ],
+          "baseline_wdl": [
+            29,
+            1,
+            66
+          ],
+          "win_retention": 0.689655,
+          "production_ratios": {
+            "knights": 0.993289,
+            "batches": 1.033361,
+            "gold": 1.076885,
+            "hits": 1.570857
+          },
+          "late_training": {
+            "n_pairs": 76,
+            "exposure_candidate": 4675,
+            "exposure_baseline": 4621,
+            "late_k_candidate": 253,
+            "late_k_baseline": 274,
+            "late_k_rate_candidate": 0.054118,
+            "late_k_rate_baseline": 0.059295,
+            "late_k_ratio": 0.912692,
+            "late_requests_candidate": 264,
+            "late_requests_baseline": 277,
+            "late_requests_ratio": 0.953069
+          }
+        }
+      },
+      "by_seat": {
+        "seat0": {
+          "n": 240,
+          "score": 0.641667,
+          "baseline_score": 0.43125,
+          "gain_pp": 21.041667,
+          "own_hp": 45.775,
+          "baseline_own_hp": 39.679167,
+          "own_hp_delta": 6.095833,
+          "enemy_hp": 38.0875,
+          "baseline_enemy_hp": 43.445833,
+          "enemy_hp_delta": -5.358333,
+          "early_deaths": 0,
+          "baseline_early_deaths": 7,
+          "late_deaths": 25,
+          "baseline_late_deaths": 29,
+          "knights": 11.375,
+          "giants": 0.741667,
+          "archers": 0.0,
+          "orders": 12.116667,
+          "batches": 12.05,
+          "gold": 978.9375,
+          "hits": 24.570833,
+          "late_k": 2.333333,
+          "late_requests": 2.491667,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            149,
+            10,
+            81
+          ],
+          "baseline_wdl": [
+            101,
+            5,
+            134
+          ],
+          "win_retention": 0.821782,
+          "production_ratios": {
+            "knights": 0.957223,
+            "batches": 1.003818,
+            "gold": 1.04688,
+            "hits": 1.285029
+          },
+          "late_training": {
+            "n_pairs": 192,
+            "exposure_candidate": 12156,
+            "exposure_baseline": 12299,
+            "late_k_candidate": 514,
+            "late_k_baseline": 611,
+            "late_k_rate_candidate": 0.042284,
+            "late_k_rate_baseline": 0.049679,
+            "late_k_ratio": 0.85114,
+            "late_requests_candidate": 549,
+            "late_requests_baseline": 624,
+            "late_requests_ratio": 0.879808
+          }
+        },
+        "seat1": {
+          "n": 240,
+          "score": 0.6125,
+          "baseline_score": 0.477083,
+          "gain_pp": 13.541667,
+          "own_hp": 45.9375,
+          "baseline_own_hp": 39.029167,
+          "own_hp_delta": 6.908333,
+          "enemy_hp": 37.983333,
+          "baseline_enemy_hp": 44.795833,
+          "enemy_hp_delta": -6.8125,
+          "early_deaths": 3,
+          "baseline_early_deaths": 5,
+          "late_deaths": 23,
+          "baseline_late_deaths": 38,
+          "knights": 10.958333,
+          "giants": 0.666667,
+          "archers": 0.0,
+          "orders": 11.625,
+          "batches": 11.545833,
+          "gold": 933.125,
+          "hits": 24.670833,
+          "late_k": 2.2,
+          "late_requests": 2.329167,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            143,
+            8,
+            89
+          ],
+          "baseline_wdl": [
+            110,
+            9,
+            121
+          ],
+          "win_retention": 0.763636,
+          "production_ratios": {
+            "knights": 0.948431,
+            "batches": 0.99748,
+            "gold": 1.03966,
+            "hits": 1.38958
+          },
+          "late_training": {
+            "n_pairs": 201,
+            "exposure_candidate": 12499,
+            "exposure_baseline": 12417,
+            "late_k_candidate": 507,
+            "late_k_baseline": 557,
+            "late_k_rate_candidate": 0.040563,
+            "late_k_rate_baseline": 0.044858,
+            "late_k_ratio": 0.904262,
+            "late_requests_candidate": 537,
+            "late_requests_baseline": 567,
+            "late_requests_ratio": 0.94709
+          }
+        }
+      },
+      "by_hp_band": {
+        "low": {
+          "n": 150,
+          "score": 0.653333,
+          "baseline_score": 0.533333,
+          "gain_pp": 12.0,
+          "own_hp": 24.586667,
+          "baseline_own_hp": 19.9,
+          "own_hp_delta": 4.686667,
+          "enemy_hp": 18.98,
+          "baseline_enemy_hp": 18.813333,
+          "enemy_hp_delta": 0.166667,
+          "early_deaths": 0,
+          "baseline_early_deaths": 5,
+          "late_deaths": 20,
+          "baseline_late_deaths": 21,
+          "knights": 10.106667,
+          "giants": 0.606667,
+          "archers": 0.0,
+          "orders": 10.713333,
+          "batches": 10.653333,
+          "gold": 854.08,
+          "hits": 16.113333,
+          "late_k": 1.88,
+          "late_requests": 2.006667,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            94,
+            8,
+            48
+          ],
+          "baseline_wdl": [
+            79,
+            2,
+            69
+          ],
+          "win_retention": 0.772152,
+          "production_ratios": {
+            "knights": 0.899703,
+            "batches": 0.941107,
+            "gold": 0.969547,
+            "hits": 0.9922
+          },
+          "late_training": {
+            "n_pairs": 109,
+            "exposure_candidate": 6679,
+            "exposure_baseline": 6568,
+            "late_k_candidate": 242,
+            "late_k_baseline": 328,
+            "late_k_rate_candidate": 0.036233,
+            "late_k_rate_baseline": 0.049939,
+            "late_k_ratio": 0.725543,
+            "late_requests_candidate": 258,
+            "late_requests_baseline": 337,
+            "late_requests_ratio": 0.765579
+          }
+        },
+        "mid": {
+          "n": 150,
+          "score": 0.623333,
+          "baseline_score": 0.446667,
+          "gain_pp": 17.666667,
+          "own_hp": 43.686667,
+          "baseline_own_hp": 36.626667,
+          "own_hp_delta": 7.06,
+          "enemy_hp": 35.36,
+          "baseline_enemy_hp": 41.213333,
+          "enemy_hp_delta": -5.853333,
+          "early_deaths": 3,
+          "baseline_early_deaths": 7,
+          "late_deaths": 15,
+          "baseline_late_deaths": 20,
+          "knights": 11.28,
+          "giants": 0.693333,
+          "archers": 0.0,
+          "orders": 11.973333,
+          "batches": 11.873333,
+          "gold": 964.186667,
+          "hits": 24.84,
+          "late_k": 2.326667,
+          "late_requests": 2.453333,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            91,
+            5,
+            54
+          ],
+          "baseline_wdl": [
+            65,
+            4,
+            81
+          ],
+          "win_retention": 0.784615,
+          "production_ratios": {
+            "knights": 0.956473,
+            "batches": 0.998878,
+            "gold": 1.040631,
+            "hits": 1.319405
+          },
+          "late_training": {
+            "n_pairs": 122,
+            "exposure_candidate": 7695,
+            "exposure_baseline": 7816,
+            "late_k_candidate": 339,
+            "late_k_baseline": 390,
+            "late_k_rate_candidate": 0.044055,
+            "late_k_rate_baseline": 0.049898,
+            "late_k_ratio": 0.882899,
+            "late_requests_candidate": 357,
+            "late_requests_baseline": 400,
+            "late_requests_ratio": 0.8925
+          }
+        },
+        "high": {
+          "n": 180,
+          "score": 0.608333,
+          "baseline_score": 0.394444,
+          "gain_pp": 21.388889,
+          "own_hp": 65.388889,
+          "baseline_own_hp": 57.838889,
+          "own_hp_delta": 7.55,
+          "enemy_hp": 56.144444,
+          "baseline_enemy_hp": 67.633333,
+          "enemy_hp_delta": -11.488889,
+          "early_deaths": 0,
+          "baseline_early_deaths": 0,
+          "late_deaths": 13,
+          "baseline_late_deaths": 26,
+          "knights": 11.955556,
+          "giants": 0.794444,
+          "archers": 0.0,
+          "orders": 12.75,
+          "batches": 12.688889,
+          "gold": 1034.194444,
+          "hits": 31.527778,
+          "late_k": 2.538889,
+          "late_requests": 2.711111,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            107,
+            5,
+            68
+          ],
+          "baseline_wdl": [
+            67,
+            8,
+            105
+          ],
+          "win_retention": 0.820896,
+          "production_ratios": {
+            "knights": 0.991248,
+            "batches": 1.048669,
+            "gold": 1.103376,
+            "hits": 1.58078
+          },
+          "late_training": {
+            "n_pairs": 162,
+            "exposure_candidate": 10281,
+            "exposure_baseline": 10332,
+            "late_k_candidate": 440,
+            "late_k_baseline": 450,
+            "late_k_rate_candidate": 0.042797,
+            "late_k_rate_baseline": 0.043554,
+            "late_k_ratio": 0.982628,
+            "late_requests_candidate": 471,
+            "late_requests_baseline": 454,
+            "late_requests_ratio": 1.037445
+          }
+        }
+      },
+      "worst_subgroup_gain_pp": 11.458333,
+      "worst_subgroup_enemy_hp_delta": 0.166667,
+      "late_training": {
+        "overall": {
+          "n_pairs": 393,
+          "exposure_candidate": 24655,
+          "exposure_baseline": 24716,
+          "late_k_candidate": 1021,
+          "late_k_baseline": 1168,
+          "late_k_rate_candidate": 0.041411,
+          "late_k_rate_baseline": 0.047257,
+          "late_k_ratio": 0.876307,
+          "late_requests_candidate": 1086,
+          "late_requests_baseline": 1191,
+          "late_requests_ratio": 0.911839
+        },
+        "empress_proxies": {
+          "n_pairs": 244,
+          "exposure_candidate": 15595,
+          "exposure_baseline": 16202,
+          "late_k_candidate": 574,
+          "late_k_baseline": 706,
+          "late_k_rate_candidate": 0.036807,
+          "late_k_rate_baseline": 0.043575,
+          "late_k_ratio": 0.844677,
+          "late_requests_candidate": 615,
+          "late_requests_baseline": 722,
+          "late_requests_ratio": 0.851801
+        },
+        "baseline_wins": {
+          "n_pairs": 172,
+          "exposure_candidate": 10791,
+          "exposure_baseline": 10711,
+          "late_k_candidate": 443,
+          "late_k_baseline": 556,
+          "late_k_rate_candidate": 0.041053,
+          "late_k_rate_baseline": 0.051909,
+          "late_k_ratio": 0.790856,
+          "late_requests_candidate": 475,
+          "late_requests_baseline": 570,
+          "late_requests_ratio": 0.833333
+        },
+        "by_opponent": {
+          "empress": {
+            "n_pairs": 87,
+            "exposure_candidate": 5793,
+            "exposure_baseline": 5852,
+            "late_k_candidate": 180,
+            "late_k_baseline": 212,
+            "late_k_rate_candidate": 0.031072,
+            "late_k_rate_baseline": 0.036227,
+            "late_k_ratio": 0.857704,
+            "late_requests_candidate": 193,
+            "late_requests_baseline": 217,
+            "late_requests_ratio": 0.889401
+          },
+          "rampart": {
+            "n_pairs": 80,
+            "exposure_candidate": 5067,
+            "exposure_baseline": 5305,
+            "late_k_candidate": 180,
+            "late_k_baseline": 207,
+            "late_k_rate_candidate": 0.035524,
+            "late_k_rate_baseline": 0.03902,
+            "late_k_ratio": 0.910409,
+            "late_requests_candidate": 190,
+            "late_requests_baseline": 212,
+            "late_requests_ratio": 0.896226
+          },
+          "grow": {
+            "n_pairs": 73,
+            "exposure_candidate": 4385,
+            "exposure_baseline": 3893,
+            "late_k_candidate": 194,
+            "late_k_baseline": 188,
+            "late_k_rate_candidate": 0.044242,
+            "late_k_rate_baseline": 0.048292,
+            "late_k_ratio": 0.916133,
+            "late_requests_candidate": 207,
+            "late_requests_baseline": 192,
+            "late_requests_ratio": 1.078125
+          },
+          "wall": {
+            "n_pairs": 77,
+            "exposure_candidate": 4735,
+            "exposure_baseline": 5045,
+            "late_k_candidate": 214,
+            "late_k_baseline": 287,
+            "late_k_rate_candidate": 0.045195,
+            "late_k_rate_baseline": 0.056888,
+            "late_k_ratio": 0.794462,
+            "late_requests_candidate": 232,
+            "late_requests_baseline": 293,
+            "late_requests_ratio": 0.791809
+          },
+          "blitz": {
+            "n_pairs": 76,
+            "exposure_candidate": 4675,
+            "exposure_baseline": 4621,
+            "late_k_candidate": 253,
+            "late_k_baseline": 274,
+            "late_k_rate_candidate": 0.054118,
+            "late_k_rate_baseline": 0.059295,
+            "late_k_ratio": 0.912692,
+            "late_requests_candidate": 264,
+            "late_requests_baseline": 277,
+            "late_requests_ratio": 0.953069
+          }
+        },
+        "worst_subgroup_ratio": 0.725543,
+        "subgroup_ratios": {
+          "empress": 0.857704,
+          "rampart": 0.910409,
+          "grow": 0.916133,
+          "wall": 0.794462,
+          "blitz": 0.912692,
+          "seat0": 0.85114,
+          "seat1": 0.904262,
+          "low": 0.725543,
+          "mid": 0.882899,
+          "high": 0.982628,
+          "empress_proxies": 0.844677
+        }
+      }
+    },
+    "cr009": {
+      "overall": {
+        "n": 480,
+        "score": 0.523958,
+        "baseline_score": 0.454167,
+        "gain_pp": 6.979167,
+        "own_hp": 41.73125,
+        "baseline_own_hp": 39.354167,
+        "own_hp_delta": 2.377083,
+        "enemy_hp": 41.122917,
+        "baseline_enemy_hp": 44.120833,
+        "enemy_hp_delta": -2.997916,
+        "early_deaths": 2,
+        "baseline_early_deaths": 12,
+        "late_deaths": 64,
+        "baseline_late_deaths": 67,
+        "knights": 12.08125,
+        "giants": 0.358333,
+        "archers": 0.0,
+        "orders": 12.439583,
+        "batches": 12.210417,
+        "gold": 959.729167,
+        "hits": 21.460417,
+        "late_k": 2.691667,
+        "late_requests": 2.76875,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          245,
+          13,
+          222
+        ],
+        "baseline_wdl": [
+          211,
+          14,
+          255
+        ],
+        "win_retention": 0.924171,
+        "production_ratios": {
+          "knights": 1.030933,
+          "batches": 1.035695,
+          "gold": 1.04738,
+          "hits": 1.163955
+        },
+        "late_training": {
+          "n_pairs": 403,
+          "exposure_candidate": 25067,
+          "exposure_baseline": 25281,
+          "late_k_candidate": 1229,
+          "late_k_baseline": 1209,
+          "late_k_rate_candidate": 0.049029,
+          "late_k_rate_baseline": 0.047822,
+          "late_k_ratio": 1.025221,
+          "late_requests_candidate": 1264,
+          "late_requests_baseline": 1235,
+          "late_requests_ratio": 1.023482
+        },
+        "ci95_lower_pp": 4.375,
+        "ci95_upper_pp": 9.791667
+      },
+      "empress_proxies": {
+        "n": 288,
+        "score": 0.578125,
+        "baseline_score": 0.489583,
+        "gain_pp": 8.854167,
+        "own_hp": 46.208333,
+        "baseline_own_hp": 43.986111,
+        "own_hp_delta": 2.222222,
+        "enemy_hp": 42.215278,
+        "baseline_enemy_hp": 46.128472,
+        "enemy_hp_delta": -3.913194,
+        "early_deaths": 2,
+        "baseline_early_deaths": 8,
+        "late_deaths": 21,
+        "baseline_late_deaths": 22,
+        "knights": 12.121528,
+        "giants": 0.368056,
+        "archers": 0.0,
+        "orders": 12.489583,
+        "batches": 12.263889,
+        "gold": 963.576389,
+        "hits": 20.34375,
+        "late_k": 2.684028,
+        "late_requests": 2.78125,
+        "warnings": 0,
+        "faults": 0,
+        "wdl": [
+          161,
+          11,
+          116
+        ],
+        "baseline_wdl": [
+          135,
+          12,
+          141
+        ],
+        "win_retention": 0.955556,
+        "production_ratios": {
+          "knights": 1.017488,
+          "batches": 1.024956,
+          "gold": 1.036665,
+          "hits": 1.24
+        },
+        "late_training": {
+          "n_pairs": 249,
+          "exposure_candidate": 16161,
+          "exposure_baseline": 16554,
+          "late_k_candidate": 747,
+          "late_k_baseline": 739,
+          "late_k_rate_candidate": 0.046222,
+          "late_k_rate_baseline": 0.044642,
+          "late_k_ratio": 1.035406,
+          "late_requests_candidate": 773,
+          "late_requests_baseline": 757,
+          "late_requests_ratio": 1.021136
+        }
+      },
+      "by_opponent": {
+        "empress": {
+          "n": 96,
+          "score": 0.661458,
+          "baseline_score": 0.604167,
+          "gain_pp": 5.729167,
+          "own_hp": 50.979167,
+          "baseline_own_hp": 50.135417,
+          "own_hp_delta": 0.84375,
+          "enemy_hp": 42.53125,
+          "baseline_enemy_hp": 45.90625,
+          "enemy_hp_delta": -3.375,
+          "early_deaths": 0,
+          "baseline_early_deaths": 2,
+          "late_deaths": 2,
+          "baseline_late_deaths": 1,
+          "knights": 11.416667,
+          "giants": 0.28125,
+          "archers": 0.0,
+          "orders": 11.697917,
+          "batches": 11.510417,
+          "gold": 892.385417,
+          "hits": 20.020833,
+          "late_k": 2.364583,
+          "late_requests": 2.458333,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            62,
+            3,
+            31
+          ],
+          "baseline_wdl": [
+            56,
+            4,
+            36
+          ],
+          "win_retention": 0.982143,
+          "production_ratios": {
+            "knights": 1.029108,
+            "batches": 1.030784,
+            "gold": 1.041125,
+            "hits": 1.20125
+          },
+          "late_training": {
+            "n_pairs": 87,
+            "exposure_candidate": 5744,
+            "exposure_baseline": 5843,
+            "late_k_candidate": 224,
+            "late_k_baseline": 214,
+            "late_k_rate_candidate": 0.038997,
+            "late_k_rate_baseline": 0.036625,
+            "late_k_ratio": 1.06477,
+            "late_requests_candidate": 232,
+            "late_requests_baseline": 219,
+            "late_requests_ratio": 1.059361
+          }
+        },
+        "rampart": {
+          "n": 96,
+          "score": 0.598958,
+          "baseline_score": 0.541667,
+          "gain_pp": 5.729167,
+          "own_hp": 45.635417,
+          "baseline_own_hp": 41.739583,
+          "own_hp_delta": 3.895834,
+          "enemy_hp": 41.385417,
+          "baseline_enemy_hp": 42.15625,
+          "enemy_hp_delta": -0.770833,
+          "early_deaths": 0,
+          "baseline_early_deaths": 4,
+          "late_deaths": 7,
+          "baseline_late_deaths": 7,
+          "knights": 11.041667,
+          "giants": 0.333333,
+          "archers": 0.0,
+          "orders": 11.375,
+          "batches": 11.145833,
+          "gold": 873.90625,
+          "hits": 21.145833,
+          "late_k": 2.322917,
+          "late_requests": 2.395833,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            56,
+            3,
+            37
+          ],
+          "baseline_wdl": [
+            50,
+            4,
+            42
+          ],
+          "win_retention": 0.94,
+          "production_ratios": {
+            "knights": 1.014354,
+            "batches": 1.020019,
+            "gold": 1.031373,
+            "hits": 1.035714
+          },
+          "late_training": {
+            "n_pairs": 81,
+            "exposure_candidate": 5296,
+            "exposure_baseline": 5355,
+            "late_k_candidate": 210,
+            "late_k_baseline": 212,
+            "late_k_rate_candidate": 0.039653,
+            "late_k_rate_baseline": 0.039589,
+            "late_k_ratio": 1.001601,
+            "late_requests_candidate": 217,
+            "late_requests_baseline": 218,
+            "late_requests_ratio": 0.995413
+          }
+        },
+        "grow": {
+          "n": 96,
+          "score": 0.546875,
+          "baseline_score": 0.494792,
+          "gain_pp": 5.208333,
+          "own_hp": 35.90625,
+          "baseline_own_hp": 32.489583,
+          "own_hp_delta": 3.416667,
+          "enemy_hp": 37.71875,
+          "baseline_enemy_hp": 37.84375,
+          "enemy_hp_delta": -0.125,
+          "early_deaths": 0,
+          "baseline_early_deaths": 3,
+          "late_deaths": 21,
+          "baseline_late_deaths": 21,
+          "knights": 11.3125,
+          "giants": 0.3125,
+          "archers": 0.0,
+          "orders": 11.625,
+          "batches": 11.40625,
+          "gold": 892.71875,
+          "hits": 24.833333,
+          "late_k": 2.541667,
+          "late_requests": 2.59375,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            52,
+            1,
+            43
+          ],
+          "baseline_wdl": [
+            47,
+            1,
+            48
+          ],
+          "win_retention": 0.957447,
+          "production_ratios": {
+            "knights": 1.083832,
+            "batches": 1.079882,
+            "gold": 1.093878,
+            "hits": 1.003789
+          },
+          "late_training": {
+            "n_pairs": 76,
+            "exposure_candidate": 4302,
+            "exposure_baseline": 4097,
+            "late_k_candidate": 224,
+            "late_k_baseline": 207,
+            "late_k_rate_candidate": 0.052069,
+            "late_k_rate_baseline": 0.050525,
+            "late_k_ratio": 1.03056,
+            "late_requests_candidate": 229,
+            "late_requests_baseline": 212,
+            "late_requests_ratio": 1.080189
+          }
+        },
+        "wall": {
+          "n": 96,
+          "score": 0.473958,
+          "baseline_score": 0.322917,
+          "gain_pp": 15.104167,
+          "own_hp": 42.010417,
+          "baseline_own_hp": 40.083333,
+          "own_hp_delta": 1.927084,
+          "enemy_hp": 42.729167,
+          "baseline_enemy_hp": 50.322917,
+          "enemy_hp_delta": -7.59375,
+          "early_deaths": 2,
+          "baseline_early_deaths": 2,
+          "late_deaths": 12,
+          "baseline_late_deaths": 14,
+          "knights": 13.90625,
+          "giants": 0.489583,
+          "archers": 0.0,
+          "orders": 14.395833,
+          "batches": 14.135417,
+          "gold": 1124.4375,
+          "hits": 19.864583,
+          "late_k": 3.364583,
+          "late_requests": 3.489583,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            43,
+            5,
+            48
+          ],
+          "baseline_wdl": [
+            29,
+            4,
+            63
+          ],
+          "win_retention": 0.931034,
+          "production_ratios": {
+            "knights": 1.010598,
+            "batches": 1.024151,
+            "gold": 1.037274,
+            "hits": 1.63691
+          },
+          "late_training": {
+            "n_pairs": 81,
+            "exposure_candidate": 5121,
+            "exposure_baseline": 5356,
+            "late_k_candidate": 313,
+            "late_k_baseline": 313,
+            "late_k_rate_candidate": 0.061121,
+            "late_k_rate_baseline": 0.058439,
+            "late_k_ratio": 1.045889,
+            "late_requests_candidate": 324,
+            "late_requests_baseline": 320,
+            "late_requests_ratio": 1.0125
+          }
+        },
+        "blitz": {
+          "n": 96,
+          "score": 0.338542,
+          "baseline_score": 0.307292,
+          "gain_pp": 3.125,
+          "own_hp": 34.125,
+          "baseline_own_hp": 32.322917,
+          "own_hp_delta": 1.802083,
+          "enemy_hp": 41.25,
+          "baseline_enemy_hp": 44.375,
+          "enemy_hp_delta": -3.125,
+          "early_deaths": 0,
+          "baseline_early_deaths": 1,
+          "late_deaths": 22,
+          "baseline_late_deaths": 24,
+          "knights": 12.729167,
+          "giants": 0.375,
+          "archers": 0.0,
+          "orders": 13.104167,
+          "batches": 12.854167,
+          "gold": 1015.197917,
+          "hits": 21.4375,
+          "late_k": 2.864583,
+          "late_requests": 2.90625,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            32,
+            1,
+            63
+          ],
+          "baseline_wdl": [
+            29,
+            1,
+            66
+          ],
+          "win_retention": 0.724138,
+          "production_ratios": {
+            "knights": 1.025168,
+            "batches": 1.029191,
+            "gold": 1.039119,
+            "hits": 1.176
+          },
+          "late_training": {
+            "n_pairs": 78,
+            "exposure_candidate": 4604,
+            "exposure_baseline": 4630,
+            "late_k_candidate": 258,
+            "late_k_baseline": 263,
+            "late_k_rate_candidate": 0.056038,
+            "late_k_rate_baseline": 0.056803,
+            "late_k_ratio": 0.986528,
+            "late_requests_candidate": 262,
+            "late_requests_baseline": 266,
+            "late_requests_ratio": 0.984962
+          }
+        }
+      },
+      "by_seat": {
+        "seat0": {
+          "n": 240,
+          "score": 0.504167,
+          "baseline_score": 0.43125,
+          "gain_pp": 7.291667,
+          "own_hp": 42.220833,
+          "baseline_own_hp": 39.679167,
+          "own_hp_delta": 2.541666,
+          "enemy_hp": 41.220833,
+          "baseline_enemy_hp": 43.445833,
+          "enemy_hp_delta": -2.225,
+          "early_deaths": 1,
+          "baseline_early_deaths": 7,
+          "late_deaths": 32,
+          "baseline_late_deaths": 29,
+          "knights": 12.341667,
+          "giants": 0.4,
+          "archers": 0.0,
+          "orders": 12.741667,
+          "batches": 12.5,
+          "gold": 986.783333,
+          "hits": 21.329167,
+          "late_k": 2.745833,
+          "late_requests": 2.833333,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            118,
+            6,
+            116
+          ],
+          "baseline_wdl": [
+            101,
+            5,
+            134
+          ],
+          "win_retention": 0.881188,
+          "production_ratios": {
+            "knights": 1.038569,
+            "batches": 1.041305,
+            "gold": 1.05527,
+            "hits": 1.115494
+          },
+          "late_training": {
+            "n_pairs": 197,
+            "exposure_candidate": 12191,
+            "exposure_baseline": 12500,
+            "late_k_candidate": 619,
+            "late_k_baseline": 628,
+            "late_k_rate_candidate": 0.050775,
+            "late_k_rate_baseline": 0.05024,
+            "late_k_ratio": 1.010652,
+            "late_requests_candidate": 639,
+            "late_requests_baseline": 642,
+            "late_requests_ratio": 0.995327
+          }
+        },
+        "seat1": {
+          "n": 240,
+          "score": 0.54375,
+          "baseline_score": 0.477083,
+          "gain_pp": 6.666667,
+          "own_hp": 41.241667,
+          "baseline_own_hp": 39.029167,
+          "own_hp_delta": 2.2125,
+          "enemy_hp": 41.025,
+          "baseline_enemy_hp": 44.795833,
+          "enemy_hp_delta": -3.770833,
+          "early_deaths": 1,
+          "baseline_early_deaths": 5,
+          "late_deaths": 32,
+          "baseline_late_deaths": 38,
+          "knights": 11.820833,
+          "giants": 0.316667,
+          "archers": 0.0,
+          "orders": 12.1375,
+          "batches": 11.920833,
+          "gold": 932.675,
+          "hits": 21.591667,
+          "late_k": 2.6375,
+          "late_requests": 2.704167,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            127,
+            7,
+            106
+          ],
+          "baseline_wdl": [
+            110,
+            9,
+            121
+          ],
+          "win_retention": 0.963636,
+          "production_ratios": {
+            "knights": 1.02308,
+            "batches": 1.029878,
+            "gold": 1.039158,
+            "hits": 1.216146
+          },
+          "late_training": {
+            "n_pairs": 206,
+            "exposure_candidate": 12876,
+            "exposure_baseline": 12781,
+            "late_k_candidate": 610,
+            "late_k_baseline": 581,
+            "late_k_rate_candidate": 0.047375,
+            "late_k_rate_baseline": 0.045458,
+            "late_k_ratio": 1.042168,
+            "late_requests_candidate": 625,
+            "late_requests_baseline": 593,
+            "late_requests_ratio": 1.053963
+          }
+        }
+      },
+      "by_hp_band": {
+        "low": {
+          "n": 150,
+          "score": 0.573333,
+          "baseline_score": 0.533333,
+          "gain_pp": 4.0,
+          "own_hp": 20.66,
+          "baseline_own_hp": 19.9,
+          "own_hp_delta": 0.76,
+          "enemy_hp": 17.446667,
+          "baseline_enemy_hp": 18.813333,
+          "enemy_hp_delta": -1.366666,
+          "early_deaths": 2,
+          "baseline_early_deaths": 5,
+          "late_deaths": 19,
+          "baseline_late_deaths": 21,
+          "knights": 11.346667,
+          "giants": 0.32,
+          "archers": 0.0,
+          "orders": 11.666667,
+          "batches": 11.48,
+          "gold": 899.033333,
+          "hits": 17.646667,
+          "late_k": 2.32,
+          "late_requests": 2.42,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            84,
+            4,
+            62
+          ],
+          "baseline_wdl": [
+            79,
+            2,
+            69
+          ],
+          "win_retention": 0.924051,
+          "production_ratios": {
+            "knights": 1.010089,
+            "batches": 1.014134,
+            "gold": 1.020577,
+            "hits": 1.086617
+          },
+          "late_training": {
+            "n_pairs": 114,
+            "exposure_candidate": 6686,
+            "exposure_baseline": 6918,
+            "late_k_candidate": 326,
+            "late_k_baseline": 345,
+            "late_k_rate_candidate": 0.048759,
+            "late_k_rate_baseline": 0.04987,
+            "late_k_ratio": 0.977716,
+            "late_requests_candidate": 341,
+            "late_requests_baseline": 356,
+            "late_requests_ratio": 0.957865
+          }
+        },
+        "mid": {
+          "n": 150,
+          "score": 0.516667,
+          "baseline_score": 0.446667,
+          "gain_pp": 7.0,
+          "own_hp": 39.893333,
+          "baseline_own_hp": 36.626667,
+          "own_hp_delta": 3.266666,
+          "enemy_hp": 39.633333,
+          "baseline_enemy_hp": 41.213333,
+          "enemy_hp_delta": -1.58,
+          "early_deaths": 0,
+          "baseline_early_deaths": 7,
+          "late_deaths": 22,
+          "baseline_late_deaths": 20,
+          "knights": 12.293333,
+          "giants": 0.386667,
+          "archers": 0.0,
+          "orders": 12.68,
+          "batches": 12.406667,
+          "gold": 978.533333,
+          "hits": 20.453333,
+          "late_k": 2.94,
+          "late_requests": 3.02,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            75,
+            5,
+            70
+          ],
+          "baseline_wdl": [
+            65,
+            4,
+            81
+          ],
+          "win_retention": 0.938462,
+          "production_ratios": {
+            "knights": 1.042397,
+            "batches": 1.043746,
+            "gold": 1.056116,
+            "hits": 1.086402
+          },
+          "late_training": {
+            "n_pairs": 123,
+            "exposure_candidate": 8012,
+            "exposure_baseline": 7919,
+            "late_k_candidate": 421,
+            "late_k_baseline": 395,
+            "late_k_rate_candidate": 0.052546,
+            "late_k_rate_baseline": 0.04988,
+            "late_k_ratio": 1.053451,
+            "late_requests_candidate": 432,
+            "late_requests_baseline": 405,
+            "late_requests_ratio": 1.066667
+          }
+        },
+        "high": {
+          "n": 180,
+          "score": 0.488889,
+          "baseline_score": 0.394444,
+          "gain_pp": 9.444444,
+          "own_hp": 60.822222,
+          "baseline_own_hp": 57.838889,
+          "own_hp_delta": 2.983333,
+          "enemy_hp": 62.094444,
+          "baseline_enemy_hp": 67.633333,
+          "enemy_hp_delta": -5.538889,
+          "early_deaths": 0,
+          "baseline_early_deaths": 0,
+          "late_deaths": 23,
+          "baseline_late_deaths": 26,
+          "knights": 12.516667,
+          "giants": 0.366667,
+          "archers": 0.0,
+          "orders": 12.883333,
+          "batches": 12.655556,
+          "gold": 994.638889,
+          "hits": 25.477778,
+          "late_k": 2.794444,
+          "late_requests": 2.85,
+          "warnings": 0,
+          "faults": 0,
+          "wdl": [
+            86,
+            4,
+            90
+          ],
+          "baseline_wdl": [
+            67,
+            8,
+            105
+          ],
+          "win_retention": 0.910448,
+          "production_ratios": {
+            "knights": 1.037771,
+            "batches": 1.045914,
+            "gold": 1.061175,
+            "hits": 1.277437
+          },
+          "late_training": {
+            "n_pairs": 166,
+            "exposure_candidate": 10369,
+            "exposure_baseline": 10444,
+            "late_k_candidate": 482,
+            "late_k_baseline": 469,
+            "late_k_rate_candidate": 0.046485,
+            "late_k_rate_baseline": 0.044906,
+            "late_k_ratio": 1.035152,
+            "late_requests_candidate": 491,
+            "late_requests_baseline": 474,
+            "late_requests_ratio": 1.035865
+          }
+        }
+      },
+      "worst_subgroup_gain_pp": 3.125,
+      "worst_subgroup_enemy_hp_delta": -0.125,
+      "late_training": {
+        "overall": {
+          "n_pairs": 403,
+          "exposure_candidate": 25067,
+          "exposure_baseline": 25281,
+          "late_k_candidate": 1229,
+          "late_k_baseline": 1209,
+          "late_k_rate_candidate": 0.049029,
+          "late_k_rate_baseline": 0.047822,
+          "late_k_ratio": 1.025221,
+          "late_requests_candidate": 1264,
+          "late_requests_baseline": 1235,
+          "late_requests_ratio": 1.023482
+        },
+        "empress_proxies": {
+          "n_pairs": 249,
+          "exposure_candidate": 16161,
+          "exposure_baseline": 16554,
+          "late_k_candidate": 747,
+          "late_k_baseline": 739,
+          "late_k_rate_candidate": 0.046222,
+          "late_k_rate_baseline": 0.044642,
+          "late_k_ratio": 1.035406,
+          "late_requests_candidate": 773,
+          "late_requests_baseline": 757,
+          "late_requests_ratio": 1.021136
+        },
+        "baseline_wins": {
+          "n_pairs": 179,
+          "exposure_candidate": 11004,
+          "exposure_baseline": 11082,
+          "late_k_candidate": 580,
+          "late_k_baseline": 589,
+          "late_k_rate_candidate": 0.052708,
+          "late_k_rate_baseline": 0.053149,
+          "late_k_ratio": 0.9917,
+          "late_requests_candidate": 602,
+          "late_requests_baseline": 606,
+          "late_requests_ratio": 0.993399
+        },
+        "by_opponent": {
+          "empress": {
+            "n_pairs": 87,
+            "exposure_candidate": 5744,
+            "exposure_baseline": 5843,
+            "late_k_candidate": 224,
+            "late_k_baseline": 214,
+            "late_k_rate_candidate": 0.038997,
+            "late_k_rate_baseline": 0.036625,
+            "late_k_ratio": 1.06477,
+            "late_requests_candidate": 232,
+            "late_requests_baseline": 219,
+            "late_requests_ratio": 1.059361
+          },
+          "rampart": {
+            "n_pairs": 81,
+            "exposure_candidate": 5296,
+            "exposure_baseline": 5355,
+            "late_k_candidate": 210,
+            "late_k_baseline": 212,
+            "late_k_rate_candidate": 0.039653,
+            "late_k_rate_baseline": 0.039589,
+            "late_k_ratio": 1.001601,
+            "late_requests_candidate": 217,
+            "late_requests_baseline": 218,
+            "late_requests_ratio": 0.995413
+          },
+          "grow": {
+            "n_pairs": 76,
+            "exposure_candidate": 4302,
+            "exposure_baseline": 4097,
+            "late_k_candidate": 224,
+            "late_k_baseline": 207,
+            "late_k_rate_candidate": 0.052069,
+            "late_k_rate_baseline": 0.050525,
+            "late_k_ratio": 1.03056,
+            "late_requests_candidate": 229,
+            "late_requests_baseline": 212,
+            "late_requests_ratio": 1.080189
+          },
+          "wall": {
+            "n_pairs": 81,
+            "exposure_candidate": 5121,
+            "exposure_baseline": 5356,
+            "late_k_candidate": 313,
+            "late_k_baseline": 313,
+            "late_k_rate_candidate": 0.061121,
+            "late_k_rate_baseline": 0.058439,
+            "late_k_ratio": 1.045889,
+            "late_requests_candidate": 324,
+            "late_requests_baseline": 320,
+            "late_requests_ratio": 1.0125
+          },
+          "blitz": {
+            "n_pairs": 78,
+            "exposure_candidate": 4604,
+            "exposure_baseline": 4630,
+            "late_k_candidate": 258,
+            "late_k_baseline": 263,
+            "late_k_rate_candidate": 0.056038,
+            "late_k_rate_baseline": 0.056803,
+            "late_k_ratio": 0.986528,
+            "late_requests_candidate": 262,
+            "late_requests_baseline": 266,
+            "late_requests_ratio": 0.984962
+          }
+        },
+        "worst_subgroup_ratio": 0.977716,
+        "subgroup_ratios": {
+          "empress": 1.06477,
+          "rampart": 1.001601,
+          "grow": 1.03056,
+          "wall": 1.045889,
+          "blitz": 0.986528,
+          "seat0": 1.010652,
+          "seat1": 1.042168,
+          "low": 0.977716,
+          "mid": 1.053451,
+          "high": 1.035152,
+          "empress_proxies": 1.035406
+        }
+      }
+    }
+  },
+  "live_reference": {
+    "cr007": {
+      "overall": {
+        "n_pairs": 8,
+        "gain_pp": -12.5,
+        "own_hp_delta": 18.875,
+        "enemy_hp_delta": 7.375,
+        "own_hp_delta_total": 151.0,
+        "enemy_hp_delta_total": 59.0
+      },
+      "empress_boss": {
+        "n_pairs": 2,
+        "gain_pp": -50.0,
+        "own_hp_delta": 18.5,
+        "enemy_hp_delta": 22.5,
+        "own_hp_delta_total": 37.0,
+        "enemy_hp_delta_total": 45.0
+      },
+      "published_verdict": "FAIL"
+    },
+    "cr008": {
+      "overall": {
+        "n_pairs": 8,
+        "gain_pp": 0.0,
+        "own_hp_delta": 2.875,
+        "enemy_hp_delta": 16.375,
+        "own_hp_delta_total": 23.0,
+        "enemy_hp_delta_total": 131.0
+      },
+      "empress_boss": {
+        "n_pairs": 2,
+        "gain_pp": -50.0,
+        "own_hp_delta": -14.0,
+        "enemy_hp_delta": 36.5,
+        "own_hp_delta_total": -28.0,
+        "enemy_hp_delta_total": 73.0
+      },
+      "published_verdict": "FAIL"
+    }
+  },
+  "replay_mirror": {
+    "games": 32,
+    "pairs": 16,
+    "physics": {
+      "games": 32,
+      "summed_abs_hp_error": 376,
+      "mean_abs_hp_error_per_game": 11.75,
+      "exact_hp_pairs": 0,
+      "exact_hp_pair_rate": 0,
+      "exact_duration": 18,
+      "exact_duration_rate": 0.5625,
+      "wdl_agreement": 25,
+      "wdl_agreement_rate": 0.78125,
+      "median_prefix_div_minus_1": 25,
+      "mismatch_count": 2906,
+      "decision_count": 6986,
+      "mismatch_rate": 0.415975,
+      "warnings": 43,
+      "faults": 0
+    },
+    "mirror": {
+      "by_policy": {
+        "cr005": {
+          "fidelity_on_live_games": {
+            "n_live_games": 16,
+            "summed_abs_hp_error": 809,
+            "abs_own_hp_error": 369,
+            "abs_enemy_hp_error": 440,
+            "exact_hp_pairs": 0,
+            "exact_duration": 2,
+            "wdl_agreement": 6,
+            "late_train_sim_total": 33,
+            "late_train_live_total": 50,
+            "late_train_abs_error": 27,
+            "own_hp": {
+              "n": 16,
+              "sim_mean": 50.875,
+              "live_mean": 27.8125,
+              "pearson": 0.614317
+            },
+            "enemy_hp": {
+              "n": 16,
+              "sim_mean": 9.125,
+              "live_mean": 31.75,
+              "pearson": 0.340526
+            },
+            "late_train": {
+              "n": 16,
+              "sim_mean": 2.0625,
+              "live_mean": 3.125,
+              "pearson": 0.759182
+            },
+            "turns": {
+              "n": 16,
+              "sim_mean": 186.562,
+              "live_mean": 231.562,
+              "pearson": 0.533378
+            }
+          },
+          "all_live_playback_games": {
+            "n": 32,
+            "mean_score": 0.84375,
+            "mean_own_hp": 51.5625,
+            "mean_enemy_hp": 9.15625,
+            "mean_late_train": 2.1875,
+            "mean_turns": 183.281,
+            "warnings": 74,
+            "faults": 0
+          }
+        },
+        "cr007": {
+          "fidelity_on_live_games": {
+            "n_live_games": 8,
+            "summed_abs_hp_error": 364,
+            "abs_own_hp_error": 130,
+            "abs_enemy_hp_error": 234,
+            "exact_hp_pairs": 0,
+            "exact_duration": 3,
+            "wdl_agreement": 3,
+            "late_train_sim_total": 25,
+            "late_train_live_total": 25,
+            "late_train_abs_error": 16,
+            "own_hp": {
+              "n": 8,
+              "sim_mean": 59.625,
+              "live_mean": 45.625,
+              "pearson": 0.574284
+            },
+            "enemy_hp": {
+              "n": 8,
+              "sim_mean": 17.625,
+              "live_mean": 46.875,
+              "pearson": 0.629165
+            },
+            "late_train": {
+              "n": 8,
+              "sim_mean": 3.125,
+              "live_mean": 3.125,
+              "pearson": 0.271745
+            },
+            "turns": {
+              "n": 8,
+              "sim_mean": 212.125,
+              "live_mean": 237.25,
+              "pearson": 0.522116
+            }
+          },
+          "all_live_playback_games": {
+            "n": 32,
+            "mean_score": 0.9375,
+            "mean_own_hp": 58.8438,
+            "mean_enemy_hp": 8.34375,
+            "mean_late_train": 1.25,
+            "mean_turns": 169.688,
+            "warnings": 69,
+            "faults": 0
+          }
+        },
+        "cr008": {
+          "fidelity_on_live_games": {
+            "n_live_games": 8,
+            "summed_abs_hp_error": 510,
+            "abs_own_hp_error": 228,
+            "abs_enemy_hp_error": 282,
+            "exact_hp_pairs": 0,
+            "exact_duration": 2,
+            "wdl_agreement": 3,
+            "late_train_sim_total": 9,
+            "late_train_live_total": 13,
+            "late_train_abs_error": 4,
+            "own_hp": {
+              "n": 8,
+              "sim_mean": 60.25,
+              "live_mean": 31.75,
+              "pearson": 0.313806
+            },
+            "enemy_hp": {
+              "n": 8,
+              "sim_mean": 8.875,
+              "live_mean": 40.375,
+              "pearson": 0.169399
+            },
+            "late_train": {
+              "n": 8,
+              "sim_mean": 1.125,
+              "live_mean": 1.625,
+              "pearson": 0.956382
+            },
+            "turns": {
+              "n": 8,
+              "sim_mean": 157.5,
+              "live_mean": 229.75,
+              "pearson": 0.341582
+            }
+          },
+          "all_live_playback_games": {
+            "n": 32,
+            "mean_score": 0.9375,
+            "mean_own_hp": 59.2812,
+            "mean_enemy_hp": 8.84375,
+            "mean_late_train": 1.375,
+            "mean_turns": 173.5,
+            "warnings": 56,
+            "faults": 0
+          }
+        },
+        "cr009": {
+          "fidelity_on_live_games": {
+            "n_live_games": 0,
+            "summed_abs_hp_error": 0,
+            "abs_own_hp_error": 0,
+            "abs_enemy_hp_error": 0,
+            "exact_hp_pairs": 0,
+            "exact_duration": 0,
+            "wdl_agreement": 0,
+            "late_train_sim_total": 0,
+            "late_train_live_total": 0,
+            "late_train_abs_error": 0,
+            "own_hp": {
+              "n": 0,
+              "sim_mean": 0,
+              "live_mean": 0,
+              "pearson": null
+            },
+            "enemy_hp": {
+              "n": 0,
+              "sim_mean": 0,
+              "live_mean": 0,
+              "pearson": null
+            },
+            "late_train": {
+              "n": 0,
+              "sim_mean": 0,
+              "live_mean": 0,
+              "pearson": null
+            },
+            "turns": {
+              "n": 0,
+              "sim_mean": 0,
+              "live_mean": 0,
+              "pearson": null
+            }
+          },
+          "all_live_playback_games": {
+            "n": 32,
+            "mean_score": 0.875,
+            "mean_own_hp": 52.4688,
+            "mean_enemy_hp": 8.3125,
+            "mean_late_train": 1.78125,
+            "mean_turns": 179.75,
+            "warnings": 70,
+            "faults": 0
+          }
+        }
+      },
+      "delta_correlations": {
+        "cr007": {
+          "n_pairs": 8,
+          "win_loss_flip": {
+            "n": 8,
+            "sim_mean": 0.125,
+            "live_mean": -0.125,
+            "pearson": 0.142857,
+            "directional_agreement": 6,
+            "directional_agreement_rate": 0.75,
+            "live_improved": 0,
+            "live_unchanged": 7,
+            "live_worsened": 1
+          },
+          "own_hp_delta": {
+            "n": 8,
+            "sim_mean": 10.875,
+            "live_mean": 18.875,
+            "pearson": 0.940176,
+            "directional_agreement": 8,
+            "directional_agreement_rate": 1
+          },
+          "enemy_hp_delta": {
+            "n": 8,
+            "sim_mean": -0.125,
+            "live_mean": 7.375,
+            "pearson": 0.129311,
+            "directional_agreement": 5,
+            "directional_agreement_rate": 0.625
+          },
+          "late_train_delta": {
+            "n": 8,
+            "sim_mean": 0.875,
+            "live_mean": -0.25,
+            "pearson": 0.558041,
+            "directional_agreement": 3,
+            "directional_agreement_rate": 0.375
+          }
+        },
+        "cr008": {
+          "n_pairs": 8,
+          "win_loss_flip": {
+            "n": 8,
+            "sim_mean": 0,
+            "live_mean": 0,
+            "pearson": null,
+            "directional_agreement": 2,
+            "directional_agreement_rate": 0.25,
+            "live_improved": 3,
+            "live_unchanged": 2,
+            "live_worsened": 3
+          },
+          "own_hp_delta": {
+            "n": 8,
+            "sim_mean": 7.25,
+            "live_mean": 2.875,
+            "pearson": 0.519066,
+            "directional_agreement": 4,
+            "directional_agreement_rate": 0.5
+          },
+          "enemy_hp_delta": {
+            "n": 8,
+            "sim_mean": 8.375,
+            "live_mean": 16.375,
+            "pearson": 0.517848,
+            "directional_agreement": 3,
+            "directional_agreement_rate": 0.375
+          },
+          "late_train_delta": {
+            "n": 8,
+            "sim_mean": -0.75,
+            "live_mean": -1.25,
+            "pearson": 0.703345,
+            "directional_agreement": 5,
+            "directional_agreement_rate": 0.625
+          }
+        },
+        "screen7_candidate": {
+          "n_pairs": 8,
+          "win_loss_flip": {
+            "n": 8,
+            "sim_mean": 0.125,
+            "live_mean": -0.125,
+            "pearson": 0.142857,
+            "directional_agreement": 6,
+            "directional_agreement_rate": 0.75,
+            "live_improved": 0,
+            "live_unchanged": 7,
+            "live_worsened": 1
+          },
+          "own_hp_delta": {
+            "n": 8,
+            "sim_mean": 10.875,
+            "live_mean": 18.875,
+            "pearson": 0.940176,
+            "directional_agreement": 8,
+            "directional_agreement_rate": 1
+          },
+          "enemy_hp_delta": {
+            "n": 8,
+            "sim_mean": -0.125,
+            "live_mean": 7.375,
+            "pearson": 0.129311,
+            "directional_agreement": 5,
+            "directional_agreement_rate": 0.625
+          },
+          "late_train_delta": {
+            "n": 8,
+            "sim_mean": 0.875,
+            "live_mean": -0.25,
+            "pearson": 0.558041,
+            "directional_agreement": 3,
+            "directional_agreement_rate": 0.375
+          }
+        },
+        "screen8_candidate": {
+          "n_pairs": 8,
+          "win_loss_flip": {
+            "n": 8,
+            "sim_mean": 0,
+            "live_mean": 0,
+            "pearson": null,
+            "directional_agreement": 2,
+            "directional_agreement_rate": 0.25,
+            "live_improved": 3,
+            "live_unchanged": 2,
+            "live_worsened": 3
+          },
+          "own_hp_delta": {
+            "n": 8,
+            "sim_mean": 7.25,
+            "live_mean": 2.875,
+            "pearson": 0.519066,
+            "directional_agreement": 4,
+            "directional_agreement_rate": 0.5
+          },
+          "enemy_hp_delta": {
+            "n": 8,
+            "sim_mean": 8.375,
+            "live_mean": 16.375,
+            "pearson": 0.517848,
+            "directional_agreement": 3,
+            "directional_agreement_rate": 0.375
+          },
+          "late_train_delta": {
+            "n": 8,
+            "sim_mean": -0.75,
+            "live_mean": -1.25,
+            "pearson": 0.703345,
+            "directional_agreement": 5,
+            "directional_agreement_rate": 0.625
+          }
+        },
+        "pooled_live_candidates": {
+          "n_pairs": 16,
+          "win_loss_flip": {
+            "n": 16,
+            "sim_mean": 0.0625,
+            "live_mean": -0.0625,
+            "pearson": 0.0245072,
+            "directional_agreement": 8,
+            "directional_agreement_rate": 0.5,
+            "live_improved": 3,
+            "live_unchanged": 9,
+            "live_worsened": 4
+          },
+          "own_hp_delta": {
+            "n": 16,
+            "sim_mean": 9.0625,
+            "live_mean": 10.875,
+            "pearson": 0.679904,
+            "directional_agreement": 12,
+            "directional_agreement_rate": 0.75
+          },
+          "enemy_hp_delta": {
+            "n": 16,
+            "sim_mean": 4.125,
+            "live_mean": 11.875,
+            "pearson": 0.293292,
+            "directional_agreement": 8,
+            "directional_agreement_rate": 0.5
+          },
+          "late_train_delta": {
+            "n": 16,
+            "sim_mean": 0.0625,
+            "live_mean": -0.75,
+            "pearson": 0.628518,
+            "directional_agreement": 8,
+            "directional_agreement_rate": 0.5
+          }
+        },
+        "cr009_vs_recorded_screen_deltas": {
+          "n_pairs": 16,
+          "win_loss_flip": {
+            "n": 16,
+            "sim_mean": -0.0625,
+            "live_mean": -0.0625,
+            "pearson": -0.0245072,
+            "directional_agreement": 8,
+            "directional_agreement_rate": 0.5,
+            "live_improved": 3,
+            "live_unchanged": 9,
+            "live_worsened": 4
+          },
+          "own_hp_delta": {
+            "n": 16,
+            "sim_mean": 2.5,
+            "live_mean": 10.875,
+            "pearson": 0.633944,
+            "directional_agreement": 8,
+            "directional_agreement_rate": 0.5
+          },
+          "enemy_hp_delta": {
+            "n": 16,
+            "sim_mean": -0.0625,
+            "live_mean": 11.875,
+            "pearson": -0.0567411,
+            "directional_agreement": 6,
+            "directional_agreement_rate": 0.375
+          },
+          "late_train_delta": {
+            "n": 16,
+            "sim_mean": 0.0625,
+            "live_mean": -0.75,
+            "pearson": 0.449438,
+            "directional_agreement": 7,
+            "directional_agreement_rate": 0.4375
+          }
+        }
+      }
+    }
+  },
+  "wave2_gates": {
+    "specification": {
+      "policy": "non-compensatory: every gate is ANDed; own HP, survival or average gain cannot offset any failure",
+      "precondition": {
+        "calibration_trust_verdict": "PASS",
+        "note": "evaluated on the current simulator and panel before candidate tuning"
+      },
+      "gates": {
+        "overall_gain": {
+          "metric": "mean paired score gain vs CR-005 across the panel",
+          "min_pp": 5.0,
+          "ci95_lower_gt_pp": 0.0
+        },
+        "enemy_terminal_hp": {
+          "metric": "mean enemy terminal HP delta vs CR-005 (candidate minus baseline)",
+          "overall_max_hp_delta": 0.0,
+          "empress_proxy_max_hp_delta": 0.0,
+          "worst_subgroup_max_hp_delta": 1.0
+        },
+        "late_knight_training": {
+          "metric": "T181+ Knight purchases per exposed turn on paired games both reaching T181",
+          "overall_min_ratio": 0.95,
+          "empress_proxy_min_ratio": 0.9,
+          "baseline_wins_min_ratio": 0.9,
+          "worst_subgroup_min_ratio": 0.9
+        },
+        "empress_boss_win_rate": {
+          "metric": "Empress-proxy score and paired gain vs CR-005",
+          "min_score": 0.55,
+          "min_gain_pp": 3.0,
+          "enemy_hp_max_delta": 0.0
+        },
+        "worst_subgroup_floor": {
+          "metric": "minimum paired score gain across every marginal subgroup",
+          "min_gain_pp": -2.0
+        }
+      }
+    },
+    "retrospective_control_preview": {
+      "cr005": {
+        "gates": {
+          "overall_gain": false,
+          "enemy_terminal_hp": true,
+          "late_knight_training": true,
+          "empress_boss_win_rate": false,
+          "worst_subgroup_floor": true
+        },
+        "passed": false,
+        "failed": [
+          "overall_gain",
+          "empress_boss_win_rate"
+        ]
+      },
+      "cr006": {
+        "gates": {
+          "overall_gain": false,
+          "enemy_terminal_hp": false,
+          "late_knight_training": false,
+          "empress_boss_win_rate": false,
+          "worst_subgroup_floor": false
+        },
+        "passed": false,
+        "failed": [
+          "overall_gain",
+          "enemy_terminal_hp",
+          "late_knight_training",
+          "empress_boss_win_rate",
+          "worst_subgroup_floor"
+        ]
+      },
+      "cr007": {
+        "gates": {
+          "overall_gain": true,
+          "enemy_terminal_hp": false,
+          "late_knight_training": false,
+          "empress_boss_win_rate": false,
+          "worst_subgroup_floor": true
+        },
+        "passed": false,
+        "failed": [
+          "enemy_terminal_hp",
+          "late_knight_training",
+          "empress_boss_win_rate"
+        ]
+      },
+      "cr008": {
+        "gates": {
+          "overall_gain": true,
+          "enemy_terminal_hp": true,
+          "late_knight_training": false,
+          "empress_boss_win_rate": true,
+          "worst_subgroup_floor": true
+        },
+        "passed": false,
+        "failed": [
+          "late_knight_training"
+        ]
+      },
+      "cr009": {
+        "gates": {
+          "overall_gain": true,
+          "enemy_terminal_hp": true,
+          "late_knight_training": true,
+          "empress_boss_win_rate": true,
+          "worst_subgroup_floor": true
+        },
+        "passed": true,
+        "failed": []
+      }
+    }
+  },
+  "caveats": [
+    "Layout intervals and panel means cover only the supplied deterministic fixture matrix; simulator physics and opponent-panel composition uncertainty are outside them.",
+    "Open-loop replay mirror playback does not react to the evaluated bot's deviations; a matched high correlation is necessary evidence, not proof of reactive or counterfactual fidelity.",
+    "Recorded live replays are diagnostic data, not a fresh held-out evaluation set; do not tune candidate constants directly on them.",
+    "Anti-mirage thresholds target observed direction and false-positive inflation of the two failed Gold screens; they are guardrails, not a guarantee against novel strategy exploits.",
+    "Wave-2 gates are non-compensatory: a candidate must clear the calibration precondition and every guardrail independently, regardless of average score or own-HP gains."
+  ]
+}
