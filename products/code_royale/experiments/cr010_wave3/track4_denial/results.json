@@ -1,0 +1,2006 @@
+{
+  "schema": "cr010-wave3-track4-denial-results-v1",
+  "track": "CR-010 Wave 3 Track 4 (active Queen denial + Giant resilience)",
+  "seed_source": "products/code_royale/experiments/cr009/dev.seeds",
+  "seeds_sha256": "c0e5122af4b6a66c215cffd4e11560c4a8a90355d323287c8d77977a92fcd437",
+  "seed_count": 48,
+  "empress_proxy": {
+    "header": "products/code_royale/experiments/cr010_wave3/empress_v3/empress_v3.hpp",
+    "sha256": "3acc2e6a926358c30097c39de2d9dfbc281ed6ef85cb6b5d8fa60e5d48d5c0ae",
+    "namespace": "cr010_v3",
+    "class": "EmpressV3",
+    "name": "empress_v3"
+  },
+  "variants_sha256": "4d7b393a61404875142d9e984ef3d47c6798da1c205bdb953003977c2fb0736a",
+  "econ_fortress_opponents": [
+    "grow",
+    "rampart",
+    "wall"
+  ],
+  "config_count": 8,
+  "configs": [
+    {
+      "name": "cr009_ctrl",
+      "description": "unchanged frozen CR-009 control",
+      "gate_verdict": "HOLD",
+      "failed_gates": [
+        "survival"
+      ],
+      "gold": {
+        "overall_score": 0.5590277777777778,
+        "overall_gain_vs_cr005_pp": 5.902777777777778,
+        "econ_fortress_score": 0.5399305555555556,
+        "econ_fortress_gain_vs_cr005_pp": 8.680555555555555,
+        "direct_empress_score": 0.6614583333333334,
+        "direct_empress_gain_vs_cr005_pp": 5.729166666666666,
+        "empress_v3_score": 0.734375,
+        "empress_v3_gain_vs_cr005_pp": 0.5208333333333333,
+        "by_opponent_score": {
+          "empress": 0.6614583333333334,
+          "rampart": 0.5989583333333334,
+          "grow": 0.546875,
+          "wall": 0.4739583333333333,
+          "blitz": 0.3385416666666667,
+          "empress_v3": 0.734375
+        },
+        "own_hp": 43.151041666666664,
+        "enemy_hp": 40.19097222222222,
+        "early_deaths": 2,
+        "late_deaths": 64,
+        "late_k_ratio_vs_cr005": 1.0254980853600826,
+        "white_draws_losses": [
+          315,
+          14,
+          247
+        ]
+      },
+      "converged": {
+        "overall_score": 0.5130208333333334,
+        "overall_gain_vs_cr005_pp": 5.381944444444445,
+        "econ_fortress_score": 0.453125,
+        "econ_fortress_gain_vs_cr005_pp": 6.597222222222221,
+        "direct_empress_score": 0.5729166666666666,
+        "direct_empress_gain_vs_cr005_pp": 3.125,
+        "empress_v3_score": 0.7604166666666666,
+        "empress_v3_gain_vs_cr005_pp": 2.083333333333333,
+        "by_opponent_score": {
+          "empress": 0.5729166666666666,
+          "rampart": 0.4947916666666667,
+          "grow": 0.484375,
+          "wall": 0.3802083333333333,
+          "blitz": 0.3854166666666667,
+          "empress_v3": 0.7604166666666666
+        },
+        "own_hp": 41.770833333333336,
+        "enemy_hp": 39.63194444444444,
+        "early_deaths": 6,
+        "late_deaths": 61,
+        "late_k_ratio_vs_cr005": 1.045036690219929,
+        "white_draws_losses": [
+          287,
+          17,
+          272
+        ]
+      },
+      "paired_vs_cr009_ctrl": {
+        "gold": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 64,
+            "late_deaths_control": 64,
+            "late_deaths_delta": 0
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 40,
+            "late_deaths_control": 40,
+            "late_deaths_delta": 0
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 2,
+            "late_deaths_control": 2,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        },
+        "converged": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 6,
+            "early_deaths_control": 6,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 61,
+            "late_deaths_control": 61,
+            "late_deaths_delta": 0
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 5,
+            "early_deaths_control": 5,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 39,
+            "late_deaths_control": 39,
+            "late_deaths_delta": 0
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 1,
+            "early_deaths_control": 1,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 1,
+            "late_deaths_control": 1,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        }
+      },
+      "telemetry": {
+        "games": 1152.0,
+        "own_hp_mean": 42.4609,
+        "enemy_hp_mean": 39.9115,
+        "score_mean": 0.536,
+        "early_deaths": 8.0,
+        "late_deaths": 125.0,
+        "denial_excursions_started": 0.0,
+        "denial_excursion_turns": 0.0,
+        "accepted_mine_demolitions": 2979.0,
+        "accepted_barracks_demolitions": 7.0,
+        "queen_mine_demolitions_during_excursion": 0.0,
+        "queen_barracks_demolitions_during_excursion": 0.0,
+        "denied_gold": 7230.0,
+        "hp_damage_during_excursions": 0.0,
+        "denial_aborts": 0.0,
+        "enemy_income_candidate_total": 1108681.0,
+        "enemy_income_control_total": 1108681.0,
+        "enemy_income_delta_total": 0.0,
+        "enemy_income_mean_delta": 0.0,
+        "enemy_knight_orders_candidate_total": 14127.0,
+        "enemy_knight_orders_control_total": 14127.0,
+        "enemy_knight_orders_delta_total": 0.0,
+        "enemy_knight_orders_mean_delta": 0.0,
+        "enemy_orders_candidate_total": 14405.0,
+        "enemy_orders_control_total": 14405.0,
+        "enemy_orders_delta_total": 0.0,
+        "archer_barracks_builds": 0.0,
+        "archer_purchases": 0.0,
+        "archer_ready_turns": 0.0,
+        "archer_cash100_turns": 0.0,
+        "archer_cash180_turns": 0.0,
+        "giant_barracks_builds": 464.0,
+        "giant_purchases": 388.0,
+        "enemy_giant_purchases": 278.0,
+        "own_repairs": 43764.0,
+        "own_tower_builds": 5148.0,
+        "mirror_turns": 263066.0,
+        "actions_changed_vs_cr009": 0.0,
+        "actions_changed_per_game": 0.0,
+        "actions_changed_pct_of_turns": 0.0,
+        "trains_changed_vs_cr009": 0.0,
+        "trains_changed_pct_of_turns": 0.0,
+        "cand_warnings": 0.0,
+        "cand_faults": 0.0,
+        "opp_warnings": 0.0,
+        "opp_faults": 0.0
+      },
+      "telemetry_econ_fortress": {
+        "enemy_income_delta_total": 0.0,
+        "enemy_knight_orders_delta_total": 0.0,
+        "accepted_mine_demolitions": 1596.0,
+        "accepted_barracks_demolitions": 6.0,
+        "by_opponent": {
+          "grow": {
+            "enemy_income_delta_total": 0.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 528.0,
+            "accepted_barracks_demolitions": 2.0
+          },
+          "rampart": {
+            "enemy_income_delta_total": 0.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 517.0,
+            "accepted_barracks_demolitions": 1.0
+          },
+          "wall": {
+            "enemy_income_delta_total": 0.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 551.0,
+            "accepted_barracks_demolitions": 3.0
+          }
+        }
+      },
+      "advance_criterion": {
+        "econ_fortress_gold_gain_pp": 0.0,
+        "econ_fortress_converged_gain_pp": 0.0,
+        "econ_gain_criterion_met": false,
+        "reduced_enemy_training_or_income": false,
+        "no_survival_regression": true,
+        "zero_direct_empress_degradation": true,
+        "advance": false
+      }
+    },
+    {
+      "name": "deny_mines_r3",
+      "description": "safe exposed enemy mine denial within 3 turns",
+      "gate_verdict": "HOLD",
+      "failed_gates": [
+        "survival"
+      ],
+      "gold": {
+        "overall_score": 0.5607638888888888,
+        "overall_gain_vs_cr005_pp": 6.076388888888888,
+        "econ_fortress_score": 0.5434027777777778,
+        "econ_fortress_gain_vs_cr005_pp": 9.027777777777779,
+        "direct_empress_score": 0.6614583333333334,
+        "direct_empress_gain_vs_cr005_pp": 5.729166666666666,
+        "empress_v3_score": 0.734375,
+        "empress_v3_gain_vs_cr005_pp": 0.5208333333333333,
+        "by_opponent_score": {
+          "empress": 0.6614583333333334,
+          "rampart": 0.5989583333333334,
+          "grow": 0.546875,
+          "wall": 0.484375,
+          "blitz": 0.3385416666666667,
+          "empress_v3": 0.734375
+        },
+        "own_hp": 43.24652777777778,
+        "enemy_hp": 40.16319444444444,
+        "early_deaths": 2,
+        "late_deaths": 64,
+        "late_k_ratio_vs_cr005": 1.0283518987930513,
+        "white_draws_losses": [
+          316,
+          14,
+          246
+        ]
+      },
+      "converged": {
+        "overall_score": 0.5164930555555556,
+        "overall_gain_vs_cr005_pp": 5.729166666666666,
+        "econ_fortress_score": 0.453125,
+        "econ_fortress_gain_vs_cr005_pp": 6.597222222222221,
+        "direct_empress_score": 0.5729166666666666,
+        "direct_empress_gain_vs_cr005_pp": 3.125,
+        "empress_v3_score": 0.7604166666666666,
+        "empress_v3_gain_vs_cr005_pp": 2.083333333333333,
+        "by_opponent_score": {
+          "empress": 0.5729166666666666,
+          "rampart": 0.4947916666666667,
+          "grow": 0.484375,
+          "wall": 0.3802083333333333,
+          "blitz": 0.40625,
+          "empress_v3": 0.7604166666666666
+        },
+        "own_hp": 41.75694444444444,
+        "enemy_hp": 39.326388888888886,
+        "early_deaths": 6,
+        "late_deaths": 61,
+        "late_k_ratio_vs_cr005": 1.044554431362963,
+        "white_draws_losses": [
+          289,
+          17,
+          270
+        ]
+      },
+      "paired_vs_cr009_ctrl": {
+        "gold": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.1736111111111111,
+            "own_hp_delta": 0.0954861111111111,
+            "enemy_hp_delta": -0.027777777777777776,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 64,
+            "late_deaths_control": 64,
+            "late_deaths_delta": 0
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 0.3472222222222222,
+            "own_hp_delta": 0.1736111111111111,
+            "enemy_hp_delta": -0.041666666666666664,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 41,
+            "late_deaths_control": 40,
+            "late_deaths_delta": 1
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 2,
+            "late_deaths_control": 2,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        },
+        "converged": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.3472222222222222,
+            "own_hp_delta": -0.013888888888888888,
+            "enemy_hp_delta": -0.3055555555555556,
+            "early_deaths_candidate": 6,
+            "early_deaths_control": 6,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 61,
+            "late_deaths_control": 61,
+            "late_deaths_delta": 0
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": -0.04513888888888889,
+            "early_deaths_candidate": 5,
+            "early_deaths_control": 5,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 39,
+            "late_deaths_control": 39,
+            "late_deaths_delta": 0
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 1,
+            "early_deaths_control": 1,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 1,
+            "late_deaths_control": 1,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        }
+      },
+      "telemetry": {
+        "games": 1152.0,
+        "own_hp_mean": 42.5017,
+        "enemy_hp_mean": 39.7448,
+        "score_mean": 0.5386,
+        "early_deaths": 8.0,
+        "late_deaths": 125.0,
+        "denial_excursions_started": 12.0,
+        "denial_excursion_turns": 30.0,
+        "accepted_mine_demolitions": 2998.0,
+        "accepted_barracks_demolitions": 8.0,
+        "queen_mine_demolitions_during_excursion": 9.0,
+        "queen_barracks_demolitions_during_excursion": 0.0,
+        "denied_gold": 7270.0,
+        "hp_damage_during_excursions": 0.0,
+        "denial_aborts": 2.0,
+        "enemy_income_candidate_total": 1107447.0,
+        "enemy_income_control_total": 1108681.0,
+        "enemy_income_delta_total": -1234.0,
+        "enemy_income_mean_delta": -1.0712,
+        "enemy_knight_orders_candidate_total": 14113.0,
+        "enemy_knight_orders_control_total": 14127.0,
+        "enemy_knight_orders_delta_total": -14.0,
+        "enemy_knight_orders_mean_delta": -0.0122,
+        "enemy_orders_candidate_total": 14391.0,
+        "enemy_orders_control_total": 14405.0,
+        "enemy_orders_delta_total": -14.0,
+        "archer_barracks_builds": 0.0,
+        "archer_purchases": 0.0,
+        "archer_ready_turns": 0.0,
+        "archer_cash100_turns": 0.0,
+        "archer_cash180_turns": 0.0,
+        "giant_barracks_builds": 465.0,
+        "giant_purchases": 388.0,
+        "enemy_giant_purchases": 278.0,
+        "own_repairs": 43771.0,
+        "own_tower_builds": 5150.0,
+        "mirror_turns": 263063.0,
+        "actions_changed_vs_cr009": 30.0,
+        "actions_changed_per_game": 0.026,
+        "actions_changed_pct_of_turns": 0.0114,
+        "trains_changed_vs_cr009": 0.0,
+        "trains_changed_pct_of_turns": 0.0,
+        "cand_warnings": 0.0,
+        "cand_faults": 0.0,
+        "opp_warnings": 0.0,
+        "opp_faults": 0.0
+      },
+      "telemetry_econ_fortress": {
+        "enemy_income_delta_total": -259.0,
+        "enemy_knight_orders_delta_total": -2.0,
+        "accepted_mine_demolitions": 1605.0,
+        "accepted_barracks_demolitions": 6.0,
+        "by_opponent": {
+          "grow": {
+            "enemy_income_delta_total": -8.0,
+            "enemy_knight_orders_delta_total": 1.0,
+            "accepted_mine_demolitions": 529.0,
+            "accepted_barracks_demolitions": 2.0
+          },
+          "rampart": {
+            "enemy_income_delta_total": -30.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 517.0,
+            "accepted_barracks_demolitions": 1.0
+          },
+          "wall": {
+            "enemy_income_delta_total": -221.0,
+            "enemy_knight_orders_delta_total": -3.0,
+            "accepted_mine_demolitions": 559.0,
+            "accepted_barracks_demolitions": 3.0
+          }
+        }
+      },
+      "advance_criterion": {
+        "econ_fortress_gold_gain_pp": 0.3472222222222222,
+        "econ_fortress_converged_gain_pp": 0.0,
+        "econ_gain_criterion_met": false,
+        "reduced_enemy_training_or_income": true,
+        "no_survival_regression": false,
+        "zero_direct_empress_degradation": true,
+        "advance": false
+      }
+    },
+    {
+      "name": "deny_mines_bars_r4",
+      "description": "safe exposed enemy mine + Knight barracks denial within 4 turns",
+      "gate_verdict": "PASS",
+      "failed_gates": [],
+      "gold": {
+        "overall_score": 0.5642361111111112,
+        "overall_gain_vs_cr005_pp": 6.423611111111111,
+        "econ_fortress_score": 0.546875,
+        "econ_fortress_gain_vs_cr005_pp": 9.375,
+        "direct_empress_score": 0.6614583333333334,
+        "direct_empress_gain_vs_cr005_pp": 5.729166666666666,
+        "empress_v3_score": 0.7447916666666666,
+        "empress_v3_gain_vs_cr005_pp": 1.5625,
+        "by_opponent_score": {
+          "empress": 0.6614583333333334,
+          "rampart": 0.5989583333333334,
+          "grow": 0.5677083333333334,
+          "wall": 0.4739583333333333,
+          "blitz": 0.3385416666666667,
+          "empress_v3": 0.7447916666666666
+        },
+        "own_hp": 43.078125,
+        "enemy_hp": 39.98784722222222,
+        "early_deaths": 2,
+        "late_deaths": 64,
+        "late_k_ratio_vs_cr005": 1.0385610889547896,
+        "white_draws_losses": [
+          318,
+          14,
+          244
+        ]
+      },
+      "converged": {
+        "overall_score": 0.5147569444444444,
+        "overall_gain_vs_cr005_pp": 5.555555555555555,
+        "econ_fortress_score": 0.453125,
+        "econ_fortress_gain_vs_cr005_pp": 6.597222222222221,
+        "direct_empress_score": 0.5729166666666666,
+        "direct_empress_gain_vs_cr005_pp": 3.125,
+        "empress_v3_score": 0.7604166666666666,
+        "empress_v3_gain_vs_cr005_pp": 2.083333333333333,
+        "by_opponent_score": {
+          "empress": 0.5729166666666666,
+          "rampart": 0.4947916666666667,
+          "grow": 0.484375,
+          "wall": 0.3802083333333333,
+          "blitz": 0.3958333333333333,
+          "empress_v3": 0.7604166666666666
+        },
+        "own_hp": 41.890625,
+        "enemy_hp": 39.376736111111114,
+        "early_deaths": 6,
+        "late_deaths": 59,
+        "late_k_ratio_vs_cr005": 1.0474511229280565,
+        "white_draws_losses": [
+          288,
+          17,
+          271
+        ]
+      },
+      "paired_vs_cr009_ctrl": {
+        "gold": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.5208333333333334,
+            "own_hp_delta": -0.07291666666666667,
+            "enemy_hp_delta": -0.203125,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 64,
+            "late_deaths_control": 64,
+            "late_deaths_delta": 0
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 0.6944444444444444,
+            "own_hp_delta": 0.09027777777777778,
+            "enemy_hp_delta": -0.2881944444444444,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 41,
+            "late_deaths_control": 40,
+            "late_deaths_delta": 1
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 2,
+            "late_deaths_control": 2,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 1.0416666666666667,
+            "own_hp_delta": 0.22916666666666666,
+            "enemy_hp_delta": -0.6875,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        },
+        "converged": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.1736111111111111,
+            "own_hp_delta": 0.11979166666666667,
+            "enemy_hp_delta": -0.2552083333333333,
+            "early_deaths_candidate": 6,
+            "early_deaths_control": 6,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 59,
+            "late_deaths_control": 61,
+            "late_deaths_delta": -2
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.3159722222222222,
+            "enemy_hp_delta": -0.19444444444444445,
+            "early_deaths_candidate": 5,
+            "early_deaths_control": 5,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 38,
+            "late_deaths_control": 39,
+            "late_deaths_delta": -1
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 1,
+            "early_deaths_control": 1,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 1,
+            "late_deaths_control": 1,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.052083333333333336,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        }
+      },
+      "telemetry": {
+        "games": 1152.0,
+        "own_hp_mean": 42.4844,
+        "enemy_hp_mean": 39.6823,
+        "score_mean": 0.5395,
+        "early_deaths": 8.0,
+        "late_deaths": 123.0,
+        "denial_excursions_started": 120.0,
+        "denial_excursion_turns": 415.0,
+        "accepted_mine_demolitions": 3002.0,
+        "accepted_barracks_demolitions": 57.0,
+        "queen_mine_demolitions_during_excursion": 28.0,
+        "queen_barracks_demolitions_during_excursion": 51.0,
+        "denied_gold": 7299.0,
+        "hp_damage_during_excursions": 0.0,
+        "denial_aborts": 35.0,
+        "enemy_income_candidate_total": 1106470.0,
+        "enemy_income_control_total": 1108681.0,
+        "enemy_income_delta_total": -2211.0,
+        "enemy_income_mean_delta": -1.9193,
+        "enemy_knight_orders_candidate_total": 14094.0,
+        "enemy_knight_orders_control_total": 14127.0,
+        "enemy_knight_orders_delta_total": -33.0,
+        "enemy_knight_orders_mean_delta": -0.0286,
+        "enemy_orders_candidate_total": 14376.0,
+        "enemy_orders_control_total": 14405.0,
+        "enemy_orders_delta_total": -29.0,
+        "archer_barracks_builds": 0.0,
+        "archer_purchases": 0.0,
+        "archer_ready_turns": 0.0,
+        "archer_cash100_turns": 0.0,
+        "archer_cash180_turns": 0.0,
+        "giant_barracks_builds": 467.0,
+        "giant_purchases": 387.0,
+        "enemy_giant_purchases": 282.0,
+        "own_repairs": 43752.0,
+        "own_tower_builds": 5157.0,
+        "mirror_turns": 263120.0,
+        "actions_changed_vs_cr009": 418.0,
+        "actions_changed_per_game": 0.3628,
+        "actions_changed_pct_of_turns": 0.1589,
+        "trains_changed_vs_cr009": 0.0,
+        "trains_changed_pct_of_turns": 0.0,
+        "cand_warnings": 0.0,
+        "cand_faults": 0.0,
+        "opp_warnings": 0.0,
+        "opp_faults": 0.0
+      },
+      "telemetry_econ_fortress": {
+        "enemy_income_delta_total": 340.0,
+        "enemy_knight_orders_delta_total": 0.0,
+        "accepted_mine_demolitions": 1614.0,
+        "accepted_barracks_demolitions": 25.0,
+        "by_opponent": {
+          "grow": {
+            "enemy_income_delta_total": 527.0,
+            "enemy_knight_orders_delta_total": 5.0,
+            "accepted_mine_demolitions": 538.0,
+            "accepted_barracks_demolitions": 11.0
+          },
+          "rampart": {
+            "enemy_income_delta_total": -254.0,
+            "enemy_knight_orders_delta_total": -2.0,
+            "accepted_mine_demolitions": 513.0,
+            "accepted_barracks_demolitions": 8.0
+          },
+          "wall": {
+            "enemy_income_delta_total": 67.0,
+            "enemy_knight_orders_delta_total": -3.0,
+            "accepted_mine_demolitions": 563.0,
+            "accepted_barracks_demolitions": 6.0
+          }
+        }
+      },
+      "advance_criterion": {
+        "econ_fortress_gold_gain_pp": 0.6944444444444444,
+        "econ_fortress_converged_gain_pp": 0.0,
+        "econ_gain_criterion_met": false,
+        "reduced_enemy_training_or_income": false,
+        "no_survival_regression": false,
+        "zero_direct_empress_degradation": true,
+        "advance": false
+      }
+    },
+    {
+      "name": "deny_bars_priority_r5",
+      "description": "Knight-barracks/high-rate-mine priority within 5 turns, strict return",
+      "gate_verdict": "PASS",
+      "failed_gates": [],
+      "gold": {
+        "overall_score": 0.5659722222222222,
+        "overall_gain_vs_cr005_pp": 6.597222222222222,
+        "econ_fortress_score": 0.546875,
+        "econ_fortress_gain_vs_cr005_pp": 9.375,
+        "direct_empress_score": 0.6614583333333334,
+        "direct_empress_gain_vs_cr005_pp": 5.729166666666666,
+        "empress_v3_score": 0.7447916666666666,
+        "empress_v3_gain_vs_cr005_pp": 1.5625,
+        "by_opponent_score": {
+          "empress": 0.6614583333333334,
+          "rampart": 0.5989583333333334,
+          "grow": 0.5677083333333334,
+          "wall": 0.4739583333333333,
+          "blitz": 0.3489583333333333,
+          "empress_v3": 0.7447916666666666
+        },
+        "own_hp": 43.22743055555556,
+        "enemy_hp": 40.125,
+        "early_deaths": 2,
+        "late_deaths": 64,
+        "late_k_ratio_vs_cr005": 1.032137976505378,
+        "white_draws_losses": [
+          319,
+          14,
+          243
+        ]
+      },
+      "converged": {
+        "overall_score": 0.5208333333333334,
+        "overall_gain_vs_cr005_pp": 6.163194444444445,
+        "econ_fortress_score": 0.4635416666666667,
+        "econ_fortress_gain_vs_cr005_pp": 7.638888888888888,
+        "direct_empress_score": 0.5729166666666666,
+        "direct_empress_gain_vs_cr005_pp": 3.125,
+        "empress_v3_score": 0.7552083333333334,
+        "empress_v3_gain_vs_cr005_pp": 1.5625,
+        "by_opponent_score": {
+          "empress": 0.5729166666666666,
+          "rampart": 0.5052083333333334,
+          "grow": 0.5052083333333334,
+          "wall": 0.3802083333333333,
+          "blitz": 0.40625,
+          "empress_v3": 0.7552083333333334
+        },
+        "own_hp": 41.861111111111114,
+        "enemy_hp": 39.25868055555556,
+        "early_deaths": 6,
+        "late_deaths": 60,
+        "late_k_ratio_vs_cr005": 1.0443315503063901,
+        "white_draws_losses": [
+          292,
+          16,
+          268
+        ]
+      },
+      "paired_vs_cr009_ctrl": {
+        "gold": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.6944444444444444,
+            "own_hp_delta": 0.0763888888888889,
+            "enemy_hp_delta": -0.06597222222222222,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 64,
+            "late_deaths_control": 64,
+            "late_deaths_delta": 0
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 0.6944444444444444,
+            "own_hp_delta": 0.2326388888888889,
+            "enemy_hp_delta": -0.125,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 40,
+            "late_deaths_control": 40,
+            "late_deaths_delta": 0
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 2,
+            "late_deaths_control": 2,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 1.0416666666666667,
+            "own_hp_delta": 0.125,
+            "enemy_hp_delta": -0.2604166666666667,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        },
+        "converged": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.78125,
+            "own_hp_delta": 0.09027777777777778,
+            "enemy_hp_delta": -0.3732638888888889,
+            "early_deaths_candidate": 6,
+            "early_deaths_control": 6,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 60,
+            "late_deaths_control": 61,
+            "late_deaths_delta": -1
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 1.0416666666666667,
+            "own_hp_delta": 0.4548611111111111,
+            "enemy_hp_delta": -0.5381944444444444,
+            "early_deaths_candidate": 5,
+            "early_deaths_control": 5,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 38,
+            "late_deaths_control": 39,
+            "late_deaths_delta": -1
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 1,
+            "early_deaths_control": 1,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 1,
+            "late_deaths_control": 1,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": -0.5208333333333334,
+            "own_hp_delta": -0.07291666666666667,
+            "enemy_hp_delta": 0.020833333333333332,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        }
+      },
+      "telemetry": {
+        "games": 1152.0,
+        "own_hp_mean": 42.5443,
+        "enemy_hp_mean": 39.6918,
+        "score_mean": 0.5434,
+        "early_deaths": 8.0,
+        "late_deaths": 124.0,
+        "denial_excursions_started": 140.0,
+        "denial_excursion_turns": 609.0,
+        "accepted_mine_demolitions": 3024.0,
+        "accepted_barracks_demolitions": 65.0,
+        "queen_mine_demolitions_during_excursion": 21.0,
+        "queen_barracks_demolitions_during_excursion": 60.0,
+        "denied_gold": 7309.0,
+        "hp_damage_during_excursions": 0.0,
+        "denial_aborts": 52.0,
+        "enemy_income_candidate_total": 1104876.0,
+        "enemy_income_control_total": 1108681.0,
+        "enemy_income_delta_total": -3805.0,
+        "enemy_income_mean_delta": -3.303,
+        "enemy_knight_orders_candidate_total": 14071.0,
+        "enemy_knight_orders_control_total": 14127.0,
+        "enemy_knight_orders_delta_total": -56.0,
+        "enemy_knight_orders_mean_delta": -0.0486,
+        "enemy_orders_candidate_total": 14351.0,
+        "enemy_orders_control_total": 14405.0,
+        "enemy_orders_delta_total": -54.0,
+        "archer_barracks_builds": 0.0,
+        "archer_purchases": 0.0,
+        "archer_ready_turns": 0.0,
+        "archer_cash100_turns": 0.0,
+        "archer_cash180_turns": 0.0,
+        "giant_barracks_builds": 467.0,
+        "giant_purchases": 388.0,
+        "enemy_giant_purchases": 280.0,
+        "own_repairs": 43848.0,
+        "own_tower_builds": 5170.0,
+        "mirror_turns": 263264.0,
+        "actions_changed_vs_cr009": 607.0,
+        "actions_changed_per_game": 0.5269,
+        "actions_changed_pct_of_turns": 0.2306,
+        "trains_changed_vs_cr009": 0.0,
+        "trains_changed_pct_of_turns": 0.0,
+        "cand_warnings": 0.0,
+        "cand_faults": 0.0,
+        "opp_warnings": 0.0,
+        "opp_faults": 0.0
+      },
+      "telemetry_econ_fortress": {
+        "enemy_income_delta_total": -1886.0,
+        "enemy_knight_orders_delta_total": -28.0,
+        "accepted_mine_demolitions": 1623.0,
+        "accepted_barracks_demolitions": 28.0,
+        "by_opponent": {
+          "grow": {
+            "enemy_income_delta_total": -638.0,
+            "enemy_knight_orders_delta_total": -8.0,
+            "accepted_mine_demolitions": 541.0,
+            "accepted_barracks_demolitions": 12.0
+          },
+          "rampart": {
+            "enemy_income_delta_total": -80.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 512.0,
+            "accepted_barracks_demolitions": 8.0
+          },
+          "wall": {
+            "enemy_income_delta_total": -1168.0,
+            "enemy_knight_orders_delta_total": -20.0,
+            "accepted_mine_demolitions": 570.0,
+            "accepted_barracks_demolitions": 8.0
+          }
+        }
+      },
+      "advance_criterion": {
+        "econ_fortress_gold_gain_pp": 0.6944444444444444,
+        "econ_fortress_converged_gain_pp": 1.0416666666666667,
+        "econ_gain_criterion_met": false,
+        "reduced_enemy_training_or_income": true,
+        "no_survival_regression": true,
+        "zero_direct_empress_degradation": true,
+        "advance": false
+      }
+    },
+    {
+      "name": "giant_resilience",
+      "description": "skip doomed-tower repair under enemy Giant siege + fallback tower",
+      "gate_verdict": "PASS",
+      "failed_gates": [],
+      "gold": {
+        "overall_score": 0.5581597222222222,
+        "overall_gain_vs_cr005_pp": 5.815972222222222,
+        "econ_fortress_score": 0.5277777777777778,
+        "econ_fortress_gain_vs_cr005_pp": 7.465277777777778,
+        "direct_empress_score": 0.6614583333333334,
+        "direct_empress_gain_vs_cr005_pp": 5.729166666666666,
+        "empress_v3_score": 0.734375,
+        "empress_v3_gain_vs_cr005_pp": 0.5208333333333333,
+        "by_opponent_score": {
+          "empress": 0.6614583333333334,
+          "rampart": 0.5989583333333334,
+          "grow": 0.5260416666666666,
+          "wall": 0.4583333333333333,
+          "blitz": 0.3697916666666667,
+          "empress_v3": 0.734375
+        },
+        "own_hp": 43.24652777777778,
+        "enemy_hp": 40.3125,
+        "early_deaths": 2,
+        "late_deaths": 65,
+        "late_k_ratio_vs_cr005": 1.0197497909621398,
+        "white_draws_losses": [
+          314,
+          15,
+          247
+        ]
+      },
+      "converged": {
+        "overall_score": 0.5026041666666666,
+        "overall_gain_vs_cr005_pp": 4.340277777777778,
+        "econ_fortress_score": 0.43402777777777773,
+        "econ_fortress_gain_vs_cr005_pp": 4.6875,
+        "direct_empress_score": 0.5729166666666666,
+        "direct_empress_gain_vs_cr005_pp": 3.125,
+        "empress_v3_score": 0.7604166666666666,
+        "empress_v3_gain_vs_cr005_pp": 2.083333333333333,
+        "by_opponent_score": {
+          "empress": 0.5729166666666666,
+          "rampart": 0.4947916666666667,
+          "grow": 0.4583333333333333,
+          "wall": 0.3489583333333333,
+          "blitz": 0.3802083333333333,
+          "empress_v3": 0.7604166666666666
+        },
+        "own_hp": 41.920138888888886,
+        "enemy_hp": 39.78125,
+        "early_deaths": 6,
+        "late_deaths": 59,
+        "late_k_ratio_vs_cr005": 1.0401043388240512,
+        "white_draws_losses": [
+          281,
+          17,
+          278
+        ]
+      },
+      "paired_vs_cr009_ctrl": {
+        "gold": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": -0.08680555555555555,
+            "own_hp_delta": 0.0954861111111111,
+            "enemy_hp_delta": 0.12152777777777778,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 65,
+            "late_deaths_control": 64,
+            "late_deaths_delta": 1
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": -1.2152777777777777,
+            "own_hp_delta": 0.09375,
+            "enemy_hp_delta": -0.017361111111111112,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 41,
+            "late_deaths_control": 40,
+            "late_deaths_delta": 1
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 2,
+            "late_deaths_control": 2,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        },
+        "converged": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": -1.0416666666666667,
+            "own_hp_delta": 0.14930555555555555,
+            "enemy_hp_delta": 0.14930555555555555,
+            "early_deaths_candidate": 6,
+            "early_deaths_control": 6,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 59,
+            "late_deaths_control": 61,
+            "late_deaths_delta": -2
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": -1.9097222222222223,
+            "own_hp_delta": -0.12152777777777778,
+            "enemy_hp_delta": 0.2916666666666667,
+            "early_deaths_candidate": 5,
+            "early_deaths_control": 5,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 38,
+            "late_deaths_control": 39,
+            "late_deaths_delta": -1
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 1,
+            "early_deaths_control": 1,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 1,
+            "late_deaths_control": 1,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        }
+      },
+      "telemetry": {
+        "games": 1152.0,
+        "own_hp_mean": 42.5833,
+        "enemy_hp_mean": 40.0469,
+        "score_mean": 0.5304,
+        "early_deaths": 8.0,
+        "late_deaths": 124.0,
+        "denial_excursions_started": 0.0,
+        "denial_excursion_turns": 0.0,
+        "accepted_mine_demolitions": 2977.0,
+        "accepted_barracks_demolitions": 9.0,
+        "queen_mine_demolitions_during_excursion": 0.0,
+        "queen_barracks_demolitions_during_excursion": 0.0,
+        "denied_gold": 7222.0,
+        "hp_damage_during_excursions": 0.0,
+        "denial_aborts": 0.0,
+        "enemy_income_candidate_total": 1107791.0,
+        "enemy_income_control_total": 1108681.0,
+        "enemy_income_delta_total": -890.0,
+        "enemy_income_mean_delta": -0.7726,
+        "enemy_knight_orders_candidate_total": 14114.0,
+        "enemy_knight_orders_control_total": 14127.0,
+        "enemy_knight_orders_delta_total": -13.0,
+        "enemy_knight_orders_mean_delta": -0.0113,
+        "enemy_orders_candidate_total": 14390.0,
+        "enemy_orders_control_total": 14405.0,
+        "enemy_orders_delta_total": -15.0,
+        "archer_barracks_builds": 0.0,
+        "archer_purchases": 0.0,
+        "archer_ready_turns": 0.0,
+        "archer_cash100_turns": 0.0,
+        "archer_cash180_turns": 0.0,
+        "giant_barracks_builds": 462.0,
+        "giant_purchases": 388.0,
+        "enemy_giant_purchases": 276.0,
+        "own_repairs": 43111.0,
+        "own_tower_builds": 5211.0,
+        "mirror_turns": 263026.0,
+        "actions_changed_vs_cr009": 1419.0,
+        "actions_changed_per_game": 1.2318,
+        "actions_changed_pct_of_turns": 0.5395,
+        "trains_changed_vs_cr009": 0.0,
+        "trains_changed_pct_of_turns": 0.0,
+        "cand_warnings": 0.0,
+        "cand_faults": 0.0,
+        "opp_warnings": 0.0,
+        "opp_faults": 0.0
+      },
+      "telemetry_econ_fortress": {
+        "enemy_income_delta_total": -1048.0,
+        "enemy_knight_orders_delta_total": -15.0,
+        "accepted_mine_demolitions": 1593.0,
+        "accepted_barracks_demolitions": 6.0,
+        "by_opponent": {
+          "grow": {
+            "enemy_income_delta_total": -273.0,
+            "enemy_knight_orders_delta_total": -5.0,
+            "accepted_mine_demolitions": 520.0,
+            "accepted_barracks_demolitions": 2.0
+          },
+          "rampart": {
+            "enemy_income_delta_total": 0.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 517.0,
+            "accepted_barracks_demolitions": 1.0
+          },
+          "wall": {
+            "enemy_income_delta_total": -775.0,
+            "enemy_knight_orders_delta_total": -10.0,
+            "accepted_mine_demolitions": 556.0,
+            "accepted_barracks_demolitions": 3.0
+          }
+        }
+      },
+      "advance_criterion": {
+        "econ_fortress_gold_gain_pp": -1.2152777777777777,
+        "econ_fortress_converged_gain_pp": -1.9097222222222223,
+        "econ_gain_criterion_met": false,
+        "reduced_enemy_training_or_income": true,
+        "no_survival_regression": false,
+        "zero_direct_empress_degradation": true,
+        "advance": false
+      }
+    },
+    {
+      "name": "archer_vs_giant",
+      "description": "defensive Archer barracks on observed Giant/Giant barracks, 80g reserve",
+      "gate_verdict": "PASS",
+      "failed_gates": [],
+      "gold": {
+        "overall_score": 0.5590277777777778,
+        "overall_gain_vs_cr005_pp": 5.902777777777778,
+        "econ_fortress_score": 0.5399305555555556,
+        "econ_fortress_gain_vs_cr005_pp": 8.680555555555555,
+        "direct_empress_score": 0.6614583333333334,
+        "direct_empress_gain_vs_cr005_pp": 5.729166666666666,
+        "empress_v3_score": 0.734375,
+        "empress_v3_gain_vs_cr005_pp": 0.5208333333333333,
+        "by_opponent_score": {
+          "empress": 0.6614583333333334,
+          "rampart": 0.5989583333333334,
+          "grow": 0.5364583333333334,
+          "wall": 0.484375,
+          "blitz": 0.3385416666666667,
+          "empress_v3": 0.734375
+        },
+        "own_hp": 43.21180555555556,
+        "enemy_hp": 40.41840277777778,
+        "early_deaths": 2,
+        "late_deaths": 64,
+        "late_k_ratio_vs_cr005": 1.0214105262612847,
+        "white_draws_losses": [
+          315,
+          14,
+          247
+        ]
+      },
+      "converged": {
+        "overall_score": 0.5121527777777778,
+        "overall_gain_vs_cr005_pp": 5.295138888888888,
+        "econ_fortress_score": 0.453125,
+        "econ_fortress_gain_vs_cr005_pp": 6.597222222222221,
+        "direct_empress_score": 0.5729166666666666,
+        "direct_empress_gain_vs_cr005_pp": 3.125,
+        "empress_v3_score": 0.7604166666666666,
+        "empress_v3_gain_vs_cr005_pp": 2.083333333333333,
+        "by_opponent_score": {
+          "empress": 0.5729166666666666,
+          "rampart": 0.4947916666666667,
+          "grow": 0.484375,
+          "wall": 0.3802083333333333,
+          "blitz": 0.3802083333333333,
+          "empress_v3": 0.7604166666666666
+        },
+        "own_hp": 41.751736111111114,
+        "enemy_hp": 39.96180555555556,
+        "early_deaths": 6,
+        "late_deaths": 59,
+        "late_k_ratio_vs_cr005": 1.031160729753499,
+        "white_draws_losses": [
+          286,
+          18,
+          272
+        ]
+      },
+      "paired_vs_cr009_ctrl": {
+        "gold": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.06076388888888889,
+            "enemy_hp_delta": 0.22743055555555555,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 64,
+            "late_deaths_control": 64,
+            "late_deaths_delta": 0
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": -0.041666666666666664,
+            "enemy_hp_delta": 0.4756944444444444,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 40,
+            "late_deaths_control": 40,
+            "late_deaths_delta": 0
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 2,
+            "late_deaths_control": 2,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        },
+        "converged": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": -0.08680555555555555,
+            "own_hp_delta": -0.019097222222222224,
+            "enemy_hp_delta": 0.3298611111111111,
+            "early_deaths_candidate": 6,
+            "early_deaths_control": 6,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 59,
+            "late_deaths_control": 61,
+            "late_deaths_delta": -2
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.09722222222222222,
+            "enemy_hp_delta": 0.5034722222222222,
+            "early_deaths_candidate": 5,
+            "early_deaths_control": 5,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 37,
+            "late_deaths_control": 39,
+            "late_deaths_delta": -2
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 1,
+            "early_deaths_control": 1,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 1,
+            "late_deaths_control": 1,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        }
+      },
+      "telemetry": {
+        "games": 1152.0,
+        "own_hp_mean": 42.4818,
+        "enemy_hp_mean": 40.1901,
+        "score_mean": 0.5356,
+        "early_deaths": 8.0,
+        "late_deaths": 123.0,
+        "denial_excursions_started": 0.0,
+        "denial_excursion_turns": 0.0,
+        "accepted_mine_demolitions": 3003.0,
+        "accepted_barracks_demolitions": 8.0,
+        "queen_mine_demolitions_during_excursion": 0.0,
+        "queen_barracks_demolitions_during_excursion": 0.0,
+        "denied_gold": 7277.0,
+        "hp_damage_during_excursions": 0.0,
+        "denial_aborts": 0.0,
+        "enemy_income_candidate_total": 1108655.0,
+        "enemy_income_control_total": 1108681.0,
+        "enemy_income_delta_total": -26.0,
+        "enemy_income_mean_delta": -0.0226,
+        "enemy_knight_orders_candidate_total": 14129.0,
+        "enemy_knight_orders_control_total": 14127.0,
+        "enemy_knight_orders_delta_total": 2.0,
+        "enemy_knight_orders_mean_delta": 0.0017,
+        "enemy_orders_candidate_total": 14406.0,
+        "enemy_orders_control_total": 14405.0,
+        "enemy_orders_delta_total": 1.0,
+        "archer_barracks_builds": 82.0,
+        "archer_purchases": 0.0,
+        "archer_ready_turns": 4737.0,
+        "archer_cash100_turns": 127.0,
+        "archer_cash180_turns": 0.0,
+        "giant_barracks_builds": 464.0,
+        "giant_purchases": 386.0,
+        "enemy_giant_purchases": 277.0,
+        "own_repairs": 43748.0,
+        "own_tower_builds": 5154.0,
+        "mirror_turns": 263166.0,
+        "actions_changed_vs_cr009": 564.0,
+        "actions_changed_per_game": 0.4896,
+        "actions_changed_pct_of_turns": 0.2143,
+        "trains_changed_vs_cr009": 0.0,
+        "trains_changed_pct_of_turns": 0.0,
+        "cand_warnings": 0.0,
+        "cand_faults": 0.0,
+        "opp_warnings": 0.0,
+        "opp_faults": 0.0
+      },
+      "telemetry_econ_fortress": {
+        "enemy_income_delta_total": -141.0,
+        "enemy_knight_orders_delta_total": 1.0,
+        "accepted_mine_demolitions": 1613.0,
+        "accepted_barracks_demolitions": 7.0,
+        "by_opponent": {
+          "grow": {
+            "enemy_income_delta_total": 27.0,
+            "enemy_knight_orders_delta_total": 1.0,
+            "accepted_mine_demolitions": 531.0,
+            "accepted_barracks_demolitions": 2.0
+          },
+          "rampart": {
+            "enemy_income_delta_total": 0.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 517.0,
+            "accepted_barracks_demolitions": 1.0
+          },
+          "wall": {
+            "enemy_income_delta_total": -168.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 565.0,
+            "accepted_barracks_demolitions": 4.0
+          }
+        }
+      },
+      "advance_criterion": {
+        "econ_fortress_gold_gain_pp": 0.0,
+        "econ_fortress_converged_gain_pp": 0.0,
+        "econ_gain_criterion_met": false,
+        "reduced_enemy_training_or_income": true,
+        "no_survival_regression": false,
+        "zero_direct_empress_degradation": true,
+        "advance": false
+      }
+    },
+    {
+      "name": "deny_plus_resilience",
+      "description": "deny_bars_priority_r5 + giant_resilience",
+      "gate_verdict": "PASS",
+      "failed_gates": [],
+      "gold": {
+        "overall_score": 0.5633680555555556,
+        "overall_gain_vs_cr005_pp": 6.336805555555555,
+        "econ_fortress_score": 0.53125,
+        "econ_fortress_gain_vs_cr005_pp": 7.8125,
+        "direct_empress_score": 0.6614583333333334,
+        "direct_empress_gain_vs_cr005_pp": 5.729166666666666,
+        "empress_v3_score": 0.7447916666666666,
+        "empress_v3_gain_vs_cr005_pp": 1.5625,
+        "by_opponent_score": {
+          "empress": 0.6614583333333334,
+          "rampart": 0.5989583333333334,
+          "grow": 0.546875,
+          "wall": 0.4479166666666667,
+          "blitz": 0.3802083333333333,
+          "empress_v3": 0.7447916666666666
+        },
+        "own_hp": 43.29340277777778,
+        "enemy_hp": 40.267361111111114,
+        "early_deaths": 2,
+        "late_deaths": 66,
+        "late_k_ratio_vs_cr005": 1.028744296003285,
+        "white_draws_losses": [
+          317,
+          15,
+          244
+        ]
+      },
+      "converged": {
+        "overall_score": 0.5086805555555556,
+        "overall_gain_vs_cr005_pp": 4.947916666666666,
+        "econ_fortress_score": 0.44097222222222227,
+        "econ_fortress_gain_vs_cr005_pp": 5.381944444444444,
+        "direct_empress_score": 0.5729166666666666,
+        "direct_empress_gain_vs_cr005_pp": 3.125,
+        "empress_v3_score": 0.7552083333333334,
+        "empress_v3_gain_vs_cr005_pp": 1.5625,
+        "by_opponent_score": {
+          "empress": 0.5729166666666666,
+          "rampart": 0.5052083333333334,
+          "grow": 0.46875,
+          "wall": 0.3489583333333333,
+          "blitz": 0.4010416666666667,
+          "empress_v3": 0.7552083333333334
+        },
+        "own_hp": 41.97569444444444,
+        "enemy_hp": 39.564236111111114,
+        "early_deaths": 6,
+        "late_deaths": 58,
+        "late_k_ratio_vs_cr005": 1.0419994822632734,
+        "white_draws_losses": [
+          285,
+          16,
+          275
+        ]
+      },
+      "paired_vs_cr009_ctrl": {
+        "gold": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.4340277777777778,
+            "own_hp_delta": 0.1423611111111111,
+            "enemy_hp_delta": 0.0763888888888889,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 66,
+            "late_deaths_control": 64,
+            "late_deaths_delta": 2
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": -0.8680555555555556,
+            "own_hp_delta": 0.2569444444444444,
+            "enemy_hp_delta": -0.08680555555555555,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 41,
+            "late_deaths_control": 40,
+            "late_deaths_delta": 1
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 2,
+            "late_deaths_control": 2,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 1.0416666666666667,
+            "own_hp_delta": 0.125,
+            "enemy_hp_delta": -0.2604166666666667,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        },
+        "converged": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": -0.4340277777777778,
+            "own_hp_delta": 0.2048611111111111,
+            "enemy_hp_delta": -0.06770833333333333,
+            "early_deaths_candidate": 6,
+            "early_deaths_control": 6,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 58,
+            "late_deaths_control": 61,
+            "late_deaths_delta": -3
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": -1.2152777777777777,
+            "own_hp_delta": 0.3368055555555556,
+            "enemy_hp_delta": 0.05555555555555555,
+            "early_deaths_candidate": 5,
+            "early_deaths_control": 5,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 36,
+            "late_deaths_control": 39,
+            "late_deaths_delta": -3
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 1,
+            "early_deaths_control": 1,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 1,
+            "late_deaths_control": 1,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": -0.5208333333333334,
+            "own_hp_delta": -0.07291666666666667,
+            "enemy_hp_delta": 0.020833333333333332,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        }
+      },
+      "telemetry": {
+        "games": 1152.0,
+        "own_hp_mean": 42.6345,
+        "enemy_hp_mean": 39.9158,
+        "score_mean": 0.536,
+        "early_deaths": 8.0,
+        "late_deaths": 124.0,
+        "denial_excursions_started": 134.0,
+        "denial_excursion_turns": 593.0,
+        "accepted_mine_demolitions": 3008.0,
+        "accepted_barracks_demolitions": 62.0,
+        "queen_mine_demolitions_during_excursion": 21.0,
+        "queen_barracks_demolitions_during_excursion": 56.0,
+        "denied_gold": 7285.0,
+        "hp_damage_during_excursions": 0.0,
+        "denial_aborts": 49.0,
+        "enemy_income_candidate_total": 1104559.0,
+        "enemy_income_control_total": 1108681.0,
+        "enemy_income_delta_total": -4122.0,
+        "enemy_income_mean_delta": -3.5781,
+        "enemy_knight_orders_candidate_total": 14065.0,
+        "enemy_knight_orders_control_total": 14127.0,
+        "enemy_knight_orders_delta_total": -62.0,
+        "enemy_knight_orders_mean_delta": -0.0538,
+        "enemy_orders_candidate_total": 14344.0,
+        "enemy_orders_control_total": 14405.0,
+        "enemy_orders_delta_total": -61.0,
+        "archer_barracks_builds": 0.0,
+        "archer_purchases": 0.0,
+        "archer_ready_turns": 0.0,
+        "archer_cash100_turns": 0.0,
+        "archer_cash180_turns": 0.0,
+        "giant_barracks_builds": 465.0,
+        "giant_purchases": 389.0,
+        "enemy_giant_purchases": 279.0,
+        "own_repairs": 43151.0,
+        "own_tower_builds": 5245.0,
+        "mirror_turns": 263190.0,
+        "actions_changed_vs_cr009": 2031.0,
+        "actions_changed_per_game": 1.763,
+        "actions_changed_pct_of_turns": 0.7717,
+        "trains_changed_vs_cr009": 0.0,
+        "trains_changed_pct_of_turns": 0.0,
+        "cand_warnings": 0.0,
+        "cand_faults": 0.0,
+        "opp_warnings": 0.0,
+        "opp_faults": 0.0
+      },
+      "telemetry_econ_fortress": {
+        "enemy_income_delta_total": -3083.0,
+        "enemy_knight_orders_delta_total": -45.0,
+        "accepted_mine_demolitions": 1615.0,
+        "accepted_barracks_demolitions": 27.0,
+        "by_opponent": {
+          "grow": {
+            "enemy_income_delta_total": -1284.0,
+            "enemy_knight_orders_delta_total": -20.0,
+            "accepted_mine_demolitions": 533.0,
+            "accepted_barracks_demolitions": 12.0
+          },
+          "rampart": {
+            "enemy_income_delta_total": -80.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 512.0,
+            "accepted_barracks_demolitions": 8.0
+          },
+          "wall": {
+            "enemy_income_delta_total": -1719.0,
+            "enemy_knight_orders_delta_total": -25.0,
+            "accepted_mine_demolitions": 570.0,
+            "accepted_barracks_demolitions": 7.0
+          }
+        }
+      },
+      "advance_criterion": {
+        "econ_fortress_gold_gain_pp": -0.8680555555555556,
+        "econ_fortress_converged_gain_pp": -1.2152777777777777,
+        "econ_gain_criterion_met": false,
+        "reduced_enemy_training_or_income": true,
+        "no_survival_regression": false,
+        "zero_direct_empress_degradation": true,
+        "advance": false
+      }
+    },
+    {
+      "name": "deny_resilience_archer",
+      "description": "deny_bars_priority_r5 + giant_resilience + archer_vs_giant",
+      "gate_verdict": "PASS",
+      "failed_gates": [],
+      "gold": {
+        "overall_score": 0.5659722222222222,
+        "overall_gain_vs_cr005_pp": 6.597222222222222,
+        "econ_fortress_score": 0.5364583333333334,
+        "econ_fortress_gain_vs_cr005_pp": 8.333333333333334,
+        "direct_empress_score": 0.6614583333333334,
+        "direct_empress_gain_vs_cr005_pp": 5.729166666666666,
+        "empress_v3_score": 0.7447916666666666,
+        "empress_v3_gain_vs_cr005_pp": 1.5625,
+        "by_opponent_score": {
+          "empress": 0.6614583333333334,
+          "rampart": 0.5989583333333334,
+          "grow": 0.546875,
+          "wall": 0.4635416666666667,
+          "blitz": 0.3802083333333333,
+          "empress_v3": 0.7447916666666666
+        },
+        "own_hp": 43.36631944444444,
+        "enemy_hp": 40.546875,
+        "early_deaths": 2,
+        "late_deaths": 67,
+        "late_k_ratio_vs_cr005": 1.0142626560886947,
+        "white_draws_losses": [
+          318,
+          16,
+          242
+        ]
+      },
+      "converged": {
+        "overall_score": 0.5130208333333334,
+        "overall_gain_vs_cr005_pp": 5.381944444444445,
+        "econ_fortress_score": 0.4479166666666667,
+        "econ_fortress_gain_vs_cr005_pp": 6.076388888888889,
+        "direct_empress_score": 0.5729166666666666,
+        "direct_empress_gain_vs_cr005_pp": 3.125,
+        "empress_v3_score": 0.7552083333333334,
+        "empress_v3_gain_vs_cr005_pp": 1.5625,
+        "by_opponent_score": {
+          "empress": 0.5729166666666666,
+          "rampart": 0.5052083333333334,
+          "grow": 0.46875,
+          "wall": 0.3697916666666667,
+          "blitz": 0.40625,
+          "empress_v3": 0.7552083333333334
+        },
+        "own_hp": 42.01909722222222,
+        "enemy_hp": 39.83506944444444,
+        "early_deaths": 6,
+        "late_deaths": 59,
+        "late_k_ratio_vs_cr005": 1.0285291536900683,
+        "white_draws_losses": [
+          287,
+          17,
+          272
+        ]
+      },
+      "paired_vs_cr009_ctrl": {
+        "gold": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.6944444444444444,
+            "own_hp_delta": 0.2152777777777778,
+            "enemy_hp_delta": 0.3559027777777778,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 67,
+            "late_deaths_control": 64,
+            "late_deaths_delta": 3
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": -0.3472222222222222,
+            "own_hp_delta": 0.2916666666666667,
+            "enemy_hp_delta": 0.4444444444444444,
+            "early_deaths_candidate": 2,
+            "early_deaths_control": 2,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 42,
+            "late_deaths_control": 40,
+            "late_deaths_delta": 2
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 2,
+            "late_deaths_control": 2,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": 1.0416666666666667,
+            "own_hp_delta": 0.125,
+            "enemy_hp_delta": -0.2604166666666667,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        },
+        "converged": {
+          "overall": {
+            "n": 576,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.2482638888888889,
+            "enemy_hp_delta": 0.203125,
+            "early_deaths_candidate": 6,
+            "early_deaths_control": 6,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 59,
+            "late_deaths_control": 61,
+            "late_deaths_delta": -2
+          },
+          "econ_fortress": {
+            "n": 288,
+            "score_gain_pp": -0.5208333333333334,
+            "own_hp_delta": 0.4826388888888889,
+            "enemy_hp_delta": 0.4479166666666667,
+            "early_deaths_candidate": 5,
+            "early_deaths_control": 5,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 37,
+            "late_deaths_control": 39,
+            "late_deaths_delta": -2
+          },
+          "direct_empress": {
+            "n": 96,
+            "score_gain_pp": 0.0,
+            "own_hp_delta": 0.0,
+            "enemy_hp_delta": 0.0,
+            "early_deaths_candidate": 1,
+            "early_deaths_control": 1,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 1,
+            "late_deaths_control": 1,
+            "late_deaths_delta": 0
+          },
+          "empress_v3": {
+            "n": 96,
+            "score_gain_pp": -0.5208333333333334,
+            "own_hp_delta": -0.07291666666666667,
+            "enemy_hp_delta": 0.020833333333333332,
+            "early_deaths_candidate": 0,
+            "early_deaths_control": 0,
+            "early_deaths_delta": 0,
+            "late_deaths_candidate": 0,
+            "late_deaths_control": 0,
+            "late_deaths_delta": 0
+          }
+        }
+      },
+      "telemetry": {
+        "games": 1152.0,
+        "own_hp_mean": 42.6927,
+        "enemy_hp_mean": 40.191,
+        "score_mean": 0.5395,
+        "early_deaths": 8.0,
+        "late_deaths": 126.0,
+        "denial_excursions_started": 134.0,
+        "denial_excursion_turns": 585.0,
+        "accepted_mine_demolitions": 2996.0,
+        "accepted_barracks_demolitions": 60.0,
+        "queen_mine_demolitions_during_excursion": 18.0,
+        "queen_barracks_demolitions_during_excursion": 55.0,
+        "denied_gold": 7285.0,
+        "hp_damage_during_excursions": 0.0,
+        "denial_aborts": 48.0,
+        "enemy_income_candidate_total": 1106639.0,
+        "enemy_income_control_total": 1108681.0,
+        "enemy_income_delta_total": -2042.0,
+        "enemy_income_mean_delta": -1.7726,
+        "enemy_knight_orders_candidate_total": 14097.0,
+        "enemy_knight_orders_control_total": 14127.0,
+        "enemy_knight_orders_delta_total": -30.0,
+        "enemy_knight_orders_mean_delta": -0.026,
+        "enemy_orders_candidate_total": 14374.0,
+        "enemy_orders_control_total": 14405.0,
+        "enemy_orders_delta_total": -31.0,
+        "archer_barracks_builds": 80.0,
+        "archer_purchases": 0.0,
+        "archer_ready_turns": 4698.0,
+        "archer_cash100_turns": 127.0,
+        "archer_cash180_turns": 0.0,
+        "giant_barracks_builds": 465.0,
+        "giant_purchases": 381.0,
+        "enemy_giant_purchases": 277.0,
+        "own_repairs": 43079.0,
+        "own_tower_builds": 5241.0,
+        "mirror_turns": 263275.0,
+        "actions_changed_vs_cr009": 2566.0,
+        "actions_changed_per_game": 2.2274,
+        "actions_changed_pct_of_turns": 0.9746,
+        "trains_changed_vs_cr009": 0.0,
+        "trains_changed_pct_of_turns": 0.0,
+        "cand_warnings": 0.0,
+        "cand_faults": 0.0,
+        "opp_warnings": 0.0,
+        "opp_faults": 0.0
+      },
+      "telemetry_econ_fortress": {
+        "enemy_income_delta_total": -1116.0,
+        "enemy_knight_orders_delta_total": -15.0,
+        "accepted_mine_demolitions": 1601.0,
+        "accepted_barracks_demolitions": 25.0,
+        "by_opponent": {
+          "grow": {
+            "enemy_income_delta_total": -970.0,
+            "enemy_knight_orders_delta_total": -17.0,
+            "accepted_mine_demolitions": 527.0,
+            "accepted_barracks_demolitions": 10.0
+          },
+          "rampart": {
+            "enemy_income_delta_total": -80.0,
+            "enemy_knight_orders_delta_total": 0.0,
+            "accepted_mine_demolitions": 512.0,
+            "accepted_barracks_demolitions": 8.0
+          },
+          "wall": {
+            "enemy_income_delta_total": -66.0,
+            "enemy_knight_orders_delta_total": 2.0,
+            "accepted_mine_demolitions": 562.0,
+            "accepted_barracks_demolitions": 7.0
+          }
+        }
+      },
+      "advance_criterion": {
+        "econ_fortress_gold_gain_pp": -0.3472222222222222,
+        "econ_fortress_converged_gain_pp": -0.5208333333333334,
+        "econ_gain_criterion_met": false,
+        "reduced_enemy_training_or_income": true,
+        "no_survival_regression": false,
+        "zero_direct_empress_degradation": true,
+        "advance": false
+      }
+    }
+  ],
+  "advance_configs": [],
+  "status": "EXPLORATORY",
+  "control_exact_match_verified": true
+}
