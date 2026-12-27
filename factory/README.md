@@ -22,6 +22,14 @@ This directory contains no game rules. Each product passes its own adapter to [t
 
 ## Add a product
 
+[scaffold.py](scaffold.py) creates a runnable example. See the [two-tier playbook](ONBOARDING.md) for referee parity, qualification and live review.
+
+```sh
+python3 -m factory.scaffold new demo --puzzle-id demo --lines 2 --first-ms 1000 --turn-ms 50 --dry-run
+```
+
+Remove `--dry-run` to create the product. Use `--root DIR` for another checkout. The default reference is local to the product. Add `--with-reference` to create `legacy/<name>.py`. Existing products and references are protected.
+
 Create `products/<name>/` with a self-contained `bot.cpp`, an adapter, an entry point and tests. The Makefile discovers products by their `bot.cpp`. Follow either existing adapter.
 
 | Adapter member | Responsibility |
@@ -101,3 +109,21 @@ python3 -m factory.observe report code_royale --write
 ```
 
 Live ingestion skips already-stored `game_id`s before requesting `/games/<gid>?format=json`, stops cleanly on low request quota or HTTP 429, and computes `delta_vs_previous` against the latest prior release sharing the same rules fingerprint. The portal renders the published summary in the Arena view.
+
+## Offline arena
+
+[arena.py](arena.py) validates local referee results. Products supply the referee, layouts, opponent implementations, causal checks and qualification policy. The scaffold includes an example `arena/arena_spec.json`.
+
+```sh
+python3 -m factory.arena verify-splits proposal.json --ledger spent_splits.json
+python3 -m factory.arena check-manifest bot.cpp --seed-file layouts.txt
+python3 -m factory.arena score arena_spec.json base.csv candidate.csv --gates gates.json
+python3 -m factory.arena leave-family-out arena_spec.json base.csv candidate.csv
+python3 -m factory.arena verify-negatives controls.json
+```
+
+- **Splits.** A private proposal contains `splits` mapping names to integer lists, optional `excluded`, and optional `bits` (48 for Java-style masks, identity by default). For balance add `counts` by stratum and `strata` mapping decimal seed strings to labels. Verification is read-only. In Python, use `registry = SplitRegistry(path, bits=48)`, `generate_split(size, rng_seed, registry=registry)` and `registry.register(name, seeds)` before use. Supply the same `counts` and `stratum(seed)` classifier to generation and registration. Keep the hashed membership ledger private.
+- **Matrix.** `MatrixSpec.load(path, row_validator=...)` expands layout-to-stratum and opponent-to-family maps across all profiles and seats. Freeze `required_families` and `required_strata` to guard group coverage. CSV and dict rows use `spec.columns`, string aliases, integer seats, canonical `score` strings (`0`, `0.5`, `1`), integer scores, positive turns, warning counts and binary faults. Higher score wins by default. Set `score_order` to `lower` or use `custom` with a Python validator. Validators raise or return False on invalid rows. Declare additional `metrics` as `int`, `count` or `flag`. Include both `exposed_turns` (count) and `survived_horizon` (flag) for cohort reports.
+- **Artifacts.** Use `compute_cpp_manifest(source, seed_file)` with the actual flags, or check a pinned digest with `check-manifest --expect SHA`. Bind all relevant binaries, referee, spec and split in the run manifest. Pass its digest to `save_matrix_with_sidecar(path, rows, spec, sha)` and `load_verified_matrix(path, spec, sha)`. For cached CSVs supply `--manifests BASE_SHA CAND_SHA` to either comparison command. Use `build_strict`, `build_sanitized`, `check_source_size` and `measure_protocol_latency(binary, sessions, lines=N, validate=callback)` on adversarial requests. Each session includes setup in its first request and at least one later turn.
+- **Decisions.** `paired_comparison(base, candidate, spec)` reports equal-family scores and 95% paired layout intervals in points per game. Outcome counts and conditional rates describe raw pairs. Freeze `--resamples` and `--rng-seed`. A gates file is a list such as `[{"name":"gain","metric":"overall.lower","op":">","threshold":0,"on_miss":"HOLD"}]`. Use dotted paths such as `family.A.gain` or `leave_family_out.A.lower`. Missing observations fail. Without gates, scoring only reports statistics. Exit codes are 0 for success, 1 for FAIL and 2 for HOLD or invalid input.
+- **Controls and privacy.** Save private triples `[fault_name, expected_failed_gates, evaluate_gates(report, gates)]` in a JSON list with `json.dumps(..., default=str)`. Only actual FAIL predicates count. CLI output and `sanitized_json(report)` omit free-form identifiers, list groups and gates in report order and encode exact fractions as strings. Keep the named report private for review.

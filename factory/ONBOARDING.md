@@ -1,0 +1,86 @@
+# Bringing a game into the factory
+
+Keep one product per puzzle. Record the league, rules fingerprint, protocol version,
+budgets, baseline digest and objective on the ticket. Hand off at each review with
+a reproducible command, revision, result and unresolved risks.
+
+## Tier 1 · DeepSeek and other low-cost workers
+
+Work entirely offline from approved rules and sanitized fixtures. Give workers no
+credentials, online launchers or access to the qualification holdout.
+
+1. **Start the product.** From the repository root, preview the file list and then
+   repeat without `--dry-run`. Set the output line count and turn budgets from the
+   supplied protocol.
+
+   ```sh
+   python3 -m factory.scaffold new demo --puzzle-id demo --lines 2 --dry-run
+   python3 -m factory.scaffold new demo --puzzle-id demo --lines 2
+   make PRODUCT=demo phase2
+   ```
+
+2. **Replace the example.** Implement parsing, legal actions, a deterministic Python
+   baseline and its standalone C++17 port. Freeze the reference after checking it.
+   Write boundary cases, protected sequences, seeded sessions, private fixture
+   parsing and compact replay metrics. Replace all four mutation anchors. Require
+   a passing control and a specific reason for each failure. Run `phase2` again.
+3. **Build the local referee.** Keep it under the product. Match arithmetic, random
+   state, order of resolution, terminal scoring and fault behavior. Test transitions
+   and complete games across seats against independent examples. Resolve parity
+   discrepancies before using outcomes for selection.
+4. **Calibrate sparring partners.** Build independent policy families with different
+   failure modes. Play both seats against the baseline and each other on calibration
+   layouts. Freeze a competitive strength bar before selection. For example, require
+   each core family to win at least 20% against the baseline across both seats.
+   Keep 0–5% punching bags for debugging only. Label related variants as one family.
+5. **Climb in stages.** Target Wood, then Bronze, then Silver/Gold where available.
+   Use development layouts to improve fundamentals and beat local league proxies.
+   Hand each promotion candidate to Tier 2. After promotion, refresh the rules,
+   fixtures, referee parity and panel before resuming.
+
+## Tier 2 · Frontier review by Neon and Astra
+
+Assign one implementer and a separate reviewer. Stop at each barrier until the
+reviewer can reproduce the evidence on the frozen revision.
+
+1. **Qualification barrier.** Audit referee parity and the exclusion ledger. Freeze
+   the matrix, family labels, required groups, exposure definitions, resampling plan,
+   gate predicates, independent controls and stopping rule. Inject known faults
+   and verify each expected rejection with [the arena](README.md#offline-arena).
+2. **Engine barrier.** Design the Legend search or planner around measured costs.
+   Bound expansions, reserve a legal fallback and test worst-case branching under
+   the actual line protocol. Iterate on development splits only. Require strict
+   builds, ASan+UBSan runs, standalone size below 100,000 bytes, and turn-zero,
+   later p99 and maximum latency inside the frozen budgets.
+3. **Evidence barrier.** Spend the untouched qualification split before launch.
+   Run the frozen baseline and candidate over identical keys. Inspect the checklist
+   below. Only PASS advances. Record HOLD or FAIL and retire the split even if
+   the experiment stops early. A revised candidate needs fresh qualification.
+4. **Live barrier.** Confirm authority, account, rules, quota and prior submission.
+   Use [factory.job](README.md#phase-33--bounded-single-ticket-job-runner) to start
+   a bounded job, freeze the exact source and binary, and verify with `--sanitize`.
+   Dry-run the paired plan, then run it serially. Use one live launcher across all
+   games. Reconcile ambiguous requests before retrying. Require independent review
+   and explicit release authority. Dry-run the release, submit once and verify
+   byte-for-byte readback. Halt on mismatch. Monitor outcomes by submission ID.
+
+## Anti-mirage checklist
+
+- [ ] Exclude calibration, development, historical, private and previously inspected
+  layouts by effective RNG identity. Check stratum counts and pin the seed file hash.
+- [ ] Recompute transitive build inputs. Verify executable bytes, CSV digests,
+  manifests and product row invariants. Require every planned key exactly once.
+- [ ] Inspect faults and warnings on both sides. Check each seat, profile, family
+  and stratum, then omit each family in turn. No empty required groups.
+- [ ] Resample whole layouts with equal family weight. A zero lower bound cannot
+  satisfy a strict positive gate. Inspect paired win retention and loss conversion.
+- [ ] Include early candidate deaths in all baseline-exposed pairs. Show common
+  and full-horizon survivors separately. Treat missing denominators as missing evidence.
+- [ ] Preserve negative evidence. Require targeted negative controls and independent
+  review before using a live game or submission.
+
+Keep private artifacts under ignored `runs/` and binaries under `build/`. Never
+commit credentials, absolute home paths, opponent nicknames, private seeds, raw
+frames or replay streams. Review aggregate exports, run `make check-all` and
+the portal tests, then run `python3 -m factory.publish hygiene --staged` and
+`python3 -m factory.publish hygiene` before committing.
