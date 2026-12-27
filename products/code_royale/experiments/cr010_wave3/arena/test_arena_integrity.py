@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -123,6 +124,14 @@ class SyntheticScoreTests(unittest.TestCase):
                         "late": 0,
                         "late_k": 0,
                         "late_requests": 0,
+                        "gold": 400,
+                        "knights": 4,
+                        "giants": 0,
+                        "archers": 0,
+                        "orders": 4,
+                        "batches": 4,
+                        "hits": 5,
+                        "giant_tower_hits": 0,
                     }
                 )
             elif key in late_keys:
@@ -459,45 +468,51 @@ class SyntheticScoreTests(unittest.TestCase):
 
     def test_p2_1_exact_095_production_retention_passes(self):
         # Reproduce exact 29203 / 30740 == 0.95 ratio that float mean division
-        # previously mis-evaluated as 0.9499999999999998.
+        # previously mis-evaluated as 0.9499999999999998, while obeying all
+        # gold-conservation and mined-gold physics invariants.
         seeds = [2000000 + i for i in range(160)]
-        base_rows = _rows(
-            seeds,
-            lambda key, row: {
-                "gold": 0,
-                "batches": 0,
-                "knights": 0,
-                "late_k": 0,
-                "late_requests": 0,
-                "hits": 0,
-                "orders": 0,
-                "giants": 0,
-                "archers": 0,
-            },
-        )
         a1_gold = sorted(k for k in sc.expected_keys(seeds) if k[2] == 1 and k[4] == "gold")
         a1_conv = sorted(k for k in sc.expected_keys(seeds) if k[2] == 1 and k[4] == "converged")
         self.assertEqual(len(a1_gold), 1920)
-        # Put baseline_total=30740 and candidate_total=29203 on each profile's Axis 1 rows.
-        base_map = {sc.row_key(r): r for r in base_rows}
-        cand_rows = [dict(r) for r in base_rows]
-        cand_map = {sc.row_key(r): r for r in cand_rows}
+
+        # Subcase A: exact 29203 / 30740 on mined_gold.
+        base_a = _rows(seeds, lambda key, row: {"gold": 0, "batches": 0, "knights": 0, "late_k": 0, "late_requests": 0, "hits": 0, "orders": 0, "giants": 0, "archers": 0})
+        cand_a = [dict(r) for r in base_a]
+        base_amap, cand_amap = {sc.row_key(r): r for r in base_a}, {sc.row_key(r): r for r in cand_a}
         for prof_keys in (a1_gold, a1_conv):
             for i, k in enumerate(prof_keys):
-                b_val = 17 if i < 20 else 16  # 20*17 + 1900*16 = 340 + 30400 = 30740
-                c_val = 16 if i < 403 else 15  # 403*16 + 1517*15 = 6448 + 22755 = 29203
-                base_map[k].update({"gold": b_val, "batches": b_val, "knights": b_val, "orders": b_val, "hits": b_val})
-                cand_map[k].update({"gold": c_val, "batches": c_val, "knights": c_val, "orders": c_val, "hits": c_val})
-        with tempfile.TemporaryDirectory(prefix="cr010-w3-p2-1-") as tmp:
-            card = self._build_card(
-                Path(tmp), seeds, cand_rows, base_rows, "p2_1_exact_095"
-            )
-            self.assertTrue(card["gates"]["production"]["passed"])
+                b_val = 17 if i < 20 else 16  # 20*17 + 1900*16 = 30740
+                c_val = 16 if i < 403 else 15  # 403*16 + 1517*15 = 29203
+                base_amap[k].update({"gold": b_val, "batches": 1, "knights": 1, "orders": 1, "hits": 1})
+                cand_amap[k].update({"gold": c_val, "batches": 1, "knights": 1, "orders": 1, "hits": 1})
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-p2-1a-") as tmp:
+            card_a = self._build_card(Path(tmp), seeds, cand_a, base_a, "p2_1_exact_095_gold")
+            self.assertTrue(card_a["gates"]["production"]["passed"])
             for profile in ("gold", "converged"):
-                for field_info in card["gates"]["production"]["details"]["profiles"][profile]["fields"].values():
-                    self.assertEqual(field_info["candidate_total"], 29203)
-                    self.assertEqual(field_info["baseline_total"], 30740)
-                    self.assertTrue(field_info["ok"])
+                fi = card_a["gates"]["production"]["details"]["profiles"][profile]["fields"]["mined_gold"]
+                self.assertEqual(fi["candidate_total"], 29203)
+                self.assertEqual(fi["baseline_total"], 30740)
+                self.assertTrue(fi["ok"])
+
+        # Subcase B: exact 29203 / 30740 on completed_batches, knight_purchases, and knight_contacts.
+        base_b = _rows(seeds, lambda key, row: {"gold": 2000, "batches": 0, "knights": 0, "late_k": 0, "late_requests": 0, "hits": 0, "orders": 0, "giants": 0, "archers": 0})
+        cand_b = [dict(r) for r in base_b]
+        base_bmap, cand_bmap = {sc.row_key(r): r for r in base_b}, {sc.row_key(r): r for r in cand_b}
+        for prof_keys in (a1_gold, a1_conv):
+            for i, k in enumerate(prof_keys):
+                b_val = 17 if i < 20 else 16
+                c_val = 16 if i < 403 else 15
+                base_bmap[k].update({"batches": b_val, "knights": b_val, "orders": b_val, "hits": b_val})
+                cand_bmap[k].update({"batches": c_val, "knights": c_val, "orders": c_val, "hits": c_val})
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-p2-1b-") as tmp:
+            card_b = self._build_card(Path(tmp), seeds, cand_b, base_b, "p2_1_exact_095_units")
+            self.assertTrue(card_b["gates"]["production"]["passed"])
+            for profile in ("gold", "converged"):
+                for fname in ("completed_batches", "knight_purchases", "knight_contacts"):
+                    fi = card_b["gates"]["production"]["details"]["profiles"][profile]["fields"][fname]
+                    self.assertEqual(fi["candidate_total"], 29203)
+                    self.assertEqual(fi["baseline_total"], 30740)
+                    self.assertTrue(fi["ok"])
 
     def test_p0_impossible_turn_zero_death_rejected_and_no_false_pass(self):
         seeds = SYNTH_SEEDS
@@ -564,7 +579,7 @@ class SyntheticScoreTests(unittest.TestCase):
             )
             paths1 = {entry["path"] for entry in m1["files"]}
             self.assertIn(sc.display_path(sub), paths1)
-            self.assertEqual(m1["schema"], "cr010-wave3-dependency-manifest-v3")
+            self.assertEqual(m1["schema"], "cr010-wave3-dependency-manifest-v4")
             b1 = sc.compile_arena(wrapper, "wraptest", m1, build_dir=build_dir)
 
             # Mutate only the included header; wrapper.cpp stays byte-identical.
@@ -654,6 +669,124 @@ class SyntheticScoreTests(unittest.TestCase):
             self.assertIn("custom_two.seeds", joined)
             self.assertIn("2 layouts", joined)
             self.assertNotIn("48 layouts", joined)
+            self.assertNotIn("holdout", joined)
+
+    def test_p0_t100_action_budget_t1_feasibility_gold_hits_and_late_req_rejected(self):
+        seed = SYNTH_SEEDS[0]
+        valid = _base_row((seed, 0, 1, "blitz", "converged"))
+        valid.update(
+            {
+                "turns": 173,
+                "own_hp": 0,
+                "enemy_hp": 20,
+                "score": 0.0,
+                "early": 0,
+                "late": 1,
+                "late_k": 0,
+                "late_requests": 0,
+                "builds_mine": 18,
+                "builds_tower": 5,
+                "builds_bar_k": 2,
+                "builds_bar_g": 0,
+                "repairs": 27,
+                "travels": 64,
+                "gold": 1200,
+                "knights": 10,
+                "giants": 0,
+                "archers": 0,
+                "orders": 10,
+                "batches": 10,
+                "hits": 20,
+                "giant_tower_hits": 0,
+            }
+        )
+        sc.validate_row_semantics(valid, "valid_t173")
+
+        cases = [
+            ({"turns": 100, "early": 1, "late": 0}, "queen_actions"),
+            ({"turns": 1, "early": 1, "late": 0, "idle_cash_turns": 0, "builds_mine": 1, "builds_tower": 0, "builds_bar_k": 0, "repairs": 0, "travels": 0, "orders": 11, "knights": 11, "batches": 10, "gold": 852, "hits": 0}, "turns=1<2"),
+            ({"gold": 10000000}, "gold=10000000"),
+            ({"hits": 1000000}, "hits=1000000"),
+            ({"knights": 10, "orders": 10, "gold": 0}, "purchase cost"),
+            ({"late_requests": 5, "late_k": 1, "giants": 1, "archers": 1, "knights": 8}, "late_requests=5"),
+        ]
+        for patch, needle in cases:
+            mutated = dict(valid)
+            mutated.update(patch)
+            with self.assertRaises(ValueError, msg=f"case={patch}") as ctx:
+                sc.validate_row_semantics(mutated, "physics_reject")
+            self.assertIn(needle, str(ctx.exception))
+
+    def test_p1_conditional_optimize_angle_include_mutates_manifest_and_binary(self):
+        with tempfile.TemporaryDirectory(prefix="cr010-w3-cpath-") as tmp:
+            tmp_path = Path(tmp)
+            inc_dir = tmp_path / "inc"
+            build_dir = tmp_path / "build"
+            inc_dir.mkdir()
+            policy = inc_dir / "policy.hpp"
+            wrapper = tmp_path / "wrapper.cpp"
+            cr009_path = sc.CR009_SOURCE.resolve()
+            cr010_path = (sc.ROOT / "products/code_royale/experiments/cr010/candidate.cpp").resolve()
+            policy.write_text(f'#include "{cr009_path}"\n', encoding="utf-8")
+            wrapper.write_text(
+                "#ifdef __OPTIMIZE__\n#include <policy.hpp>\n#endif\n",
+                encoding="utf-8",
+            )
+            old_cpath = os.environ.get("CPATH")
+            try:
+                os.environ["CPATH"] = str(inc_dir) if not old_cpath else f"{inc_dir}:{old_cpath}"
+                m1 = sc.manifest_for(
+                    [("candidate_source", wrapper)],
+                    sc.DEFAULT_SEEDS,
+                    sc.DEFAULT_EMP_HEADER,
+                )
+                paths1 = {entry["path"] for entry in m1["files"]}
+                self.assertIn(sc.display_path(policy), paths1)
+                self.assertEqual(m1["schema"], "cr010-wave3-dependency-manifest-v4")
+                b1 = sc.compile_arena(wrapper, "cpathtest", m1, build_dir=build_dir)
+
+                wrapper_before = wrapper.read_bytes()
+                policy.write_text(f'#include "{cr010_path}"\n', encoding="utf-8")
+                self.assertEqual(wrapper.read_bytes(), wrapper_before)
+                m2 = sc.manifest_for(
+                    [("candidate_source", wrapper)],
+                    sc.DEFAULT_SEEDS,
+                    sc.DEFAULT_EMP_HEADER,
+                )
+                self.assertNotEqual(m1["sha256"], m2["sha256"])
+                b2 = sc.compile_arena(wrapper, "cpathtest", m2, build_dir=build_dir)
+                self.assertNotEqual(b1, b2)
+                mtime_before = b2.stat().st_mtime_ns
+                b2_rebuilt = sc.compile_arena(
+                    wrapper, "cpathtest", m2, build_dir=build_dir, force_rebuild=True
+                )
+                self.assertEqual(b2, b2_rebuilt)
+                self.assertGreaterEqual(b2_rebuilt.stat().st_mtime_ns, mtime_before)
+            finally:
+                if old_cpath is None:
+                    os.environ.pop("CPATH", None)
+                else:
+                    os.environ["CPATH"] = old_cpath
+
+    def test_p2_noncanonical_score_tokens_rejected(self):
+        row = _base_row((SYNTH_SEEDS[0], 0, 1, "empress", "gold"))
+        good_csv = sc.rows_to_csv([row])
+        parsed = sc.parse_rows(good_csv)
+        self.assertEqual(parsed[0]["score"], 1.0)
+        for token in ("0", "0.5", "1"):
+            r = dict(row)
+            r["score"] = float(token)
+            self.assertEqual(len(sc.parse_rows(sc.rows_to_csv([r]))), 1)
+        header, body = good_csv.strip().splitlines()
+        cols = body.split(",")
+        score_idx = sc.ARENA_FIELDS.index("score")
+        for bad in ("0.99999999999999999", "1.0", "0.0", "-0", "0.5000000000000001"):
+            bad_cols = list(cols)
+            bad_cols[score_idx] = bad
+            bad_csv = header + "\n" + ",".join(bad_cols) + "\n"
+            with self.assertRaises(ValueError, msg=f"token={bad}") as ctx:
+                sc.parse_rows(bad_csv)
+            self.assertIn("non-canonical score", str(ctx.exception))
 
 
 class ArenaFailFastTests(unittest.TestCase):
@@ -737,7 +870,8 @@ class ControlAuditRegressionTests(unittest.TestCase):
         cr007 = controls["cr007"]
         cr008 = controls["cr008"]
         cr009 = controls["cr009"]
-        self.assertEqual(audit["manifest"]["schema"], "cr010-wave3-dependency-manifest-v3")
+        self.assertEqual(audit["manifest"]["schema"], "cr010-wave3-dependency-manifest-v4")
+        self.assertTrue(audit["manifest"].get("compiler_version"))
         self.assertEqual(cr007["verdict"], "HOLD")
         self.assertIn("enemy_hp", cr007["failed_gates"])
         self.assertFalse(cr007["gates"]["enemy_hp"])

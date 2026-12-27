@@ -233,7 +233,7 @@
     ]
   },
   "manifest": {
-    "schema": "cr010-wave3-dependency-manifest-v3",
+    "schema": "cr010-wave3-dependency-manifest-v4",
     "compiler_flags": [
       "g++",
       "-std=c++17",
@@ -243,6 +243,7 @@
       "-Wpedantic",
       "-Werror"
     ],
+    "compiler_version": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "empress_config": {
       "header": "products/code_royale/experiments/cr010_wave3/empress_v3/empress_v3.hpp",
       "namespace": "cr010_v3",
@@ -324,7 +325,7 @@
       },
       {
         "path": "products/code_royale/experiments/cr010_wave3/arena/score_candidate.py",
-        "sha256": "d8d68fe28ec1f3ef99e993dac22fe03ec9966509e7a5fb42abf925a07ea838bb",
+        "sha256": "a156ae2759e4ffa28c2a5c13ba1a18dd097585ba4f70bd8594a374e031388c0e",
         "roles": [
           "scorer_source"
         ]
@@ -356,7 +357,7 @@
         ]
       }
     ],
-    "sha256": "e73d9dc8cc742adee1531fc7c43522927ef60248c5c18cdd76d117081689bb99"
+    "sha256": "e18001cf9ef1b66e1387d93c8f13ea2ed99b29b98b8d37063304cbc6fcc31164"
   },
   "panel": [
     "empress",
@@ -400,7 +401,7 @@
       "label": "cr005",
       "source": "products/code_royale/releases/42109365.cpp",
       "sha256": "35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57",
-      "manifest_sha256": "7a287132006547e339bfa6ba3425c791db178e6be023231497bb3f557b616f6d",
+      "manifest_sha256": "e08f3f3d945569eea42da875bcd4786ae6c6f9b50c6256727b147a514dff89e6",
       "verdict": "HOLD",
       "failed_gates": [
         "overall_gain",
@@ -9325,7 +9326,7 @@
       "label": "cr006",
       "source": "products/code_royale/experiments/cr006/candidate.cpp",
       "sha256": "f4ce6c76ff129a6c168d35ab6c88bd5b849f0e9ee810d4a6d8a38064d1b50b53",
-      "manifest_sha256": "e73d9dc8cc742adee1531fc7c43522927ef60248c5c18cdd76d117081689bb99",
+      "manifest_sha256": "e18001cf9ef1b66e1387d93c8f13ea2ed99b29b98b8d37063304cbc6fcc31164",
       "verdict": "HOLD",
       "failed_gates": [
         "overall_gain",
@@ -18286,7 +18287,7 @@
       "label": "cr007",
       "source": "products/code_royale/experiments/cr007/candidate.cpp",
       "sha256": "23640a3cb2336ce1c79771058081e95a441b94cfe86b367a14bb036219ec05ff",
-      "manifest_sha256": "7a287132006547e339bfa6ba3425c791db178e6be023231497bb3f557b616f6d",
+      "manifest_sha256": "e08f3f3d945569eea42da875bcd4786ae6c6f9b50c6256727b147a514dff89e6",
       "verdict": "HOLD",
       "failed_gates": [
         "enemy_hp",
@@ -27241,7 +27242,7 @@
       "label": "cr008",
       "source": "products/code_royale/experiments/cr008/candidate.cpp",
       "sha256": "5d1e7858926e2be4c4d37b6cb168e421bf3d9ff1e221fc3b1d7534bc6382c722",
-      "manifest_sha256": "7a287132006547e339bfa6ba3425c791db178e6be023231497bb3f557b616f6d",
+      "manifest_sha256": "e08f3f3d945569eea42da875bcd4786ae6c6f9b50c6256727b147a514dff89e6",
       "verdict": "HOLD",
       "failed_gates": [
         "late_knights",
@@ -36166,7 +36167,7 @@
       "label": "cr009",
       "source": "products/code_royale/experiments/cr009/candidate.cpp",
       "sha256": "e55f40c4e542e3bf6aa42348a980e88358b808921b68b3cb939adc5fcad684c0",
-      "manifest_sha256": "7a287132006547e339bfa6ba3425c791db178e6be023231497bb3f557b616f6d",
+      "manifest_sha256": "e08f3f3d945569eea42da875bcd4786ae6c6f9b50c6256727b147a514dff89e6",
       "verdict": "HOLD",
       "failed_gates": [
         "survival"

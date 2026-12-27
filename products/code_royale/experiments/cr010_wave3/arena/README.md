@@ -57,15 +57,22 @@ dependency manifest and baseline cache key.
 
 * Seeds are rejected on raw integer duplicates, 48-bit effective RNG duplicates
   (`seed & ((1 << 48) - 1)`), or mismatch with `--expected-layouts`.
-* Both fresh and cached matrices pass identical semantic row-invariant checks
-  (`1 <= turns <= 250`, `0 <= own_hp/enemy_hp <= hp_for_seed(seed)` except `-1`
-  on fault, `score` vs `own_hp`/`enemy_hp`, `early`/`late` flags,
-  `knights+giants+archers == orders`, `batches <= orders`, `late_k <= knights`,
-  `late_k <= late_requests`, and `T<=180` late-activity bounds).
-* Transitive dependency manifest (`cr010-wave3-dependency-manifest-v3`) hashes
-  quoted local `#include` trees and `g++ -MM` preprocessor dependencies of the
-  candidate and independent Empress header (and `compile_arena` hashes local
-  transitive includes into the binary cache key).
+* CSV parser accepts only canonical `score` tokens (`0`, `0.5`, `1`).
+* Both fresh and cached matrices pass identical semantic and physics
+  row-invariant checks (`1 <= turns <= 250`,
+  `0 <= own_hp/enemy_hp <= hp_for_seed(seed)` except `-1` on fault, `score`
+  vs `own_hp`/`enemy_hp`, `early`/`late` flags, `knights+giants+archers == orders`,
+  `batches <= orders`, `late_k <= knights`, `late_k <= late_requests`,
+  `T<=180` late-activity bounds, `queen_actions <= turns`,
+  `idle_cash_turns <= turns`, first-turn/spawn-latency bounds, gold
+  conservation `spent <= 100 + gold`, mined-gold bound `<= min(8400, builds_mine*turns)`,
+  Knight/Giant hit bounds, and warning-free `late_requests` consistency).
+* Transitive dependency manifest (`cr010-wave3-dependency-manifest-v4`) hashes
+  quoted local `#include` trees, `g++ -MM` preprocessor dependencies computed
+  with the exact compilation flags (`-O2`, `-std=c++17`, and Empress macros),
+  and the pinned compiler version; `compile_arena` hashes the full combined
+  dependency closure plus compiler version into the binary cache key and
+  supports `force_rebuild=True` (wired to `--refresh-baseline`).
 * Cached baseline CSVs require a matching `.sha256` sidecar digest bound to
   both the CSV bytes and the full manifest hash (including Empress macros).
 * Whole-layout bootstrap CIs operate on exact integer half-points, and
@@ -230,7 +237,7 @@ g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
   products/code_royale/experiments/cr010_wave3/arena/two_axis_arena.cpp \
   -o build/cr010_wave3/arena/asan_build
 
-# Regression suite (22 tests)
+# Regression suite (25 tests)
 python3 -m unittest -v \
   products/code_royale/experiments/cr010_wave3/arena/test_arena_integrity.py
 
@@ -245,8 +252,8 @@ python3 -m factory.publish hygiene --staged
 ```
 
 Observed: strict C++ build clean; Python compile OK; ASan/UBSan 120/120 rows
-with empty stderr, 0 warnings, 0 faults; all 22 unit tests pass; control audit
-(`cr010-wave3-dependency-manifest-v3`) reproduces CR-007 `enemy_hp` failure,
+with empty stderr, 0 warnings, 0 faults; all 25 unit tests pass; control audit
+(`cr010-wave3-dependency-manifest-v4`) reproduces CR-007 `enemy_hp` failure,
 CR-008 `late_knights` failure, and CR-009 `survival` failure (61 vs 60
 converged late deaths); both hygiene invocations report `"issues": []`.
 

@@ -200,7 +200,11 @@ def add_metadata(raw: dict, seeds_path: Path) -> dict:
         "empress_v2_vs_cr005_converged_score": v2c["score"],
         "notes": [
             "Offline only; no CodinGame API or network access.",
-            f"Evaluated on {rel(seeds_path)} ({raw.get('seeds_count', 0)} layouts x 2 seats, sha256={seeds_sha}); no reserved/holdout seeds read or generated.",
+            (
+                f"Evaluated on default dev split {rel(seeds_path)} ({raw.get('seeds_count', 0)} layouts x 2 seats, sha256={seeds_sha}); no holdout seeds read or generated."
+                if Path(seeds_path).resolve() == SEEDS.resolve()
+                else f"Evaluated on caller-supplied seeds file {rel(seeds_path)} ({raw.get('seeds_count', 0)} layouts x 2 seats, sha256={seeds_sha})."
+            ),
             "Full-length means use games reaching turn 250; exposure-normalized rates divide by exposed turns.",
             "Hard 8-revision tuning cap reached; empress_v3.hpp locked at revision 8 without further tuning.",
         ],

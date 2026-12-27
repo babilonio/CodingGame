@@ -30,6 +30,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
 from fractions import Fraction
+from functools import lru_cache
 import hashlib
 import io
 import json
@@ -473,19 +474,18 @@ def parse_rows(text: str) -> list[dict[str, Any]]:
                         f"arena CSV schema error at line {line_no}: empty {field}"
                     )
                 row[field] = value
-            elif field in FLOAT_FIELDS:
-                try:
-                    parsed = float(value)
-                except ValueError as exc:
+            elif field == "score":
+                score_tokens = {"0": 0.0, "0.5": 0.5, "1": 1.0}
+                if value not in score_tokens:
                     raise ValueError(
-                        f"arena CSV schema error at line {line_no}: invalid float "
-                        f"{value!r} for {field}"
-                    ) from exc
-                if not math.isfinite(parsed):
-                    raise ValueError(
-                        f"arena CSV schema error at line {line_no}: non-finite {field}"
+                        f"arena CSV schema error at line {line_no}: non-canonical score "
+                        f"{value!r} (expected '0', '0.5', or '1')"
                     )
-                row[field] = parsed
+                row[field] = score_tokens[value]
+            elif field in FLOAT_FIELDS:
+                raise ValueError(
+                    f"arena CSV schema error at line {line_no}: unexpected float field {field}"
+                )
             else:
                 if not re.fullmatch(r"-?[0-9]+", value):
                     raise ValueError(
@@ -638,6 +638,75 @@ def validate_row_semantics(row: dict[str, Any], label: str) -> None:
             f"{label}: row {key} turns={turns}<=180 has nonzero late activity "
             f"(late_k={row['late_k']}, late_requests={row['late_requests']})"
         )
+    queen_actions = (
+        row["builds_mine"]
+        + row["builds_tower"]
+        + row["builds_bar_k"]
+        + row["builds_bar_g"]
+        + row["repairs"]
+        + row["travels"]
+    )
+    if queen_actions > turns:
+        raise ValueError(
+            f"{label}: row {key} queen_actions={queen_actions} exceeds turns={turns}"
+        )
+    if row["idle_cash_turns"] > turns:
+        raise ValueError(
+            f"{label}: row {key} idle_cash_turns={row['idle_cash_turns']} exceeds turns={turns}"
+        )
+    if turns < 2 and (
+        row["orders"] != 0
+        or row["batches"] != 0
+        or row["hits"] != 0
+        or row["giant_tower_hits"] != 0
+    ):
+        raise ValueError(
+            f"{label}: row {key} turns={turns}<2 has impossible combat/production activity"
+        )
+    if turns < 6 and row["batches"] != 0:
+        raise ValueError(
+            f"{label}: row {key} turns={turns}<6 has impossible spawn activity"
+        )
+    if turns < 7 and row["hits"] != 0:
+        raise ValueError(
+            f"{label}: row {key} turns={turns}<7 has impossible hit activity"
+        )
+    spent = 80 * row["knights"] + 100 * row["archers"] + 140 * row["giants"]
+    if spent > 100 + row["gold"]:
+        raise ValueError(
+            f"{label}: row {key} purchase cost {spent} exceeds 100 + gold={row['gold']}"
+        )
+    max_gold = min(8400, row["builds_mine"] * turns)
+    if row["gold"] > max_gold:
+        raise ValueError(
+            f"{label}: row {key} gold={row['gold']} exceeds max plausible {max_gold} "
+            f"(builds_mine={row['builds_mine']}, turns={turns})"
+        )
+    k_batches_max = min(row["batches"], row["knights"])
+    max_hits = min(100 * k_batches_max, start_hp + 4 * k_batches_max)
+    if row["hits"] > max_hits:
+        raise ValueError(
+            f"{label}: row {key} hits={row['hits']} exceeds max plausible {max_hits}"
+        )
+    g_batches_max = min(row["batches"], row["giants"])
+    max_giant_hits = 10 * turns + 200 * g_batches_max
+    if row["giant_tower_hits"] > max_giant_hits:
+        raise ValueError(
+            f"{label}: row {key} giant_tower_hits={row['giant_tower_hits']} "
+            f"exceeds max plausible {max_giant_hits}"
+        )
+    if cand_faults == 0 and row["cand_warnings"] == 0:
+        if row["late_requests"] > row["orders"]:
+            raise ValueError(
+                f"{label}: row {key} warning-free late_requests={row['late_requests']} "
+                f"> orders={row['orders']}"
+            )
+        max_late_req = row["late_k"] + row["giants"] + row["archers"]
+        if row["late_requests"] > max_late_req:
+            raise ValueError(
+                f"{label}: row {key} warning-free late_requests={row['late_requests']} "
+                f"> late_k+giants+archers={max_late_req}"
+            )
 
 
 def validate_matrix(
@@ -738,13 +807,53 @@ def discover_local_includes(seed_paths) -> list[Path]:
     return sorted(discovered)
 
 
-def discover_preprocessor_includes(candidate: Path, empress_header: Path) -> list[Path]:
-    cmd = [
-        "g++",
-        "-std=c++17",
-        "-MM",
+@lru_cache(maxsize=1)
+def compiler_version() -> str:
+    proc = subprocess.run(
+        [CXX[0], "--version"],
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        raise ValueError(f"failed to query compiler version: {proc.stderr.strip()}")
+    for line in proc.stdout.splitlines():
+        line = line.strip()
+        if line:
+            return line
+    raise ValueError(f"empty compiler version output from {CXX[0]}")
+
+
+def arena_compile_flags(
+    candidate: Path,
+    empress_header: Path,
+    empress_ns: str = DEFAULT_EMP_NS,
+    empress_class: str = DEFAULT_EMP_CLASS,
+    empress_name: str = DEFAULT_EMP_NAME,
+) -> list[str]:
+    return [
+        *CXX,
         f"-DCANDIDATE_HEADER={json.dumps(str(Path(candidate).resolve()))}",
         f"-DIND_EMPRESS_HEADER={json.dumps(str(Path(empress_header).resolve()))}",
+        f"-DIND_EMPRESS_NS={empress_ns}",
+        f"-DIND_EMPRESS_CLASS={empress_class}",
+        f"-DIND_EMPRESS_NAME={json.dumps(empress_name)}",
+    ]
+
+
+def discover_preprocessor_includes(
+    candidate: Path,
+    empress_header: Path,
+    *,
+    empress_ns: str = DEFAULT_EMP_NS,
+    empress_class: str = DEFAULT_EMP_CLASS,
+    empress_name: str = DEFAULT_EMP_NAME,
+) -> list[Path]:
+    cmd = [
+        *arena_compile_flags(
+            candidate, empress_header, empress_ns, empress_class, empress_name
+        ),
+        "-MM",
         str(ARENA_SOURCE),
     ]
     proc = subprocess.run(
@@ -825,14 +934,21 @@ def manifest_for(
         add_entry("transitive_include", inc_path)
     for role, path in role_list:
         if role == "candidate_source":
-            for inc_path in discover_preprocessor_includes(Path(path), Path(empress_header)):
+            for inc_path in discover_preprocessor_includes(
+                Path(path),
+                Path(empress_header),
+                empress_ns=empress_ns,
+                empress_class=empress_class,
+                empress_name=empress_name,
+            ):
                 add_entry("transitive_include", inc_path)
     files = [by_path[key] for key in sorted(by_path)]
     emp_cfg = empress_compile_defines(
         empress_header, empress_ns, empress_class, empress_name
     )
+    comp_ver = compiler_version()
     digest = hashlib.sha256()
-    digest.update(b"cr010-wave3-dependency-manifest-v3\n")
+    digest.update(b"cr010-wave3-dependency-manifest-v4\n")
     for entry in files:
         digest.update(entry["path"].encode("utf-8"))
         digest.update(b"\0")
@@ -841,14 +957,16 @@ def manifest_for(
     digest.update(
         b"CXX=" + json.dumps(CXX, separators=(",", ":")).encode("utf-8") + b"\n"
     )
+    digest.update(b"COMPILER=" + comp_ver.encode("utf-8") + b"\n")
     digest.update(
         b"EMPRESS="
         + json.dumps(emp_cfg, sort_keys=True, separators=(",", ":")).encode("utf-8")
         + b"\n"
     )
     return {
-        "schema": "cr010-wave3-dependency-manifest-v3",
+        "schema": "cr010-wave3-dependency-manifest-v4",
         "compiler_flags": list(CXX),
+        "compiler_version": comp_ver,
         "empress_config": emp_cfg,
         "files": files,
         "sha256": digest.hexdigest(),
@@ -865,12 +983,25 @@ def compile_arena(
     empress_ns: str = DEFAULT_EMP_NS,
     empress_class: str = DEFAULT_EMP_CLASS,
     empress_name: str = DEFAULT_EMP_NAME,
+    force_rebuild: bool = False,
 ) -> Path:
     build_dir = BUILD if build_dir is None else Path(build_dir)
     build_dir.mkdir(parents=True, exist_ok=True)
     empress_header = DEFAULT_EMP_HEADER if empress_header is None else Path(empress_header)
+    all_deps = sorted(
+        set(discover_local_includes([candidate, empress_header]))
+        | set(
+            discover_preprocessor_includes(
+                candidate,
+                empress_header,
+                empress_ns=empress_ns,
+                empress_class=empress_class,
+                empress_name=empress_name,
+            )
+        )
+    )
     dep_digest = hashlib.sha256()
-    for inc_path in discover_local_includes([candidate, empress_header]):
+    for inc_path in all_deps:
         dep_digest.update(display_path(inc_path).encode("utf-8"))
         dep_digest.update(b"\0")
         dep_digest.update(sha256_path(inc_path).encode("ascii"))
@@ -878,6 +1009,7 @@ def compile_arena(
     key_material = "\0".join(
         [
             manifest["sha256"],
+            compiler_version(),
             dep_digest.hexdigest(),
             tag,
             display_path(candidate),
@@ -889,15 +1021,12 @@ def compile_arena(
     )
     key = hashlib.sha256(key_material.encode("utf-8")).hexdigest()[:16]
     binary = build_dir / f"arena_{tag}_{key}"
-    if binary.is_file():
+    if binary.is_file() and not force_rebuild:
         return binary
     cmd = [
-        *CXX,
-        f"-DCANDIDATE_HEADER={json.dumps(str(Path(candidate).resolve()))}",
-        f"-DIND_EMPRESS_HEADER={json.dumps(str(Path(empress_header).resolve()))}",
-        f"-DIND_EMPRESS_NS={empress_ns}",
-        f"-DIND_EMPRESS_CLASS={empress_class}",
-        f"-DIND_EMPRESS_NAME={json.dumps(empress_name)}",
+        *arena_compile_flags(
+            candidate, empress_header, empress_ns, empress_class, empress_name
+        ),
         str(ARENA_SOURCE),
         "-o",
         str(binary),
@@ -1069,6 +1198,7 @@ def load_or_run_baseline(
         empress_ns=empress_ns,
         empress_class=empress_class,
         empress_name=empress_name,
+        force_rebuild=refresh,
     )
     rows = run_matrix(
         binary,
@@ -2847,6 +2977,7 @@ def score_one(
     empress_name: str = DEFAULT_EMP_NAME,
     expected_layouts: int | None = None,
     chunk_timeout: int = DEFAULT_CHUNK_TIMEOUT,
+    force_rebuild: bool = False,
 ) -> dict[str, Any]:
     empress_header = DEFAULT_EMP_HEADER if empress_header is None else Path(empress_header)
     panel = panel_for(empress_name)
@@ -2867,6 +2998,7 @@ def score_one(
         empress_ns=empress_ns,
         empress_class=empress_class,
         empress_name=empress_name,
+        force_rebuild=force_rebuild,
     )
     cand_rows = run_matrix(
         binary,
@@ -2939,6 +3071,7 @@ def run_audit(
             empress_name=empress_name,
             expected_layouts=expected_layouts,
             chunk_timeout=chunk_timeout,
+            force_rebuild=args.refresh_baseline,
         )
         health = card["hygiene"]["candidate"]["all"]
         entry = {
@@ -3153,6 +3286,7 @@ def main(argv=None):
             empress_name=args.empress_name,
             expected_layouts=args.expected_layouts,
             chunk_timeout=args.chunk_timeout,
+            force_rebuild=args.refresh_baseline,
         )
         if args.out:
             write_json(args.out, card)
