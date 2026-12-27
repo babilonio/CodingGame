@@ -1,0 +1,124 @@
+{
+  "schema": "cr011-spent-splits-v1",
+  "effective_mask": "0xffffffffffff",
+  "hash_scheme": "sha256 of newline-terminated sorted unique decimal seeds (raw values and effective 48-bit values separately)",
+  "excluded_unique_effective48": 1268,
+  "spent_splits": [
+    {
+      "name": "cr005/development",
+      "layouts": 16,
+      "raw_sha256": "92beabc83f0f5fa857ae94bb1d8fc620bbf798c664a52d056bca3df89b4dc77c",
+      "effective48_sha256": "92beabc83f0f5fa857ae94bb1d8fc620bbf798c664a52d056bca3df89b4dc77c"
+    },
+    {
+      "name": "cr005/holdout",
+      "layouts": 56,
+      "raw_sha256": "1b351bec4204b08e5a73eff184eb7f8a42e20f6642d12b97e8c204fc4a37bbff",
+      "effective48_sha256": "1b351bec4204b08e5a73eff184eb7f8a42e20f6642d12b97e8c204fc4a37bbff"
+    },
+    {
+      "name": "cr006/dev",
+      "layouts": 32,
+      "raw_sha256": "4cedffa5c5eb8b582ffcbe1f82de952d8b61cb6c59d3652885c85ab97527c6e0",
+      "effective48_sha256": "4cedffa5c5eb8b582ffcbe1f82de952d8b61cb6c59d3652885c85ab97527c6e0"
+    },
+    {
+      "name": "cr006/holdout",
+      "layouts": 128,
+      "raw_sha256": "810ad236f584bd4160cc2e6173de8f809f768238b3c989b34c28cf7fd2733f4f",
+      "effective48_sha256": "810ad236f584bd4160cc2e6173de8f809f768238b3c989b34c28cf7fd2733f4f"
+    },
+    {
+      "name": "cr007/dev",
+      "layouts": 48,
+      "raw_sha256": "e5110f84a2bb796e9457787a9f073b6cd6276eb8d99c9fd79b00d34c186d1c2f",
+      "effective48_sha256": "e5110f84a2bb796e9457787a9f073b6cd6276eb8d99c9fd79b00d34c186d1c2f"
+    },
+    {
+      "name": "cr007/holdout",
+      "layouts": 128,
+      "raw_sha256": "ad5032ec6b811c8d225e747f08851fdd9c89993d38af10f8dda446f65ac19269",
+      "effective48_sha256": "ad5032ec6b811c8d225e747f08851fdd9c89993d38af10f8dda446f65ac19269"
+    },
+    {
+      "name": "cr008/dev",
+      "layouts": 48,
+      "raw_sha256": "d5984e07fd1608a7923ee8097783c2704e68383657616fc919b599b1a84a9165",
+      "effective48_sha256": "d5984e07fd1608a7923ee8097783c2704e68383657616fc919b599b1a84a9165"
+    },
+    {
+      "name": "cr008/holdout",
+      "layouts": 128,
+      "raw_sha256": "b6826949b1bcee67b3d38bca5bbab8c7ffee4d60470fac814f4dd69fcd72c3c2",
+      "effective48_sha256": "b6826949b1bcee67b3d38bca5bbab8c7ffee4d60470fac814f4dd69fcd72c3c2"
+    },
+    {
+      "name": "cr009/dev",
+      "layouts": 48,
+      "raw_sha256": "af2b8b593a5f674d156f6a42646ee795e1f86d30931838f7016663cacfb48b19",
+      "effective48_sha256": "af2b8b593a5f674d156f6a42646ee795e1f86d30931838f7016663cacfb48b19"
+    },
+    {
+      "name": "cr009/holdout",
+      "layouts": 160,
+      "raw_sha256": "5b1a7f2cf35a38c6a340b48093e34cb2fe33fb871f8ce75997b0cd044cf4cceb",
+      "effective48_sha256": "5b1a7f2cf35a38c6a340b48093e34cb2fe33fb871f8ce75997b0cd044cf4cceb"
+    },
+    {
+      "name": "cr009/live_and_diag",
+      "layouts": 34,
+      "raw_sha256": "7df086f9541ec04590ed0810e38ab5f0f63083ae25db3efc51b3b556745397d2",
+      "effective48_sha256": "7df086f9541ec04590ed0810e38ab5f0f63083ae25db3efc51b3b556745397d2"
+    },
+    {
+      "name": "cr010/holdout",
+      "layouts": 320,
+      "raw_sha256": "3f09a6ac75597d6cfcfb3d029e7ea0f0fbca974faf8a02bf192b3f5072868b0c",
+      "effective48_sha256": "3f09a6ac75597d6cfcfb3d029e7ea0f0fbca974faf8a02bf192b3f5072868b0c"
+    },
+    {
+      "name": "git:HEAD",
+      "layouts": 89,
+      "raw_sha256": "eb4cf6cf21eebcf0b4dcd1404bde31c1f8ea30d156ac9783fe884677632a2f9b",
+      "effective48_sha256": "1408c416fe2ce17745c145b971d335ee4794e484e51de0e8a42c69e80e6a4cd3"
+    },
+    {
+      "name": "git:ab8f1f8",
+      "layouts": 46,
+      "raw_sha256": "5f6db902c8b886afb9f6b9e5f39cf415aa0853cc02eb2510cdbba82097ac20a3",
+      "effective48_sha256": "17b798c1e7f19fe927926e91efd505a652c8cf18c31949d0879cc2d2bfa5de4d"
+    }
+  ],
+  "allocated_splits": [
+    {
+      "name": "cr011/calibration",
+      "status": "allocated",
+      "layouts": 96,
+      "hp_balance": "6x16",
+      "rng_seed": 2026122711,
+      "raw_sha256": "112b3612948d8d8be7144aea7da064d5a68e70c3694cffdf321f400e06cd5c5c",
+      "effective48_sha256": "112b3612948d8d8be7144aea7da064d5a68e70c3694cffdf321f400e06cd5c5c"
+    },
+    {
+      "name": "cr011/dev",
+      "status": "allocated",
+      "layouts": 96,
+      "hp_balance": "6x16",
+      "rng_seed": 2026122712,
+      "raw_sha256": "20fed0ef35a169f45de3f44839d6e603e3488a17c33ed4d900d3bf2e48cb8e93",
+      "effective48_sha256": "20fed0ef35a169f45de3f44839d6e603e3488a17c33ed4d900d3bf2e48cb8e93"
+    }
+  ],
+  "reserved_splits": [
+    {
+      "name": "cr011/validation",
+      "layouts": 160,
+      "status": "reserved_unopened"
+    },
+    {
+      "name": "cr011/final_qualification",
+      "layouts": 480,
+      "status": "reserved_unopened"
+    }
+  ]
+}
