@@ -90,11 +90,19 @@ int main(int argc, char** argv) {
     while (std::cin >> seed >> seat >> version >> n) {
         std::cin.ignore(1, '\n');
         Game g(seed, profile);
+        const bool useReference = profile != Profile::Gold;
+        Game ref(seed, Profile::Gold);
         int div = 0, miss = 0, warnings = 0;
+        const char* firstCategory = "none";
+        bool categoryFound = false;
         Driver5 p5;
         Driver7 p7;
         Driver8 p8;
         Driver10 p10;
+        Driver5 r5;
+        Driver7 r7;
+        Driver8 r8;
+        Driver10 r10;
         for (int i = 1; i <= n; ++i) {
             std::array<Order, 2> cmd;
             for (auto& o : cmd) {
@@ -111,9 +119,40 @@ int main(int argc, char** argv) {
                 if (!div) div = i;
                 ++miss;
             }
+            const bool refActive = useReference && !ref.done();
+            bool commandDiv = false;
+            if (refActive) {
+                Order refPred = predict(ref, seat, version, r5, r7, r8, r10);
+                commandDiv = pred.action != refPred.action ||
+                             pred.train != refPred.train;
+            }
             g.step(cmd);
             for (int p : {0, 1})
                 warnings += static_cast<int>(g.events[p].warnings.size());
+            bool queenDiv = false, warningDiv = false, durationDiv = false;
+            if (refActive) {
+                ref.step(cmd);
+                queenDiv = g.q[0].hp != ref.q[0].hp ||
+                           g.q[1].hp != ref.q[1].hp;
+                warningDiv = g.events[0].warnings != ref.events[0].warnings ||
+                             g.events[1].warnings != ref.events[1].warnings;
+                durationDiv = g.done() != ref.done();
+            }
+            if (useReference && !categoryFound) {
+                if (commandDiv) {
+                    firstCategory = "command_mismatch";
+                    categoryFound = true;
+                } else if (queenDiv) {
+                    firstCategory = "queen_hp_drift";
+                    categoryFound = true;
+                } else if (warningDiv) {
+                    firstCategory = "warning_mismatch";
+                    categoryFound = true;
+                } else if (durationDiv) {
+                    firstCategory = "duration_mismatch";
+                    categoryFound = true;
+                }
+            }
         }
         int faults = static_cast<int>(g.fault[0]) + static_cast<int>(g.fault[1]);
         std::cout << "RESULT seed=" << seed << " seat=" << seat
@@ -121,7 +160,8 @@ int main(int argc, char** argv) {
                   << " turns=" << g.turn << " own=" << g.score(seat)
                   << " enemy=" << g.score(1 - seat) << " div=" << div
                   << " miss=" << miss << " warnings=" << warnings
-                  << " faults=" << faults << "\n";
+                  << " faults=" << faults
+                  << " first_divergence_category=" << firstCategory << "\n";
     }
     return 0;
 }

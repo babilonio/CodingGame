@@ -22,6 +22,13 @@ BUILD = ROOT / "build/cr011/w0/physics"
 SOURCE = HERE / "audit_50_games.cpp"
 CXX = ["g++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Werror"]
 PROFILES = ("gold", "converged", "drift_a", "drift_b")
+CATEGORIES = (
+    "command_mismatch",
+    "queen_hp_drift",
+    "duration_mismatch",
+    "warning_mismatch",
+    "none",
+)
 
 
 def read_log(data):
@@ -159,7 +166,12 @@ def run_profile(binary, profile, games):
         fields = {}
         for token in line.split()[1:]:
             key, value = token.split("=", 1)
-            fields[key] = int(value)
+            if key == "first_divergence_category":
+                if value not in CATEGORIES:
+                    raise RuntimeError(f"{profile}: unknown divergence category {value!r}")
+                fields[key] = value
+            else:
+                fields[key] = int(value)
         rows.append(fields)
     if len(rows) != len(games):
         raise RuntimeError(f"{profile}: got {len(rows)} rows for {len(games)} games")
@@ -197,6 +209,12 @@ def metrics(games, rows):
         row["div"] - 1 if row["div"] else row["turns"]
         for _, row in pairs
     ) if pairs else 0
+    categories = {category: 0 for category in CATEGORIES}
+    for _, row in pairs:
+        category = row["first_divergence_category"]
+        if category not in categories:
+            raise RuntimeError(f"unknown first divergence category: {category!r}")
+        categories[category] += 1
     return {
         "games": len(pairs),
         "summed_abs_hp_error": total_error,
@@ -204,6 +222,7 @@ def metrics(games, rows):
         "exact_duration": exact_duration,
         "outcome_sign": outcome,
         "median_matching_prefix": prefix,
+        "first_divergence_category": categories,
         "total_decision_mismatches": sum(row["miss"] for _, row in pairs),
         "warnings": sum(row["warnings"] for _, row in pairs),
         "faults": sum(row["faults"] for _, row in pairs),
@@ -282,14 +301,14 @@ def main():
                 "knight_hp": 25,
                 "birth_passes": 1,
                 "spawn_jitter_px": 1,
-                "kind": "UNCERTAINTY STRESS TEST, not discovered live referee mechanics",
+                "kind": "UNCERTAINTY STRESS TEST, not discovered live referee mechanics (rotation-equivariant Jacobi separation)",
             },
             "drift_b": {
                 "turns": 250,
                 "knight_hp": 25,
                 "birth_passes": 0,
                 "spawn_jitter_px": 2,
-                "kind": "COMPLEMENTARY ADVERSE UNCERTAINTY STRESS TEST, not discovered live referee mechanics",
+                "kind": "COMPLEMENTARY ADVERSE UNCERTAINTY STRESS TEST, not discovered live referee mechanics (rotation-equivariant Jacobi separation)",
             },
         },
         "corpora": {

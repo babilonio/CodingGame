@@ -21,14 +21,14 @@
       "knight_hp": 25,
       "birth_passes": 1,
       "spawn_jitter_px": 1,
-      "kind": "UNCERTAINTY STRESS TEST, not discovered live referee mechanics"
+      "kind": "UNCERTAINTY STRESS TEST, not discovered live referee mechanics (rotation-equivariant Jacobi separation)"
     },
     "drift_b": {
       "turns": 250,
       "knight_hp": 25,
       "birth_passes": 0,
       "spawn_jitter_px": 2,
-      "kind": "COMPLEMENTARY ADVERSE UNCERTAINTY STRESS TEST, not discovered live referee mechanics"
+      "kind": "COMPLEMENTARY ADVERSE UNCERTAINTY STRESS TEST, not discovered live referee mechanics (rotation-equivariant Jacobi separation)"
     }
   },
   "corpora": {
@@ -48,6 +48,13 @@
         "exact_duration": 10,
         "outcome_sign": 14,
         "median_matching_prefix": 25.0,
+        "first_divergence_category": {
+          "command_mismatch": 0,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 16
+        },
         "total_decision_mismatches": 1596,
         "warnings": 15,
         "faults": 0
@@ -59,6 +66,13 @@
         "exact_duration": 8,
         "outcome_sign": 11,
         "median_matching_prefix": 25.0,
+        "first_divergence_category": {
+          "command_mismatch": 0,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 16
+        },
         "total_decision_mismatches": 1310,
         "warnings": 28,
         "faults": 0
@@ -70,6 +84,13 @@
         "exact_duration": 18,
         "outcome_sign": 25,
         "median_matching_prefix": 25.0,
+        "first_divergence_category": {
+          "command_mismatch": 0,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 32
+        },
         "total_decision_mismatches": 2906,
         "warnings": 43,
         "faults": 0
@@ -81,6 +102,13 @@
         "exact_duration": 4,
         "outcome_sign": 8,
         "median_matching_prefix": 25.0,
+        "first_divergence_category": {
+          "command_mismatch": 0,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 10
+        },
         "total_decision_mismatches": 628,
         "warnings": 19,
         "faults": 0
@@ -92,6 +120,13 @@
         "exact_duration": 4,
         "outcome_sign": 7,
         "median_matching_prefix": 21.5,
+        "first_divergence_category": {
+          "command_mismatch": 0,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 8
+        },
         "total_decision_mismatches": 664,
         "warnings": 6,
         "faults": 0
@@ -103,6 +138,13 @@
         "exact_duration": 26,
         "outcome_sign": 40,
         "median_matching_prefix": 25.0,
+        "first_divergence_category": {
+          "command_mismatch": 0,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 50
+        },
         "total_decision_mismatches": 4198,
         "warnings": 68,
         "faults": 0
@@ -116,6 +158,13 @@
         "exact_duration": 10,
         "outcome_sign": 14,
         "median_matching_prefix": 25.0,
+        "first_divergence_category": {
+          "command_mismatch": 8,
+          "queen_hp_drift": 8,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
         "total_decision_mismatches": 1619,
         "warnings": 16,
         "faults": 0
@@ -127,6 +176,13 @@
         "exact_duration": 8,
         "outcome_sign": 11,
         "median_matching_prefix": 25.0,
+        "first_divergence_category": {
+          "command_mismatch": 9,
+          "queen_hp_drift": 7,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
         "total_decision_mismatches": 1241,
         "warnings": 25,
         "faults": 0
@@ -138,6 +194,13 @@
         "exact_duration": 18,
         "outcome_sign": 25,
         "median_matching_prefix": 25.0,
+        "first_divergence_category": {
+          "command_mismatch": 17,
+          "queen_hp_drift": 15,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
         "total_decision_mismatches": 2860,
         "warnings": 41,
         "faults": 0
@@ -149,6 +212,13 @@
         "exact_duration": 3,
         "outcome_sign": 6,
         "median_matching_prefix": 25.0,
+        "first_divergence_category": {
+          "command_mismatch": 7,
+          "queen_hp_drift": 3,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
         "total_decision_mismatches": 614,
         "warnings": 20,
         "faults": 0
@@ -160,6 +230,13 @@
         "exact_duration": 5,
         "outcome_sign": 8,
         "median_matching_prefix": 21.5,
+        "first_divergence_category": {
+          "command_mismatch": 4,
+          "queen_hp_drift": 4,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
         "total_decision_mismatches": 673,
         "warnings": 5,
         "faults": 0
@@ -171,6 +248,13 @@
         "exact_duration": 26,
         "outcome_sign": 39,
         "median_matching_prefix": 24.5,
+        "first_divergence_category": {
+          "command_mismatch": 28,
+          "queen_hp_drift": 22,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
         "total_decision_mismatches": 4147,
         "warnings": 66,
         "faults": 0
@@ -179,136 +263,220 @@
     "drift_a": {
       "cr007": {
         "games": 16,
-        "summed_abs_hp_error": 135,
+        "summed_abs_hp_error": 854,
         "exact_hp_pairs": 0,
         "exact_duration": 11,
-        "outcome_sign": 14,
-        "median_matching_prefix": 26.0,
-        "total_decision_mismatches": 1579,
-        "warnings": 18,
+        "outcome_sign": 3,
+        "median_matching_prefix": 3.0,
+        "first_divergence_category": {
+          "command_mismatch": 16,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
+        "total_decision_mismatches": 3127,
+        "warnings": 272,
         "faults": 0
       },
       "cr008": {
         "games": 16,
-        "summed_abs_hp_error": 314,
+        "summed_abs_hp_error": 940,
         "exact_hp_pairs": 0,
-        "exact_duration": 11,
-        "outcome_sign": 12,
-        "median_matching_prefix": 26.0,
-        "total_decision_mismatches": 1450,
-        "warnings": 34,
+        "exact_duration": 9,
+        "outcome_sign": 4,
+        "median_matching_prefix": 1.5,
+        "first_divergence_category": {
+          "command_mismatch": 16,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
+        "total_decision_mismatches": 3370,
+        "warnings": 321,
         "faults": 0
       },
       "cr007_008": {
         "games": 32,
-        "summed_abs_hp_error": 449,
+        "summed_abs_hp_error": 1794,
         "exact_hp_pairs": 0,
-        "exact_duration": 22,
-        "outcome_sign": 26,
-        "median_matching_prefix": 26.0,
-        "total_decision_mismatches": 3029,
-        "warnings": 52,
+        "exact_duration": 20,
+        "outcome_sign": 7,
+        "median_matching_prefix": 2.5,
+        "first_divergence_category": {
+          "command_mismatch": 32,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
+        "total_decision_mismatches": 6497,
+        "warnings": 593,
         "faults": 0
       },
       "cr006_raw": {
         "games": 10,
-        "summed_abs_hp_error": 208,
+        "summed_abs_hp_error": 537,
         "exact_hp_pairs": 0,
         "exact_duration": 4,
-        "outcome_sign": 9,
-        "median_matching_prefix": 25.0,
-        "total_decision_mismatches": 593,
-        "warnings": 27,
+        "outcome_sign": 6,
+        "median_matching_prefix": 1.5,
+        "first_divergence_category": {
+          "command_mismatch": 10,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
+        "total_decision_mismatches": 1375,
+        "warnings": 121,
         "faults": 0
       },
       "cr010_pairs_0_3": {
         "games": 8,
-        "summed_abs_hp_error": 78,
+        "summed_abs_hp_error": 517,
         "exact_hp_pairs": 0,
         "exact_duration": 3,
-        "outcome_sign": 6,
-        "median_matching_prefix": 21.5,
-        "total_decision_mismatches": 636,
-        "warnings": 6,
+        "outcome_sign": 2,
+        "median_matching_prefix": 2.0,
+        "first_divergence_category": {
+          "command_mismatch": 6,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 2,
+          "none": 0
+        },
+        "total_decision_mismatches": 1231,
+        "warnings": 96,
         "faults": 0
       },
       "all_50": {
         "games": 50,
-        "summed_abs_hp_error": 735,
+        "summed_abs_hp_error": 2848,
         "exact_hp_pairs": 0,
-        "exact_duration": 29,
-        "outcome_sign": 41,
-        "median_matching_prefix": 25.5,
-        "total_decision_mismatches": 4258,
-        "warnings": 85,
+        "exact_duration": 27,
+        "outcome_sign": 15,
+        "median_matching_prefix": 2.0,
+        "first_divergence_category": {
+          "command_mismatch": 48,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 2,
+          "none": 0
+        },
+        "total_decision_mismatches": 9103,
+        "warnings": 810,
         "faults": 0
       }
     },
     "drift_b": {
       "cr007": {
         "games": 16,
-        "summed_abs_hp_error": 129,
-        "exact_hp_pairs": 1,
+        "summed_abs_hp_error": 823,
+        "exact_hp_pairs": 0,
         "exact_duration": 11,
-        "outcome_sign": 14,
-        "median_matching_prefix": 25.0,
-        "total_decision_mismatches": 1262,
-        "warnings": 8,
+        "outcome_sign": 3,
+        "median_matching_prefix": 3.0,
+        "first_divergence_category": {
+          "command_mismatch": 16,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
+        "total_decision_mismatches": 3189,
+        "warnings": 276,
         "faults": 0
       },
       "cr008": {
         "games": 16,
-        "summed_abs_hp_error": 300,
+        "summed_abs_hp_error": 952,
         "exact_hp_pairs": 0,
-        "exact_duration": 6,
-        "outcome_sign": 13,
-        "median_matching_prefix": 26.0,
-        "total_decision_mismatches": 1226,
-        "warnings": 28,
+        "exact_duration": 9,
+        "outcome_sign": 3,
+        "median_matching_prefix": 1.5,
+        "first_divergence_category": {
+          "command_mismatch": 16,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
+        "total_decision_mismatches": 3367,
+        "warnings": 321,
         "faults": 0
       },
       "cr007_008": {
         "games": 32,
-        "summed_abs_hp_error": 429,
-        "exact_hp_pairs": 1,
-        "exact_duration": 17,
-        "outcome_sign": 27,
-        "median_matching_prefix": 26.0,
-        "total_decision_mismatches": 2488,
-        "warnings": 36,
+        "summed_abs_hp_error": 1775,
+        "exact_hp_pairs": 0,
+        "exact_duration": 20,
+        "outcome_sign": 6,
+        "median_matching_prefix": 2.5,
+        "first_divergence_category": {
+          "command_mismatch": 32,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
+        "total_decision_mismatches": 6556,
+        "warnings": 597,
         "faults": 0
       },
       "cr006_raw": {
         "games": 10,
-        "summed_abs_hp_error": 161,
-        "exact_hp_pairs": 1,
-        "exact_duration": 5,
-        "outcome_sign": 8,
-        "median_matching_prefix": 23.0,
-        "total_decision_mismatches": 532,
-        "warnings": 20,
+        "summed_abs_hp_error": 574,
+        "exact_hp_pairs": 0,
+        "exact_duration": 4,
+        "outcome_sign": 6,
+        "median_matching_prefix": 1.5,
+        "first_divergence_category": {
+          "command_mismatch": 10,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 0,
+          "none": 0
+        },
+        "total_decision_mismatches": 1387,
+        "warnings": 125,
         "faults": 0
       },
       "cr010_pairs_0_3": {
         "games": 8,
-        "summed_abs_hp_error": 57,
+        "summed_abs_hp_error": 512,
         "exact_hp_pairs": 0,
         "exact_duration": 3,
-        "outcome_sign": 7,
-        "median_matching_prefix": 23.0,
-        "total_decision_mismatches": 748,
-        "warnings": 8,
+        "outcome_sign": 2,
+        "median_matching_prefix": 2.0,
+        "first_divergence_category": {
+          "command_mismatch": 6,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 2,
+          "none": 0
+        },
+        "total_decision_mismatches": 1229,
+        "warnings": 96,
         "faults": 0
       },
       "all_50": {
         "games": 50,
-        "summed_abs_hp_error": 647,
-        "exact_hp_pairs": 2,
-        "exact_duration": 25,
-        "outcome_sign": 42,
-        "median_matching_prefix": 25.0,
-        "total_decision_mismatches": 3768,
-        "warnings": 64,
+        "summed_abs_hp_error": 2861,
+        "exact_hp_pairs": 0,
+        "exact_duration": 27,
+        "outcome_sign": 14,
+        "median_matching_prefix": 2.0,
+        "first_divergence_category": {
+          "command_mismatch": 48,
+          "queen_hp_drift": 0,
+          "duration_mismatch": 0,
+          "warning_mismatch": 2,
+          "none": 0
+        },
+        "total_decision_mismatches": 9172,
+        "warnings": 818,
         "faults": 0
       }
     }
@@ -320,9 +488,9 @@
   ],
   "hashes": {
     "cr008_sim_sha256": "d959c761ecb156cc395aaf834870cbb1ec3424f9b51f21e076679f50d69e19ca",
-    "sim_adapter_sha256": "bd6de736c9fd08a9ec3a7ef4af5c333afdb1b187c30c0ae8959c825e8a2b5640",
-    "mechanics_test_sha256": "dd38817976cf45f7ad8c2248b49f9190df2d5de182f7ed74b992b1fad21533f5",
-    "audit_50_games_sha256": "2efc5ec108b91c1e0100f2a172966849db664522aa9b08c3182e4faa40bb878a",
-    "run_physics_sha256": "ff940b16be432d11d47fe4ace912dd0f70485a3b8baa41a2a32b8bfd1114c10e"
+    "sim_adapter_sha256": "b3bba8807cf64d85c8bee91c0a0c013560a4b89b2b4bd3ab8b9ebc70da3a4d33",
+    "mechanics_test_sha256": "4e966b474ca086b74ea01839a8fe4a78f88b461774106ba137cbc88d01ef0af6",
+    "audit_50_games_sha256": "197bdf998e3be7cdac3f30edcc0f75277f842b8cfcf04732e913131e7ad2cb33",
+    "run_physics_sha256": "2e5e521955a3d5343c10caf41e88c998b0fd577541775a5b4de710800568f013"
   }
 }

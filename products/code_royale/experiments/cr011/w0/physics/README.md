@@ -8,7 +8,7 @@ unmodified (`SHA-256 d959c761ecb156cc395aaf834870cbb1ec3424f9b51f21e076679f50d69
 
 | File | Purpose |
 |---|---|
-| `sim_adapter.hpp` | `cr011::physics::Game` / `Profile` adapter modeling the audited Gold physics with four fixed profiles. |
+| `sim_adapter.hpp` | `cr011::physics::Game` / `Profile` adapter modeling the audited Gold physics with four fixed profiles, monotonic per-side batch identity and header-only `TurnTelemetry` emission. |
 | `mechanics_test.cpp` | Kotlin-pinned 200-turn / 30-HP mechanics suite, exact `cr008` parity streams, rotational symmetry, determinism and non-degenerate drift checks. |
 | `audit_50_games.cpp` | Stdio replay command-stream audit runner across the four profiles with policy-prefix measurement. |
 | `run_physics.py` | Offline loader/runner accepting `--runs-dir <path>`; emits sanitized aggregate JSON only. |
@@ -20,8 +20,8 @@ unmodified (`SHA-256 d959c761ecb156cc395aaf834870cbb1ec3424f9b51f21e076679f50d69
 |---|---:|---:|---:|---|---|
 | `gold` | 250 | 25 | 1 | none | Audited nominal Gold mechanics; exact `cr008/sim.hpp` parity. |
 | `converged` | 250 | 25 | 999 | none | Alternative post-birth collision convergence; exact `cr008/sim.hpp` parity. |
-| `drift_a` | 250 | 25 | 1 | ±1 px x/y | **Uncertainty stress test — NOT discovered live referee mechanics.** |
-| `drift_b` | 250 | 25 | 0 | ±2 px x/y | **Complementary adverse uncertainty stress test — NOT discovered live referee mechanics.** |
+| `drift_a` | 250 | 25 | 1 | ±1 px x/y | **Uncertainty stress test — NOT discovered live referee mechanics.** Rotation-equivariant Jacobi separation (including map initialization) and symmetric snapping around `(960, 500)`. |
+| `drift_b` | 250 | 25 | 0 | ±2 px x/y | **Complementary adverse uncertainty stress test — NOT discovered live referee mechanics.** Rotation-equivariant Jacobi separation (including map initialization) and symmetric snapping around `(960, 500)`. |
 
 `gold` and `converged` are verified bit-for-bit against
 `royale::Game(seed, royale::liveGold)` and
@@ -41,14 +41,37 @@ Both drift profiles are deterministic functions of
 - seat 0 receives the canonical displacement `(±A, ±A)`; seat 1 receives its
   180-degree rotation `(-dx, -dy)` at the same `(seed, turn, event_idx)`.
   This preserves rotational 180° fairness under seat swap and rotation;
-- only spawned positions are displaced; entity ordering and public
-  observation ordering are unchanged.
+- entity ordering and public observation ordering are unchanged.
 
-`drift_a` uses one nominal post-birth sweep with small ±1 px placement jitter.
-`drift_b` uses an independent-domain ±2 px jitter and zero post-birth sweeps,
-leaving overlapping births to stress threshold-sensitive contact/separation.
-These parameters are deliberately labeled as stress tests, not claims about
-the live referee.
+Both drift profiles replace the frozen sequential collision sweep with a
+simultaneous/Jacobi pair-impulse pass: every pair `(i, j)` computes its push
+from pre-pass positions before any body is moved, spawning sites are processed
+all-batches-first, and any coincident-body tie-break uses a side-relative
+heading negated by 180° between seats 0 and 1 (never a fixed `(+1, 0)` for
+both seats). Clamping and snapping for drift profiles are symmetric around
+`(960, 500)`; `gold` and `converged` keep the frozen `cr008/sim.hpp`
+sequential sweep and round-half-up snapping bit-for-bit.
+
+`drift_a` uses one post-birth Jacobi separation pass after all due batches
+spawn, with small ±1 px placement jitter. `drift_b` uses an independent-domain
+±2 px jitter and zero post-birth separation passes, leaving overlapping births
+to stress threshold-sensitive contact/separation. These parameters are
+deliberately labeled as stress tests, not claims about the live referee.
+
+### Turn telemetry
+
+`cr011::physics::TurnTelemetry` is emitted per turn in `Game::telemetry`
+(and optionally via `TurnTelemetryObserver`). Every accepted `TRAIN`
+purchase receives a monotonic per-side `batch_id >= 1` that is stamped onto
+each spawned `Unit::batch_id` without changing Gold/Converged gameplay. Each
+record includes 1-based `turn`, `accepted_purchases` (`side`, `site_id`,
+`unit_type`, `batch_id`, `cost`), `completed_builds` (`side`, `site_id`,
+`kind`, `sub`), `spawned_batches` (`side`, `batch_id`, `unit_type`, `count`),
+`batch_engagements` (`side`, `batch_id`, `unit_type`, `target_is_queen`,
+`actual_damage` as `max(0, pre_hp - post_hp)` after clamping so overkill on a
+depleted Queen records `0`), `batch_ended` (`side`, `batch_id`, `unit_type`),
+`queen_hp_before[2]`, `queen_hp_after[2]` and `actual_terminal_turn` (`0`
+until the game reaches a terminal state, then the terminal turn).
 
 ## Kotlin-pinned vs Gold mechanics
 
@@ -94,25 +117,32 @@ exact HP pairs**, with breakdowns 376/18/25 (32), 162/4/8 (10), 51/4/7 (8).
 | `converged` | `cr006_raw` | 10 | 241 | 0 | 3 | 6 | 25.0 | 614 | 20 | 0 |
 | `converged` | `cr010_pairs_0_3` | 8 | 64 | 0 | 5 | 8 | 21.5 | 673 | 5 | 0 |
 | `converged` | `all_50` | 50 | 701 | 0 | 26 | 39 | 24.5 | 4147 | 66 | 0 |
-| `drift_a` | `cr007` | 16 | 135 | 0 | 11 | 14 | 26.0 | 1579 | 18 | 0 |
-| `drift_a` | `cr008` | 16 | 314 | 0 | 11 | 12 | 26.0 | 1450 | 34 | 0 |
-| `drift_a` | `cr007_008` | 32 | 449 | 0 | 22 | 26 | 26.0 | 3029 | 52 | 0 |
-| `drift_a` | `cr006_raw` | 10 | 208 | 0 | 4 | 9 | 25.0 | 593 | 27 | 0 |
-| `drift_a` | `cr010_pairs_0_3` | 8 | 78 | 0 | 3 | 6 | 21.5 | 636 | 6 | 0 |
-| `drift_a` | `all_50` | 50 | 735 | 0 | 29 | 41 | 25.5 | 4258 | 85 | 0 |
-| `drift_b` | `cr007` | 16 | 129 | 1 | 11 | 14 | 25.0 | 1262 | 8 | 0 |
-| `drift_b` | `cr008` | 16 | 300 | 0 | 6 | 13 | 26.0 | 1226 | 28 | 0 |
-| `drift_b` | `cr007_008` | 32 | 429 | 1 | 17 | 27 | 26.0 | 2488 | 36 | 0 |
-| `drift_b` | `cr006_raw` | 10 | 161 | 1 | 5 | 8 | 23.0 | 532 | 20 | 0 |
-| `drift_b` | `cr010_pairs_0_3` | 8 | 57 | 0 | 3 | 7 | 23.0 | 748 | 8 | 0 |
-| `drift_b` | `all_50` | 50 | 647 | 2 | 25 | 42 | 25.0 | 3768 | 64 | 0 |
+| `drift_a` | `cr007` | 16 | 854 | 0 | 11 | 3 | 3.0 | 3127 | 272 | 0 |
+| `drift_a` | `cr008` | 16 | 940 | 0 | 9 | 4 | 1.5 | 3370 | 321 | 0 |
+| `drift_a` | `cr007_008` | 32 | 1794 | 0 | 20 | 7 | 2.5 | 6497 | 593 | 0 |
+| `drift_a` | `cr006_raw` | 10 | 537 | 0 | 4 | 6 | 1.5 | 1375 | 121 | 0 |
+| `drift_a` | `cr010_pairs_0_3` | 8 | 517 | 0 | 3 | 2 | 2.0 | 1231 | 96 | 0 |
+| `drift_a` | `all_50` | 50 | 2848 | 0 | 27 | 15 | 2.0 | 9103 | 810 | 0 |
+| `drift_b` | `cr007` | 16 | 823 | 0 | 11 | 3 | 3.0 | 3189 | 276 | 0 |
+| `drift_b` | `cr008` | 16 | 952 | 0 | 9 | 3 | 1.5 | 3367 | 321 | 0 |
+| `drift_b` | `cr007_008` | 32 | 1775 | 0 | 20 | 6 | 2.5 | 6556 | 597 | 0 |
+| `drift_b` | `cr006_raw` | 10 | 574 | 0 | 4 | 6 | 1.5 | 1387 | 125 | 0 |
+| `drift_b` | `cr010_pairs_0_3` | 8 | 512 | 0 | 3 | 2 | 2.0 | 1229 | 96 | 0 |
+| `drift_b` | `all_50` | 50 | 2861 | 0 | 27 | 14 | 2.0 | 9172 | 818 | 0 |
 
 `converged` matches the plan's CR-010 note: all eight CR-010 outcome signs
 correct with summed HP error 64 (versus 51 nominal). `drift_a` and `drift_b`
-differ from `gold` and from each other (all-50 HP error 735 vs 647, distinct
-prefix/sign/mismatch rows), confirming both are non-degenerate uncertainty
-stress tests. Neither drift profile is proposed as a replacement physics
-model.
+differ from `gold` and from each other (all-50 HP error 2848 vs 2861, distinct
+outcome-sign/mismatch/warning rows), confirming both remain non-degenerate
+uncertainty stress tests. Neither drift profile is proposed as a replacement
+physics model.
+
+`first_divergence_category` is recorded per profile/corpus as category counts
+relative to nominal `gold` on the same recorded command stream, attributed at
+the first turn where the profile's predicted policy command, queen HP,
+simulation warnings or terminal status diverges, in priority order
+`command_mismatch`, `queen_hp_drift`, `warning_mismatch`,
+`duration_mismatch`, with `none` when the whole simulation matches gold.
 
 ## Configuration ledger (cap 6)
 
@@ -123,8 +153,8 @@ configurations were evaluated. Four of six slots are used.
 |---:|---|---|---|
 | 1 | `gold` | 250 turns, 25 HP, 1 birth sweep, no jitter | Retained; exact `cr008` parity and nominal 50-game audit. |
 | 2 | `converged` | 250 turns, 25 HP, 999 birth sweeps, no jitter | Retained; exact `cr008` parity, alternative convergence profile. |
-| 3 | `drift_a` v1 | 250 turns, 25 HP, 1 sweep, ±1 px seed/seat/turn/event jitter, domain `0xA5A5D00D5EED1234` | Retained stress test; non-degenerate, symmetric, deterministic. |
-| 4 | `drift_b` v1 | 250 turns, 25 HP, 0 sweeps, ±2 px jitter, domain `0x5A5AC0FFEE8899AA` | Retained complementary stress test; non-degenerate, symmetric, deterministic. |
+| 3 | `drift_a` v2 | 250 turns, 25 HP, 1 post-spawn Jacobi pass, ±1 px seed/seat/turn/event jitter, domain `0xA5A5D00D5EED1234`, symmetric Jacobi init/clamp/snap | Retained stress test; non-degenerate, 180°-equivariant, deterministic. |
+| 4 | `drift_b` v2 | 250 turns, 25 HP, 0 post-spawn passes, ±2 px jitter, domain `0x5A5AC0FFEE8899AA`, symmetric Jacobi init/clamp/snap | Retained complementary stress test; non-degenerate, 180°-equivariant, deterministic. |
 | 5–6 | Unused reserve | — | — |
 
 ## Verification commands
@@ -143,6 +173,22 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror "$D/audit_50_games.cpp" -o "
 g++ -std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer "$D/mechanics_test.cpp" -o "$B/mechanics_test_san"
 "$B/mechanics_test_san"
 g++ -std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer "$D/audit_50_games.cpp" -o "$B/audit_50_games_san"
+
+# Multi-TU header smoke compile (two separate including TUs link cleanly)
+cat > "$B/tu1.cpp" <<'EOF'
+#include "sim_adapter.hpp"
+const char* tu1_profile() {
+    return cr011::physics::profileName(cr011::physics::Profile::DriftA);
+}
+EOF
+cat > "$B/tu2.cpp" <<'EOF'
+#include "sim_adapter.hpp"
+#include <cstdio>
+const char* tu1_profile();
+int main() { std::puts(tu1_profile()); return 0; }
+EOF
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -I"$D" "$B/tu1.cpp" "$B/tu2.cpp" -o "$B/tu_smoke"
+"$B/tu_smoke"
 
 # 50-game aggregate audit (private runs directory passed on CLI only)
 python3 "$D/run_physics.py" --runs-dir /path/to/private/runs/code_royale

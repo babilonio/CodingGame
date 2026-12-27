@@ -557,8 +557,11 @@ static void testEndConditionsAndSnap() {
     g.q[1].hp = 10;
     g.fault[0] = true;
     CHECK(g.score(0) == -1 && g.score(1) == 10);
+    g.fault[0] = false;
     g.turn = 199;
+    CHECK(!g.done());
     g.step({});
+    CHECK(g.turn == 200);
     CHECK(g.done());
     auto gold = profileFixture(Profile::Gold);
     gold.turn = 249;
@@ -709,6 +712,37 @@ static void checkMirroredPair(const Game& a, const Game& b) {
     }
 }
 
+// Exact 180-degree self-mirror check for a single two-sided symmetric game.
+static bool selfMirrored(const Game& g) {
+    if (g.sites.size() != 2) return false;
+    const Site& sa = g.sites[0];
+    const Site& sb = g.sites[1];
+    if (sa.x + sb.x != 1920 || sa.y + sb.y != 1000 || sa.r != sb.r ||
+        sa.kind != sb.kind || sa.a != sb.a || sa.b != sb.b)
+        return false;
+    if (sa.side == -1) {
+        if (sb.side != -1) return false;
+    } else if (sb.side != 1 - sa.side) {
+        return false;
+    }
+    if (g.q[0].hp != g.q[1].hp) return false;
+    if (g.q[0].x + g.q[1].x != 1920 || g.q[0].y + g.q[1].y != 1000)
+        return false;
+    if (g.creeps[0].size() != g.creeps[1].size()) return false;
+    for (size_t i = 0; i < g.creeps[0].size(); ++i) {
+        const auto& u = g.creeps[0][i];
+        const auto& v = g.creeps[1][i];
+        if (u.hp != v.hp || u.type != v.type || u.batch_id != v.batch_id)
+            return false;
+        if (u.x + v.x != 1920 || u.y + v.y != 1000) return false;
+    }
+    return true;
+}
+
+static void checkSelfMirrored(const Game& g) {
+    CHECK(selfMirrored(g));
+}
+
 // Rotational fairness: play one profile's active spawn sequence from seat 0
 // on site 0 and its 180-degree rotated seat-1 mirror on site 1. The complete
 // game states must be exact rotated mirrors after every turn.
@@ -821,6 +855,220 @@ static void testDriftDeterminismSymmetryAndDifference() {
     CHECK(convKey != goldKey);
 }
 
+static void testDriftAstraMirrorReproducer() {
+    for (Profile profile : {Profile::DriftA, Profile::DriftB}) {
+        // Exact Astra reproducer: mirrored Knight barracks on T1, TRAIN on T2,
+        // WAIT through T40 in a two-game seat-swapped pair.
+        Game a = symmetricFixture(1, profile);
+        Game b = symmetricFixture(1, profile);
+        checkMirroredPair(a, b);
+        for (int turn = 0; turn < 40; ++turn) {
+            if (turn == 0) {
+                a.step({Order{"BUILD 0 BARRACKS-KNIGHT"}, Order{}});
+                b.step({Order{}, Order{"BUILD 1 BARRACKS-KNIGHT"}});
+            } else if (turn == 1) {
+                a.step({Order{"WAIT", "TRAIN 0"}, Order{}});
+                b.step({Order{}, Order{"WAIT", "TRAIN 1"}});
+            } else {
+                a.step({Order{}, Order{}});
+                b.step({Order{}, Order{}});
+            }
+            checkMirroredPair(a, b);
+        }
+
+        // Same reproducer with both seats active in one game: simultaneous
+        // spawns and opposing Queen contact must stay exact 180-degree mirrors.
+        Game g = symmetricFixture(1, profile);
+        for (int turn = 0; turn < 40; ++turn) {
+            if (turn == 0) {
+                g.step({Order{"BUILD 0 BARRACKS-KNIGHT"},
+                        Order{"BUILD 1 BARRACKS-KNIGHT"}});
+            } else if (turn == 1) {
+                g.step({Order{"WAIT", "TRAIN 0"}, Order{"WAIT", "TRAIN 1"}});
+            } else {
+                g.step({Order{}, Order{}});
+            }
+            checkSelfMirrored(g);
+        }
+    }
+}
+
+static void testDriftMirroredStress1000() {
+    for (Profile profile : {Profile::DriftA, Profile::DriftB}) {
+        int asymmetric = 0;
+        int contacted = 0;
+        for (int seed = 1; seed <= 1000; ++seed) {
+            Game g = symmetricFixture(seed, profile);
+            g.gold[0] = 2000;
+            g.gold[1] = 2000;
+            bool ok = true;
+            bool hit = false;
+            for (int turn = 1; turn <= 45 && !g.done(); ++turn) {
+                std::array<Order, 2> orders{};
+                if (turn == 1) {
+                    orders[0].action = "BUILD 0 BARRACKS-KNIGHT";
+                    orders[1].action = "BUILD 1 BARRACKS-KNIGHT";
+                } else {
+                    bool ready =
+                        g.sites.size() == 2 && g.sites[0].kind == 2 &&
+                        g.sites[1].kind == 2 && g.sites[0].a == 0 &&
+                        g.sites[1].a == 0 && g.gold[0] >= 80 &&
+                        g.gold[1] >= 80;
+                    if (ready) {
+                        orders[0].train = "TRAIN 0";
+                        orders[1].train = "TRAIN 1";
+                    }
+                }
+                g.step(orders);
+                if (g.q[0].hp < 80 || g.q[1].hp < 80) hit = true;
+                if (!selfMirrored(g)) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (!ok) ++asymmetric;
+            if (hit) ++contacted;
+        }
+        CHECK(asymmetric == 0);
+        CHECK(contacted > 0);
+    }
+}
+
+static void testDriftSeed71CoincidentKnights() {
+    for (Profile profile : {Profile::DriftA, Profile::DriftB}) {
+        Game a = symmetricFixture(71, profile);
+        Game b = symmetricFixture(71, profile);
+        Game g = symmetricFixture(71, profile);
+        for (int turn = 0; turn < 20; ++turn) {
+            if (turn == 0) {
+                a.step({Order{"BUILD 0 BARRACKS-KNIGHT"}, Order{}});
+                b.step({Order{}, Order{"BUILD 1 BARRACKS-KNIGHT"}});
+                g.step({Order{"BUILD 0 BARRACKS-KNIGHT"},
+                        Order{"BUILD 1 BARRACKS-KNIGHT"}});
+            } else if (turn == 1) {
+                a.step({Order{"WAIT", "TRAIN 0"}, Order{}});
+                b.step({Order{}, Order{"WAIT", "TRAIN 1"}});
+                g.step({Order{"WAIT", "TRAIN 0"}, Order{"WAIT", "TRAIN 1"}});
+            } else {
+                a.step({Order{}, Order{}});
+                b.step({Order{}, Order{}});
+                g.step({Order{}, Order{}});
+            }
+            checkMirroredPair(a, b);
+            checkSelfMirrored(g);
+            if (turn + 1 >= 6) {
+                CHECK(a.creeps[0].size() == 4 && b.creeps[1].size() == 4);
+                CHECK(g.creeps[0].size() == 4 && g.creeps[1].size() == 4);
+            }
+        }
+    }
+}
+
+static void testTelemetryBatchIdentityAndOverkill() {
+    // Batch identity: monotonic per-side IDs on accepted purchases, stamped
+    // onto every spawned unit, completed builds recorded, batch end on death.
+    {
+        auto g = fixtureWithSpec(cr011::physics::profileSpec(Profile::Gold));
+        g.q[0].x = 400;
+        g.q[0].y = 500;
+        g.q[1].x = 800;
+        g.q[1].y = 500;
+        g.gold[0] = 1000;
+        g.gold[1] = 1000;
+        g.step({Order{"BUILD 0 BARRACKS-KNIGHT"},
+                Order{"BUILD 1 BARRACKS-KNIGHT"}});
+        CHECK(g.telemetry.size() == 1);
+        CHECK(g.telemetry[0].turn == 1);
+        CHECK(g.telemetry[0].completed_builds.size() == 2);
+        CHECK(g.telemetry[0].completed_builds[0].side == 0 &&
+              g.telemetry[0].completed_builds[0].site_id == 0 &&
+              g.telemetry[0].completed_builds[0].kind == 2 &&
+              g.telemetry[0].completed_builds[0].sub == 0);
+        CHECK(g.telemetry[0].completed_builds[1].side == 1 &&
+              g.telemetry[0].completed_builds[1].site_id == 1 &&
+              g.telemetry[0].completed_builds[1].kind == 2 &&
+              g.telemetry[0].completed_builds[1].sub == 0);
+        g.step({Order{"WAIT", "TRAIN 0"}, Order{"WAIT", "TRAIN 1"}});
+        CHECK(g.telemetry.size() == 2);
+        CHECK(g.telemetry[1].accepted_purchases.size() == 2);
+        const auto& p0 = g.telemetry[1].accepted_purchases[0];
+        const auto& p1 = g.telemetry[1].accepted_purchases[1];
+        CHECK(p0.side == 0 && p0.site_id == 0 && p0.unit_type == 0 &&
+              p0.batch_id == 1 && p0.cost == 80);
+        CHECK(p1.side == 1 && p1.site_id == 1 && p1.unit_type == 0 &&
+              p1.batch_id == 1 && p1.cost == 80);
+        for (int i = 0; i < 4; ++i) g.step({Order{}, Order{}});
+        CHECK(g.telemetry.size() == 6);
+        CHECK(g.telemetry[5].spawned_batches.size() == 2);
+        CHECK(g.telemetry[5].spawned_batches[0].side == 0 &&
+              g.telemetry[5].spawned_batches[0].batch_id == 1 &&
+              g.telemetry[5].spawned_batches[0].unit_type == 0 &&
+              g.telemetry[5].spawned_batches[0].count == 4);
+        CHECK(g.telemetry[5].spawned_batches[1].side == 1 &&
+              g.telemetry[5].spawned_batches[1].batch_id == 1 &&
+              g.telemetry[5].spawned_batches[1].unit_type == 0 &&
+              g.telemetry[5].spawned_batches[1].count == 4);
+        CHECK(g.creeps[0].size() == 4 && g.creeps[1].size() == 4);
+        for (const auto& u : g.creeps[0])
+            CHECK(u.batch_id == 1 && u.hp == 25);
+        for (const auto& u : g.creeps[1])
+            CHECK(u.batch_id == 1 && u.hp == 25);
+        // Monotonic next batch per side.
+        g.gold[0] = 1000;
+        g.gold[1] = 1000;
+        g.step({Order{"WAIT", "TRAIN 0"}, Order{"WAIT", "TRAIN 1"}});
+        CHECK(g.telemetry.back().accepted_purchases.size() == 2);
+        CHECK(g.telemetry.back().accepted_purchases[0].batch_id == 2);
+        CHECK(g.telemetry.back().accepted_purchases[1].batch_id == 2);
+        // Kill one unit: batch remains active.
+        g.creeps[0][0].hp = 0;
+        g.step({Order{}, Order{}});
+        CHECK(g.telemetry.back().batch_ended.empty());
+        // Kill the remaining units: batch 1 ends cleanly, batch 2 still alive.
+        for (auto& u : g.creeps[0]) u.hp = 0;
+        g.step({Order{}, Order{}});
+        CHECK(g.telemetry.back().batch_ended.size() == 1);
+        CHECK(g.telemetry.back().batch_ended[0].side == 0 &&
+              g.telemetry.back().batch_ended[0].batch_id == 1 &&
+              g.telemetry.back().batch_ended[0].unit_type == 0);
+    }
+
+    // Overkill on an already-depleted Queen records strictly max(0, pre-post).
+    {
+        auto g = fixtureWithSpec(cr011::physics::profileSpec(Profile::Gold));
+        g.sites.clear();
+        g.q[0].x = 100;
+        g.q[0].y = 100;
+        g.q[1].x = 500;
+        g.q[1].y = 500;
+        g.q[1].hp = 1;
+        Unit k1 = makeUnit(554, 500, 20, 4, 0, 0, 25);
+        Unit k2 = makeUnit(446, 500, 20, 4, 0, 0, 25);
+        k1.batch_id = 7;
+        k2.batch_id = 7;
+        g.creeps[0] = {k1, k2};
+        g.step({Order{}, Order{}});
+        CHECK(g.q[1].hp == 0);
+        int totalDamage = 0;
+        int zeroHits = 0;
+        bool sawQueen = false;
+        for (const auto& e : g.telemetry.back().batch_engagements) {
+            if (!e.target_is_queen) continue;
+            sawQueen = true;
+            CHECK(e.side == 0 && e.batch_id == 7 && e.unit_type == 0);
+            CHECK(e.actual_damage >= 0);
+            totalDamage += e.actual_damage;
+            if (e.actual_damage == 0) ++zeroHits;
+        }
+        CHECK(sawQueen);
+        CHECK(totalDamage == 1);
+        CHECK(zeroHits >= 1);
+        CHECK(g.telemetry.back().queen_hp_before[1] == 1);
+        CHECK(g.telemetry.back().queen_hp_after[1] == 0);
+        CHECK(g.telemetry.back().actual_terminal_turn == 1);
+    }
+}
+
 int main() {
     testKotlinPinnedMap();
     testSnapAndStrictContact();
@@ -832,7 +1080,11 @@ int main() {
     testEndConditionsAndSnap();
     testExactParityWithCr008();
     testDriftDeterminismSymmetryAndDifference();
+    testDriftAstraMirrorReproducer();
+    testDriftMirroredStress1000();
+    testDriftSeed71CoincidentKnights();
+    testTelemetryBatchIdentityAndOverkill();
     std::cout << "mechanics_test: OK (all Kotlin-pinned, parity, symmetry, "
-                 "determinism and drift checks passed)\n";
+                 "determinism, telemetry and drift checks passed)\n";
     return 0;
 }

@@ -11,7 +11,10 @@
 //   (effective_48bit_seed, seat_normalized, turn, event_idx)
 // where event_idx is the per-side spawn-unit index. Seat 1 receives the
 // 180-degree rotation (-dx, -dy) of seat 0's canonical displacement, so a
-// rotated game with swapped seats produces mirrored perturbations.
+// rotated game with swapped seats produces mirrored perturbations. Drift
+// collision/separation uses simultaneous Jacobi pair impulses with a
+// rotation-equivariant coincident tie-break and symmetric snapping around
+// (960, 500); Gold and Converged keep the frozen cr008 sweep semantics.
 #pragma once
 
 #include "../../../cr008/sim.hpp"
@@ -19,9 +22,11 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cr011::physics {
@@ -32,9 +37,12 @@ using royale::Order;
 using royale::Point;
 using royale::Random;
 using royale::Site;
-using royale::Unit;
 using royale::d2;
 using royale::sweep;
+
+struct Unit : royale::Unit {
+    int batch_id = 0;
+};
 
 enum class Profile { Gold, Converged, DriftA, DriftB };
 
@@ -125,6 +133,185 @@ inline Displacement spawnPerturbation(uint64_t effectiveSeed, int seatNormalized
     return {sx, sy};
 }
 
+// Header-only turn telemetry records emitted by Game::step (one per turn).
+// All fields are plain aggregates so observers can consume them across TUs.
+struct AcceptedPurchase {
+    int side = -1;
+    int site_id = -1;
+    int unit_type = -1;
+    int batch_id = 0;
+    int cost = 0;
+};
+
+struct CompletedBuild {
+    int side = -1;
+    int site_id = -1;
+    int kind = -1;
+    int sub = -1;
+};
+
+struct SpawnedBatch {
+    int side = -1;
+    int batch_id = 0;
+    int unit_type = -1;
+    int count = 0;
+};
+
+struct BatchEngagement {
+    int side = -1;
+    int batch_id = 0;
+    int unit_type = -1;
+    bool target_is_queen = false;
+    int actual_damage = 0;
+};
+
+struct BatchEnded {
+    int side = -1;
+    int batch_id = 0;
+    int unit_type = -1;
+};
+
+struct TurnTelemetry {
+    int turn = 0;
+    std::vector<AcceptedPurchase> accepted_purchases;
+    std::vector<CompletedBuild> completed_builds;
+    std::vector<SpawnedBatch> spawned_batches;
+    std::vector<BatchEngagement> batch_engagements;
+    std::vector<BatchEnded> batch_ended;
+    std::array<int, 2> queen_hp_before{0, 0};
+    std::array<int, 2> queen_hp_after{0, 0};
+    int actual_terminal_turn = 0;
+};
+
+struct TurnTelemetryObserver {
+    virtual ~TurnTelemetryObserver() = default;
+    virtual void onTurn(const TurnTelemetry& telemetry) = 0;
+};
+
+struct DriftBodyInfo {
+    Body* body = nullptr;
+    int mirrorSign = 1;
+    double offset = 0.0;
+};
+
+inline Point driftAnchor(const DriftBodyInfo& info) {
+    const double sign = static_cast<double>(info.mirrorSign);
+    return {sign * (1.0 + 0.01 * info.offset),
+            sign * (0.25 + 0.005 * info.offset)};
+}
+
+// Coincident-pair direction. The per-body anchor is built from a
+// side-relative heading that negates under a 180-degree seat swap; the
+// anchor difference is antisymmetric in (i, j) and rotation-equivariant.
+inline Point driftTieDirection(const DriftBodyInfo& a, const DriftBodyInfo& b) {
+    Point aa = driftAnchor(a);
+    Point bb = driftAnchor(b);
+    double dx = bb.x - aa.x;
+    double dy = bb.y - aa.y;
+    double n2 = dx * dx + dy * dy;
+    if (n2 < 1e-18) {
+        double sign = static_cast<double>(a.mirrorSign + b.mirrorSign);
+        if (sign == 0.0) sign = static_cast<double>(a.mirrorSign);
+        dx = sign;
+        dy = 0.25 * sign;
+        n2 = dx * dx + dy * dy;
+    }
+    const double inv = 1.0 / std::sqrt(n2);
+    return {dx * inv, dy * inv};
+}
+
+inline double driftSnapAxis(double value, double limit) {
+    const double center = limit * 0.5;
+    const double rel = value - center;
+    const double rounded =
+        rel >= 0.0 ? std::floor(rel + 0.5) : -std::floor(-rel + 0.5);
+    return center + rounded;
+}
+
+inline Point driftSnapPoint(Point p) {
+    return {driftSnapAxis(p.x, 1920.0), driftSnapAxis(p.y, 1000.0)};
+}
+
+inline double driftClampAxis(double value, double limit, double pad) {
+    const double center = limit * 0.5;
+    double rel = value - center;
+    const double half = center - pad;
+    if (rel > half) rel = half;
+    if (rel < -half) rel = -half;
+    return center + rel;
+}
+
+// Simultaneous/Jacobi pair-impulse separation pass. Every pair computes its
+// push from pre-pass positions and accumulates into per-body displacement
+// sums; updates are applied only after all pairs have been evaluated.
+inline bool driftSweepPass(const std::vector<Body*>& bodies,
+                           const std::vector<DriftBodyInfo>& info, int gap,
+                           bool stable) {
+    const size_t n = bodies.size();
+    std::vector<double> px(n), py(n), ax(n, 0.0), ay(n, 0.0);
+    bool changed = false;
+    for (size_t i = 0; i < n; ++i) {
+        Body* a = bodies[i];
+        const double pad = static_cast<double>(a->r) + (a->m ? 0.0 : 90.0);
+        const double cx = driftClampAxis(a->x, 1920.0, pad);
+        const double cy = driftClampAxis(a->y, 1000.0, pad);
+        a->x = cx;
+        a->y = cy;
+        px[i] = cx;
+        py[i] = cy;
+    }
+    for (size_t i = 0; i < n; ++i) {
+        Body* a = bodies[i];
+        const bool am = a->m != 0;
+        for (size_t j = i + 1; j < n; ++j) {
+            Body* b = bodies[j];
+            const bool bm = b->m != 0;
+            if (stable && !am && !bm) continue;
+            const double dx = px[j] - px[i];
+            const double dy = py[j] - py[i];
+            const double limit = static_cast<double>(a->r + b->r + gap);
+            const double n2 = dx * dx + dy * dy;
+            if (n2 >= limit * limit) continue;
+            const double len = std::sqrt(n2);
+            const double overlap = limit - len;
+            if (overlap <= 1e-6) continue;
+            changed = true;
+            double ux = 0.0, uy = 0.0;
+            if (len > 1e-12) {
+                ux = dx / len;
+                uy = dy / len;
+            } else {
+                const Point tie = driftTieDirection(info[i], info[j]);
+                ux = tie.x;
+                uy = tie.y;
+            }
+            const int total = a->m + b->m;
+            double wa = total ? static_cast<double>(b->m) / total : 0.5;
+            double wb = total ? static_cast<double>(a->m) / total : 0.5;
+            if (!b->m) wa = total ? 1.0 : 0.5;
+            if (!a->m) wb = total ? 1.0 : 0.5;
+            const double bonus = total ? 1.0 : 20.0;
+            if (a->m || !total) {
+                const double mag = wa * overlap + bonus;
+                ax[i] -= ux * mag;
+                ay[i] -= uy * mag;
+            }
+            if (b->m || !total) {
+                const double mag = wb * overlap + bonus;
+                ax[j] += ux * mag;
+                ay[j] += uy * mag;
+            }
+        }
+    }
+    for (size_t i = 0; i < n; ++i) {
+        if (ax[i] != 0.0 || ay[i] != 0.0) {
+            Body* a = bodies[i];
+            a->set({px[i] + ax[i], py[i] + ay[i]});
+        }
+    }
+    return changed;
+}
+
 struct Game {
     Profile profile = Profile::Gold;
     ProfileSpec spec = profileSpec(Profile::Gold);
@@ -138,6 +325,17 @@ struct Game {
     Unit q[2];
     std::vector<Unit> creeps[2];
     std::vector<Site> sites;
+    int nextBatchId[2]{0, 0};
+    std::vector<int> siteBatch;
+    struct ActiveBatch {
+        int batch_id = 0;
+        int unit_type = -1;
+    };
+    std::vector<ActiveBatch> activeBatches[2];
+    bool driftPendingSeparation = false;
+    TurnTelemetry* currentTelemetry = nullptr;
+    std::vector<TurnTelemetry> telemetry;
+    TurnTelemetryObserver* telemetryObserver = nullptr;
 
     explicit Game(int64_t seed, Profile selected = Profile::Gold)
         : profile(selected), spec(profileSpec(selected)) {
@@ -150,12 +348,30 @@ struct Game {
         init(seed);
     }
 
+    bool isDrift() const {
+        return profile == Profile::DriftA || profile == Profile::DriftB;
+    }
+
     void init(int64_t seed) {
         effectiveSeed = effectiveSeed48(seed);
         Random rng(seed);
         int hp = (5 + rng.next(16)) * 5;
-        q[0] = {{{200, 200}, 30, 100}, 0, -1, hp};
-        q[1] = {{{1720, 800}, 30, 100}, 1, -1, hp};
+        q[0] = Unit{};
+        q[0].x = 200;
+        q[0].y = 200;
+        q[0].r = 30;
+        q[0].m = 100;
+        q[0].side = 0;
+        q[0].type = -1;
+        q[0].hp = hp;
+        q[1] = Unit{};
+        q[1].x = 1720;
+        q[1].y = 800;
+        q[1].r = 30;
+        q[1].m = 100;
+        q[1].side = 1;
+        q[1].type = -1;
+        q[1].hp = hp;
         Point world{1920, 1000};
         for (int i = 0; i < 24; i += 2) {
             int cap = 1 + rng.next(3);
@@ -166,6 +382,7 @@ struct Game {
             sites.push_back({{p, r, 0}, i, cap, reserve});
             sites.push_back({{world - p, r, 0}, i + 1, cap, reserve});
         }
+        siteBatch.assign(sites.size(), 0);
         std::vector<Body*> objects;
         for (auto& s : sites) objects.push_back(&s);
         for (int pass = 0; pass < 100; ++pass) {
@@ -174,10 +391,20 @@ struct Game {
                 sites[i].set({mid.x / 2, mid.y / 2});
                 sites[i + 1].set(world - sites[i]);
             }
-            if (!sweep(objects, 90)) break;
+            bool changed = false;
+            if (isDrift()) {
+                auto info = driftSiteInfos(objects);
+                changed = driftSweepPass(objects, info, 90, false);
+            } else {
+                changed = sweep(objects, 90);
+            }
+            if (!changed) break;
         }
         for (auto& s : sites) {
-            s.set(s.snap());
+            if (isDrift())
+                s.set(driftSnapPoint(s));
+            else
+                s.set(s.snap());
             for (int r : {500, 200})
                 if (d2(s, {960, 500}) < r * r) {
                     ++s.cap;
@@ -195,6 +422,91 @@ struct Game {
         }
     }
 
+    std::vector<DriftBodyInfo> driftSiteInfos(
+        const std::vector<Body*>& objects) const {
+        std::vector<DriftBodyInfo> info;
+        info.reserve(objects.size());
+        for (size_t i = 0; i < objects.size(); ++i) {
+            DriftBodyInfo d;
+            d.body = objects[i];
+            if (i < sites.size()) {
+                const Site& s = sites[i];
+                d.mirrorSign = (s.id & 1) == 0 ? 1 : -1;
+                d.offset = static_cast<double>(s.id / 2) + 0.001 * s.r;
+            } else {
+                d.mirrorSign = 1;
+                d.offset = static_cast<double>(i);
+            }
+            info.push_back(d);
+        }
+        return info;
+    }
+
+    std::vector<DriftBodyInfo> driftInfos(
+        const std::vector<Body*>& all) const {
+        std::vector<DriftBodyInfo> info;
+        info.reserve(all.size());
+        size_t idx = 0;
+        for (int p = 0; p < 2; ++p) {
+            for (size_t i = 0; i < creeps[p].size() && idx < all.size(); ++i) {
+                DriftBodyInfo d;
+                d.body = all[idx++];
+                d.mirrorSign = p == 0 ? 1 : -1;
+                d.offset = static_cast<double>(i) +
+                           0.001 * creeps[p][i].r +
+                           0.0001 * creeps[p][i].m;
+                info.push_back(d);
+            }
+        }
+        for (int p = 0; p < 2 && idx < all.size(); ++p) {
+            DriftBodyInfo d;
+            d.body = all[idx++];
+            d.mirrorSign = p == 0 ? 1 : -1;
+            d.offset = 100000.0 + 0.001 * q[p].r + 0.0001 * q[p].m;
+            info.push_back(d);
+        }
+        for (const auto& s : sites) {
+            if (idx >= all.size()) break;
+            DriftBodyInfo d;
+            d.body = all[idx++];
+            d.mirrorSign = (s.id & 1) == 0 ? 1 : -1;
+            d.offset = static_cast<double>(s.id / 2) + 0.001 * s.r;
+            info.push_back(d);
+        }
+        while (info.size() < all.size()) {
+            DriftBodyInfo d;
+            d.body = all[info.size()];
+            d.mirrorSign = 1;
+            d.offset = 200000.0 + static_cast<double>(info.size());
+            info.push_back(d);
+        }
+        return info;
+    }
+
+    int pendingBatch(int id) const {
+        return id >= 0 && id < static_cast<int>(siteBatch.size())
+                   ? siteBatch[static_cast<size_t>(id)]
+                   : 0;
+    }
+
+    void setPendingBatch(int id, int batchId) {
+        if (id < 0) return;
+        if (id >= static_cast<int>(siteBatch.size()))
+            siteBatch.resize(static_cast<size_t>(id) + 1, 0);
+        siteBatch[static_cast<size_t>(id)] = batchId;
+    }
+
+    void recordEngagement(const Unit& u, bool queenTarget, int actualDamage) {
+        if (!currentTelemetry) return;
+        BatchEngagement e;
+        e.side = u.side;
+        e.batch_id = u.batch_id;
+        e.unit_type = u.type;
+        e.target_is_queen = queenTarget;
+        e.actual_damage = std::max(0, actualDamage);
+        currentTelemetry->batch_engagements.push_back(e);
+    }
+
     std::vector<Body*> bodies() {
         std::vector<Body*> all;
         all.reserve(sites.size() + 2 + creeps[0].size() + creeps[1].size());
@@ -207,9 +519,17 @@ struct Game {
 
     void fix(int passes = 999) {
         auto all = bodies();
-        for (int i = 0;
-             i < passes && sweep(all, 0, stable ? static_cast<int>(all.size() - sites.size()) : -1);
-             ++i) {
+        if (isDrift()) {
+            auto info = driftInfos(all);
+            for (int i = 0; i < passes && driftSweepPass(all, info, 0, stable); ++i) {
+            }
+        } else {
+            for (int i = 0;
+                 i < passes &&
+                     sweep(all, 0,
+                           stable ? static_cast<int>(all.size() - sites.size()) : -1);
+                 ++i) {
+            }
         }
     }
 
@@ -229,7 +549,10 @@ struct Game {
     template <class S, class U>
     void observe(int p, S site, U unit) const {
         for (auto s : sites) {
-            s.set(s.snap());
+            if (isDrift())
+                s.set(driftSnapPoint(s));
+            else
+                s.set(s.snap());
             if (s.side != p && d2(s, q[p]) >= 90000) {
                 s.cap = s.gold = -1;
                 if (s.kind == 0) s.a = -1;
@@ -239,7 +562,10 @@ struct Game {
         }
         auto send = [&](Unit u) {
             u.side ^= p;
-            u.set(u.snap());
+            if (isDrift())
+                u.set(driftSnapPoint(u));
+            else
+                u.set(u.snap());
             unit(u);
         };
         for (int i : {0, 1}) {
@@ -313,6 +639,17 @@ struct Game {
             Site& s = sites[id];
             s.a = royale::duration[s.b];
             ++e.purchases[s.b];
+            const int batchId = ++nextBatchId[p];
+            setPendingBatch(id, batchId);
+            if (currentTelemetry) {
+                AcceptedPurchase purchase;
+                purchase.side = p;
+                purchase.site_id = id;
+                purchase.unit_type = s.b;
+                purchase.batch_id = batchId;
+                purchase.cost = royale::cost[s.b];
+                currentTelemetry->accepted_purchases.push_back(purchase);
+            }
         }
     }
 
@@ -389,6 +726,14 @@ struct Game {
         }
         s.side = p;
         e.build = s.kind == 2 ? 2 + s.b : s.kind;
+        if (currentTelemetry) {
+            CompletedBuild completed;
+            completed.side = p;
+            completed.site_id = s.id;
+            completed.kind = s.kind;
+            completed.sub = s.b;
+            currentTelemetry->completed_builds.push_back(completed);
+        }
     }
 
     Unit* nearest(Point pos, int enemy) {
@@ -423,17 +768,27 @@ struct Game {
         int other = 1 - u.side;
         if (u.type == 0) {
             if (u.touches(q[other])) {
+                const int pre = q[other].hp;
                 q[other].hit(1);
+                const int post = q[other].hp;
                 ++events[u.side].hits;
+                recordEngagement(u, true, std::max(0, pre - post));
             }
         } else if (u.type == 1) {
             auto t = nearest(u, other);
-            if (t && d2(*t, u) < (230 + t->r) * (230 + t->r))
+            if (t && d2(*t, u) < (230 + t->r) * (230 + t->r)) {
+                const int pre = t->hp;
                 t->hit(t->type == 2 ? 10 : 2);
+                const int post = t->hp;
+                recordEngagement(u, false, std::max(0, pre - post));
+            }
         } else {
             for (auto& s : sites)
                 if (s.kind == 1 && s.side == other && u.touches(s)) {
+                    const int pre = s.a;
                     s.a -= 80;
+                    const int post = s.a;
+                    recordEngagement(u, false, std::max(0, pre - post));
                     break;
                 }
         }
@@ -455,7 +810,11 @@ struct Game {
     void spawn(Site& s) {
         int p = s.side, k = s.b;
         ++events[p].spawned;
-        for (int i = 0; i < royale::batch[k]; ++i) {
+        int batchId = pendingBatch(s.id);
+        if (batchId <= 0) batchId = ++nextBatchId[p];
+        setPendingBatch(s.id, 0);
+        const int count = royale::batch[k];
+        for (int i = 0; i < count; ++i) {
             double offset = p ? -i : i;
             Point pos = (s + Point{offset, offset}).towards(q[1 - p], 30);
             if (spec.spawnJitterPx > 0) {
@@ -465,11 +824,31 @@ struct Game {
                 pos.x += jitter.dx;
                 pos.y += jitter.dy;
             }
-            creeps[p].push_back(
-                {{pos, royale::radius[k], royale::mass[k]}, p, k,
-                 k == 0 ? spec.knightHP : k == 1 ? 45 : 200});
+            Unit u{};
+            u.x = pos.x;
+            u.y = pos.y;
+            u.r = royale::radius[k];
+            u.m = royale::mass[k];
+            u.side = p;
+            u.type = k;
+            u.hp = k == 0 ? spec.knightHP : k == 1 ? 45 : 200;
+            u.batch_id = batchId;
+            creeps[p].push_back(u);
         }
-        fix(spec.birthPasses);
+        activeBatches[p].push_back({batchId, k});
+        if (currentTelemetry) {
+            SpawnedBatch batch;
+            batch.side = p;
+            batch.batch_id = batchId;
+            batch.unit_type = k;
+            batch.count = count;
+            currentTelemetry->spawned_batches.push_back(batch);
+        }
+        if (isDrift()) {
+            driftPendingSeparation = true;
+        } else {
+            fix(spec.birthPasses);
+        }
     }
 
     void act(Site& s) {
@@ -500,6 +879,11 @@ struct Game {
     }
 
     void step(const std::array<Order, 2>& orders) {
+        TurnTelemetry record;
+        record.turn = turn + 1;
+        record.queen_hp_before = {q[0].hp, q[1].hp};
+        currentTelemetry = &record;
+        driftPendingSeparation = false;
         std::string names[2];
         int ids[2]{-1, -1};
         for (int p : {0, 1}) {
@@ -517,9 +901,16 @@ struct Game {
                 if (!fault[p])
                     for (auto& u : creeps[p])
                         if (u.type == k) active.push_back(&u);
+        std::vector<DriftBodyInfo> driftInfo;
+        if (isDrift()) driftInfo = driftInfos(all);
         for (int stepIdx = 0; stepIdx < 5; ++stepIdx) {
             for (auto u : active) move(*u);
-            sweep(all, 0, stable ? static_cast<int>(all.size() - sites.size()) : -1);
+            if (isDrift()) {
+                driftSweepPass(all, driftInfo, 0, stable);
+            } else {
+                sweep(all, 0,
+                      stable ? static_cast<int>(all.size() - sites.size()) : -1);
+            }
         }
         for (auto u : active) attack(*u);
         for (auto u : active) {
@@ -529,15 +920,59 @@ struct Game {
         for (int p : {0, 1})
             if (!fault[p]) demolish(q[p]);
         for (auto& s : sites) act(s);
+        if (isDrift() && driftPendingSeparation) {
+            if (spec.birthPasses > 0) {
+                auto after = bodies();
+                auto info = driftInfos(after);
+                for (int pass = 0; pass < spec.birthPasses; ++pass)
+                    if (!driftSweepPass(after, info, 0, stable)) break;
+            }
+            driftPendingSeparation = false;
+        }
         for (int p : {0, 1})
             if (!fault[p]) {
                 auto& v = creeps[p];
                 v.erase(std::remove_if(v.begin(), v.end(),
                                        [](auto& u) { return !u.hp; }),
                         v.end());
+                for (size_t i = 0; i < activeBatches[p].size();) {
+                    const ActiveBatch batch = activeBatches[p][i];
+                    bool alive = false;
+                    for (const auto& u : v)
+                        if (u.batch_id == batch.batch_id) {
+                            alive = true;
+                            break;
+                        }
+                    if (!alive) {
+                        if (currentTelemetry) {
+                            BatchEnded ended;
+                            ended.side = p;
+                            ended.batch_id = batch.batch_id;
+                            ended.unit_type = batch.unit_type;
+                            currentTelemetry->batch_ended.push_back(ended);
+                        }
+                        activeBatches[p].erase(activeBatches[p].begin() +
+                                               static_cast<std::ptrdiff_t>(i));
+                    } else {
+                        ++i;
+                    }
+                }
             }
-        for (auto b : bodies()) b->set(b->snap());
+        if (isDrift()) {
+            for (auto b : bodies()) {
+                const Point sp = driftSnapPoint(*b);
+                b->x = sp.x;
+                b->y = sp.y;
+            }
+        } else {
+            for (auto b : bodies()) b->set(b->snap());
+        }
         ++turn;
+        record.queen_hp_after = {q[0].hp, q[1].hp};
+        record.actual_terminal_turn = done() ? turn : 0;
+        telemetry.push_back(std::move(record));
+        currentTelemetry = nullptr;
+        if (telemetryObserver) telemetryObserver->onTurn(telemetry.back());
     }
 };
 
