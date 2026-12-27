@@ -1,0 +1,847 @@
+{
+  "schema": "cr010-wave2-control-audit-v1",
+  "gates_specification": {
+    "policy": "non-compensatory: every gate is ANDed",
+    "axis1_overall_gain": {
+      "metric": "Axis 1 paired score gain vs CR-005 under liveGold and converged",
+      "min_gain_pp": 0.0,
+      "ci95_lower_gt_pp": 0.0,
+      "profiles": [
+        "gold",
+        "converged"
+      ]
+    },
+    "axis2_head_to_head": {
+      "metric": "Axis 2 direct matches vs CR-005 (>50%) and CR-007 non-regression vs CR-005",
+      "vs_cr005_min_score": 0.5,
+      "vs_cr007_min_ratio_of_cr005": 1.0
+    },
+    "anti_cr007_enemy_hp": {
+      "metric": "mean enemy terminal HP delta vs CR-005 <= 0.0",
+      "axis1_gold_overall_max": 0.0,
+      "axis1_converged_overall_max": 0.0,
+      "axis1_gold_proxies_max": 0.0,
+      "axis1_converged_proxies_max": 0.0,
+      "axis2_overall_max": 0.0,
+      "empress_proxies": [
+        "empress",
+        "empress_v2"
+      ]
+    },
+    "anti_cr008_late_training": {
+      "metric": "T181+ Knight training rate retention on paired games both reaching T181",
+      "overall_min_ratio": 0.95,
+      "empress_proxies_min_ratio": 0.9,
+      "empress_v2_min_ratio": 0.9,
+      "profiles": [
+        "gold",
+        "converged"
+      ]
+    },
+    "worst_subgroup_floor": {
+      "metric": "minimum paired axis 1 score gain across seats, HP bands, opponents, proxies",
+      "min_gain_pp": -2.0,
+      "profiles": [
+        "gold",
+        "converged"
+      ]
+    },
+    "runtime_hygiene": {
+      "metric": "zero warnings and zero faults across candidate and baseline rows",
+      "max_faults": 0,
+      "max_warnings": 0
+    }
+  },
+  "seeds": {
+    "source": "products/code_royale/experiments/cr009/dev.seeds",
+    "count": 48,
+    "seats": [
+      0,
+      1
+    ]
+  },
+  "panel": [
+    "empress",
+    "rampart",
+    "grow",
+    "wall",
+    "blitz",
+    "empress_v2"
+  ],
+  "axis2_references": [
+    "cr005",
+    "cr007",
+    "cr008",
+    "cr009"
+  ],
+  "profiles": [
+    "gold",
+    "converged"
+  ],
+  "baseline": {
+    "label": "cr005",
+    "source": "products/code_royale/releases/42109365.cpp",
+    "sha256": "35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57"
+  },
+  "controls": [
+    {
+      "label": "cr005",
+      "source": "products/code_royale/releases/42109365.cpp",
+      "sha256": "35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57",
+      "verdict": "HOLD",
+      "failed_gates": [
+        "axis1_overall_gain",
+        "axis2_head_to_head"
+      ],
+      "gates": {
+        "axis1_overall_gain": false,
+        "axis2_head_to_head": false,
+        "anti_cr007_enemy_hp": true,
+        "anti_cr008_late_training": true,
+        "worst_subgroup_floor": true,
+        "runtime_hygiene": true
+      },
+      "metrics": {
+        "axis1": {
+          "gold": {
+            "overall": {
+              "score": 0.509549,
+              "baseline_score": 0.509549,
+              "gain_pp": 0.0,
+              "ci95_lower_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0,
+              "worst_subgroup_gain_pp": 0.0
+            },
+            "empress_proxies": {
+              "score": 0.695312,
+              "gain_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0
+            },
+            "empress_v2": {
+              "score": 0.786458,
+              "gain_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0
+            }
+          },
+          "converged": {
+            "overall": {
+              "score": 0.465278,
+              "baseline_score": 0.465278,
+              "gain_pp": 0.0,
+              "ci95_lower_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0,
+              "worst_subgroup_gain_pp": 0.0
+            },
+            "empress_proxies": {
+              "score": 0.658854,
+              "gain_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0
+            },
+            "empress_v2": {
+              "score": 0.776042,
+              "gain_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0
+            }
+          }
+        },
+        "axis2": {
+          "overall": {
+            "score": 0.402344,
+            "baseline_score": 0.402344,
+            "gain_pp": 0.0,
+            "enemy_hp_delta": 0.0,
+            "late_k_ratio": 1.0
+          },
+          "head_to_head": {
+            "cr005": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.5,
+              "baseline_score": 0.5,
+              "candidate_points2": 96,
+              "baseline_points2": 96,
+              "gain_pp": 0.0
+            },
+            "cr007": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.354167,
+              "baseline_score": 0.354167,
+              "candidate_points2": 68,
+              "baseline_points2": 68,
+              "gain_pp": 0.0
+            },
+            "cr008": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.307292,
+              "baseline_score": 0.307292,
+              "candidate_points2": 59,
+              "baseline_points2": 59,
+              "gain_pp": 0.0
+            },
+            "cr009": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.447917,
+              "baseline_score": 0.447917,
+              "candidate_points2": 86,
+              "baseline_points2": 86,
+              "gain_pp": 0.0
+            }
+          },
+          "by_reference": {
+            "cr005": {
+              "score": 0.5,
+              "baseline_score": 0.5,
+              "gain_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0
+            },
+            "cr007": {
+              "score": 0.354167,
+              "baseline_score": 0.354167,
+              "gain_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0
+            },
+            "cr008": {
+              "score": 0.307292,
+              "baseline_score": 0.307292,
+              "gain_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0
+            },
+            "cr009": {
+              "score": 0.447917,
+              "baseline_score": 0.447917,
+              "gain_pp": 0.0,
+              "enemy_hp_delta": 0.0,
+              "late_k_ratio": 1.0
+            }
+          }
+        }
+      },
+      "faults": 0,
+      "warnings": 0
+    },
+    {
+      "label": "cr006",
+      "source": "products/code_royale/experiments/cr006/candidate.cpp",
+      "sha256": "f4ce6c76ff129a6c168d35ab6c88bd5b849f0e9ee810d4a6d8a38064d1b50b53",
+      "verdict": "HOLD",
+      "failed_gates": [
+        "axis1_overall_gain",
+        "anti_cr007_enemy_hp",
+        "anti_cr008_late_training",
+        "worst_subgroup_floor"
+      ],
+      "gates": {
+        "axis1_overall_gain": false,
+        "axis2_head_to_head": true,
+        "anti_cr007_enemy_hp": false,
+        "anti_cr008_late_training": false,
+        "worst_subgroup_floor": false,
+        "runtime_hygiene": true
+      },
+      "metrics": {
+        "axis1": {
+          "gold": {
+            "overall": {
+              "score": 0.480035,
+              "baseline_score": 0.509549,
+              "gain_pp": -2.951389,
+              "ci95_lower_pp": -9.375,
+              "enemy_hp_delta": 5.015625,
+              "late_k_ratio": 0.682163,
+              "worst_subgroup_gain_pp": -9.166667
+            },
+            "empress_proxies": {
+              "score": 0.666667,
+              "gain_pp": -2.864583,
+              "enemy_hp_delta": 6.994792,
+              "late_k_ratio": 0.661919
+            },
+            "empress_v2": {
+              "score": 0.802083,
+              "gain_pp": 1.5625,
+              "enemy_hp_delta": 9.625,
+              "late_k_ratio": 0.666626
+            }
+          },
+          "converged": {
+            "overall": {
+              "score": 0.505208,
+              "baseline_score": 0.465278,
+              "gain_pp": 3.993056,
+              "ci95_lower_pp": -1.996528,
+              "enemy_hp_delta": 4.649306,
+              "late_k_ratio": 0.62403,
+              "worst_subgroup_gain_pp": -4.6875
+            },
+            "empress_proxies": {
+              "score": 0.705729,
+              "gain_pp": 4.6875,
+              "enemy_hp_delta": 5.880208,
+              "late_k_ratio": 0.648387
+            },
+            "empress_v2": {
+              "score": 0.890625,
+              "gain_pp": 11.458333,
+              "enemy_hp_delta": 4.71875,
+              "late_k_ratio": 0.716112
+            }
+          }
+        },
+        "axis2": {
+          "overall": {
+            "score": 0.441406,
+            "baseline_score": 0.402344,
+            "gain_pp": 3.90625,
+            "enemy_hp_delta": 5.463542,
+            "late_k_ratio": 0.623289
+          },
+          "head_to_head": {
+            "cr005": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.546875,
+              "baseline_score": 0.5,
+              "candidate_points2": 105,
+              "baseline_points2": 96,
+              "gain_pp": 4.6875
+            },
+            "cr007": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.369792,
+              "baseline_score": 0.354167,
+              "candidate_points2": 71,
+              "baseline_points2": 68,
+              "gain_pp": 1.5625
+            },
+            "cr008": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.338542,
+              "baseline_score": 0.307292,
+              "candidate_points2": 65,
+              "baseline_points2": 59,
+              "gain_pp": 3.125
+            },
+            "cr009": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.510417,
+              "baseline_score": 0.447917,
+              "candidate_points2": 98,
+              "baseline_points2": 86,
+              "gain_pp": 6.25
+            }
+          },
+          "by_reference": {
+            "cr005": {
+              "score": 0.546875,
+              "baseline_score": 0.5,
+              "gain_pp": 4.6875,
+              "enemy_hp_delta": 7.21875,
+              "late_k_ratio": 0.607646
+            },
+            "cr007": {
+              "score": 0.369792,
+              "baseline_score": 0.354167,
+              "gain_pp": 1.5625,
+              "enemy_hp_delta": 4.9375,
+              "late_k_ratio": 0.55259
+            },
+            "cr008": {
+              "score": 0.338542,
+              "baseline_score": 0.307292,
+              "gain_pp": 3.125,
+              "enemy_hp_delta": 3.708333,
+              "late_k_ratio": 0.708155
+            },
+            "cr009": {
+              "score": 0.510417,
+              "baseline_score": 0.447917,
+              "gain_pp": 6.25,
+              "enemy_hp_delta": 5.989583,
+              "late_k_ratio": 0.63488
+            }
+          }
+        }
+      },
+      "faults": 0,
+      "warnings": 0
+    },
+    {
+      "label": "cr007",
+      "source": "products/code_royale/experiments/cr007/candidate.cpp",
+      "sha256": "23640a3cb2336ce1c79771058081e95a441b94cfe86b367a14bb036219ec05ff",
+      "verdict": "HOLD",
+      "failed_gates": [
+        "anti_cr007_enemy_hp",
+        "anti_cr008_late_training"
+      ],
+      "gates": {
+        "axis1_overall_gain": true,
+        "axis2_head_to_head": true,
+        "anti_cr007_enemy_hp": false,
+        "anti_cr008_late_training": false,
+        "worst_subgroup_floor": true,
+        "runtime_hygiene": true
+      },
+      "metrics": {
+        "axis1": {
+          "gold": {
+            "overall": {
+              "score": 0.637153,
+              "baseline_score": 0.509549,
+              "gain_pp": 12.760417,
+              "ci95_lower_pp": 7.899306,
+              "enemy_hp_delta": 1.854167,
+              "late_k_ratio": 0.982521,
+              "worst_subgroup_gain_pp": 2.604167
+            },
+            "empress_proxies": {
+              "score": 0.817708,
+              "gain_pp": 12.239583,
+              "enemy_hp_delta": 0.713542,
+              "late_k_ratio": 0.921782
+            },
+            "empress_v2": {
+              "score": 0.911458,
+              "gain_pp": 12.5,
+              "enemy_hp_delta": 0.604167,
+              "late_k_ratio": 0.893846
+            }
+          },
+          "converged": {
+            "overall": {
+              "score": 0.604167,
+              "baseline_score": 0.465278,
+              "gain_pp": 13.888889,
+              "ci95_lower_pp": 7.8125,
+              "enemy_hp_delta": 2.347222,
+              "late_k_ratio": 0.97807,
+              "worst_subgroup_gain_pp": 7.777778
+            },
+            "empress_proxies": {
+              "score": 0.791667,
+              "gain_pp": 13.28125,
+              "enemy_hp_delta": 0.984375,
+              "late_k_ratio": 0.930037
+            },
+            "empress_v2": {
+              "score": 0.895833,
+              "gain_pp": 11.979167,
+              "enemy_hp_delta": -0.65625,
+              "late_k_ratio": 0.938619
+            }
+          }
+        },
+        "axis2": {
+          "overall": {
+            "score": 0.554688,
+            "baseline_score": 0.402344,
+            "gain_pp": 15.234375,
+            "enemy_hp_delta": 2.057292,
+            "late_k_ratio": 1.021629
+          },
+          "head_to_head": {
+            "cr005": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.645833,
+              "baseline_score": 0.5,
+              "candidate_points2": 124,
+              "baseline_points2": 96,
+              "gain_pp": 14.583333
+            },
+            "cr007": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.5,
+              "baseline_score": 0.354167,
+              "candidate_points2": 96,
+              "baseline_points2": 68,
+              "gain_pp": 14.583333
+            },
+            "cr008": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.442708,
+              "baseline_score": 0.307292,
+              "candidate_points2": 85,
+              "baseline_points2": 59,
+              "gain_pp": 13.541667
+            },
+            "cr009": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.630208,
+              "baseline_score": 0.447917,
+              "candidate_points2": 121,
+              "baseline_points2": 86,
+              "gain_pp": 18.229167
+            }
+          },
+          "by_reference": {
+            "cr005": {
+              "score": 0.645833,
+              "baseline_score": 0.5,
+              "gain_pp": 14.583333,
+              "enemy_hp_delta": 1.8125,
+              "late_k_ratio": 1.010896
+            },
+            "cr007": {
+              "score": 0.5,
+              "baseline_score": 0.354167,
+              "gain_pp": 14.583333,
+              "enemy_hp_delta": 1.375,
+              "late_k_ratio": 1.031722
+            },
+            "cr008": {
+              "score": 0.442708,
+              "baseline_score": 0.307292,
+              "gain_pp": 13.541667,
+              "enemy_hp_delta": 1.520833,
+              "late_k_ratio": 1.05036
+            },
+            "cr009": {
+              "score": 0.630208,
+              "baseline_score": 0.447917,
+              "gain_pp": 18.229167,
+              "enemy_hp_delta": 3.520833,
+              "late_k_ratio": 0.994298
+            }
+          }
+        }
+      },
+      "faults": 0,
+      "warnings": 0
+    },
+    {
+      "label": "cr008",
+      "source": "products/code_royale/experiments/cr008/candidate.cpp",
+      "sha256": "5d1e7858926e2be4c4d37b6cb168e421bf3d9ff1e221fc3b1d7534bc6382c722",
+      "verdict": "HOLD",
+      "failed_gates": [
+        "anti_cr008_late_training"
+      ],
+      "gates": {
+        "axis1_overall_gain": true,
+        "axis2_head_to_head": true,
+        "anti_cr007_enemy_hp": true,
+        "anti_cr008_late_training": false,
+        "worst_subgroup_floor": true,
+        "runtime_hygiene": true
+      },
+      "metrics": {
+        "axis1": {
+          "gold": {
+            "overall": {
+              "score": 0.674479,
+              "baseline_score": 0.509549,
+              "gain_pp": 16.493056,
+              "ci95_lower_pp": 11.458333,
+              "enemy_hp_delta": -5.170139,
+              "late_k_ratio": 0.862155,
+              "worst_subgroup_gain_pp": 10.833333
+            },
+            "empress_proxies": {
+              "score": 0.815104,
+              "gain_pp": 11.979167,
+              "enemy_hp_delta": -0.875,
+              "late_k_ratio": 0.825103
+            },
+            "empress_v2": {
+              "score": 0.911458,
+              "gain_pp": 12.5,
+              "enemy_hp_delta": -0.59375,
+              "late_k_ratio": 0.795811
+            }
+          },
+          "converged": {
+            "overall": {
+              "score": 0.649306,
+              "baseline_score": 0.465278,
+              "gain_pp": 18.402778,
+              "ci95_lower_pp": 12.847222,
+              "enemy_hp_delta": -3.362847,
+              "late_k_ratio": 0.804646,
+              "worst_subgroup_gain_pp": 14.0625
+            },
+            "empress_proxies": {
+              "score": 0.804688,
+              "gain_pp": 14.583333,
+              "enemy_hp_delta": -4.270833,
+              "late_k_ratio": 0.876685
+            },
+            "empress_v2": {
+              "score": 0.916667,
+              "gain_pp": 14.0625,
+              "enemy_hp_delta": -7.854167,
+              "late_k_ratio": 0.979355
+            }
+          }
+        },
+        "axis2": {
+          "overall": {
+            "score": 0.606771,
+            "baseline_score": 0.402344,
+            "gain_pp": 20.442708,
+            "enemy_hp_delta": -4.080729,
+            "late_k_ratio": 0.946819
+          },
+          "head_to_head": {
+            "cr005": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.692708,
+              "baseline_score": 0.5,
+              "candidate_points2": 133,
+              "baseline_points2": 96,
+              "gain_pp": 19.270833
+            },
+            "cr007": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.557292,
+              "baseline_score": 0.354167,
+              "candidate_points2": 107,
+              "baseline_points2": 68,
+              "gain_pp": 20.3125
+            },
+            "cr008": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.5,
+              "baseline_score": 0.307292,
+              "candidate_points2": 96,
+              "baseline_points2": 59,
+              "gain_pp": 19.270833
+            },
+            "cr009": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.677083,
+              "baseline_score": 0.447917,
+              "candidate_points2": 130,
+              "baseline_points2": 86,
+              "gain_pp": 22.916667
+            }
+          },
+          "by_reference": {
+            "cr005": {
+              "score": 0.692708,
+              "baseline_score": 0.5,
+              "gain_pp": 19.270833,
+              "enemy_hp_delta": -5.489583,
+              "late_k_ratio": 0.968365
+            },
+            "cr007": {
+              "score": 0.557292,
+              "baseline_score": 0.354167,
+              "gain_pp": 20.3125,
+              "enemy_hp_delta": -2.572917,
+              "late_k_ratio": 0.917104
+            },
+            "cr008": {
+              "score": 0.5,
+              "baseline_score": 0.307292,
+              "gain_pp": 19.270833,
+              "enemy_hp_delta": -4.416667,
+              "late_k_ratio": 0.904362
+            },
+            "cr009": {
+              "score": 0.677083,
+              "baseline_score": 0.447917,
+              "gain_pp": 22.916667,
+              "enemy_hp_delta": -3.84375,
+              "late_k_ratio": 1.002398
+            }
+          }
+        }
+      },
+      "faults": 0,
+      "warnings": 0
+    },
+    {
+      "label": "cr009",
+      "source": "products/code_royale/experiments/cr009/candidate.cpp",
+      "sha256": "e55f40c4e542e3bf6aa42348a980e88358b808921b68b3cb939adc5fcad684c0",
+      "verdict": "PASS",
+      "failed_gates": [],
+      "gates": {
+        "axis1_overall_gain": true,
+        "axis2_head_to_head": true,
+        "anti_cr007_enemy_hp": true,
+        "anti_cr008_late_training": true,
+        "worst_subgroup_floor": true,
+        "runtime_hygiene": true
+      },
+      "metrics": {
+        "axis1": {
+          "gold": {
+            "overall": {
+              "score": 0.571181,
+              "baseline_score": 0.509549,
+              "gain_pp": 6.163194,
+              "ci95_lower_pp": 3.993056,
+              "enemy_hp_delta": -2.798611,
+              "late_k_ratio": 1.012653,
+              "worst_subgroup_gain_pp": 2.083333
+            },
+            "empress_proxies": {
+              "score": 0.734375,
+              "gain_pp": 3.90625,
+              "enemy_hp_delta": -2.588542,
+              "late_k_ratio": 1.00392
+            },
+            "empress_v2": {
+              "score": 0.807292,
+              "gain_pp": 2.083333,
+              "enemy_hp_delta": -1.802083,
+              "late_k_ratio": 0.962886
+            }
+          },
+          "converged": {
+            "overall": {
+              "score": 0.520833,
+              "baseline_score": 0.465278,
+              "gain_pp": 5.555556,
+              "ci95_lower_pp": 2.430556,
+              "enemy_hp_delta": -2.519097,
+              "late_k_ratio": 1.040259,
+              "worst_subgroup_gain_pp": 2.604167
+            },
+            "empress_proxies": {
+              "score": 0.690104,
+              "gain_pp": 3.125,
+              "enemy_hp_delta": -1.026042,
+              "late_k_ratio": 1.032769
+            },
+            "empress_v2": {
+              "score": 0.807292,
+              "gain_pp": 3.125,
+              "enemy_hp_delta": -1.114583,
+              "late_k_ratio": 1.035028
+            }
+          }
+        },
+        "axis2": {
+          "overall": {
+            "score": 0.436198,
+            "baseline_score": 0.402344,
+            "gain_pp": 3.385417,
+            "enemy_hp_delta": -1.190104,
+            "late_k_ratio": 1.003101
+          },
+          "head_to_head": {
+            "cr005": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.552083,
+              "baseline_score": 0.5,
+              "candidate_points2": 106,
+              "baseline_points2": 96,
+              "gain_pp": 5.208333
+            },
+            "cr007": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.369792,
+              "baseline_score": 0.354167,
+              "candidate_points2": 71,
+              "baseline_points2": 68,
+              "gain_pp": 1.5625
+            },
+            "cr008": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.322917,
+              "baseline_score": 0.307292,
+              "candidate_points2": 62,
+              "baseline_points2": 59,
+              "gain_pp": 1.5625
+            },
+            "cr009": {
+              "n_candidate": 96,
+              "n_baseline": 96,
+              "candidate_score": 0.5,
+              "baseline_score": 0.447917,
+              "candidate_points2": 96,
+              "baseline_points2": 86,
+              "gain_pp": 5.208333
+            }
+          },
+          "by_reference": {
+            "cr005": {
+              "score": 0.552083,
+              "baseline_score": 0.5,
+              "gain_pp": 5.208333,
+              "enemy_hp_delta": -1.697917,
+              "late_k_ratio": 1.02963
+            },
+            "cr007": {
+              "score": 0.369792,
+              "baseline_score": 0.354167,
+              "gain_pp": 1.5625,
+              "enemy_hp_delta": -0.208333,
+              "late_k_ratio": 0.985401
+            },
+            "cr008": {
+              "score": 0.322917,
+              "baseline_score": 0.307292,
+              "gain_pp": 1.5625,
+              "enemy_hp_delta": -1.0625,
+              "late_k_ratio": 0.934112
+            },
+            "cr009": {
+              "score": 0.5,
+              "baseline_score": 0.447917,
+              "gain_pp": 5.208333,
+              "enemy_hp_delta": -1.791667,
+              "late_k_ratio": 1.05496
+            }
+          }
+        }
+      },
+      "faults": 0,
+      "warnings": 0
+    }
+  ],
+  "summary": {
+    "known_live_screen_failures_rejected": {
+      "cr007": true,
+      "cr008": true
+    },
+    "rejection_gates": {
+      "cr005": [
+        "axis1_overall_gain",
+        "axis2_head_to_head"
+      ],
+      "cr006": [
+        "axis1_overall_gain",
+        "anti_cr007_enemy_hp",
+        "anti_cr008_late_training",
+        "worst_subgroup_floor"
+      ],
+      "cr007": [
+        "anti_cr007_enemy_hp",
+        "anti_cr008_late_training"
+      ],
+      "cr008": [
+        "anti_cr008_late_training"
+      ],
+      "cr009": []
+    }
+  }
+}
