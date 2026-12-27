@@ -1,0 +1,1475 @@
+{
+  "schema": "cr011-w0-ds0a-forensics-summary-v1",
+  "provenance_legend": {
+    "observed": "Directly recorded commands, warnings, scores or turns.",
+    "reconstructed": "Nominal Gold simulator replay of both recorded command streams.",
+    "inferred": "Behavioural interpretation consistent with observed and reconstructed evidence (warning-filtered purchases/type attribution)."
+  },
+  "corpus": {
+    "completed_games_total": {
+      "value": 50,
+      "provenance": "observed"
+    },
+    "datasets": {
+      "cr007": {
+        "games": {
+          "value": 16,
+          "provenance": "observed"
+        },
+        "pairs": {
+          "value": 8,
+          "provenance": "observed"
+        }
+      },
+      "cr008": {
+        "games": {
+          "value": 16,
+          "provenance": "observed"
+        },
+        "pairs": {
+          "value": 8,
+          "provenance": "observed"
+        }
+      },
+      "cr010": {
+        "games": {
+          "value": 8,
+          "provenance": "observed"
+        },
+        "pairs": {
+          "value": 4,
+          "provenance": "observed"
+        }
+      },
+      "cr006_raw": {
+        "games": {
+          "value": 10,
+          "provenance": "observed"
+        },
+        "pairs": {
+          "value": 10,
+          "provenance": "observed"
+        }
+      }
+    },
+    "completed_screen_pairs": {
+      "value": 16,
+      "provenance": "observed"
+    },
+    "completed_cr010_pairs": {
+      "value": 4,
+      "provenance": "observed"
+    },
+    "completed_pairs_total": {
+      "value": 20,
+      "provenance": "observed"
+    },
+    "baseline_openings": {
+      "value": 20,
+      "provenance": "observed"
+    },
+    "ranked_replays": {
+      "value": 10,
+      "provenance": "observed"
+    },
+    "excluded_incomplete_pair4": {
+      "value": {
+        "pair_index": 4,
+        "original_game_id": 952709999,
+        "seat": 0,
+        "agent_id": 2049267,
+        "plan_scores": [
+          24.0,
+          19.0
+        ],
+        "status": "excluded_incomplete",
+        "reason": "opponent_timeout",
+        "counted_in_50_games": false,
+        "completed_game": false,
+        "observed_replay_found": true,
+        "observed_replay_game_id": 954481489,
+        "observed_scores": [
+          11.0,
+          -1.0
+        ],
+        "observed_frame_count": 483,
+        "timeout_notice_count": 1,
+        "failure_field_present": true
+      },
+      "provenance": "observed"
+    },
+    "additional_plan_pairs_without_replays": {
+      "value": [
+        5,
+        6,
+        7
+      ],
+      "provenance": "observed"
+    }
+  },
+  "verification": {
+    "screen_replays_matched": {
+      "value": 32,
+      "provenance": "observed"
+    },
+    "screen_report_hashes_verified": {
+      "value": 32,
+      "provenance": "observed"
+    },
+    "screen_scores_verified": {
+      "value": 32,
+      "provenance": "observed"
+    },
+    "screen_turns_verified": {
+      "value": 32,
+      "provenance": "observed"
+    },
+    "cr007_paired_verdict": {
+      "value": "FAIL",
+      "provenance": "observed"
+    },
+    "cr007_paired_complete_pairs": {
+      "value": 8,
+      "provenance": "observed"
+    },
+    "cr007_paired_mean_gain": {
+      "value": -0.125,
+      "provenance": "observed"
+    },
+    "cr008_paired_verdict": {
+      "value": "FAIL",
+      "provenance": "observed"
+    },
+    "cr008_paired_complete_pairs": {
+      "value": 8,
+      "provenance": "observed"
+    },
+    "cr008_paired_mean_gain": {
+      "value": 0.0,
+      "provenance": "observed"
+    },
+    "cr010_replays_matched": {
+      "value": 8,
+      "provenance": "observed"
+    },
+    "cr010_original_matches_verified": {
+      "value": 8,
+      "provenance": "observed"
+    },
+    "cr010_scores_verified": {
+      "value": 8,
+      "provenance": "observed"
+    },
+    "cr010_source_hashes_verified": {
+      "value": 8,
+      "provenance": "observed"
+    },
+    "cr010_completed_pair_indices": {
+      "value": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "provenance": "observed"
+    },
+    "cr006_raw_replays_matched": {
+      "value": 10,
+      "provenance": "observed"
+    },
+    "cr006_raw_scores_verified": {
+      "value": 10,
+      "provenance": "observed"
+    },
+    "cr006_raw_turns_verified": {
+      "value": 10,
+      "provenance": "observed"
+    },
+    "all_50_games_verified": {
+      "value": true,
+      "provenance": "observed"
+    },
+    "dependency_hashes": {
+      "value": {
+        "plan_sha256": "b2d53bea1a39e41d0341351434c107bdac1cb77faa63a7e7f67d6378cae49701",
+        "sim_hpp_sha256": "d959c761ecb156cc395aaf834870cbb1ec3424f9b51f21e076679f50d69e19ca",
+        "cr005_release_sha256": "35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57",
+        "cr007_candidate_sha256": "23640a3cb2336ce1c79771058081e95a441b94cfe86b367a14bb036219ec05ff",
+        "cr008_candidate_sha256": "5d1e7858926e2be4c4d37b6cb168e421bf3d9ff1e221fc3b1d7534bc6382c722",
+        "cr010_candidate_sha256": "0dfc9e3a76f178ebb9e67a8018578718321bfc7f5c17b99764e972c71bd2f514"
+      },
+      "provenance": "observed"
+    }
+  },
+  "metrics": {
+    "opening_20_baselines": {
+      "cr005": {
+        "games": {
+          "value": 20,
+          "provenance": "observed"
+        },
+        "first_knight_barracks_request_median": {
+          "value": 5,
+          "provenance": "observed"
+        },
+        "first_knight_barracks_completion_median": {
+          "value": 8.5,
+          "provenance": "reconstructed"
+        },
+        "first_valid_train_median": {
+          "value": 9.5,
+          "provenance": "inferred"
+        },
+        "reconstructed_mines_at_first_train_median": {
+          "value": 1,
+          "provenance": "reconstructed"
+        },
+        "reconstructed_income_at_first_train_median": {
+          "value": 3,
+          "provenance": "reconstructed"
+        },
+        "reconstructed_cash_before_first_train_median": {
+          "value": 116,
+          "provenance": "reconstructed"
+        },
+        "second_valid_train_interval_median": {
+          "value": 10,
+          "provenance": "inferred"
+        },
+        "same_barracks_first_two_purchases_five_turns_apart_count": {
+          "value": 1,
+          "provenance": "inferred"
+        },
+        "same_barracks_first_two_purchases_five_turns_apart_out_of": {
+          "value": 20,
+          "provenance": "inferred"
+        },
+        "explicit_move_orders_through_t20_median": {
+          "value": 2,
+          "provenance": "observed"
+        },
+        "reconstructed_build_travel_turns_through_t20_total": {
+          "value": 178,
+          "provenance": "reconstructed"
+        },
+        "first_three_tower_targets_by_t40_median": {
+          "value": 2.5,
+          "provenance": "observed"
+        },
+        "distinct_tower_targets_over_game_median": {
+          "value": 5,
+          "provenance": "observed"
+        },
+        "reconstructed_income_t15_median": {
+          "value": 5,
+          "provenance": "reconstructed"
+        }
+      },
+      "opponents": {
+        "games": {
+          "value": 20,
+          "provenance": "observed"
+        },
+        "first_knight_barracks_request_median": {
+          "value": 10,
+          "provenance": "observed"
+        },
+        "first_knight_barracks_completion_median": {
+          "value": 11.5,
+          "provenance": "reconstructed"
+        },
+        "first_valid_train_median": {
+          "value": 12.5,
+          "provenance": "inferred"
+        },
+        "reconstructed_mines_at_first_train_median": {
+          "value": 2,
+          "provenance": "reconstructed"
+        },
+        "reconstructed_income_at_first_train_median": {
+          "value": 4,
+          "provenance": "reconstructed"
+        },
+        "reconstructed_cash_before_first_train_median": {
+          "value": 147,
+          "provenance": "reconstructed"
+        },
+        "second_valid_train_interval_median": {
+          "value": 5,
+          "provenance": "inferred"
+        },
+        "same_barracks_first_two_purchases_five_turns_apart_count": {
+          "value": 12,
+          "provenance": "inferred"
+        },
+        "same_barracks_first_two_purchases_five_turns_apart_out_of": {
+          "value": 20,
+          "provenance": "inferred"
+        },
+        "explicit_move_orders_through_t20_median": {
+          "value": 11,
+          "provenance": "observed"
+        },
+        "reconstructed_build_travel_turns_through_t20_total": {
+          "value": 48,
+          "provenance": "reconstructed"
+        },
+        "first_three_tower_targets_by_t40_median": {
+          "value": 2,
+          "provenance": "observed"
+        },
+        "distinct_tower_targets_over_game_median": {
+          "value": 6,
+          "provenance": "observed"
+        },
+        "reconstructed_income_t15_median": {
+          "value": 4,
+          "provenance": "reconstructed"
+        }
+      },
+      "same_barracks_first_two_purchases_five_turns_apart_reproduced": {
+        "value": {
+          "cr005": "1/20",
+          "opponents": "12/20"
+        },
+        "provenance": "inferred"
+      }
+    },
+    "opening_10_ranked": {
+      "cr005": {
+        "games": {
+          "value": 10,
+          "provenance": "observed"
+        },
+        "second_valid_train_interval_median": {
+          "value": 12,
+          "provenance": "inferred"
+        },
+        "same_barracks_first_two_purchases_five_turns_apart_count": {
+          "value": 1,
+          "provenance": "inferred"
+        },
+        "same_barracks_first_two_purchases_five_turns_apart_out_of": {
+          "value": 10,
+          "provenance": "inferred"
+        }
+      },
+      "opponents": {
+        "games": {
+          "value": 10,
+          "provenance": "observed"
+        },
+        "second_valid_train_interval_median": {
+          "value": 5,
+          "provenance": "inferred"
+        },
+        "same_barracks_first_two_purchases_five_turns_apart_count": {
+          "value": 6,
+          "provenance": "inferred"
+        },
+        "same_barracks_first_two_purchases_five_turns_apart_out_of": {
+          "value": 10,
+          "provenance": "inferred"
+        }
+      },
+      "same_barracks_first_two_purchases_five_turns_apart_reproduced": {
+        "value": {
+          "cr005": "1/10",
+          "opponents": "6/10"
+        },
+        "provenance": "inferred"
+      }
+    },
+    "purchase_attribution_1934990_cr008_baseline": {
+      "record_key": {
+        "value": "cr008-p5-baseline",
+        "provenance": "observed"
+      },
+      "agent_id": {
+        "value": 1934990,
+        "provenance": "observed"
+      },
+      "requested_barracks_ids": {
+        "value": 29,
+        "provenance": "observed"
+      },
+      "observed_warning_lines": {
+        "value": 9,
+        "provenance": "observed"
+      },
+      "rejected_train_lines": {
+        "value": 9,
+        "provenance": "inferred"
+      },
+      "rejected_requested_ids": {
+        "value": 16,
+        "provenance": "inferred"
+      },
+      "inferred_valid_purchases": {
+        "value": 13,
+        "provenance": "inferred"
+      },
+      "inferred_valid_knight_purchases": {
+        "value": 13,
+        "provenance": "inferred"
+      },
+      "simultaneous_valid_order_turns": {
+        "value": [
+          103,
+          125,
+          148,
+          168,
+          196
+        ],
+        "provenance": "inferred"
+      },
+      "simultaneous_valid_orders": {
+        "value": 5,
+        "provenance": "inferred"
+      },
+      "first_valid_purchase_turns": {
+        "value": [
+          20,
+          25,
+          79
+        ],
+        "provenance": "inferred"
+      },
+      "valid_purchase_site_ids": {
+        "value": [
+          5,
+          12
+        ],
+        "provenance": "inferred"
+      }
+    },
+    "giant_orders_cr010_pair0_candidate": {
+      "record_key": {
+        "value": "cr010-p0-candidate",
+        "provenance": "observed"
+      },
+      "seed": {
+        "value": 202612271,
+        "provenance": "observed"
+      },
+      "candidate_score": {
+        "value": 44.0,
+        "provenance": "observed"
+      },
+      "opponent_score": {
+        "value": 66.0,
+        "provenance": "observed"
+      },
+      "barracks_giant_orders_total": {
+        "value": 33,
+        "provenance": "observed"
+      },
+      "site1_orders": {
+        "value": 26,
+        "provenance": "observed"
+      },
+      "site0_orders": {
+        "value": 7,
+        "provenance": "observed"
+      },
+      "first_order_turn": {
+        "value": 106,
+        "provenance": "observed"
+      },
+      "last_order_turn": {
+        "value": 189,
+        "provenance": "observed"
+      },
+      "same_target_episodes": {
+        "value": 8,
+        "provenance": "observed"
+      },
+      "uninterrupted_chronological_runs": {
+        "value": 7,
+        "provenance": "observed"
+      },
+      "episodes": {
+        "value": [
+          {
+            "site": 1,
+            "turn_start": 106,
+            "turn_end": 106,
+            "orders": 1
+          },
+          {
+            "site": 1,
+            "turn_start": 115,
+            "turn_end": 119,
+            "orders": 5
+          },
+          {
+            "site": 1,
+            "turn_start": 127,
+            "turn_end": 130,
+            "orders": 4
+          },
+          {
+            "site": 1,
+            "turn_start": 139,
+            "turn_end": 145,
+            "orders": 7
+          },
+          {
+            "site": 1,
+            "turn_start": 162,
+            "turn_end": 163,
+            "orders": 2
+          },
+          {
+            "site": 1,
+            "turn_start": 171,
+            "turn_end": 177,
+            "orders": 7
+          },
+          {
+            "site": 0,
+            "turn_start": 178,
+            "turn_end": 179,
+            "orders": 2
+          },
+          {
+            "site": 0,
+            "turn_start": 185,
+            "turn_end": 189,
+            "orders": 5
+          }
+        ],
+        "provenance": "observed"
+      },
+      "interval_turns": {
+        "value": 84,
+        "provenance": "observed"
+      },
+      "request_share_of_interval": {
+        "value": 0.3929,
+        "provenance": "observed"
+      },
+      "reconstructed_orders_as_build_travel": {
+        "value": 33,
+        "provenance": "reconstructed"
+      },
+      "first_trip_reconstructed_start_gold": {
+        "value": 77,
+        "provenance": "reconstructed"
+      },
+      "second_trip_reconstructed_start_gold": {
+        "value": 51,
+        "provenance": "reconstructed"
+      },
+      "first_five_episodes_followed_immediately_by_move": {
+        "value": 5,
+        "provenance": "observed"
+      },
+      "candidate_valid_training_purchases": {
+        "value": 17,
+        "provenance": "inferred"
+      },
+      "candidate_training_purchases_at_knight_barracks3": {
+        "value": 17,
+        "provenance": "inferred"
+      },
+      "candidate_giant_train_purchases": {
+        "value": 0,
+        "provenance": "inferred"
+      },
+      "boss_valid_training_purchases": {
+        "value": 12,
+        "provenance": "inferred"
+      }
+    },
+    "boss_context": {
+      "streams": {
+        "value": 10,
+        "provenance": "observed"
+      },
+      "total_recorded_turns": {
+        "value": 2488,
+        "provenance": "observed"
+      },
+      "total_explicit_move_orders": {
+        "value": 1673,
+        "provenance": "observed"
+      },
+      "explicit_move_share": {
+        "value": 0.6724,
+        "provenance": "observed"
+      },
+      "first_20_turns_explicit_moves": {
+        "value": 112,
+        "provenance": "observed"
+      },
+      "first_20_turns_reconstructed_build_travel": {
+        "value": 0,
+        "provenance": "reconstructed"
+      },
+      "warning_filtered_train_ids_total": {
+        "value": 134,
+        "provenance": "inferred"
+      },
+      "warning_filtered_train_ids_knight": {
+        "value": 134,
+        "provenance": "inferred"
+      },
+      "warning_filtered_train_ids_giant": {
+        "value": 0,
+        "provenance": "inferred"
+      },
+      "warning_filtered_train_ids_archer": {
+        "value": 0,
+        "provenance": "inferred"
+      },
+      "baseline_boss_maps": {
+        "value": 5,
+        "provenance": "observed"
+      },
+      "cr005_baseline_first_20_explicit_moves": {
+        "value": 7,
+        "provenance": "observed"
+      },
+      "cr005_baseline_first_20_build_travel": {
+        "value": 51,
+        "provenance": "reconstructed"
+      },
+      "new_boss_map_first_three_tower_targets": {
+        "boss": {
+          "targets": {
+            "value": [
+              18,
+              5,
+              7
+            ],
+            "provenance": "observed"
+          },
+          "request_turns": {
+            "value": [
+              15,
+              24,
+              43
+            ],
+            "provenance": "observed"
+          },
+          "third_request_turn": {
+            "value": 43,
+            "provenance": "observed"
+          },
+          "three_target_edges": {
+            "value": [
+              236.7,
+              256.3,
+              254.8
+            ],
+            "provenance": "reconstructed"
+          },
+          "largest_edge": {
+            "value": 256.3,
+            "provenance": "reconstructed"
+          }
+        },
+        "cr010": {
+          "targets": {
+            "value": [
+              9,
+              20,
+              17
+            ],
+            "provenance": "observed"
+          },
+          "request_turns": {
+            "value": [
+              14,
+              23,
+              58
+            ],
+            "provenance": "observed"
+          },
+          "third_request_turn": {
+            "value": 58,
+            "provenance": "observed"
+          },
+          "three_target_edges": {
+            "value": [
+              297.7,
+              255.6,
+              448.6
+            ],
+            "provenance": "reconstructed"
+          },
+          "largest_edge": {
+            "value": 448.6,
+            "provenance": "reconstructed"
+          }
+        },
+        "cr005": {
+          "targets": {
+            "value": [
+              9,
+              20,
+              4
+            ],
+            "provenance": "observed"
+          },
+          "request_turns": {
+            "value": [
+              14,
+              23,
+              60
+            ],
+            "provenance": "observed"
+          },
+          "third_request_turn": {
+            "value": 60,
+            "provenance": "observed"
+          },
+          "three_target_edges": {
+            "value": [
+              297.7,
+              738.5,
+              638
+            ],
+            "provenance": "reconstructed"
+          },
+          "largest_edge": {
+            "value": 738.5,
+            "provenance": "reconstructed"
+          }
+        }
+      },
+      "five_baseline_boss_maps": {
+        "boss_median_third_distinct_tower_request_turn": {
+          "value": 35,
+          "provenance": "observed"
+        },
+        "cr005_median_third_distinct_tower_request_turn": {
+          "value": 57,
+          "provenance": "observed"
+        },
+        "boss_median_largest_first_three_target_edge": {
+          "value": 282,
+          "provenance": "reconstructed"
+        },
+        "cr005_median_largest_first_three_target_edge": {
+          "value": 626.3,
+          "provenance": "reconstructed"
+        }
+      }
+    },
+    "cr005_baseline_simultaneous_orders": {
+      "baseline_games": {
+        "value": 20,
+        "provenance": "observed"
+      },
+      "cr005_baseline_wins": {
+        "value": 6,
+        "provenance": "observed"
+      },
+      "cr005_baseline_losses": {
+        "value": 14,
+        "provenance": "observed"
+      },
+      "simultaneous_two_knight_orders_total": {
+        "value": 12,
+        "provenance": "inferred"
+      },
+      "win_games_with_at_least_one": {
+        "value": 4,
+        "provenance": "inferred"
+      },
+      "loss_games_with_any": {
+        "value": 0,
+        "provenance": "inferred"
+      },
+      "win_games_order_counts": {
+        "value": [
+          0,
+          0,
+          2,
+          2,
+          2,
+          6
+        ],
+        "provenance": "inferred"
+      },
+      "loss_games_order_counts": {
+        "value": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "provenance": "inferred"
+      }
+    },
+    "cr010_pair3": {
+      "cr005_baseline_record_key": {
+        "value": "cr010-p3-baseline",
+        "provenance": "observed"
+      },
+      "cr010_candidate_record_key": {
+        "value": "cr010-p3-candidate",
+        "provenance": "observed"
+      },
+      "own_first_recorded_divergence_turn": {
+        "value": 27,
+        "provenance": "observed"
+      },
+      "own_identical_through_turn": {
+        "value": 26,
+        "provenance": "observed"
+      },
+      "opponent_first_recorded_divergence_turn": {
+        "value": 73,
+        "provenance": "observed"
+      },
+      "opponent_identical_through_turn": {
+        "value": 72,
+        "provenance": "observed"
+      },
+      "third_valid_train_turn": {
+        "value": {
+          "cr005": 71,
+          "cr010": 74
+        },
+        "provenance": "inferred"
+      },
+      "valid_purchases_by_t85": {
+        "value": {
+          "cr005": 4,
+          "cr010": 3
+        },
+        "provenance": "inferred"
+      },
+      "recorded_terminal_turn": {
+        "value": {
+          "cr005": 220,
+          "cr010": 87
+        },
+        "provenance": "observed"
+      },
+      "reconstructed_terminal_turn": {
+        "value": {
+          "cr005": 163,
+          "cr010": 61
+        },
+        "provenance": "reconstructed"
+      },
+      "first_three_tower_targets": {
+        "value": {
+          "cr005_own": [
+            7,
+            15,
+            3
+          ],
+          "cr010_own": [
+            7,
+            3,
+            20
+          ],
+          "opponent": [
+            22,
+            10,
+            21
+          ]
+        },
+        "provenance": "observed"
+      },
+      "first_three_tower_target_edges": {
+        "value": {
+          "cr005_own": [
+            256.1,
+            456.7,
+            445.5
+          ],
+          "cr010_own": [
+            456.7,
+            624.2,
+            233.7
+          ],
+          "opponent": [
+            265.2,
+            286.5,
+            241.2
+          ]
+        },
+        "provenance": "reconstructed"
+      },
+      "reconstructed_t27_cr010_candidate": {
+        "queen_position": {
+          "value": [
+            1506,
+            970
+          ],
+          "provenance": "reconstructed"
+        },
+        "own_hp": {
+          "value": 49,
+          "provenance": "reconstructed"
+        },
+        "enemy_hp": {
+          "value": 55,
+          "provenance": "reconstructed"
+        },
+        "pursuing_knights": {
+          "value": 4,
+          "provenance": "reconstructed"
+        },
+        "nearest_pursuing_knight_px": {
+          "value": 52,
+          "provenance": "reconstructed"
+        },
+        "highest_own_tower_hp": {
+          "value": 172,
+          "provenance": "reconstructed"
+        }
+      },
+      "reconstructed_t27_cr005_baseline_queen_position": {
+        "value": [
+          1506,
+          970
+        ],
+        "provenance": "reconstructed"
+      }
+    },
+    "production_unit_mix": {
+      "boss_knight_purchases": {
+        "value": 134,
+        "provenance": "inferred"
+      },
+      "boss_streams": {
+        "value": 10,
+        "provenance": "observed"
+      },
+      "cr010_candidate_purchases_total": {
+        "value": 38,
+        "provenance": "inferred"
+      },
+      "cr010_candidate_knight_purchases": {
+        "value": 38,
+        "provenance": "inferred"
+      },
+      "cr010_candidate_giant_purchases": {
+        "value": 0,
+        "provenance": "inferred"
+      },
+      "cr010_candidate_archer_purchases": {
+        "value": 0,
+        "provenance": "inferred"
+      },
+      "opponent_streams_by_numeric_id": {
+        "7048639": {
+          "streams": {
+            "value": 4,
+            "provenance": "observed"
+          },
+          "valid_knight_purchases": {
+            "value": 68,
+            "provenance": "inferred"
+          },
+          "valid_giant_purchases": {
+            "value": 2,
+            "provenance": "inferred"
+          },
+          "valid_archer_purchases": {
+            "value": 0,
+            "provenance": "inferred"
+          }
+        },
+        "7047973": {
+          "streams": {
+            "value": 4,
+            "provenance": "observed"
+          },
+          "valid_knight_purchases": {
+            "value": 55,
+            "provenance": "inferred"
+          },
+          "valid_giant_purchases": {
+            "value": 3,
+            "provenance": "inferred"
+          },
+          "valid_archer_purchases": {
+            "value": 0,
+            "provenance": "inferred"
+          }
+        },
+        "7002915": {
+          "streams": {
+            "value": 4,
+            "provenance": "observed"
+          },
+          "valid_knight_purchases": {
+            "value": 51,
+            "provenance": "inferred"
+          },
+          "valid_giant_purchases": {
+            "value": 1,
+            "provenance": "inferred"
+          },
+          "valid_archer_purchases": {
+            "value": 0,
+            "provenance": "inferred"
+          }
+        },
+        "1887747": {
+          "streams": {
+            "value": 2,
+            "provenance": "observed"
+          },
+          "valid_knight_purchases": {
+            "value": 13,
+            "provenance": "inferred"
+          },
+          "valid_giant_purchases": {
+            "value": 0,
+            "provenance": "inferred"
+          },
+          "valid_archer_purchases": {
+            "value": 0,
+            "provenance": "inferred"
+          }
+        }
+      }
+    },
+    "fidelity": {
+      "profile": {
+        "value": {
+          "turns": 250,
+          "knight_hp": 25,
+          "birth_passes": 1
+        },
+        "provenance": "reconstructed"
+      },
+      "cr007_screen": {
+        "games": {
+          "value": 16,
+          "provenance": "observed"
+        },
+        "summed_abs_terminal_hp_error": {
+          "value": 159,
+          "provenance": "reconstructed"
+        },
+        "exact_hp_pairs": {
+          "value": 0,
+          "provenance": "reconstructed"
+        },
+        "exact_duration": {
+          "value": 10,
+          "provenance": "reconstructed"
+        },
+        "outcome_sign_agreement": {
+          "value": 14,
+          "provenance": "reconstructed"
+        },
+        "median_matching_policy_prefix": {
+          "value": 25,
+          "provenance": "reconstructed"
+        },
+        "matching_policy_prefixes": {
+          "value": [
+            23,
+            25,
+            27,
+            27,
+            23,
+            22,
+            25,
+            29,
+            31,
+            28,
+            24,
+            25,
+            28,
+            27,
+            24,
+            24
+          ],
+          "provenance": "reconstructed"
+        },
+        "total_policy_mismatches": {
+          "value": 1596,
+          "provenance": "reconstructed"
+        }
+      },
+      "cr008_screen": {
+        "games": {
+          "value": 16,
+          "provenance": "observed"
+        },
+        "summed_abs_terminal_hp_error": {
+          "value": 217,
+          "provenance": "reconstructed"
+        },
+        "exact_hp_pairs": {
+          "value": 0,
+          "provenance": "reconstructed"
+        },
+        "exact_duration": {
+          "value": 8,
+          "provenance": "reconstructed"
+        },
+        "outcome_sign_agreement": {
+          "value": 11,
+          "provenance": "reconstructed"
+        },
+        "median_matching_policy_prefix": {
+          "value": 25,
+          "provenance": "reconstructed"
+        },
+        "matching_policy_prefixes": {
+          "value": [
+            21,
+            21,
+            51,
+            49,
+            22,
+            28,
+            32,
+            30,
+            25,
+            30,
+            25,
+            27,
+            24,
+            23,
+            12,
+            12
+          ],
+          "provenance": "reconstructed"
+        },
+        "total_policy_mismatches": {
+          "value": 1310,
+          "provenance": "reconstructed"
+        }
+      },
+      "screen32": {
+        "games": {
+          "value": 32,
+          "provenance": "observed"
+        },
+        "summed_abs_terminal_hp_error": {
+          "value": 376,
+          "provenance": "reconstructed"
+        },
+        "exact_hp_pairs": {
+          "value": 0,
+          "provenance": "reconstructed"
+        },
+        "exact_duration": {
+          "value": 18,
+          "provenance": "reconstructed"
+        },
+        "outcome_sign_agreement": {
+          "value": 25,
+          "provenance": "reconstructed"
+        },
+        "median_matching_policy_prefix": {
+          "value": 25,
+          "provenance": "reconstructed"
+        },
+        "matching_policy_prefixes": {
+          "value": [
+            23,
+            25,
+            27,
+            27,
+            23,
+            22,
+            25,
+            29,
+            31,
+            28,
+            24,
+            25,
+            28,
+            27,
+            24,
+            24,
+            21,
+            21,
+            51,
+            49,
+            22,
+            28,
+            32,
+            30,
+            25,
+            30,
+            25,
+            27,
+            24,
+            23,
+            12,
+            12
+          ],
+          "provenance": "reconstructed"
+        },
+        "total_policy_mismatches": {
+          "value": 2906,
+          "provenance": "reconstructed"
+        }
+      },
+      "cr010_completed": {
+        "games": {
+          "value": 8,
+          "provenance": "observed"
+        },
+        "summed_abs_terminal_hp_error": {
+          "value": 51,
+          "provenance": "reconstructed"
+        },
+        "exact_hp_pairs": {
+          "value": 0,
+          "provenance": "reconstructed"
+        },
+        "exact_duration": {
+          "value": 4,
+          "provenance": "reconstructed"
+        },
+        "outcome_sign_agreement": {
+          "value": 7,
+          "provenance": "reconstructed"
+        },
+        "median_matching_policy_prefix": {
+          "value": 21.5,
+          "provenance": "reconstructed"
+        },
+        "matching_policy_prefixes": {
+          "value": [
+            23,
+            23,
+            32,
+            32,
+            15,
+            16,
+            20,
+            20
+          ],
+          "provenance": "reconstructed"
+        },
+        "total_policy_mismatches": {
+          "value": 664,
+          "provenance": "reconstructed"
+        }
+      },
+      "cr006_raw": {
+        "games": {
+          "value": 10,
+          "provenance": "observed"
+        },
+        "summed_abs_terminal_hp_error": {
+          "value": 162,
+          "provenance": "reconstructed"
+        },
+        "exact_hp_pairs": {
+          "value": 0,
+          "provenance": "reconstructed"
+        },
+        "exact_duration": {
+          "value": 4,
+          "provenance": "reconstructed"
+        },
+        "outcome_sign_agreement": {
+          "value": 8,
+          "provenance": "reconstructed"
+        },
+        "median_matching_policy_prefix": {
+          "value": 25,
+          "provenance": "reconstructed"
+        },
+        "matching_policy_prefixes": {
+          "value": [
+            26,
+            24,
+            12,
+            22,
+            23,
+            22,
+            35,
+            26,
+            26,
+            54
+          ],
+          "provenance": "reconstructed"
+        },
+        "total_policy_mismatches": {
+          "value": 628,
+          "provenance": "reconstructed"
+        }
+      },
+      "all50": {
+        "games": {
+          "value": 50,
+          "provenance": "observed"
+        },
+        "summed_abs_terminal_hp_error": {
+          "value": 589,
+          "provenance": "reconstructed"
+        },
+        "exact_hp_pairs": {
+          "value": 0,
+          "provenance": "reconstructed"
+        },
+        "exact_duration": {
+          "value": 26,
+          "provenance": "reconstructed"
+        },
+        "outcome_sign_agreement": {
+          "value": 40,
+          "provenance": "reconstructed"
+        },
+        "median_matching_policy_prefix": {
+          "value": 25,
+          "provenance": "reconstructed"
+        },
+        "matching_policy_prefixes": {
+          "value": [
+            23,
+            25,
+            27,
+            27,
+            23,
+            22,
+            25,
+            29,
+            31,
+            28,
+            24,
+            25,
+            28,
+            27,
+            24,
+            24,
+            21,
+            21,
+            51,
+            49,
+            22,
+            28,
+            32,
+            30,
+            25,
+            30,
+            25,
+            27,
+            24,
+            23,
+            12,
+            12,
+            23,
+            23,
+            32,
+            32,
+            15,
+            16,
+            20,
+            20,
+            26,
+            24,
+            12,
+            22,
+            23,
+            22,
+            35,
+            26,
+            26,
+            54
+          ],
+          "provenance": "reconstructed"
+        },
+        "total_policy_mismatches": {
+          "value": 4198,
+          "provenance": "reconstructed"
+        }
+      }
+    },
+    "cr005_100_battle_manifest_observed": {
+      "submission_id": {
+        "value": 42109365,
+        "provenance": "observed"
+      },
+      "total_games": {
+        "value": 100,
+        "provenance": "observed"
+      },
+      "wins": {
+        "value": 59,
+        "provenance": "observed"
+      },
+      "losses": {
+        "value": 40,
+        "provenance": "observed"
+      },
+      "draws": {
+        "value": 1,
+        "provenance": "observed"
+      },
+      "early_deaths": {
+        "value": 2,
+        "provenance": "observed"
+      },
+      "avg_turns": {
+        "value": 203.91,
+        "provenance": "observed"
+      },
+      "endings": {
+        "value": {
+          "HP at turn limit": 47,
+          "enemy queen destroyed": 27,
+          "opponent fault": 6,
+          "queen destroyed": 20
+        },
+        "provenance": "observed"
+      }
+    },
+    "go_no_go": {
+      "verified_games": {
+        "value": 50,
+        "provenance": "observed"
+      },
+      "opening_20_baselines_double_punch": {
+        "value": {
+          "opponents": "12/20",
+          "cr005": "1/20"
+        },
+        "provenance": "inferred"
+      },
+      "opening_10_ranked_double_punch": {
+        "value": {
+          "opponents": "6/10",
+          "cr005": "1/10"
+        },
+        "provenance": "inferred"
+      },
+      "agent_1934990_inferred_valid_purchases": {
+        "value": 13,
+        "provenance": "inferred"
+      },
+      "giant_orders_pair0_total": {
+        "value": 33,
+        "provenance": "observed"
+      },
+      "giant_same_target_episodes_pair0": {
+        "value": 8,
+        "provenance": "observed"
+      },
+      "all_50_games_cleanly_summarized": {
+        "value": true,
+        "provenance": "observed"
+      }
+    }
+  }
+}
