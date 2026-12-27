@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@source "./index.html";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+}
+
+@layer components {
+  .bg-blueprint-dark {
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+      radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.12) 1px, transparent 0);
+    background-size: 64px 64px, 64px 64px, 16px 16px;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    color: #475569;
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+
+  .nav-link:hover {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  .nav-link.is-current {
+    background-color: #ffffff;
+    color: #0369a1;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .stage-btn {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.65rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.9rem;
+    background-color: #ffffff;
+    padding: 0.6rem 0.7rem;
+    text-align: left;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .stage-btn:hover {
+    border-color: #7dd3fc;
+    background-color: #f0f9ff;
+  }
+
+  .stage-btn:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+
+  .stage-btn.is-active {
+    border-color: #38bdf8;
+    background-color: #f0f9ff;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+  }
+
+  .stage-num {
+    display: grid;
+    width: 1.8rem;
+    height: 1.8rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.55rem;
+    background-color: #f1f5f9;
+    color: #64748b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+
+  .stage-btn.is-active .stage-num {
+    background-color: #0369a1;
+    color: #ffffff;
+  }
+
+  .stage-label {
+    flex: 1 1 0%;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+
+  .stage-tag {
+    border-radius: 9999px;
+    background-color: #f1f5f9;
+    padding: 0.12rem 0.45rem;
+    color: #64748b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .stage-btn.is-active .stage-tag {
+    background-color: #e0f2fe;
+    color: #0369a1;
+  }
+
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.8rem;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #475569;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .filter-btn:hover {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  .filter-btn:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+
+  .filter-btn.is-active {
+    background-color: #0f172a;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15);
+  }
+
+  .exp-card.is-hidden {
+    display: none;
+  }
+
+  .source-link {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+    padding: 0.4rem 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: #334155;
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .source-link:hover {
+    border-color: #7dd3fc;
+    background-color: #f0f9ff;
+    color: #0369a1;
+  }
+}
+
+@layer utilities {
+  .stage-flash {
+    animation: stage-flash 320ms ease-out;
+  }
+
+  @keyframes stage-flash {
+    0% {
+      box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.35);
+      border-color: #38bdf8;
+    }
+    100% {
+      box-shadow: 0 0 0 12px rgba(14, 165, 233, 0);
+      border-color: #e2e8f0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .stage-flash {
+    animation: none;
+  }
+}

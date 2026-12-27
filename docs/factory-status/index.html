@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="A visual explainer of the CodingGame software factory, its current status, and the strategies of its two live CodinGame bots.">
+  <title>Factory &amp; Bots · Status and Strategy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M7 23V12l5 3v-3l5 3V9h8v14H7z' fill='%2338bdf8'/%3E%3Ccircle cx='21' cy='18' r='2.2' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-sky-200 selection:text-slate-950">
+
+  <!-- ───────────────────────────── HEADER ───────────────────────────── -->
+  <header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#top" class="group flex items-center gap-3">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-slate-950 text-sky-400 shadow-sm transition group-hover:bg-slate-800">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
+            <path d="M3 20V9l4 2.5V9l4 2.5V6h10v14H3zm11-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
+          </svg>
+        </span>
+        <span class="leading-tight">
+          <span class="block text-sm font-bold tracking-tight text-slate-950">Bot Factory</span>
+          <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">status &amp; strategy</span>
+        </span>
+      </a>
+
+      <nav aria-label="Page sections" class="hidden items-center gap-1 rounded-full border border-slate-200 bg-slate-50 p-1 lg:flex">
+        <a class="nav-link" href="#distinction">Distinction</a>
+        <a class="nav-link" href="#factory">Factory layout</a>
+        <a class="nav-link" href="#bots">Bot strategies</a>
+        <a class="nav-link" href="#record">Experiment record</a>
+        <a class="nav-link" href="#next">Next move</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-700 sm:inline-flex">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          checks green
+        </span>
+        <a href="#next" class="rounded-full bg-slate-950 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-700">CR-010 next</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ───────────────────────────── HERO ───────────────────────────── -->
+    <section id="top" class="relative overflow-hidden bg-slate-950 text-white">
+      <div class="bg-blueprint-dark absolute inset-0 opacity-70"></div>
+      <div class="absolute -left-24 top-10 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl"></div>
+      <div class="absolute -right-10 top-0 h-96 w-96 rounded-full bg-amber-500/15 blur-3xl"></div>
+      <div class="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-indigo-500/10 blur-3xl"></div>
+
+      <div class="relative mx-auto max-w-7xl px-4 pb-24 pt-14 sm:px-6 lg:px-8 lg:pb-28 lg:pt-20">
+        <div class="grid items-center gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <p class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+              Factory status · 27 December 2026
+            </p>
+            <h1 class="mt-5 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              One software factory.<br>
+              <span class="bg-gradient-to-r from-sky-300 via-sky-200 to-amber-300 bg-clip-text text-transparent">Two game-playing bots.</span>
+            </h1>
+            <p class="mt-6 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
+              The <strong class="font-semibold text-sky-200">factory</strong> is the reusable machinery that turns a ticket into verified evidence:
+              checks, paired games, independent review, release and observation.
+              The <strong class="font-semibold text-amber-200">bots</strong> are the small, game-specific C++ players it evaluates.
+              They live side by side in the repository, but they are not the same kind of thing.
+            </p>
+            <div class="mt-7 flex flex-wrap gap-2.5">
+              <a href="#distinction" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-950/20 transition hover:bg-sky-50">
+                See the boundary
+                <span aria-hidden="true">↓</span>
+              </a>
+              <a href="#bots" class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
+                Jump to bot strategy
+              </a>
+            </div>
+          </div>
+
+          <!-- Visual metaphor: factory vs. bots -->
+          <div class="lg:col-span-6">
+            <div class="relative mx-auto max-w-xl">
+              <div class="rounded-3xl border border-sky-400/25 bg-white/[0.045] p-5 shadow-2xl shadow-sky-950/30 backdrop-blur">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-sky-300">Software factory</p>
+                    <h2 class="mt-1 text-xl font-bold tracking-tight text-white">The maker &amp; the referee</h2>
+                  </div>
+                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-sky-400/15 text-sky-300">
+                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M3 20V9l4 2.5V9l4 2.5V6h10v14H3Z"/><path d="M16 14h2M16 17h2"/>
+                    </svg>
+                  </span>
+                </div>
+                <p class="mt-3 text-sm leading-6 text-slate-300">
+                  Python standard-library tools with <strong class="text-slate-100">no game rules</strong>. It runs checks, freezes plans, scores pairs, manages review and publishing, then watches ranked results.
+                </p>
+                <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-sky-200">
+                  <span class="rounded-md border border-sky-400/20 bg-sky-400/10 px-2 py-1">tickets.py</span>
+                  <span class="rounded-md border border-sky-400/20 bg-sky-400/10 px-2 py-1">job.py</span>
+                  <span class="rounded-md border border-sky-400/20 bg-sky-400/10 px-2 py-1">paired.py</span>
+                  <span class="rounded-md border border-sky-400/20 bg-sky-400/10 px-2 py-1">publish.py</span>
+                  <span class="rounded-md border border-sky-400/20 bg-sky-400/10 px-2 py-1">observe.py</span>
+                </div>
+              </div>
+
+              <div class="my-3 flex items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                <span class="h-px w-16 bg-gradient-to-r from-transparent to-sky-400/50"></span>
+                <span>runs · measures · challenges · ships</span>
+                <span class="h-px w-16 bg-gradient-to-l from-transparent to-amber-400/50"></span>
+              </div>
+
+              <div class="ml-4 rounded-3xl border border-amber-400/30 bg-amber-400/[0.065] p-5 shadow-2xl shadow-amber-950/20 backdrop-blur sm:ml-8">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">Created bots</p>
+                    <h2 class="mt-1 text-xl font-bold tracking-tight text-white">The players</h2>
+                  </div>
+                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-400/15 text-amber-300">
+                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 5v3M9 13h.01M15 13h.01M2 12h3M19 12h3"/>
+                    </svg>
+                  </span>
+                </div>
+                <p class="mt-3 text-sm leading-6 text-slate-300">
+                  Standalone C++17 programs. Each reads one turn from stdin, decides in milliseconds, and prints its orders to stdout. Game knowledge lives <strong class="text-slate-100">inside the bot</strong>, not inside the shared factory.
+                </p>
+                <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                  <div class="rounded-xl border border-amber-400/20 bg-amber-400/10 px-3 py-2">
+                    <p class="font-mono text-[9px] uppercase tracking-wider text-amber-300/80">Troll Farm</p>
+                    <p class="mt-0.5 font-semibold text-white">TF-004 · Legend #138</p>
+                  </div>
+                  <div class="rounded-xl border border-amber-400/20 bg-amber-400/10 px-3 py-2">
+                    <p class="font-mono text-[9px] uppercase tracking-wider text-amber-300/80">Code Royale</p>
+                    <p class="mt-0.5 font-semibold text-white">CR-005 · Gold #10</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── KPI STRIP ───────────────────────────── -->
+    <section aria-label="Current status at a glance" class="relative z-10 mx-auto -mt-10 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5">
+          <div class="flex items-center justify-between gap-3">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-amber-600">Troll Farm · TF-004</p>
+            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">settled</span>
+          </div>
+          <p class="mt-3 text-3xl font-black tracking-tight text-slate-950">Legend <span class="text-sky-600">#138</span></p>
+          <p class="mt-1 text-sm text-slate-600">of 344 · global #138 / 2,324</p>
+          <p class="mt-3 border-t border-slate-100 pt-3 font-mono text-[11px] text-slate-500">42117105 · rating 17.98 · 0 blocked</p>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5">
+          <div class="flex items-center justify-between gap-3">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-amber-600">Code Royale · CR-005</p>
+            <span class="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700">live</span>
+          </div>
+          <p class="mt-3 text-3xl font-black tracking-tight text-slate-950">Gold <span class="text-sky-600">#10</span></p>
+          <p class="mt-1 text-sm text-slate-600">of 362 · global #155 / 6,373</p>
+          <p class="mt-3 border-t border-slate-100 pt-3 font-mono text-[11px] text-slate-500">42109365 · rating 23.33 · Boss 26.92</p>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5">
+          <div class="flex items-center justify-between gap-3">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-sky-600">Software factory</p>
+            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">green</span>
+          </div>
+          <p class="mt-3 text-3xl font-black tracking-tight text-slate-950">All checks pass</p>
+          <p class="mt-1 text-sm text-slate-600"><code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs">make check-all</code> · 9 portal tests</p>
+          <p class="mt-3 border-t border-slate-100 pt-3 font-mono text-[11px] text-slate-500">0 hygiene issues · clean restore verified</p>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5">
+          <div class="flex items-center justify-between gap-3">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Repository sync</p>
+            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">clean</span>
+          </div>
+          <p class="mt-3 font-mono text-2xl font-black tracking-tight text-slate-950">6afa0cf</p>
+          <p class="mt-1 text-sm text-slate-600">master = origin/master</p>
+          <p class="mt-3 border-t border-slate-100 pt-3 font-mono text-[11px] text-slate-500">10 tickets archived · 2 offline holds · 2 live bots</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── DISTINCTION ───────────────────────────── -->
+    <section id="distinction" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">The boundary</p>
+        <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">What the factory makes vs. what the bot does</h2>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          A common confusion is to call the whole repository "the bot". It is really two layers with different jobs:
+          a <strong class="text-slate-900">game-agnostic production system</strong> and <strong class="text-slate-900">game-specific players</strong>.
+          The product folder is the seam where they meet.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-5 lg:grid-cols-2">
+        <article class="relative overflow-hidden rounded-3xl border border-sky-200 bg-white p-6 shadow-sm sm:p-7">
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 to-indigo-500"></div>
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-sky-600">The maker</p>
+              <h3 class="mt-1 text-2xl font-black tracking-tight text-slate-950">Software factory</h3>
+            </div>
+            <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 font-mono text-[10px] font-bold text-sky-700">factory/</span>
+          </div>
+          <p class="mt-3 text-sm leading-6 text-slate-600">
+            Reusable Python machinery for turning an objective and a candidate program into trustworthy evidence. It answers:
+            <em>"Did this candidate actually get better, and is it safe to ship?"</em>
+          </p>
+          <ul class="mt-5 space-y-2.5 text-sm text-slate-700">
+            <li class="flex gap-2.5"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500"></span><span>Runs each bot as a process over the same stdin/stdout protocol and enforces per-turn time and output limits.</span></li>
+            <li class="flex gap-2.5"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500"></span><span>Freezes plans before games, scores paired reports, rejects missing or cherry-picked evidence, and requires an independent reviewer.</span></li>
+            <li class="flex gap-2.5"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500"></span><span>Tracks tickets and bounded jobs in SQLite, publishes sanitized archives, and ingests settled ranked battles for attribution.</span></li>
+            <li class="flex gap-2.5"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500"></span><span><strong>Contains no game rules.</strong> Each game supplies an adapter with its protocol, contracts, scenarios and replays.</span></li>
+          </ul>
+          <p class="mt-5 rounded-2xl bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
+            Not a bot: it never chooses a move in a live game and never edits CodinGame code. People or agents drive it.
+          </p>
+        </article>
+
+        <article class="relative overflow-hidden rounded-3xl border border-amber-200 bg-white p-6 shadow-sm sm:p-7">
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 to-orange-500"></div>
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-600">The player</p>
+              <h3 class="mt-1 text-2xl font-black tracking-tight text-slate-950">Created bots</h3>
+            </div>
+            <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-mono text-[10px] font-bold text-amber-700">candidate.cpp / releases/</span>
+          </div>
+          <p class="mt-3 text-sm leading-6 text-slate-600">
+            Focused, deterministic C++17 programs that play one CodinGame puzzle. Each answers one question on every turn:
+            <em>"Given this game state, what orders do I send now?"</em>
+          </p>
+          <ul class="mt-5 space-y-2.5 text-sm text-slate-700">
+            <li class="flex gap-2.5"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span><span>Troll Farm <strong>TF-004</strong> — worker assignment, orchard funding and routing; prints one command line per turn.</span></li>
+            <li class="flex gap-2.5"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span><span>Code Royale <strong>CR-005</strong> — economy, tower cover, evasive movement and training; prints two command lines per turn.</span></li>
+            <li class="flex gap-2.5"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span><span>Released versions are frozen byte-for-byte in <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs">products/&lt;game&gt;/releases/&lt;id&gt;.cpp</code> after readback verification.</span></li>
+            <li class="flex gap-2.5"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span><span><strong>Game-specific by design.</strong> The shared factory can evaluate any of them without knowing the rules itself.</span></li>
+          </ul>
+          <p class="mt-5 rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+            Not CI: a bot cannot check itself, freeze its own evidence, approve a release or publish a ticket.
+          </p>
+        </article>
+      </div>
+
+      <!-- Comparison table -->
+      <div class="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[720px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50/80 text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                <th class="w-1/4 px-5 py-3.5 font-bold">Question</th>
+                <th class="w-3/8 px-5 py-3.5 font-bold text-sky-700">Software factory</th>
+                <th class="w-3/8 px-5 py-3.5 font-bold text-amber-700">Created bot</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">What is it?</th>
+                <td class="px-5 py-3.5">Reusable pipeline and evidence system</td>
+                <td class="px-5 py-3.5">Single-file game player</td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Language / runtime</th>
+                <td class="px-5 py-3.5">Python standard library + SQLite</td>
+                <td class="px-5 py-3.5">C++17, compiled to a standalone executable</td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Input</th>
+                <td class="px-5 py-3.5">Tickets, objectives, candidate source, budgets, live quota</td>
+                <td class="px-5 py-3.5">One game turn on <code class="font-mono text-xs">stdin</code></td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Output</th>
+                <td class="px-5 py-3.5">Checks, paired reports, review record, release readback, published history</td>
+                <td class="px-5 py-3.5">Move / build / train / harvest orders on <code class="font-mono text-xs">stdout</code></td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Knows game rules?</th>
+                <td class="px-5 py-3.5">No — supplied by each product's adapter and contracts</td>
+                <td class="px-5 py-3.5">Yes — tuned to exactly one game</td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Who runs it?</th>
+                <td class="px-5 py-3.5">Humans / coding agents running Make, CLI and jobs</td>
+                <td class="px-5 py-3.5">CodinGame referee during test and ranked games</td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Example</th>
+                <td class="px-5 py-3.5 font-mono text-xs text-sky-700">factory/job.py · paired.py · publish.py</td>
+                <td class="px-5 py-3.5 font-mono text-xs text-amber-700">products/troll_farm/releases/42117105.cpp</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Directory map -->
+      <div class="mt-8 grid gap-6 lg:grid-cols-12">
+        <div class="overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 shadow-sm lg:col-span-7">
+          <div class="flex items-center justify-between border-b border-white/10 px-5 py-3">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Repository layout</p>
+            <span class="flex gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-400/70"></span><span class="h-2 w-2 rounded-full bg-amber-400/70"></span><span class="h-2 w-2 rounded-full bg-emerald-400/70"></span></span>
+          </div>
+          <pre class="overflow-x-auto p-5 font-mono text-[11px] leading-6 text-slate-300 sm:text-xs"><span class="text-slate-500">CodingGame/</span>
+├─ <span class="font-semibold text-slate-100">HANDOFF.md</span>                 current state, live bots, operating rules
+├─ <span class="font-semibold text-slate-100">Makefile</span>                   build / verify / strategy / mutations for any product
+├─ <span class="font-semibold text-sky-300">factory/</span>                    <span class="text-sky-400">SOFTWARE FACTORY — reusable, no game rules</span>
+│  ├─ tickets.py · job.py       queue, claims, budgets, review, release
+│  ├─ interactive.py · checks.py turn pipes, timing, port/strategy checks
+│  ├─ paired.py · mutations.py  matched comparisons, mutation testing
+│  ├─ publish.py · observe.py   sanitized archives, telemetry attribution
+│  ├─ replay.py                 authenticated rules / test-game API
+│  └─ portal/                   local read-only dashboard
+├─ <span class="font-semibold text-amber-300">products/</span>                   <span class="text-amber-400">ONE FOLDER PER GAME — both layers meet here</span>
+│  ├─ <span class="font-semibold text-amber-200">code_royale/</span>
+│  │  ├─ adapter.py · contracts.py · scenarios.py   <span class="text-sky-400">game glue for factory</span>
+│  │  ├─ experiments/cr005/candidate.cpp            <span class="text-amber-300">BOT under test</span>
+│  │  ├─ releases/42109365.cpp                      <span class="text-amber-300">FROZEN LIVE BOT</span>
+│  │  └─ tickets.json · history/ · experiments/     <span class="text-slate-400">evidence</span>
+│  └─ <span class="font-semibold text-amber-200">troll_farm/</span>             same split, different game and bot
+├─ <span class="font-semibold text-slate-100">legacy/</span>                     frozen Python references (never edited to pass)
+└─ <span class="font-semibold text-slate-100">docs/</span>                       Factory Atlas + this status explainer</pre>
+        </div>
+
+        <div class="flex flex-col gap-5 lg:col-span-5">
+          <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">The seam</p>
+            <h3 class="mt-2 text-xl font-bold tracking-tight text-slate-950">Why <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-base">products/</code> holds both</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              A product folder is not "the bot". It packages the game-specific facts the factory needs to understand the game
+              <em>and</em> the C++ players and their evidence:
+            </p>
+            <dl class="mt-4 space-y-3 text-sm">
+              <div class="flex gap-3">
+                <dt class="w-24 shrink-0 font-mono text-[11px] font-semibold text-sky-700">adapter.py<br>contracts.py<br>scenarios.py</dt>
+                <dd class="text-slate-600">Teach the shared runner the game's input format, legal-action checks, replay scoring and seeded scenarios. <strong class="text-slate-800">Factory-facing.</strong></dd>
+              </div>
+              <div class="flex gap-3">
+                <dt class="w-24 shrink-0 font-mono text-[11px] font-semibold text-amber-700">bot.cpp<br>candidate.cpp<br>releases/*.cpp</dt>
+                <dd class="text-slate-600">Choose the game actions. Freezing and releasing copies a reviewed candidate into the frozen release file. <strong class="text-slate-800">Bot-facing.</strong></dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="rounded-3xl border border-sky-200 bg-sky-50/70 p-5">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-sky-700">In one sentence</p>
+            <p class="mt-2 text-sm leading-6 text-sky-950">
+              The factory is the <strong>repeatable process</strong>; a bot is the <strong>standalone strategy artifact</strong> that process tests and eventually puts on the ladder.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── FACTORY DETAIL ───────────────────────────── -->
+    <section id="factory" class="scroll-mt-24 border-y border-slate-200 bg-white py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div class="max-w-3xl">
+            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-sky-600">01 — The software factory</p>
+            <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">The reusable machine around every bot</h2>
+            <p class="mt-4 text-base leading-7 text-slate-600">
+              Four planes keep game rules, deterministic checks, release governance and post-release learning separate.
+              The factory also keeps the parts of the bot identity distinct: tested source, experimental candidate, compiled binary and deployed submission.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="../../factory/SPEC.md" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:text-sky-700">Read SPEC.md ↗</a>
+            <a href="../factory-atlas/index.html" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:text-sky-700">Open Factory Atlas ↗</a>
+          </div>
+        </div>
+
+        <!-- Four planes -->
+        <div class="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <article class="group rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-sky-300 hover:bg-white hover:shadow-lg hover:shadow-sky-900/5">
+            <div class="flex items-center justify-between">
+              <span class="grid h-9 w-9 place-items-center rounded-xl bg-sky-100 font-mono text-sm font-black text-sky-700">01</span>
+              <span class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">Plane A</span>
+            </div>
+            <h3 class="mt-4 text-base font-bold tracking-tight text-slate-950">Product adapter</h3>
+            <p class="mt-2 text-sm leading-5 text-slate-600">Teaches the shared runner one game without leaking game rules into <code class="font-mono text-[11px]">factory/</code>.</p>
+            <div class="mt-4 space-y-1.5 font-mono text-[10px] text-slate-600">
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">adapter.py</span> protocol, timing, replay hooks</p>
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">contracts.py</span> legal orders &amp; state checks</p>
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">scenarios.py</span> seeded probes &amp; sequences</p>
+            </div>
+            <p class="mt-4 border-t border-slate-200/70 pt-3 text-xs font-semibold text-sky-700">Game-specific edge</p>
+          </article>
+
+          <article class="group rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-sky-300 hover:bg-white hover:shadow-lg hover:shadow-sky-900/5">
+            <div class="flex items-center justify-between">
+              <span class="grid h-9 w-9 place-items-center rounded-xl bg-sky-100 font-mono text-sm font-black text-sky-700">02</span>
+              <span class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">Plane B</span>
+            </div>
+            <h3 class="mt-4 text-base font-bold tracking-tight text-slate-950">Execution &amp; deterministic gates</h3>
+            <p class="mt-2 text-sm leading-5 text-slate-600">Runs real programs under real deadlines, catches regressions, and scores matched head-to-head games.</p>
+            <div class="mt-4 space-y-1.5 font-mono text-[10px] text-slate-600">
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">interactive.py</span> turn-by-turn pipes</p>
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">checks.py</span> port, strategy, repeatability</p>
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">paired.py</span> PASS / FAIL / INCONCLUSIVE</p>
+            </div>
+            <p class="mt-4 border-t border-slate-200/70 pt-3 text-xs font-semibold text-sky-700">Evidence before strength</p>
+          </article>
+
+          <article class="group rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-sky-300 hover:bg-white hover:shadow-lg hover:shadow-sky-900/5">
+            <div class="flex items-center justify-between">
+              <span class="grid h-9 w-9 place-items-center rounded-xl bg-sky-100 font-mono text-sm font-black text-sky-700">03</span>
+              <span class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">Plane C</span>
+            </div>
+            <h3 class="mt-4 text-base font-bold tracking-tight text-slate-950">Governance, durability &amp; publishing</h3>
+            <p class="mt-2 text-sm leading-5 text-slate-600">Remembers what was asked, what was frozen, who reviewed it, what was submitted, and publishes sanitized proof.</p>
+            <div class="mt-4 space-y-1.5 font-mono text-[10px] text-slate-600">
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">tickets.py</span> queue + event history</p>
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">job.py</span> bounded lifecycle + readback</p>
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">publish.py</span> archives + hygiene gate</p>
+            </div>
+            <p class="mt-4 border-t border-slate-200/70 pt-3 text-xs font-semibold text-sky-700">Protected release path</p>
+          </article>
+
+          <article class="group rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-sky-300 hover:bg-white hover:shadow-lg hover:shadow-sky-900/5">
+            <div class="flex items-center justify-between">
+              <span class="grid h-9 w-9 place-items-center rounded-xl bg-sky-100 font-mono text-sm font-black text-sky-700">04</span>
+              <span class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">Plane D</span>
+            </div>
+            <h3 class="mt-4 text-base font-bold tracking-tight text-slate-950">Post-release telemetry &amp; attribution</h3>
+            <p class="mt-2 text-sm leading-5 text-slate-600">Turns settled ranked battles into compact per-release metrics, grouped by matching rules fingerprint.</p>
+            <div class="mt-4 space-y-1.5 font-mono text-[10px] text-slate-600">
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">observe.py</span> idempotent ingestion</p>
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">analyze_battle</span> per-game product metrics</p>
+              <p><span class="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">attribution.json</span> deltas by release</p>
+            </div>
+            <p class="mt-4 border-t border-slate-200/70 pt-3 text-xs font-semibold text-sky-700">Learning from live play</p>
+          </article>
+        </div>
+
+        <!-- Interactive lifecycle -->
+        <div class="mt-12 rounded-3xl border border-slate-200 bg-slate-50/70 p-5 sm:p-7">
+          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-sky-600">How work moves</p>
+              <h3 class="mt-1 text-2xl font-black tracking-tight text-slate-950">The guarded lifecycle of one candidate</h3>
+            </div>
+            <p class="text-xs text-slate-500">Click a stage to inspect what the factory records and enforces.</p>
+          </div>
+
+          <div class="mt-6 grid gap-6 lg:grid-cols-12">
+            <div class="lg:col-span-5">
+              <ol class="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-1" aria-label="Factory lifecycle stages">
+                <li><button type="button" class="stage-btn is-active" data-stage="0"><span class="stage-num">01</span><span class="stage-label">Queued</span><span class="stage-tag">ticket</span></button></li>
+                <li><button type="button" class="stage-btn" data-stage="1"><span class="stage-num">02</span><span class="stage-label">Start &amp; claim</span><span class="stage-tag">lease</span></button></li>
+                <li><button type="button" class="stage-btn" data-stage="2"><span class="stage-num">03</span><span class="stage-label">Freeze</span><span class="stage-tag">digest</span></button></li>
+                <li><button type="button" class="stage-btn" data-stage="3"><span class="stage-num">04</span><span class="stage-label">Verify</span><span class="stage-tag">checks</span></button></li>
+                <li><button type="button" class="stage-btn" data-stage="4"><span class="stage-num">05</span><span class="stage-label">Pre-play freeze</span><span class="stage-tag">plan</span></button></li>
+                <li><button type="button" class="stage-btn" data-stage="5"><span class="stage-num">06</span><span class="stage-label">Paired evaluation</span><span class="stage-tag">games</span></button></li>
+                <li><button type="button" class="stage-btn" data-stage="6"><span class="stage-num">07</span><span class="stage-label">Independent review</span><span class="stage-tag">bound</span></button></li>
+                <li><button type="button" class="stage-btn" data-stage="7"><span class="stage-num">08</span><span class="stage-label">Release</span><span class="stage-tag">readback</span></button></li>
+                <li><button type="button" class="stage-btn" data-stage="8"><span class="stage-num">09</span><span class="stage-label">Publish</span><span class="stage-tag">hygiene</span></button></li>
+                <li><button type="button" class="stage-btn" data-stage="9"><span class="stage-num">10</span><span class="stage-label">Observe</span><span class="stage-tag">metrics</span></button></li>
+              </ol>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div id="stage-detail" class="h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" aria-live="polite">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="stage-kicker" class="rounded-full bg-sky-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700">Stage 01 · ticket</span>
+                  <span id="stage-state" class="rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-600">queue</span>
+                </div>
+                <h4 id="stage-title" class="mt-4 text-2xl font-black tracking-tight text-slate-950">Queued</h4>
+                <p id="stage-summary" class="mt-3 text-sm leading-6 text-slate-600">
+                  A problem with evidence, priority and acceptance criteria is recorded. The queue prefers P1 then creation order, and a specific ticket can also be selected explicitly.
+                </p>
+                <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                  <div class="rounded-xl bg-slate-50 p-4">
+                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">What must be true / recorded</p>
+                    <p id="stage-evidence" class="mt-2 text-sm leading-6 text-slate-700">Title, product, priority, observed behavior, acceptance criteria, optional replay IDs. SQLite keeps ordered events; the latest sequence is the version.</p>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 p-4">
+                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Where it lives</p>
+                    <p id="stage-where" class="mt-2 font-mono text-xs leading-6 text-sky-700">factory/tickets.py · Queue.start_next</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                  <span class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Typical command</span>
+                  <code id="stage-command" class="rounded-lg bg-slate-950 px-3 py-1.5 font-mono text-[11px] text-emerald-300">python3 -m factory.job --actor coordinator start CR-005</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guardrails -->
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-sky-600">Timing guard</p>
+            <h4 class="mt-2 font-bold text-slate-950">1,000 ms first turn, 50 ms after</h4>
+            <p class="mt-1.5 text-sm leading-5 text-slate-600"><code class="font-mono text-xs">interactive.py</code> sends one request at a time and waits for complete flushed lines. Batch tests alone missed a missing-flush defect.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-sky-600">Paired verdict</p>
+            <h4 class="mt-2 font-bold text-slate-950">PASS only above a frozen threshold</h4>
+            <p class="mt-1.5 text-sm leading-5 text-slate-600">Same map, opponent, seat and options. Win = 1, draw = ½, loss = 0. Missing, reused or mismatched evidence stays <strong>INCONCLUSIVE</strong>.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-sky-600">Memory &amp; data safety</p>
+            <h4 class="mt-2 font-bold text-slate-950">ASan, readback, hygiene, clean restore</h4>
+            <p class="mt-1.5 text-sm leading-5 text-slate-600">Builds with AddressSanitizer + UndefinedBehaviorSanitizer, compares fetched CodinGame source to the reviewed bytes, scans staged files for tokens/paths, and tests SQLite archive restore.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── BOT STRATEGIES ───────────────────────────── -->
+    <section id="bots" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600">02 — The created bots</p>
+        <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Two different games. Two different instincts.</h2>
+        <p class="mt-4 text-base leading-7 text-slate-600">
+          Both bots are standalone C++17 players, but their strategies are shaped by completely different games.
+          The shared factory only sees a process on pipes: read a turn, emit valid orders, beat the clock.
+        </p>
+      </div>
+
+      <!-- Quick comparison -->
+      <div class="mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[760px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50/80 text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                <th class="w-1/5 px-5 py-3.5 font-bold">Bot</th>
+                <th class="w-2/5 px-5 py-3.5 font-bold text-slate-700">Troll Farm · TF-004</th>
+                <th class="w-2/5 px-5 py-3.5 font-bold text-slate-700">Code Royale · CR-005</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Live submission</th>
+                <td class="px-5 py-3.5 font-mono text-xs">42117105 · SHA <span class="text-slate-500">772e0fed…</span></td>
+                <td class="px-5 py-3.5 font-mono text-xs">42109365 · SHA <span class="text-slate-500">35cd81c6…</span></td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">League standing</th>
+                <td class="px-5 py-3.5"><span class="font-bold text-emerald-700">Legend #138 / 344</span> · global #138 / 2,324</td>
+                <td class="px-5 py-3.5"><span class="font-bold text-sky-700">Gold #10 / 362</span> · global #155 / 6,373</td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Rating</th>
+                <td class="px-5 py-3.5">17.98 · settled</td>
+                <td class="px-5 py-3.5">23.33 · Empress Boss 26.92 (gap 3.59)</td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Ranked record</th>
+                <td class="px-5 py-3.5">421 battles: 301W–119L–1D · 0 blocked</td>
+                <td class="px-5 py-3.5">100 Gold battles: 59W–40L–1D · 2.0% early deaths</td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Core idea</th>
+                <td class="px-5 py-3.5">Fund a capacity-4 specialist, coordinate landings, liquidate on time</td>
+                <td class="px-5 py-3.5">Economy-first opening + 3-turn tactical search under pressure</td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Turn protocol</th>
+                <td class="px-5 py-3.5">1 flushed line: worker actions + optional <code class="font-mono text-xs">TRAIN</code></td>
+                <td class="px-5 py-3.5">2 flushed lines: movement/build action + <code class="font-mono text-xs">TRAIN</code></td>
+              </tr>
+              <tr>
+                <th class="px-5 py-3.5 font-semibold text-slate-900">Status</th>
+                <td class="px-5 py-3.5"><span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">Done · Legend achieved</span></td>
+                <td class="px-5 py-3.5"><span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">Live · CR-010 parity work next</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TROLL FARM CARD -->
+      <article class="mt-10 overflow-hidden rounded-3xl border border-amber-200 bg-white shadow-sm">
+        <div class="border-b border-amber-100 bg-gradient-to-r from-amber-50 via-orange-50/60 to-white p-6 sm:p-8">
+          <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-amber-500 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-white">Troll Farm</span>
+                <span class="rounded-full border border-amber-200 bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-amber-800">TF-004</span>
+                <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-700">settled · live 42117105</span>
+              </div>
+              <h3 class="mt-4 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Fund the cutter. Route the crew. Cash out on time.</h3>
+              <p class="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+                Troll Farm is an economic race on a small grid. Workers walk, harvest fruit, chop trees, plant seeds, mine iron and train more workers; the highest own score wins, with a hard turn cap.
+                TF-004 traded the old bot's broad low-income play for one strong specialist, cleaner assignment logic and a disciplined endgame.
+              </p>
+            </div>
+            <div class="shrink-0 rounded-2xl border border-amber-200 bg-white/80 px-4 py-3 shadow-sm">
+              <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Reached</p>
+              <p class="mt-1 text-3xl font-black tracking-tight text-emerald-700">Legend <span class="text-slate-950">#138</span></p>
+              <p class="mt-0.5 text-xs text-slate-500">of 344 · global #138 / 2,324</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-8 p-6 sm:p-8 lg:grid-cols-12">
+          <div class="lg:col-span-4">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">How one turn flows</p>
+            <div class="mt-3 space-y-2">
+              <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-950 font-mono text-[10px] font-bold text-white">IN</span>
+                <span>grid + inventories + trees + trolls + stock</span>
+              </div>
+              <div class="ml-5 h-4 border-l-2 border-dashed border-slate-300"></div>
+              <div class="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-amber-500 font-mono text-[10px] font-bold text-white">C++</span>
+                <span><code class="font-mono text-[11px]">Bot::decide</code> picks worker actions; <code class="font-mono text-[11px]">Bot::train</code> spends remaining stock</span>
+              </div>
+              <div class="ml-5 h-4 border-l-2 border-dashed border-slate-300"></div>
+              <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-600 font-mono text-[10px] font-bold text-white">OUT</span>
+                <span>one flushed line of worker commands + <code class="font-mono text-[11px]">TRAIN</code></span>
+              </div>
+            </div>
+
+            <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Ranked path · 421 battles</p>
+              <div class="mt-3 flex h-3 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+                <div class="bg-sky-400" style="width:28.74%"></div>
+                <div class="bg-amber-400" style="width:33.25%"></div>
+                <div class="bg-emerald-500" style="width:38.00%"></div>
+              </div>
+              <div class="mt-3 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-400"></span>Silver</span><span class="font-mono text-[11px] text-slate-600">121 · 119–2–0</span></div>
+                <div class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-400"></span>Gold</span><span class="font-mono text-[11px] text-slate-600">140 · 97–43–0</span></div>
+                <div class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Legend</span><span class="font-mono text-[11px] text-slate-600">160 · 85–74–1</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Strategy in four moves</p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="font-mono text-[10px] font-bold text-amber-600">01 · PROSPECTIVE FUNDING</p>
+                <h4 class="mt-1.5 font-bold text-slate-950">Hire early, aim for the <code class="rounded bg-amber-50 px-1 py-0.5 font-mono text-xs text-amber-800">2 4 0 2</code> cutter</h4>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Start with an immediate small generalist, then reserve stock and incoming cargo for a second hire: speed 2, capacity 4, harvest 0, chop 2. Cultivate the exact deficit resources (plums, lemons, apples, iron).</p>
+                <p class="mt-2 text-xs font-semibold text-amber-700">+238.58 counterfactual net points in 476/479 development fixtures reaching the decision.</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="font-mono text-[10px] font-bold text-amber-600">02 · DENY THE COPYCATS</p>
+                <h4 class="mt-1.5 font-bold text-slate-950">Delay banana planting while saving</h4>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Defer banana lumber investment until after the cutter is funded (up to turn 200). Early orchards would mainly feed an enemy capacity-4 cutter; the bot instead keeps the economy pointed at its own hiring plan.</p>
+                <p class="mt-2 text-xs font-semibold text-amber-700">Protects the specialist timing without giving the opponent a cheap lumber source.</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="font-mono text-[10px] font-bold text-amber-600">03 · ASSIGNMENT</p>
+                <h4 class="mt-1.5 font-bold text-slate-950">Regret bidding + Hungarian landings</h4>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Workers bid for collection and mining jobs by assigning the largest loss-of-second-choice first, then update alternatives. Reachable landing cells are matched with a Hungarian assignment, and returning workers may displace stationary teammates.</p>
+                <p class="mt-2 text-xs font-semibold text-amber-700">Eliminated a silent 291-turn loaded cycle; zero routing cycles across 2,688 evaluated games.</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="font-mono text-[10px] font-bold text-amber-600">04 · CLOCK &amp; DEFENSE</p>
+                <h4 class="mt-1.5 font-bold text-slate-950">Maturity-aware interception and liquidation</h4>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Predicts when wood will be ready, discounts jobs likely to be preempted, and switches to a final 41-turn liquidation window. Defensive hardening covers ownership checks, unreachable targets and widened assignment sentinels.</p>
+                <p class="mt-2 text-xs font-semibold text-amber-700">Turns excess stock into points before the game ends instead of leaving cargo on the board.</p>
+              </div>
+            </div>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-3">
+              <div class="rounded-2xl bg-emerald-50 p-4">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700">Holdout score</p>
+                <p class="mt-1 text-2xl font-black text-emerald-800">91.15%</p>
+                <p class="text-xs leading-5 text-emerald-900/75">1,536 fixtures on unseen maps; previous release 30.92%. Direct head-to-head 368–16.</p>
+              </div>
+              <div class="rounded-2xl bg-sky-50 p-4">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-sky-700">Fresh Silver screen</p>
+                <p class="mt-1 text-2xl font-black text-sky-800">8W–0L</p>
+                <p class="text-xs leading-5 text-sky-900/75">vs. 2W–6L for the old release. 2–0 over Boss 4 and 2.51× own points.</p>
+              </div>
+              <div class="rounded-2xl bg-slate-100 p-4">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-600">Reliability</p>
+                <p class="mt-1 text-2xl font-black text-slate-900">0 blocked</p>
+                <p class="text-xs leading-5 text-slate-600">Across all 421 ranked battles and 2,688 evaluated games, with no action failures.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CODE ROYALE CARD -->
+      <article class="mt-8 overflow-hidden rounded-3xl border border-sky-200 bg-white shadow-sm">
+        <div class="border-b border-sky-100 bg-gradient-to-r from-sky-50 via-indigo-50/60 to-white p-6 sm:p-8">
+          <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-sky-600 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-white">Code Royale</span>
+                <span class="rounded-full border border-sky-200 bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-sky-800">CR-005</span>
+                <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-700">live 42109365</span>
+              </div>
+              <h3 class="mt-4 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Build an economy. Look three turns ahead. Never stop producing.</h3>
+              <p class="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+                Code Royale is a two-player real-time duel around a queen, mines, towers and three barracks types. CR-005 replaced static coverage heuristics with a small forward search plus an economy-first opening; it reached Gold #10 directly from Bronze and still holds the live slot.
+              </p>
+            </div>
+            <div class="shrink-0 rounded-2xl border border-sky-200 bg-white/80 px-4 py-3 shadow-sm">
+              <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Standing</p>
+              <p class="mt-1 text-3xl font-black tracking-tight text-sky-700">Gold <span class="text-slate-950">#10</span></p>
+              <p class="mt-0.5 text-xs text-slate-500">of 362 · global #155 / 6,373</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-8 p-6 sm:p-8 lg:grid-cols-12">
+          <div class="lg:col-span-4">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">How one turn flows</p>
+            <div class="mt-3 space-y-2">
+              <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-950 font-mono text-[10px] font-bold text-white">IN</span>
+                <span>sites, gold, touched site, units, queen positions</span>
+              </div>
+              <div class="ml-5 h-4 border-l-2 border-dashed border-slate-300"></div>
+              <div class="flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-sm">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-sky-600 font-mono text-[10px] font-bold text-white">C++</span>
+                <span>score 17 moves over 3 projected turns; then choose building/training</span>
+              </div>
+              <div class="ml-5 h-4 border-l-2 border-dashed border-slate-300"></div>
+              <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-600 font-mono text-[10px] font-bold text-white">OUT</span>
+                <span>2 flushed lines: <code class="font-mono text-[11px]">MOVE/BUILD/WAIT</code> + <code class="font-mono text-[11px]">TRAIN</code></span>
+              </div>
+            </div>
+
+            <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Gold snapshot · 100 battles</p>
+              <div class="mt-3 flex items-center gap-4">
+                <div>
+                  <p class="text-3xl font-black tracking-tight text-slate-950">59<span class="text-lg font-bold text-emerald-600">W</span> <span class="text-slate-300">·</span> 40<span class="text-lg font-bold text-rose-600">L</span> <span class="text-slate-300">·</span> 1<span class="text-lg font-bold text-slate-500">D</span></p>
+                  <p class="mt-1 text-xs text-slate-500">rating 23.33 · Empress Boss 26.92</p>
+                </div>
+              </div>
+              <div class="mt-4 h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+                <div class="h-full bg-emerald-500" style="width:59%"></div>
+              </div>
+              <p class="mt-3 text-xs leading-5 text-slate-600">Early queen deaths stayed at <strong>2.0%</strong>. In the 1,536-fixture Bronze holdout they fell to <strong>2.93%</strong> from 10.32%.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Strategy in five pieces</p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:col-span-2">
+                <p class="font-mono text-[10px] font-bold text-sky-600">01 · TACTICAL SEARCH</p>
+                <h4 class="mt-1.5 font-bold text-slate-950">Evaluate 16 headings + staying still over 3 projected turns</h4>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Under threat, the bot simulates the nearest 8 Knights, site projection/obstacle push-out, Knight pursuit, unit aging, tower fire and proximity penalties. It picks the safest heading or stays to repair. When the board is crowded (&gt;48 sites or &gt;32 threats), it falls back to retreating to or repairing the closest friendly tower.</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="font-mono text-[10px] font-bold text-sky-600">02 · ECONOMY OPENING</p>
+                <h4 class="mt-1.5 font-bold text-slate-950">Mines before the forward barracks</h4>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Upgrade available mines before committing to a forward Knight barracks, with an opening income target of 2. Build the first planned tower at income 4 and add coverage at 5. Under close Knight pressure with fewer than 3 towers, a touched mine becomes an emergency tower.</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="font-mono text-[10px] font-bold text-sky-600">03 · HOLD &amp; REPAIR</p>
+                <h4 class="mt-1.5 font-bold text-slate-950">Three-tower cover, threat trigger at 420</h4>
+                <p class="mt-2 text-sm leading-6 text-slate-600">The default plan targets 3 friendly towers, covers tower umbrellas, and starts evasive movement when the nearest Knight closes within 420 units. Damaged towers are repaired up to 600 HP when safe or when no barracks exists.</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="font-mono text-[10px] font-bold text-sky-600">04 · SIEGE &amp; TEMPO</p>
+                <h4 class="mt-1.5 font-bold text-slate-950">Giant vs. towers, synchronized Knights</h4>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Against 3+ enemy towers with income ≥6 before turn 214, it saves for a Giant barracks. With two Knight barracks and 2+ enemy towers, it holds cash for a synchronized double-Knight purchase. Otherwise it keeps Knight production flowing; Archers are disabled in this plan.</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="font-mono text-[10px] font-bold text-sky-600">05 · DETERMINISTIC</p>
+                <h4 class="mt-1.5 font-bold text-slate-950">No randomness, timers or opponent lookup</h4>
+                <p class="mt-2 text-sm leading-6 text-slate-600">A single 294-line C++17 file. Same input, same output; repeated decisions are verified twice. Local later-turn p99 is 0.097 ms, leaving a large margin under the 50 ms turn limit.</p>
+              </div>
+            </div>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-3">
+              <div class="rounded-2xl bg-emerald-50 p-4">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700">Local holdout</p>
+                <p class="mt-1 text-2xl font-black text-emerald-800">83.5%</p>
+                <p class="text-xs leading-5 text-emerald-900/75">2,016 games; prior release 49.5%. Own/enemy terminal HP 37.3 / 9.2.</p>
+              </div>
+              <div class="rounded-2xl bg-sky-50 p-4">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-sky-700">Fresh Bronze screen</p>
+                <p class="mt-1 text-2xl font-black text-sky-800">8W–0L</p>
+                <p class="text-xs leading-5 text-sky-900/75">vs. 3W–5L for the old release; 2–0 over Princess Boss and all wins by queen kill.</p>
+              </div>
+              <div class="rounded-2xl bg-slate-100 p-4">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-600">Ladder result</p>
+                <p class="mt-1 text-2xl font-black text-slate-900">Gold #10</p>
+                <p class="text-xs leading-5 text-slate-600">Promoted straight from Bronze to Gold. Still 3.59 rating behind Empress Boss.</p>
+              </div>
+            </div>
+
+            <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-amber-800">Why the live bot is still CR-005</p>
+              <p class="mt-2 text-sm leading-6 text-amber-950">
+                CR-006, CR-007, CR-008 and CR-009 all tried to push toward Legend. Every one was stopped before release:
+                CR-006 and CR-009 missed offline gates, while CR-007 and CR-008 looked strong in simulation but lost their live screens.
+                The shared lesson is not "try harder" — it is that the simulator still drifts from the live engine.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ───────────────────────────── EXPERIMENT RECORD ───────────────────────────── -->
+    <section id="record" class="scroll-mt-24 border-y border-slate-200 bg-white py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div class="max-w-3xl">
+            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">03 — The record</p>
+            <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">How the factory earned — or refused — each release</h2>
+            <p class="mt-4 text-base leading-7 text-slate-600">
+              A stopped candidate is a successful factory outcome when the evidence says it would regress. Twelve studies connect offline simulation to ranked results.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 p-1.5" role="group" aria-label="Filter experiments by game">
+            <button type="button" class="filter-btn is-active" data-filter="all">All <span class="opacity-60">12</span></button>
+            <button type="button" class="filter-btn" data-filter="troll">Troll Farm <span class="opacity-60">4</span></button>
+            <button type="button" class="filter-btn" data-filter="code">Code Royale <span class="opacity-60">8</span></button>
+            <button type="button" class="filter-btn" data-filter="stopped">Stopped <span class="opacity-60">4</span></button>
+          </div>
+        </div>
+
+        <div id="experiment-grid" class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <!-- Troll Farm -->
+          <article class="exp-card rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition hover:bg-white hover:shadow-md" data-game="troll" data-status="shipped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-slate-500">TF-001</span>
+              <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Done · Silver</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Stop repeated blocked moves</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">First released C++ bot. Investigated crowded drop-off loops and shipped a corrected worker target.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-600">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">Silver #288 / 724</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">12.16</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">68W–56L</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-sky-700 hover:text-sky-900" href="../../products/troll_farm/experiments/TF-001.md">Open TF-001 report ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition hover:bg-white hover:shadow-md" data-game="troll" data-status="shipped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-slate-500">TF-002</span>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600">Done · subsumed</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Check alternate drop-offs</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">Proposed checking incoming traffic at alternate drop-off points. Its goal was absorbed into TF-003's reworked landing assignment.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-600">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">Troll Farm queue</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">subsumed by TF-003</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-sky-700 hover:text-sky-900" href="../../products/troll_farm/tickets.json">Open ticket ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition hover:bg-white hover:shadow-md" data-game="troll" data-status="shipped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-slate-500">TF-003</span>
+              <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Done · Silver #1</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Multi-worker landing assignment &amp; renewable lumber</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">Replaced single-worker routing with assigned landing cells and renewable lumber; eliminated blocked moves completely.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-600">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">Silver #1 / 724</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">20.92 · 79W–41L</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">0.0 blocked</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-sky-700 hover:text-sky-900" href="../../products/troll_farm/experiments/TF-003.md">Open TF-003 report ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-emerald-200 bg-emerald-50/30 p-5 transition hover:bg-emerald-50/60 hover:shadow-md" data-game="troll" data-status="shipped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-emerald-700">TF-004</span>
+              <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Live · Legend #138</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Specialist funding, regret bidding &amp; zero-cycle routing</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">The current Troll Farm bot. Delivered 119–2 in Silver, 97–43 in Gold and 85–74–1 in Legend with zero blocked moves.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-700">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-emerald-200">Legend #138 / 344</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-emerald-200">17.98 · 421 battles</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-emerald-200">42117105</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-emerald-700 hover:text-emerald-900" href="../../products/troll_farm/experiments/TF-004.md">Open TF-004 report ↗</a>
+          </article>
+
+          <!-- Code Royale -->
+          <article class="exp-card rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition hover:bg-white hover:shadow-md" data-game="code" data-status="shipped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-slate-500">CR-002</span>
+              <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Done · Bronze #237</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Queen survival, tower crossfire &amp; anti-turtle siege</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">Shipped isolated survival and defense improvements after the first early-death investigation.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-600">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">42047344</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">23.05 · 39W–21L</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-sky-700 hover:text-sky-900" href="../../products/code_royale/experiments/CR-002.md">Open CR-002 report ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition hover:bg-white hover:shadow-md" data-game="code" data-status="shipped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-slate-500">CR-003</span>
+              <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Done · Bronze #65</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Forced retreat, persistent targets &amp; Giant hysteresis</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">Fixed the out-of-umbrella kiting spiral, zero-income Giant deadlock and tower-umbrella step cliff.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-600">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">42051591</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">25.51 · 41W–18L–1D</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">early deaths 5.0%</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-sky-700 hover:text-sky-900" href="../../products/code_royale/experiments/CR-003.md">Open CR-003 report ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition hover:bg-white hover:shadow-md" data-game="code" data-status="shipped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-slate-500">CR-004</span>
+              <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Done · Bronze #70</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Stale Knight fix, economy recovery &amp; 3rd-tower tempo</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">Improved mine preservation and recovery; settled with 43 wins in 60 Bronze games.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-600">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">42109113</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">25.39 · 43W–17L</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-slate-200">Boss 27.48</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-sky-700 hover:text-sky-900" href="../../products/code_royale/experiments/CR-004.md">Open CR-004 report ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-sky-200 bg-sky-50/30 p-5 transition hover:bg-sky-50/60 hover:shadow-md" data-game="code" data-status="shipped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-sky-700">CR-005</span>
+              <span class="rounded-full bg-sky-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Live · Gold #10</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">3-step tactical search &amp; economy opening</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">The current Code Royale bot. Swept its Bronze screen 8–0, then promoted straight to Gold.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-700">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-sky-200">42109365</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-sky-200">23.33 · 59W–40L–1D</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-sky-200">2.0% early deaths</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-sky-700 hover:text-sky-900" href="../../products/code_royale/experiments/CR-005.md">Open CR-005 report ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-amber-200 bg-amber-50/30 p-5 transition hover:bg-amber-50/60 hover:shadow-md" data-game="code" data-status="stopped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-amber-800">CR-006</span>
+              <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">Hold · offline</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Kotlin-ported simulator &amp; 2,048-game holdout</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">+2.03 pp overall but the confidence interval crossed zero; Denial dropped −18.36 pp and late deaths rose 113 → 242.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-700">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-amber-200">no release</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-amber-200">combat drift</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-amber-800 hover:text-amber-950" href="../../products/code_royale/experiments/cr006/README.md">Open CR-006 report ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-rose-200 bg-rose-50/30 p-5 transition hover:bg-rose-50/60 hover:shadow-md" data-game="code" data-status="stopped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-rose-700">CR-007</span>
+              <span class="rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-700">Blocked · live screen</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Gold candidate · passed offline, failed live</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">Offline +15.60 pp, but the fresh live screen scored 2W–6L against 3W–5L: mean gain −0.125.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-700">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-rose-200">own HP +151</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-rose-200">enemy HP +59</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-rose-200">no submission</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-rose-700 hover:text-rose-900" href="../../products/code_royale/experiments/cr007/README.md">Open CR-007 report ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-rose-200 bg-rose-50/30 p-5 transition hover:bg-rose-50/60 hover:shadow-md" data-game="code" data-status="stopped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-rose-700">CR-008</span>
+              <span class="rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-700">Blocked · live screen</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Offense &amp; siege fix · passed offline, failed live</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">Offline +24.15 pp, but live 3W–5L matched the control 3W–5L (mean gain 0.000); it flipped three wins into losses and enemy HP rose 192 → 323.</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-700">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-rose-200">3 better / 2 same / 3 worse</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-rose-200">no submission</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-rose-700 hover:text-rose-900" href="../../products/code_royale/experiments/cr008/README.md">Open CR-008 report ↗</a>
+          </article>
+
+          <article class="exp-card rounded-2xl border border-amber-200 bg-amber-50/30 p-5 transition hover:bg-amber-50/60 hover:shadow-md" data-game="code" data-status="stopped">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-bold text-amber-800">CR-009</span>
+              <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">Hold · offline</span>
+            </div>
+            <h3 class="mt-2 font-bold text-slate-950">Deficit-triggered evasion &amp; barracks priority</h3>
+            <p class="mt-1.5 text-sm leading-6 text-slate-600">Cut late deaths 238 → 190 across 6,400 simulated games, but gains missed both gates: +4.06 pp overall (needed +5) and +0.78 pp vs. Empress (needed +3).</p>
+            <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-700">
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-amber-200">no live play</span>
+              <span class="rounded-md bg-white px-2 py-1 ring-1 ring-amber-200">simulator audit</span>
+            </div>
+            <a class="mt-4 inline-flex text-xs font-semibold text-amber-800 hover:text-amber-950" href="../../products/code_royale/experiments/cr009/README.md">Open CR-009 report ↗</a>
+          </article>
+        </div>
+
+        <div class="mt-8 rounded-2xl border-l-4 border-sky-500 bg-sky-50/70 px-5 py-4 text-sm leading-6 text-sky-950">
+          <strong>What "stopped" means here:</strong> no CodinGame ranked submission was made. The live bot stayed unchanged. The failed experiment, its report and its tests stay in Git so the next candidate cannot quietly repeat the same mistake.
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── NEXT MOVE ───────────────────────────── -->
+    <section id="next" class="relative scroll-mt-24 overflow-hidden bg-slate-950 py-20 text-white">
+      <div class="bg-blueprint-dark absolute inset-0 opacity-60"></div>
+      <div class="absolute -right-20 top-10 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"></div>
+      <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">04 — Where this goes next</p>
+          <h2 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Fix the simulator before tuning another Gold candidate.</h2>
+          <p class="mt-4 text-base leading-7 text-slate-300">
+            The factory has done its job: it caught four Code Royale candidates that looked good offline and protected the live release.
+            The bottleneck is now measurable model mismatch, not a shortage of strategy ideas.
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-6 lg:grid-cols-12">
+          <div class="space-y-4 lg:col-span-5">
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
+              <div class="flex items-center justify-between">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Current state</p>
+                <span class="rounded-full bg-emerald-400/15 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-300">stable</span>
+              </div>
+              <ul class="mt-4 space-y-3 text-sm text-slate-300">
+                <li class="flex gap-3"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"></span><span><strong class="text-white">Troll Farm TF-004:</strong> settled Legend #138; 421 battles archived; leave it alone.</span></li>
+                <li class="flex gap-3"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"></span><span><strong class="text-white">Code Royale CR-005:</strong> live Gold #10; no pending submission or running online job.</span></li>
+                <li class="flex gap-3"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"></span><span><strong class="text-white">Repository:</strong> clean at <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs">6afa0cf</code>; all checks and hygiene pass.</span></li>
+              </ul>
+            </div>
+
+            <div class="rounded-3xl border border-amber-400/25 bg-amber-400/[0.07] p-6 backdrop-blur">
+              <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-amber-300">The gap in numbers</p>
+              <div class="mt-4 grid grid-cols-2 gap-4">
+                <div>
+                  <p class="text-3xl font-black tracking-tight text-white">0 / 32</p>
+                  <p class="mt-1 text-xs leading-4 text-amber-100/70">recorded Gold test games where simulation reproduced both queens' exact final HP</p>
+                </div>
+                <div>
+                  <p class="text-3xl font-black tracking-tight text-white">~25 turns</p>
+                  <p class="mt-1 text-xs leading-4 text-amber-100/70">median matching own-command prefix before simulated and live play diverge</p>
+                </div>
+                <div class="col-span-2 rounded-xl border border-amber-300/20 bg-slate-950/30 px-4 py-3 text-xs leading-5 text-amber-50/85">
+                  CR-007 claimed <strong>+15.60 pp</strong> offline and failed live. CR-008 claimed <strong>+24.15 pp</strong> offline and failed live too.
+                  Their failure modes were not random: the simulator overestimated them.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="rounded-3xl border border-sky-400/25 bg-white/[0.04] p-6 backdrop-blur sm:p-8">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-sky-300">Recommended next action</p>
+                  <h3 class="mt-1 text-2xl font-black tracking-tight text-white">Launch CR-010: parity-first campaign</h3>
+                </div>
+                <span class="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-sky-200">do not submit yet</span>
+              </div>
+              <p class="mt-3 text-sm leading-6 text-slate-300">
+                Use cheap-model workers for parallel forensics and small bounded experiments; keep Astra for experimental design, interpretation and release gates.
+                Start from CR-005 and the 32 recorded Gold games — do not tune another strategy first.
+              </p>
+
+              <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <p class="font-mono text-[10px] font-bold text-sky-300">01 · DIVERGENCE AUDIT</p>
+                  <p class="mt-1.5 text-sm leading-5 text-slate-300">Find the first exact state divergence in each of the 32 recorded games and classify the cause: stats, collision order, movement, income, construction, targeting or timing.</p>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <p class="font-mono text-[10px] font-bold text-sky-300">02 · MECHANICS EXTRACTION</p>
+                  <p class="mt-1.5 text-sm leading-5 text-slate-300">Resolve Knight HP, birth separation, contested builds, tower targets and other places where the pinned Kotlin referee approximates the live engine.</p>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <p class="font-mono text-[10px] font-bold text-sky-300">03 · REALISTIC OPPONENTS</p>
+                  <p class="mt-1.5 text-sm leading-5 text-slate-300">Build independent opponent families from observed live behavior — rebuilding, rush, multi-barracks, economy and Empress-style defense — not one engine with different knobs.</p>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <p class="font-mono text-[10px] font-bold text-sky-300">04 · FAILURE BENCHMARK</p>
+                  <p class="mt-1.5 text-sm leading-5 text-slate-300">Make the known live failures regression tests: the Empress Boss loss, CR-008's three flipped wins and CR-007's early training cutoff.</p>
+                </div>
+              </div>
+
+              <div class="mt-5 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] px-4 py-4">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">Gate before any strategy work</p>
+                <p class="mt-1.5 text-sm leading-6 text-emerald-50/90">
+                  On held-out maps, the simulator must reproduce the known live ordering and failure modes of CR-005 vs. CR-007 vs. CR-008 — including final-HP sign/order and the Boss outcome — without training on those games.
+                  Only then should a new candidate enter the normal fresh-map, paired-seat, live-screen and independent-review path.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ───────────────────────────── FOOTER ───────────────────────────── -->
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div class="grid gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">About this snapshot</p>
+          <p class="mt-2 max-w-xl text-sm leading-6 text-slate-600">
+            A static explainer built from the checked-in reports and arena snapshots at commit <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">6afa0cf</code>.
+            It performs no network calls, CodinGame actions or live queries. For the interactive learning guide, open the
+            <a class="font-semibold text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900" href="../factory-atlas/index.html">Factory Atlas</a>.
+          </p>
+        </div>
+        <div class="lg:col-span-7">
+          <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Primary sources</p>
+          <div class="mt-3 flex flex-wrap gap-2 text-xs">
+            <a class="source-link" href="../../HANDOFF.md">HANDOFF.md</a>
+            <a class="source-link" href="../../factory/SPEC.md">factory/SPEC.md</a>
+            <a class="source-link" href="../../factory/README.md">factory/README.md</a>
+            <a class="source-link" href="../../products/troll_farm/experiments/TF-004.md">TF-004 report</a>
+            <a class="source-link" href="../../products/code_royale/experiments/CR-005.md">CR-005 report</a>
+            <a class="source-link" href="../../products/code_royale/experiments/Gold-screens.md">Gold screens</a>
+            <a class="source-link" href="../../products/code_royale/experiments/cr009/diagnosis.md">Simulator diagnosis</a>
+            <a class="source-link" href="../../products/troll_farm/history/arena.json">Troll Farm arena</a>
+            <a class="source-link" href="../../products/code_royale/history/arena.json">Code Royale arena</a>
+          </div>
+        </div>
+      </div>
+      <div class="mt-8 flex flex-col justify-between gap-2 border-t border-slate-100 pt-5 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 sm:flex-row">
+        <span>Bot Factory · Status &amp; Strategy</span>
+        <span>Snapshot date · 27 Dec 2026 · offline artifact</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var stages = [
+        {
+          kicker: 'Stage 01 · ticket',
+          state: 'queue',
+          title: 'Queued',
+          summary: 'A problem with evidence, priority and acceptance criteria is recorded. The queue prefers P1 first, then creation order within a priority; a specific ticket can also be selected explicitly.',
+          evidence: 'Title, product, priority, observed behavior, acceptance criteria and optional replay IDs. SQLite keeps ordered events; the latest sequence is the version.',
+          where: 'factory/tickets.py · Queue.start_next',
+          command: 'python3 -m factory.tickets list'
+        },
+        {
+          kicker: 'Stage 02 · lease',
+          state: 'claimed',
+          title: 'Start & claim',
+          summary: 'One bounded job claims the ticket in a transaction. It records the base commit, actor and lease, and blocks a second start while an earlier job is live or blocked awaiting reconciliation.',
+          evidence: 'Default limits: 3 attempts, 3,600 seconds, 16 games, 1 submission. Exclusive claim plus lease fencing keeps two workers from spending the same quota.',
+          where: 'factory/job.py · JobStore.start',
+          command: 'python3 -m factory.job --actor coordinator start CR-005'
+        },
+        {
+          kicker: 'Stage 03 · digest',
+          state: 'frozen',
+          title: 'Freeze',
+          summary: 'Hash the isolated source and the compiled executable separately. Every later gate is bound to these exact bytes; changing either discards stale checks, paired results, review approval or release readiness.',
+          evidence: 'Candidate source digest, executable digest and Git revision are recorded in the job. Switching candidates preserves history but requires fresh verification.',
+          where: 'factory/job.py · JobStore.freeze_candidate',
+          command: 'python3 -m factory.job --actor coordinator freeze <job> build/code_royale/candidate build/code_royale'
+        },
+        {
+          kicker: 'Stage 04 · checks',
+          state: 'verified',
+          title: 'Verify',
+          summary: 'Run protected cases, a multi-turn sequence and seeded probes twice. The candidate must repeat its actions and emit valid orders; optional ASan+UBSan builds catch memory and undefined-behavior faults.',
+          evidence: 'Strategy checks verify legal actions, state preconditions and repeatability. Mutation tests compile deliberate defects and require each to fail for the expected reason. Any sanitizer failure blocks approval.',
+          where: 'factory/checks.py · interactive.py · mutations.py · holdout.py',
+          command: 'python3 -m factory.job --actor coordinator verify <job> --count 5000 --seed 995 --sanitize'
+        },
+        {
+          kicker: 'Stage 05 · plan',
+          state: 'pre-play',
+          title: 'Pre-play freeze',
+          summary: 'Before any external game is reserved, check the account, live rules and quota. Freeze the plan digest and a cohort digest covering candidate, baseline, rules, thresholds and ordered targets.',
+          evidence: 'The immutable cohort prevents cherry-picking or dropping a losing target after games have been played. Plan paths can be filled later; the digest cannot change.',
+          where: 'factory/job.py · JobStore.run_paired_plan · factory/replay.py',
+          command: 'python3 -m factory.job --actor coordinator run-plan <job> plan.json --baseline products/code_royale/releases/42109365.cpp'
+        },
+        {
+          kicker: 'Stage 06 · games',
+          state: 'screen',
+          title: 'Paired evaluation',
+          summary: 'Play fresh reports against the same maps, opponents, seats and options, alternating which source goes first. Compute candidate points minus baseline points: win = 1, draw = ½, loss = 0.',
+          evidence: 'PASS requires every declared pair, enough completed pairs and mean gain at least the frozen positive threshold. Missing, reused or mismatched evidence is INCONCLUSIVE; a confirmed candidate fault is FAIL.',
+          where: 'factory/paired.py · evaluate · factory/job.py · _verify_paired_provenance',
+          command: 'python3 -m factory.paired plan.json'
+        },
+        {
+          kicker: 'Stage 07 · reviewer',
+          state: 'bound',
+          title: 'Independent review',
+          summary: 'A different reviewer checks the implementation, counterexamples and evidence against the exact frozen revision. Review cannot be signed by the author or the person who froze the candidate.',
+          evidence: 'Approval is bound to matching source, binary, rules fingerprint, cohort and final manifest. The reviewer can request changes or reject a candidate even after games pass.',
+          where: 'factory/job.py · JobStore.record_review',
+          command: 'python3 -m factory.job --actor Reviewer review <job> --verdict approved "Verified diff and reports."'
+        },
+        {
+          kicker: 'Stage 08 · submit',
+          state: 'live',
+          title: 'Release',
+          summary: 'Require explicit authorization and a clean, bounded budget. Confirm the account, live rules, quota and prior submission, reserve the operation, submit once, then fetch the deployed source and compare bytes.',
+          evidence: 'A timeout is reconciled through submission history before any retry. A mismatch halts further releases and keeps the prior live source. The released C++ is archived under products/<game>/releases/<id>.cpp.',
+          where: 'factory/job.py · JobStore.release · CodinGame official API',
+          command: 'python3 -m factory.job --actor coordinator release <job> --authorized'
+        },
+        {
+          kicker: 'Stage 09 · archive',
+          state: 'published',
+          title: 'Publish',
+          summary: 'Export reviewed summaries, anonymize arena snapshots, verify that ticket history restores into a clean SQLite database, and scan every staged file for secrets, raw logs and machine-specific paths.',
+          evidence: 'Two to three files keep evidence durable: ticket history JSON, redacted paired/plan JSON and a Markdown report. The portal snapshot is then verified from a fresh clone.',
+          where: 'factory/publish.py · tickets · arena · paired · hygiene',
+          command: 'python3 -m factory.publish hygiene --staged'
+        },
+        {
+          kicker: 'Stage 10 · feedback',
+          state: 'learning',
+          title: 'Observe',
+          summary: 'Ingest settled ranked battles once per release and game, compute compact product metrics, and compare them with the latest prior release under the same rules fingerprint.',
+          evidence: 'Telemetry skips already-stored game IDs and pauses cleanly when quota runs low. Attribution exposes changes in win rate, early deaths, blocked moves and other symptoms without storing raw frames or nicknames.',
+          where: 'factory/observe.py · analyze_battle · history/attribution.json',
+          command: 'python3 -m factory.observe report code_royale --write'
+        }
+      ];
+
+      var stageButtons = Array.prototype.slice.call(document.querySelectorAll('.stage-btn'));
+      var stageDetail = document.getElementById('stage-detail');
+
+      function renderStage(index) {
+        var s = stages[index];
+        if (!s || !stageDetail) return;
+        document.getElementById('stage-kicker').textContent = s.kicker;
+        document.getElementById('stage-state').textContent = s.state;
+        document.getElementById('stage-title').textContent = s.title;
+        document.getElementById('stage-summary').textContent = s.summary;
+        document.getElementById('stage-evidence').textContent = s.evidence;
+        document.getElementById('stage-where').textContent = s.where;
+        document.getElementById('stage-command').textContent = s.command;
+        stageButtons.forEach(function (b) {
+          var active = Number(b.getAttribute('data-stage')) === index;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-current', active ? 'step' : 'false');
+        });
+        stageDetail.classList.remove('stage-flash');
+        void stageDetail.offsetWidth;
+        stageDetail.classList.add('stage-flash');
+      }
+
+      stageButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          renderStage(Number(btn.getAttribute('data-stage')));
+        });
+      });
+
+      var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.exp-card'));
+
+      function applyFilter(filter) {
+        var shown = 0;
+        cards.forEach(function (card) {
+          var game = card.getAttribute('data-game');
+          var status = card.getAttribute('data-status');
+          var match = filter === 'all' || game === filter || status === filter;
+          card.classList.toggle('is-hidden', !match);
+          if (match) shown += 1;
+        });
+        filterButtons.forEach(function (b) {
+          var active = b.getAttribute('data-filter') === filter;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        var grid = document.getElementById('experiment-grid');
+        if (grid) grid.setAttribute('data-shown', String(shown));
+      }
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFilter(btn.getAttribute('data-filter'));
+        });
+      });
+
+      // Highlight the current section in the top navigation.
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-link'));
+      var sections = navLinks.map(function (link) {
+        return document.querySelector(link.getAttribute('href'));
+      }).filter(Boolean);
+
+      if ('IntersectionObserver' in window && sections.length) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach(function (link) {
+              link.classList.toggle('is-current', link.getAttribute('href') === '#' + entry.target.id);
+            });
+          });
+        }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+        sections.forEach(function (section) { observer.observe(section); });
+      }
+    })();
+  </script>
+</body>
+</html>
