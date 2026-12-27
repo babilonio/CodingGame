@@ -19,17 +19,28 @@
 namespace cr011::metrics {
 
 // Schema and structural thresholds from CR-011 PLAN.md §3.5.
-constexpr int kSchemaVersion = 1;
+constexpr int kSchemaVersion = 2;
 constexpr int kLateStartTurn = 181;
 constexpr int kEarlyCatastropheTurn = 100;
 constexpr int kProjectCooldownTurns = 12;
 
+// Role values match contracts/public_view.hpp BuildKind (Mine=0, Tower=1,
+// BarracksKnight=2, BarracksArcher=3, BarracksGiant=4).
 enum class Role : std::uint8_t {
-    Mine,
-    Tower,
-    KnightBarracks,
-    GiantBarracks
+    Mine = 0,
+    Tower = 1,
+    KnightBarracks = 2,
+    BarracksArcher = 3,
+    GiantBarracks = 4
 };
+static_assert(static_cast<int>(Role::Mine) == 0, "Role::Mine must match BuildKind");
+static_assert(static_cast<int>(Role::Tower) == 1, "Role::Tower must match BuildKind");
+static_assert(static_cast<int>(Role::KnightBarracks) == 2,
+              "Role::KnightBarracks must match BuildKind");
+static_assert(static_cast<int>(Role::BarracksArcher) == 3,
+              "Role::BarracksArcher must match BuildKind");
+static_assert(static_cast<int>(Role::GiantBarracks) == 4,
+              "Role::GiantBarracks must match BuildKind");
 
 enum class OrderKind : std::uint8_t {
     Build,
@@ -38,11 +49,16 @@ enum class OrderKind : std::uint8_t {
     Wait
 };
 
+// Unit values match the physics adapter / public_view type codes:
+// 0 = knight, 1 = archer, 2 = giant (queen is -1).
 enum class UnitKind : std::uint8_t {
-    Knight,
-    Giant,
-    Archer
+    Knight = 0,
+    Archer = 1,
+    Giant = 2
 };
+static_assert(static_cast<int>(UnitKind::Knight) == 0, "UnitKind::Knight must be 0");
+static_assert(static_cast<int>(UnitKind::Archer) == 1, "UnitKind::Archer must be 1");
+static_assert(static_cast<int>(UnitKind::Giant) == 2, "UnitKind::Giant must be 2");
 
 enum class DamageTarget : std::uint8_t {
     Queen,
@@ -67,6 +83,7 @@ inline const char* role_name(Role role) {
         case Role::Mine: return "mine";
         case Role::Tower: return "tower";
         case Role::KnightBarracks: return "knight_barracks";
+        case Role::BarracksArcher: return "barracks_archer";
         case Role::GiantBarracks: return "giant_barracks";
     }
     return "unknown";
@@ -109,7 +126,9 @@ struct GameMeta {
     Side side = Side::Candidate;
     Outcome outcome = Outcome::Loss;
     int seat = 0;
-    int horizon = 250;
+    int configured_horizon = 250;
+    // 0 means derive: own queen death turn if any, otherwise configured_horizon.
+    int actual_terminal_turn = 0;
     int queen_death_turn = 0; // 0 means survived the horizon.
 };
 
@@ -216,9 +235,9 @@ struct GameMetrics {
     std::string side;
     int seat = 0;
     std::string outcome;
-    int horizon = 250;
+    int configured_horizon = 250;
     std::optional<int> queen_death_turn;
-    int end_turn = 0;
+    int actual_terminal_turn = 0;
     int early_catastrophe = 0;
     int survived_t100 = 0;
 
@@ -389,85 +408,193 @@ public:
     const GameMeta& meta() const { return meta_; }
 
     void record_order_request(int turn, OrderKind kind, Role role, UnitKind unit, int site) {
+        require_valid_turn(turn, "order request");
         orders_.push_back(OrderRequest{turn, kind, role, unit, site});
     }
 
     void record_purchase_accepted(int turn, int purchase_id, UnitKind unit, int barracks_site) {
-        purchases_.push_back(PurchaseAccepted{turn, purchase_id, unit, barracks_site});
+        require_valid_turn(turn, "purchase accepted");
+        if (accepted_purchases_by_id_.find(purchase_id) != accepted_purchases_by_id_.end()) {
+            throw std::invalid_argument("duplicate purchase_id: " +
+                                        std::to_string(purchase_id));
+        }
+        PurchaseAccepted purchase{turn, purchase_id, unit, barracks_site};
+        purchases_.push_back(purchase);
+        accepted_purchases_by_id_.emplace(purchase_id, purchase);
     }
 
     void record_build_completed(int turn, int site, Role role) {
+        require_valid_turn(turn, "build completed");
         builds_.push_back(BuildCompleted{turn, site, role});
     }
 
     void record_batch_spawned(int turn, int batch_id, int purchase_id, UnitKind unit, int count) {
-        spawns_.push_back(BatchSpawned{turn, batch_id, purchase_id, unit, count});
+        require_valid_turn(turn, "batch spawn");
+        if (count < 0) {
+            throw std::invalid_argument("batch spawn count must be non-negative");
+        }
+        if (spawns_by_batch_.find(batch_id) != spawns_by_batch_.end()) {
+            throw std::invalid_argument("duplicate batch_id: " + std::to_string(batch_id));
+        }
+        const auto purchase_it = accepted_purchases_by_id_.find(purchase_id);
+        if (purchase_it == accepted_purchases_by_id_.end()) {
+            throw std::invalid_argument("orphan batch spawn references unknown purchase_id: " +
+                                        std::to_string(purchase_id));
+        }
+        if (turn < purchase_it->second.turn) {
+            throw std::invalid_argument("batch spawn precedes accepted purchase");
+        }
+        if (purchase_it->second.unit != unit) {
+            throw std::invalid_argument("batch spawn unit does not match accepted purchase");
+        }
+        BatchSpawned spawn{turn, batch_id, purchase_id, unit, count};
+        spawns_.push_back(spawn);
+        spawns_by_batch_.emplace(batch_id, spawn);
     }
 
     void record_batch_engagement(int turn, int batch_id, DamageTarget target) {
+        require_valid_turn(turn, "batch engagement");
+        const auto batch_it = require_known_batch(batch_id, "engagement");
+        if (turn < batch_it->second.turn) {
+            throw std::invalid_argument("batch engagement precedes spawn");
+        }
         engagements_.push_back(BatchEngagement{turn, batch_id, target});
     }
 
     void record_batch_ended(int turn, int batch_id) {
+        require_valid_turn(turn, "batch end");
+        const auto batch_it = require_known_batch(batch_id, "batch end");
+        if (turn < batch_it->second.turn) {
+            throw std::invalid_argument("batch end precedes spawn");
+        }
         batch_ends_.push_back(BatchEnded{turn, batch_id});
     }
 
     void record_damage(int turn, int batch_id, UnitKind unit, DamageTarget target, int amount) {
+        require_valid_turn(turn, "damage");
+        if (amount < 0) {
+            throw std::invalid_argument("damage amount must be non-negative");
+        }
+        const auto batch_it = require_known_batch(batch_id, "damage");
+        if (turn < batch_it->second.turn) {
+            throw std::invalid_argument("damage precedes batch spawn");
+        }
+        if (batch_it->second.unit != unit) {
+            throw std::invalid_argument("damage unit does not match batch unit");
+        }
         damages_.push_back(DamageApplied{turn, batch_id, unit, target, amount});
     }
 
     void record_project_start(int turn, int project_id, Role role, int site) {
+        require_valid_turn(turn, "project start");
         projects_.push_back(ProjectEvent{turn, project_id, ProjectAction::Start, role, site});
     }
 
     void record_project_travel(int turn, int project_id) {
+        require_valid_turn(turn, "project travel");
         projects_.push_back(ProjectEvent{turn, project_id, ProjectAction::Travel, Role::Mine, -1});
     }
 
     void record_project_complete(int turn, int project_id) {
-        projects_.push_back(ProjectEvent{turn, project_id, ProjectAction::Complete, Role::Mine, -1});
+        require_valid_turn(turn, "project complete");
+        projects_.push_back(
+            ProjectEvent{turn, project_id, ProjectAction::Complete, Role::Mine, -1});
     }
 
     void record_project_abandon(int turn, int project_id) {
-        projects_.push_back(ProjectEvent{turn, project_id, ProjectAction::Abandon, Role::Mine, -1});
+        require_valid_turn(turn, "project abandon");
+        projects_.push_back(
+            ProjectEvent{turn, project_id, ProjectAction::Abandon, Role::Mine, -1});
     }
 
     void record_income(int turn, int protected_income, int exposed_income) {
+        require_valid_turn(turn, "income snapshot");
+        if (protected_income < 0 || exposed_income < 0) {
+            throw std::invalid_argument("income snapshots must be non-negative");
+        }
         income_.push_back(IncomeSnapshot{turn, protected_income, exposed_income});
     }
 
     void record_mine_loss(int turn, int site) {
+        require_valid_turn(turn, "mine loss");
         mine_losses_.push_back(MineLoss{turn, site});
     }
 
     void record_defense(int turn, bool connected_overlap) {
+        require_valid_turn(turn, "defense snapshot");
         defense_.push_back(DefenseSnapshot{turn, connected_overlap});
     }
 
     void record_pursuit(int turn, bool retreating, bool useful_tower_cover) {
+        require_valid_turn(turn, "pursuit snapshot");
         pursuit_.push_back(PursuitSnapshot{turn, retreating, useful_tower_cover});
     }
 
     void record_decision_root(int turn, int root_id, int nominal_action, int perturbed_action) {
-        decision_roots_.push_back(DecisionRootEval{turn, root_id, nominal_action, perturbed_action});
+        require_valid_turn(turn, "decision root");
+        const std::pair<int, int> key{turn, root_id};
+        const auto existing = decision_nominal_by_root_.find(key);
+        if (existing == decision_nominal_by_root_.end()) {
+            decision_nominal_by_root_.emplace(key, nominal_action);
+        } else if (existing->second != nominal_action) {
+            throw std::invalid_argument(
+                "conflicting nominal_action for decision root");
+        }
+        decision_roots_.push_back(
+            DecisionRootEval{turn, root_id, nominal_action, perturbed_action});
     }
 
     void record_death(int turn) {
+        require_valid_turn(turn, "death");
         deaths_.push_back(turn);
     }
 
+    void record_terminal_turn(int turn) {
+        require_valid_turn(turn, "terminal");
+        if (meta_.actual_terminal_turn != 0 && meta_.actual_terminal_turn != turn) {
+            throw std::invalid_argument("conflicting actual_terminal_turn");
+        }
+        meta_.actual_terminal_turn = turn;
+    }
+
+    void set_terminal_turn(int turn) { record_terminal_turn(turn); }
+    void set_actual_terminal_turn(int turn) { record_terminal_turn(turn); }
     void set_outcome(Outcome outcome) { meta_.outcome = outcome; }
     void set_queen_death_turn(int turn) { meta_.queen_death_turn = turn; }
 
     GameMetrics compute() const;
 
 private:
+    using BatchMap = std::map<int, BatchSpawned>;
+
+    void require_valid_turn(int turn, const char* what) const {
+        if (meta_.configured_horizon < 1) {
+            throw std::invalid_argument("configured_horizon must be positive");
+        }
+        if (turn < 1 || turn > meta_.configured_horizon) {
+            throw std::invalid_argument(std::string(what) + " turn out of range: " +
+                                        std::to_string(turn));
+        }
+    }
+
+    BatchMap::const_iterator require_known_batch(int batch_id, const char* what) const {
+        const auto it = spawns_by_batch_.find(batch_id);
+        if (it == spawns_by_batch_.end()) {
+            throw std::invalid_argument(std::string(what) +
+                                        " references unknown batch_id: " +
+                                        std::to_string(batch_id));
+        }
+        return it;
+    }
+
     GameMeta meta_;
     int project_cooldown_turns_ = kProjectCooldownTurns;
     std::vector<OrderRequest> orders_;
     std::vector<PurchaseAccepted> purchases_;
+    std::map<int, PurchaseAccepted> accepted_purchases_by_id_;
     std::vector<BuildCompleted> builds_;
     std::vector<BatchSpawned> spawns_;
+    std::map<int, BatchSpawned> spawns_by_batch_;
     std::vector<BatchEngagement> engagements_;
     std::vector<BatchEnded> batch_ends_;
     std::vector<DamageApplied> damages_;
@@ -477,10 +604,26 @@ private:
     std::vector<DefenseSnapshot> defense_;
     std::vector<PursuitSnapshot> pursuit_;
     std::vector<DecisionRootEval> decision_roots_;
+    std::map<std::pair<int, int>, int> decision_nominal_by_root_;
     std::vector<int> deaths_;
 };
 
 inline GameMetrics TurnEventRecorder::compute() const {
+    if (meta_.configured_horizon < 1) {
+        throw std::invalid_argument("configured_horizon must be positive");
+    }
+    if (meta_.seat != 0 && meta_.seat != 1) {
+        throw std::invalid_argument("seat must be 0 or 1");
+    }
+    if (meta_.queen_death_turn < 0 ||
+        meta_.queen_death_turn > meta_.configured_horizon) {
+        throw std::invalid_argument("queen_death_turn out of range");
+    }
+    if (meta_.actual_terminal_turn < 0 ||
+        meta_.actual_terminal_turn > meta_.configured_horizon) {
+        throw std::invalid_argument("actual_terminal_turn out of range");
+    }
+
     GameMetrics m;
     m.schema_version = kSchemaVersion;
     m.game_id = meta_.game_id;
@@ -490,26 +633,34 @@ inline GameMetrics TurnEventRecorder::compute() const {
     m.side = side_name(meta_.side);
     m.seat = meta_.seat;
     m.outcome = outcome_name(meta_.outcome);
-    m.horizon = meta_.horizon;
+    m.configured_horizon = meta_.configured_horizon;
 
     int death_turn = meta_.queen_death_turn;
     for (const int turn : deaths_) {
-        if (turn > 0 && (death_turn <= 0 || turn < death_turn)) {
+        if (turn < 1 || turn > meta_.configured_horizon) {
+            throw std::invalid_argument("recorded death turn out of range");
+        }
+        if (death_turn <= 0 || turn < death_turn) {
             death_turn = turn;
         }
+    }
+    if (death_turn > 0 && meta_.outcome == Outcome::Win) {
+        throw std::invalid_argument("own queen death cannot have win outcome");
     }
     if (death_turn > 0) {
         m.queen_death_turn = death_turn;
     }
-    int horizon = meta_.horizon;
-    if (horizon < 0) {
-        horizon = 0;
+    const int configured_terminal = meta_.actual_terminal_turn > 0
+                                       ? meta_.actual_terminal_turn
+                                       : meta_.configured_horizon;
+    const int actual_terminal_turn =
+        death_turn > 0 ? std::min(configured_terminal, death_turn) : configured_terminal;
+    if (actual_terminal_turn < 1 ||
+        actual_terminal_turn > meta_.configured_horizon) {
+        throw std::invalid_argument("actual_terminal_turn out of range");
     }
-    int end_turn = death_turn > 0 ? std::min(horizon, death_turn) : horizon;
-    if (end_turn < 0) {
-        end_turn = 0;
-    }
-    m.end_turn = end_turn;
+    const int end_turn = actual_terminal_turn;
+    m.actual_terminal_turn = actual_terminal_turn;
     const bool early_catastrophe = death_turn > 0 && death_turn <= kEarlyCatastropheTurn;
     m.early_catastrophe = early_catastrophe ? 1 : 0;
     m.survived_t100 = early_catastrophe ? 0 : 1;
@@ -776,6 +927,9 @@ inline GameMetrics TurnEventRecorder::compute() const {
         pressure_active.assign(static_cast<std::size_t>(end_turn) + 1U, 0U);
     }
     for (const auto& batch : useful_batches) {
+        if (batch.unit != UnitKind::Knight) {
+            continue;
+        }
         int start = std::max(1, batch.spawn_turn);
         int finish = end_turn;
         const auto end_it = batch_end_by_batch.find(batch.batch_id);
@@ -966,8 +1120,10 @@ inline GameMetrics TurnEventRecorder::compute() const {
 
     // 12. Late T181+ production and engagement.
     m.late_start_turn = kLateStartTurn;
+    const int own_death_or_terminal = death_turn > 0 ? death_turn : actual_terminal_turn;
+    const int late_effective_end = std::min(actual_terminal_turn, own_death_or_terminal);
     m.late_exposed_turns =
-        end_turn >= kLateStartTurn ? end_turn - kLateStartTurn + 1 : 0;
+        std::max(0, late_effective_end - (kLateStartTurn - 1));
     int late_purchases = 0;
     int late_unproductive = 0;
     for (const auto& purchase : accepted_purchases) {
@@ -1062,9 +1218,9 @@ inline void visit_metrics_fields(const GameMetrics& m, Visitor&& visitor) {
     visitor("side", m.side);
     visitor("seat", m.seat);
     visitor("outcome", m.outcome);
-    visitor("horizon", m.horizon);
+    visitor("configured_horizon", m.configured_horizon);
     visitor("queen_death_turn", m.queen_death_turn);
-    visitor("end_turn", m.end_turn);
+    visitor("actual_terminal_turn", m.actual_terminal_turn);
     visitor("early_catastrophe", m.early_catastrophe);
     visitor("survived_t100", m.survived_t100);
 

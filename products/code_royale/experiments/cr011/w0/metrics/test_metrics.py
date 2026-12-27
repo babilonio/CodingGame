@@ -34,19 +34,24 @@ def make_record(**overrides):
             "side": "baseline",
             "seat": 0,
             "outcome": "loss",
-            "horizon": 250,
+            "configured_horizon": 250,
             "queen_death_turn": None,
             "late_start_turn": am.LATE_START_TURN,
         }
     )
     rec.update(overrides)
-    horizon = rec["horizon"]
+    horizon = rec["configured_horizon"]
     death = rec["queen_death_turn"]
-    rec["end_turn"] = min(horizon, death) if death is not None else horizon
+    if "actual_terminal_turn" not in overrides:
+        rec["actual_terminal_turn"] = death if death is not None else horizon
+    terminal = rec["actual_terminal_turn"]
     early = int(death is not None and death <= am.EARLY_CATASTROPHE_TURN)
     rec["early_catastrophe"] = early
     rec["survived_t100"] = 1 - early
-    rec["late_exposed_turns"] = max(0, rec["end_turn"] - (am.LATE_START_TURN - 1))
+    if "late_exposed_turns" not in overrides:
+        own_death_or_terminal = death if death is not None else terminal
+        effective_end = min(terminal, own_death_or_terminal)
+        rec["late_exposed_turns"] = max(0, effective_end - (am.LATE_START_TURN - 1))
     rec["projects_open"] = (
         rec["projects_started"] - rec["projects_completed"] - rec["projects_abandoned"]
     )
@@ -161,6 +166,11 @@ class AggregatorTests(unittest.TestCase):
     def test_schema_field_table_is_consistent(self):
         self.assertEqual(len(am.FIELDS), len(set(am.FIELDS)))
         self.assertEqual(len(am.FIELDS), 73)
+        self.assertEqual(am.SCHEMA_VERSION, 2)
+        self.assertIn("configured_horizon", am.FIELDS)
+        self.assertIn("actual_terminal_turn", am.FIELDS)
+        self.assertNotIn("horizon", am.FIELDS)
+        self.assertNotIn("end_turn", am.FIELDS)
         self.assertTrue(set(am.RATE_SPECS).issubset(set(am.FIELDS)))
         self.assertTrue(set(am.OPT_FLOAT_FIELDS) == set(am.RATE_SPECS))
 
@@ -188,6 +198,8 @@ class AggregatorTests(unittest.TestCase):
             knight_batches_spawned=3,
             batches_spawned_total=3,
             knight_batches_useful=3,
+            knight_contact_damage_total=25,
+            actual_damage_total=25,
             pressure_gap_turns=2,
             late_purchases_accepted=2,
             late_exposed_turns=70,
@@ -197,7 +209,7 @@ class AggregatorTests(unittest.TestCase):
             late_unproductive_purchases=0,
         )
         report = am.aggregate([baseline, candidate])
-        self.assertEqual(report["schema_version"], 1)
+        self.assertEqual(report["schema_version"], 2)
         self.assertEqual(report["record_count"], 2)
         self.assertEqual(report["pair_count"], 1)
         self.assertEqual(list(report["families"]), ["boss"])
@@ -477,39 +489,45 @@ class AggregatorTests(unittest.TestCase):
         overall = report["overall"]
         late_all = overall["late"]["all_baseline_exposed"]
         late_common = overall["late"]["common_surviving"]
+        full_survivors = overall["late"]["full_horizon_survivors"]
         self.assertEqual(late_all["pair_count"], 3)
-        self.assertEqual(late_common["pair_count"], 1)
+        # Both games have >0 exposed T181+ turns in pairs A and C.
+        self.assertEqual(late_common["pair_count"], 2)
+        # Full-horizon survivors require no death and terminal == horizon: only A.
+        self.assertEqual(full_survivors["pair_count"], 1)
 
         # Baseline is exposed to T181+ in pairs A, B (70 turns each) and C (20 turns).
         self.assertEqual(late_all["baseline"]["late_exposed_turns"], 160)
-        self.assertEqual(late_common["baseline"]["late_exposed_turns"], 70)
-        # Candidate: A 70, B 0 (T87 death), C 70; common surviving keeps only A.
+        self.assertEqual(late_common["baseline"]["late_exposed_turns"], 90)
+        self.assertEqual(full_survivors["baseline"]["late_exposed_turns"], 70)
+        # Candidate: A 70, B 0 (T87 death), C 70; common surviving keeps A and C.
         self.assertEqual(late_all["candidate"]["late_exposed_turns"], 140)
-        self.assertEqual(late_common["candidate"]["late_exposed_turns"], 70)
+        self.assertEqual(late_common["candidate"]["late_exposed_turns"], 140)
+        self.assertEqual(full_survivors["candidate"]["late_exposed_turns"], 70)
         self.assertEqual(late_all["baseline"]["late_purchases_accepted"], 3)
         self.assertEqual(late_common["baseline"]["late_purchases_accepted"], 1)
         self.assertEqual(late_all["candidate"]["late_purchases_accepted"], 3)
-        self.assertEqual(late_common["candidate"]["late_purchases_accepted"], 1)
+        self.assertEqual(late_common["candidate"]["late_purchases_accepted"], 3)
         self.assertAlmostEqual(
             late_all["baseline"]["late_purchases_per_exposed_turn"], 3.0 / 160.0
         )
         self.assertAlmostEqual(
-            late_common["baseline"]["late_purchases_per_exposed_turn"], 1.0 / 70.0
+            late_common["baseline"]["late_purchases_per_exposed_turn"], 1.0 / 90.0
         )
         self.assertAlmostEqual(
             late_all["candidate"]["late_purchases_per_exposed_turn"], 3.0 / 140.0
         )
         self.assertAlmostEqual(
-            late_common["candidate"]["late_purchases_per_exposed_turn"], 1.0 / 70.0
+            late_common["candidate"]["late_purchases_per_exposed_turn"], 3.0 / 140.0
         )
         self.assertEqual(late_all["candidate"]["late_knight_batches_spawned"], 2)
         self.assertEqual(late_all["candidate"]["late_knight_batches_useful"], 2)
         self.assertEqual(late_all["candidate"]["late_knight_contact_damage"], 30)
-        self.assertEqual(late_common["candidate"]["late_knight_contact_damage"], 10)
+        self.assertEqual(late_common["candidate"]["late_knight_contact_damage"], 30)
         self.assertAlmostEqual(
             late_all["candidate"]["late_unproductive_purchase_rate"], 1.0 / 3.0
         )
-        self.assertEqual(late_common["candidate"]["late_unproductive_purchases"], 0)
+        self.assertEqual(late_common["candidate"]["late_unproductive_purchases"], 1)
 
         outcomes = overall["outcomes"]
         self.assertEqual(outcomes["baseline_losses"], 2)
@@ -619,7 +637,7 @@ class AggregatorTests(unittest.TestCase):
         self.assertSchemaError(am.validate_record, bad_outcome)
 
         bad_version = copy.deepcopy(valid)
-        bad_version["schema_version"] = 2
+        bad_version["schema_version"] = 1
         self.assertSchemaError(am.validate_record, bad_version)
 
         bad_rate = copy.deepcopy(valid)
@@ -639,8 +657,12 @@ class AggregatorTests(unittest.TestCase):
         self.assertSchemaError(am.validate_record, nonfinite)
 
         inconsistent_end = copy.deepcopy(valid)
-        inconsistent_end["end_turn"] = 249
+        inconsistent_end["actual_terminal_turn"] = 251
         self.assertSchemaError(am.validate_record, inconsistent_end)
+
+        inconsistent_late_exposure = copy.deepcopy(valid)
+        inconsistent_late_exposure["actual_terminal_turn"] = 249
+        self.assertSchemaError(am.validate_record, inconsistent_late_exposure)
 
         inconsistent_income = copy.deepcopy(valid)
         inconsistent_income["total_income_total"] = 999
@@ -669,6 +691,174 @@ class AggregatorTests(unittest.TestCase):
         )
         self.assertSchemaError(am.aggregate, [baseline, candidate])
 
+    def test_astra_p0_2_late_exposure_and_cohort_regressions(self):
+        # Reproducer 1: win on T87 with own queen alive and horizon 250 => 0 late turns.
+        win_t87 = healthy_side(
+            game_id="win-t87-alive",
+            pair_id="win-t87",
+            side="candidate",
+            outcome="win",
+            actual_terminal_turn=87,
+            late_purchases_accepted=0,
+            late_knight_batches_spawned=0,
+            late_knight_batches_useful=0,
+            late_knight_contact_damage=0,
+            late_unproductive_purchases=0,
+        )
+        validated = am.validate_record(win_t87)
+        self.assertIsNone(validated["queen_death_turn"])
+        self.assertEqual(validated["configured_horizon"], 250)
+        self.assertEqual(validated["actual_terminal_turn"], 87)
+        self.assertEqual(validated["late_exposed_turns"], 0)
+        self.assertIsNone(validated["late_purchases_per_exposed_turn"])
+
+        # Reproducer 2: a baseline dying on T95 is excluded from all_baseline_exposed,
+        # while an early-dead candidate is retained when its baseline reached T181+.
+        x_base = make_record(
+            game_id="x-base-dead-t95",
+            pair_id="x",
+            outcome="loss",
+            queen_death_turn=95,
+        )
+        x_cand = healthy_side(
+            game_id="x-cand",
+            pair_id="x",
+            side="candidate",
+            outcome="win",
+        )
+        y_base = healthy_side(
+            game_id="y-base",
+            pair_id="y",
+            outcome="loss",
+        )
+        y_cand = make_record(
+            game_id="y-cand-dead-t95",
+            pair_id="y",
+            side="candidate",
+            outcome="loss",
+            queen_death_turn=95,
+        )
+        report = am.aggregate([x_base, x_cand, y_base, y_cand])
+        late_all = report["overall"]["late"]["all_baseline_exposed"]
+        self.assertEqual(late_all["pair_count"], 1)  # pair y only; pair x baseline died T95
+        self.assertEqual(late_all["baseline"]["game_count"], 1)
+        self.assertEqual(late_all["candidate"]["game_count"], 1)
+        self.assertEqual(late_all["baseline"]["late_exposed_turns"], 70)
+        # Pair y's early-dead candidate is retained with zero late exposure.
+        self.assertEqual(late_all["candidate"]["late_exposed_turns"], 0)
+        self.assertIsNone(late_all["candidate"]["late_purchases_per_exposed_turn"])
+        self.assertEqual(report["overall"]["late"]["common_surviving"]["pair_count"], 0)
+        self.assertEqual(report["overall"]["late"]["full_horizon_survivors"]["pair_count"], 0)
+
+        # Reproducer 3: paired games may differ in actual_terminal_turn while
+        # sharing configured_horizon.
+        diff_base = healthy_side(
+            game_id="diff-base",
+            pair_id="diff",
+            outcome="loss",
+            queen_death_turn=230,
+        )
+        diff_cand = healthy_side(
+            game_id="diff-cand",
+            pair_id="diff",
+            side="candidate",
+            outcome="win",
+            actual_terminal_turn=250,
+        )
+        self.assertEqual(am.validate_record(diff_base)["actual_terminal_turn"], 230)
+        self.assertEqual(am.validate_record(diff_cand)["actual_terminal_turn"], 250)
+        self.assertEqual(am.validate_record(diff_base)["late_exposed_turns"], 50)
+        self.assertEqual(am.validate_record(diff_cand)["late_exposed_turns"], 70)
+        diff_report = am.aggregate([diff_base, diff_cand])
+        self.assertEqual(diff_report["pair_count"], 1)
+        self.assertEqual(diff_report["overall"]["late"]["all_baseline_exposed"]["pair_count"], 1)
+        self.assertEqual(
+            diff_report["overall"]["late"]["all_baseline_exposed"]["baseline"][
+                "late_exposed_turns"
+            ],
+            50,
+        )
+        self.assertEqual(
+            diff_report["overall"]["late"]["common_surviving"]["candidate"][
+                "late_exposed_turns"
+            ],
+            70,
+        )
+
+    def test_astra_p1_2_impossible_event_and_aggregate_rejections(self):
+        # Exact Astra reproducer: seat=2, death T80, outcome win, 99 late purchases,
+        # 50 late Knight contact damage => rejected.
+        astra_bad = make_record(
+            game_id="astra-p1-2",
+            pair_id="astra",
+            seat=2,
+            outcome="win",
+            queen_death_turn=80,
+            purchases_accepted_total=99,
+            knight_purchases_accepted=99,
+            late_purchases_accepted=99,
+            knight_contact_damage_total=50,
+            actual_damage_total=50,
+            late_knight_contact_damage=50,
+        )
+        self.assertSchemaError(am.validate_record, astra_bad)
+
+        self.assertSchemaError(
+            am.validate_record, make_record(game_id="bad-seat", seat=2, late_purchases_accepted=0)
+        )
+        self.assertSchemaError(
+            am.validate_record, make_record(game_id="win-t80", outcome="win", queen_death_turn=80)
+        )
+        self.assertSchemaError(
+            am.validate_record, make_record(game_id="terminal-zero", actual_terminal_turn=0)
+        )
+        self.assertSchemaError(
+            am.validate_record,
+            make_record(
+                game_id="terminal-over-horizon",
+                actual_terminal_turn=251,
+                late_exposed_turns=70,
+            ),
+        )
+        self.assertSchemaError(
+            am.validate_record,
+            make_record(
+                game_id="terminal-after-death",
+                queen_death_turn=80,
+                actual_terminal_turn=90,
+            ),
+        )
+        self.assertSchemaError(
+            am.validate_record,
+            healthy_side(
+                game_id="late-purchases-over-total",
+                late_purchases_accepted=3,
+            ),
+        )
+        self.assertSchemaError(
+            am.validate_record,
+            make_record(
+                game_id="late-activity-without-exposure",
+                queen_death_turn=95,
+                purchases_accepted_total=1,
+                knight_purchases_accepted=1,
+                late_purchases_accepted=1,
+            ),
+        )
+
+        base = healthy_side(game_id="seat-base", pair_id="seat-pair", side="baseline")
+        cand = healthy_side(game_id="seat-cand", pair_id="seat-pair", side="candidate", seat=1)
+        self.assertSchemaError(am.aggregate, [base, cand])
+
+        base_p1 = healthy_side(game_id="p1-base", pair_id="p1", outcome="loss")
+        cand_p1 = healthy_side(
+            game_id="p1-cand", pair_id="p1", side="candidate", outcome="win"
+        )
+        self.assertSchemaError(am.aggregate, [base_p1, cand_p1], expected_pair_keys=["p1", "p2"])
+        self.assertSchemaError(am.aggregate, [base_p1, cand_p1], expected_pair_keys=["p1", "extra"])
+        report = am.aggregate([base_p1, cand_p1], expected_pair_keys=["p1"])
+        self.assertEqual(report["pair_count"], 1)
+
     def test_deterministic_repeat_output_and_jsonl_roundtrip(self):
         records = [
             healthy_side(game_id="d-base", pair_id="d1", outcome="loss"),
@@ -687,6 +877,11 @@ class AggregatorTests(unittest.TestCase):
                 side="candidate",
                 outcome="loss",
                 queen_death_turn=87,
+                late_purchases_accepted=0,
+                late_knight_batches_spawned=0,
+                late_knight_batches_useful=0,
+                late_knight_contact_damage=0,
+                late_unproductive_purchases=0,
             ),
         ]
         first = am.dumps_report(am.aggregate(records))

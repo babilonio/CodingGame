@@ -59,9 +59,24 @@ GameMeta make_meta(const std::string& game_id, const std::string& pair_id = "pai
     meta.side = side;
     meta.outcome = outcome;
     meta.seat = 0;
-    meta.horizon = horizon;
+    meta.configured_horizon = horizon;
+    meta.actual_terminal_turn = 0;
     meta.queen_death_turn = 0;
     return meta;
+}
+
+template <typename Fn>
+void check_throws_invalid(Fn&& fn, const std::string& what) {
+    bool threw = false;
+    try {
+        fn();
+    } catch (const std::invalid_argument&) {
+        threw = true;
+    } catch (...) {
+        check(false, what + " (threw wrong exception type)");
+        return;
+    }
+    check(threw, what + " (expected std::invalid_argument)");
 }
 
 void test_giant_loop_project_metrics() {
@@ -323,6 +338,10 @@ void test_pressure_gap_positive_and_negative() {
     {
         TurnEventRecorder recorder(make_meta("pressure-healthy", "pair-1", "boss",
                                              Side::Candidate, Outcome::Win, 40));
+        recorder.record_purchase_accepted(1, 1, UnitKind::Knight, 3);
+        recorder.record_purchase_accepted(7, 2, UnitKind::Knight, 3);
+        recorder.record_purchase_accepted(17, 3, UnitKind::Knight, 3);
+        recorder.record_purchase_accepted(25, 4, UnitKind::Knight, 3);
         recorder.record_batch_spawned(4, 1, 1, UnitKind::Knight, 4);
         recorder.record_batch_engagement(7, 1, DamageTarget::Queen);
         recorder.record_batch_ended(12, 1);
@@ -343,6 +362,8 @@ void test_pressure_gap_positive_and_negative() {
     {
         TurnEventRecorder recorder(make_meta("pressure-faulty", "pair-1", "boss",
                                              Side::Candidate, Outcome::Loss, 40));
+        recorder.record_purchase_accepted(1, 1, UnitKind::Knight, 3);
+        recorder.record_purchase_accepted(18, 2, UnitKind::Knight, 3);
         recorder.record_batch_spawned(5, 1, 1, UnitKind::Knight, 4);
         recorder.record_batch_engagement(8, 1, DamageTarget::Queen);
         recorder.record_batch_ended(12, 1);
@@ -539,7 +560,8 @@ void test_early_catastrophe_and_paired_survival() {
         check_opt_int(m.queen_death_turn, 87, "T87 death turn recorded");
         check_int(m.early_catastrophe, 1, "T87 flagged as early catastrophe");
         check_int(m.survived_t100, 0, "T87 did not survive T100");
-        check_int(m.end_turn, 87, "T87 effective end turn");
+        check_int(m.actual_terminal_turn, 87, "T87 actual terminal turn");
+        check_int(m.configured_horizon, 250, "T87 configured horizon");
         check_int(m.late_exposed_turns, 0, "T87 late exposed turns");
         check_null_double(m.late_purchases_per_exposed_turn,
                           "T87 late purchases per exposed fail-closed");
@@ -552,7 +574,7 @@ void test_early_catastrophe_and_paired_survival() {
         check_opt_int(m.queen_death_turn, 120, "T120 death turn");
         check_int(m.early_catastrophe, 0, "T120 is not an early catastrophe");
         check_int(m.survived_t100, 1, "T120 survived T100");
-        check_int(m.end_turn, 120, "T120 end turn");
+        check_int(m.actual_terminal_turn, 120, "T120 actual terminal turn");
     }
     {
         TurnEventRecorder recorder(make_meta("survivor", "pair-1", "boss",
@@ -561,7 +583,7 @@ void test_early_catastrophe_and_paired_survival() {
         check_null_int(m.queen_death_turn, "survivor has no death turn");
         check_int(m.early_catastrophe, 0, "survivor no early catastrophe");
         check_int(m.survived_t100, 1, "survivor survived T100");
-        check_int(m.end_turn, 250, "survivor end turn");
+        check_int(m.actual_terminal_turn, 250, "survivor actual terminal turn");
         check_int(m.late_exposed_turns, 70, "survivor late exposed turns");
     }
     std::vector<PairOutcomeInput> pairs;
@@ -639,6 +661,162 @@ void test_conversion_and_retention() {
     check_null_double(z.retention_rate, "retention zero denominator fail-closed");
 }
 
+void test_late_exposure_terminal_turns_and_pressure_filter() {
+    {
+        GameMeta meta = make_meta("win-T87-alive", "pair-1", "boss", Side::Candidate,
+                                  Outcome::Win, 250);
+        TurnEventRecorder recorder(meta);
+        recorder.set_terminal_turn(87);
+        const GameMetrics m = recorder.compute();
+        check_int(m.configured_horizon, 250, "T87 win configured horizon");
+        check_int(m.actual_terminal_turn, 87, "T87 win actual terminal turn");
+        check_null_int(m.queen_death_turn, "T87 win own queen alive");
+        check_int(m.late_exposed_turns, 0, "T87 win has zero late exposed turns");
+        check_null_double(m.late_purchases_per_exposed_turn,
+                          "T87 win late purchases per exposed fail-closed");
+    }
+    {
+        GameMeta meta = make_meta("death-T95", "pair-1", "boss", Side::Candidate,
+                                  Outcome::Loss, 250);
+        TurnEventRecorder recorder(meta);
+        recorder.record_death(95);
+        const GameMetrics m = recorder.compute();
+        check_int(m.actual_terminal_turn, 95, "T95 death actual terminal turn");
+        check_opt_int(m.queen_death_turn, 95, "T95 own queen death turn");
+        check_int(m.late_exposed_turns, 0, "T95 death zero late exposed turns");
+    }
+    {
+        GameMeta meta = make_meta("death-T200-terminal-250", "pair-1", "boss",
+                                  Side::Candidate, Outcome::Loss, 250);
+        meta.actual_terminal_turn = 250;
+        TurnEventRecorder recorder(meta);
+        recorder.record_death(200);
+        const GameMetrics m = recorder.compute();
+        check_int(m.actual_terminal_turn, 200, "own death caps actual terminal turn");
+        check_int(m.late_exposed_turns, 20, "T200 death exposes T181..T200");
+    }
+    {
+        GameMeta meta = make_meta("giant-archer-no-knight-pressure", "pair-1", "boss",
+                                  Side::Candidate, Outcome::Loss, 250);
+        TurnEventRecorder recorder(meta);
+        recorder.record_purchase_accepted(10, 1, UnitKind::Giant, 4);
+        recorder.record_batch_spawned(19, 200, 1, UnitKind::Giant, 1);
+        recorder.record_batch_engagement(25, 200, DamageTarget::Tower);
+        recorder.record_batch_ended(100, 200);
+        recorder.record_purchase_accepted(12, 2, UnitKind::Archer, 5);
+        recorder.record_batch_spawned(20, 201, 2, UnitKind::Archer, 2);
+        recorder.record_batch_engagement(30, 201, DamageTarget::Queen);
+        recorder.record_batch_ended(90, 201);
+        const GameMetrics m = recorder.compute();
+        check_int(m.giant_purchases_accepted, 1, "Giant reproducer purchase counted");
+        check_int(m.giant_batches_spawned, 1, "Giant reproducer spawn counted");
+        check_int(m.knight_batches_spawned, 0, "Giant/Archer reproducer has zero Knights");
+        check_int(m.pressure_active_turns, 0,
+                  "Giant/Archer engagements are not Knight pressure");
+        check_int(m.pressure_gap_turns, 250,
+                  "Giant/Archer zero Knight pressure gap equals horizon");
+    }
+}
+
+void test_strict_validation_and_alignment() {
+    check(static_cast<int>(UnitKind::Knight) == 0, "UnitKind::Knight aligned to 0");
+    check(static_cast<int>(UnitKind::Archer) == 1, "UnitKind::Archer aligned to 1");
+    check(static_cast<int>(UnitKind::Giant) == 2, "UnitKind::Giant aligned to 2");
+    check(static_cast<int>(Role::BarracksArcher) == 3,
+          "Role::BarracksArcher aligned to BuildKind");
+    check(std::string(role_name(Role::BarracksArcher)) == "barracks_archer",
+          "Role::BarracksArcher has a distinct name");
+
+    {
+        TurnEventRecorder recorder(make_meta("orphan-spawn", "pair-1", "boss",
+                                             Side::Candidate, Outcome::Loss, 250));
+        check_throws_invalid(
+            [&] {
+                recorder.record_batch_spawned(20, 1, 99, UnitKind::Knight, 4);
+            },
+            "orphan spawn with unknown purchase_id");
+    }
+    {
+        TurnEventRecorder recorder(make_meta("duplicate-batch", "pair-1", "boss",
+                                             Side::Candidate, Outcome::Loss, 250));
+        recorder.record_purchase_accepted(5, 1, UnitKind::Knight, 3);
+        recorder.record_batch_spawned(10, 7, 1, UnitKind::Knight, 4);
+        check_throws_invalid(
+            [&] {
+                recorder.record_batch_spawned(12, 7, 1, UnitKind::Knight, 4);
+            },
+            "duplicate batch_id rejected");
+    }
+    {
+        TurnEventRecorder recorder(make_meta("unknown-batch", "pair-1", "boss",
+                                             Side::Candidate, Outcome::Loss, 250));
+        check_throws_invalid(
+            [&] {
+                recorder.record_batch_engagement(10, 42, DamageTarget::Queen);
+            },
+            "engagement with unknown batch_id rejected");
+        check_throws_invalid(
+            [&] {
+                recorder.record_damage(10, 42, UnitKind::Knight, DamageTarget::Queen, 3);
+            },
+            "damage with unknown batch_id rejected");
+        check_throws_invalid(
+            [&] {
+                recorder.record_batch_ended(10, 42);
+            },
+            "batch end with unknown batch_id rejected");
+    }
+    {
+        TurnEventRecorder recorder(make_meta("range-check", "pair-1", "boss",
+                                             Side::Candidate, Outcome::Loss, 250));
+        check_throws_invalid(
+            [&] { recorder.record_purchase_accepted(0, 1, UnitKind::Knight, 3); },
+            "zero turn rejected");
+        check_throws_invalid(
+            [&] { recorder.record_purchase_accepted(-5, 2, UnitKind::Knight, 3); },
+            "negative turn rejected");
+        check_throws_invalid(
+            [&] { recorder.record_purchase_accepted(251, 3, UnitKind::Knight, 3); },
+            "turn beyond configured_horizon rejected");
+        check_throws_invalid(
+            [&] { recorder.set_terminal_turn(251); },
+            "terminal turn beyond configured_horizon rejected");
+    }
+    {
+        GameMeta meta = make_meta("terminal-over-horizon", "pair-1", "boss",
+                                  Side::Candidate, Outcome::Loss, 250);
+        meta.actual_terminal_turn = 251;
+        TurnEventRecorder recorder(meta);
+        check_throws_invalid([&] { recorder.compute(); },
+                             "actual_terminal_turn > configured_horizon rejected");
+    }
+    {
+        TurnEventRecorder recorder(make_meta("conflicting-nominal", "pair-1", "boss",
+                                             Side::Candidate, Outcome::Loss, 250));
+        recorder.record_decision_root(27, 1, 10, 10);
+        check_throws_invalid(
+            [&] { recorder.record_decision_root(27, 1, 11, 11); },
+            "conflicting nominal_action for same root turn rejected");
+    }
+    {
+        TurnEventRecorder recorder(make_meta("death-and-win", "pair-1", "boss",
+                                             Side::Candidate, Outcome::Win, 250));
+        recorder.record_death(87);
+        check_throws_invalid([&] { recorder.compute(); },
+                             "own queen death with win outcome rejected");
+    }
+    {
+        TurnEventRecorder recorder(make_meta("spawn-before-purchase", "pair-1", "boss",
+                                             Side::Candidate, Outcome::Loss, 250));
+        recorder.record_purchase_accepted(20, 1, UnitKind::Knight, 3);
+        check_throws_invalid(
+            [&] {
+                recorder.record_batch_spawned(19, 5, 1, UnitKind::Knight, 4);
+            },
+            "spawn before accepted purchase rejected");
+    }
+}
+
 void test_serialization_and_determinism() {
     auto build = [](const std::string& id) {
         TurnEventRecorder recorder(make_meta(id, "pair-9", "fortress", Side::Candidate,
@@ -674,8 +852,12 @@ void test_serialization_and_determinism() {
 
     check(!json_a.empty() && json_a.front() == '{' && json_a.back() == '}',
           "JSONL object is delimited");
-    check(json_a.find("\"schema_version\":1") != std::string::npos,
+    check(json_a.find("\"schema_version\":2") != std::string::npos,
           "JSONL emits schema_version");
+    check(json_a.find("\"configured_horizon\":250") != std::string::npos,
+          "JSONL emits configured_horizon");
+    check(json_a.find("\"actual_terminal_turn\":250") != std::string::npos,
+          "JSONL emits actual_terminal_turn");
     check(json_a.find("null") != std::string::npos,
           "JSONL uses null for absent optional values");
     check(json_a.find("nan") == std::string::npos &&
@@ -725,6 +907,8 @@ int main() {
     test_fragile_decision_hook();
     test_early_catastrophe_and_paired_survival();
     test_conversion_and_retention();
+    test_late_exposure_terminal_turns_and_pressure_filter();
+    test_strict_validation_and_alignment();
     test_serialization_and_determinism();
 
     if (g_failures != 0) {

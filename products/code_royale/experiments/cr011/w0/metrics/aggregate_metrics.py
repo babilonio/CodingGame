@@ -2,7 +2,7 @@
 """Strict aggregator for CR-011 per-game structural turn-event metrics.
 
 The input is JSONL where each line is one serialized GameMetrics row emitted by
-``event_metrics.hpp`` (schema version 1). Validation is fail-closed: missing or
+``event_metrics.hpp`` (schema version 2). Validation is fail-closed: missing or
 extra fields, wrong types, inconsistent derived fields, non-finite numbers,
 incomplete pairs and duplicate pair sides are rejected. Aggregated ratios are
 recomputed from summed integer numerators and denominators; if a denominator is
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 LATE_START_TURN = 181
 EARLY_CATASTROPHE_TURN = 100
 
@@ -32,9 +32,9 @@ FIELDS: tuple[str, ...] = (
     "side",
     "seat",
     "outcome",
-    "horizon",
+    "configured_horizon",
     "queen_death_turn",
-    "end_turn",
+    "actual_terminal_turn",
     "early_catastrophe",
     "survived_t100",
     "order_requests_total",
@@ -133,8 +133,8 @@ METADATA_INT_FIELDS = frozenset(
     {
         "schema_version",
         "seat",
-        "horizon",
-        "end_turn",
+        "configured_horizon",
+        "actual_terminal_turn",
         "early_catastrophe",
         "survived_t100",
         "late_start_turn",
@@ -302,15 +302,27 @@ def validate_record(record: Mapping[str, Any]) -> dict[str, Any]:
             fail(f"{field} must be an integer")
         if field == "schema_version" and value != SCHEMA_VERSION:
             fail(f"unsupported schema_version {value!r}")
-        elif field == "horizon" and value <= 0:
-            fail("horizon must be positive")
+        elif field == "configured_horizon" and value <= 0:
+            fail("configured_horizon must be positive")
+        elif field == "actual_terminal_turn" and value < 1:
+            fail("actual_terminal_turn must be >= 1")
+        elif field == "seat" and value not in (0, 1):
+            fail("seat must be 0 or 1")
         elif field == "early_catastrophe" and value not in (0, 1):
             fail("early_catastrophe must be 0 or 1")
         elif field == "survived_t100" and value not in (0, 1):
             fail("survived_t100 must be 0 or 1")
         elif field == "late_start_turn" and value != LATE_START_TURN:
             fail(f"late_start_turn must be {LATE_START_TURN}")
-        elif field not in ("schema_version", "early_catastrophe", "survived_t100", "late_start_turn"):
+        elif field not in (
+            "schema_version",
+            "configured_horizon",
+            "actual_terminal_turn",
+            "seat",
+            "early_catastrophe",
+            "survived_t100",
+            "late_start_turn",
+        ):
             if value < 0:
                 fail(f"{field} must be non-negative")
         out[field] = int(value)
@@ -341,10 +353,18 @@ def validate_record(record: Mapping[str, Any]) -> dict[str, Any]:
                 fail(f"{field} must be non-negative")
             out[field] = number
 
+    configured_horizon = out["configured_horizon"]
+    actual_terminal_turn = out["actual_terminal_turn"]
     death_turn = out["queen_death_turn"]
-    expected_end = min(out["horizon"], death_turn) if death_turn is not None else out["horizon"]
-    if out["end_turn"] != expected_end:
-        fail(f"end_turn {out['end_turn']} inconsistent with horizon/death ({expected_end})")
+    if actual_terminal_turn > configured_horizon:
+        fail("actual_terminal_turn exceeds configured_horizon")
+    if death_turn is not None:
+        if death_turn > configured_horizon:
+            fail("queen_death_turn exceeds configured_horizon")
+        if actual_terminal_turn > death_turn:
+            fail("actual_terminal_turn exceeds queen_death_turn")
+        if out["outcome"] == "win":
+            fail("own queen death cannot have outcome 'win'")
     expected_early = int(death_turn is not None and death_turn <= EARLY_CATASTROPHE_TURN)
     if out["early_catastrophe"] != expected_early:
         fail("early_catastrophe inconsistent with queen_death_turn")
@@ -361,12 +381,33 @@ def validate_record(record: Mapping[str, Any]) -> dict[str, Any]:
         fail("completed raid recoveries require raid_recovery_turns_max")
     if out["total_income_total"] != out["protected_income_total"] + out["exposed_income_total"]:
         fail("total_income_total inconsistent with protected+exposed income")
-    if out["late_exposed_turns"] != max(0, out["end_turn"] - (LATE_START_TURN - 1)):
-        fail("late_exposed_turns inconsistent with end_turn")
+    own_death_or_terminal = death_turn if death_turn is not None else actual_terminal_turn
+    late_effective_end = min(actual_terminal_turn, own_death_or_terminal)
+    expected_late_exposed = max(0, late_effective_end - (LATE_START_TURN - 1))
+    if out["late_exposed_turns"] != expected_late_exposed:
+        fail("late_exposed_turns inconsistent with actual_terminal_turn/queen_death_turn")
     if out["late_unproductive_purchases"] > out["late_purchases_accepted"]:
         fail("late_unproductive_purchases exceeds late_purchases_accepted")
+    if out["late_purchases_accepted"] > out["purchases_accepted_total"]:
+        fail("late_purchases_accepted exceeds purchases_accepted_total")
+    if out["late_knight_batches_spawned"] > out["knight_batches_spawned"]:
+        fail("late_knight_batches_spawned exceeds knight_batches_spawned")
+    if out["late_knight_batches_spawned"] > out["batches_spawned_total"]:
+        fail("late_knight_batches_spawned exceeds batches_spawned_total")
     if out["late_knight_batches_useful"] > out["late_knight_batches_spawned"]:
         fail("late_knight_batches_useful exceeds late_knight_batches_spawned")
+    if out["late_knight_batches_useful"] > out["knight_batches_useful"]:
+        fail("late_knight_batches_useful exceeds knight_batches_useful")
+    if out["late_knight_contact_damage"] > out["knight_contact_damage_total"]:
+        fail("late_knight_contact_damage exceeds knight_contact_damage_total")
+    if out["late_knight_contact_damage"] > out["actual_damage_total"]:
+        fail("late_knight_contact_damage exceeds actual_damage_total")
+    if out["late_exposed_turns"] == 0:
+        for late_field in LATE_SUM_FIELDS:
+            if late_field == "late_exposed_turns":
+                continue
+            if out[late_field] != 0:
+                fail(f"{late_field} must be zero when late_exposed_turns is zero")
     if out["knight_batches_useful"] > out["knight_batches_spawned"]:
         fail("knight_batches_useful exceeds knight_batches_spawned")
     if out["unprotected_retreat_turns"] > out["pursuit_turns"]:
@@ -424,7 +465,9 @@ def _group_pairs(records: Sequence[dict[str, Any]]) -> list[tuple[dict[str, Any]
             raise SchemaError(f"incomplete pair {pair_id!r}: requires baseline and candidate")
         baseline = bucket["baseline"]
         candidate = bucket["candidate"]
-        for field in ("family", "profile", "horizon"):
+        # Paired games must share family, profile, configured_horizon and seat.
+        # Their actual_terminal_turn may differ (early win/loss vs horizon).
+        for field in ("family", "profile", "configured_horizon", "seat"):
             if baseline[field] != candidate[field]:
                 raise SchemaError(f"pair {pair_id!r}: baseline/candidate {field} mismatch")
         pairs.append((baseline, candidate))
@@ -603,14 +646,33 @@ def _late_cohort(pairs: Sequence[tuple[dict[str, Any], dict[str, Any]]]) -> dict
 
 
 def _late_cohorts(pairs: Sequence[tuple[dict[str, Any], dict[str, Any]]]) -> dict[str, Any]:
+    # all_baseline_exposed: baseline genuinely reached the T181+ window.
+    # Early-dead candidates are retained inside this cohort so survivor bias
+    # cannot hide candidate early deaths.
+    baseline_exposed = [
+        (baseline, candidate)
+        for baseline, candidate in pairs
+        if baseline["late_exposed_turns"] > 0
+    ]
+    # common_surviving: both games have at least one exposed T181+ turn.
+    # This is distinct from full-horizon survival (see below).
     common_surviving = [
         (baseline, candidate)
         for baseline, candidate in pairs
-        if baseline["queen_death_turn"] is None and candidate["queen_death_turn"] is None
+        if baseline["late_exposed_turns"] > 0 and candidate["late_exposed_turns"] > 0
+    ]
+    full_horizon_survivors = [
+        (baseline, candidate)
+        for baseline, candidate in pairs
+        if baseline["queen_death_turn"] is None
+        and candidate["queen_death_turn"] is None
+        and baseline["actual_terminal_turn"] == baseline["configured_horizon"]
+        and candidate["actual_terminal_turn"] == candidate["configured_horizon"]
     ]
     return {
-        "all_baseline_exposed": _late_cohort(pairs),
+        "all_baseline_exposed": _late_cohort(baseline_exposed),
         "common_surviving": _late_cohort(common_surviving),
+        "full_horizon_survivors": _late_cohort(full_horizon_survivors),
     }
 
 
@@ -638,12 +700,37 @@ def _build_group(pairs: Sequence[tuple[dict[str, Any], dict[str, Any]]]) -> dict
     }
 
 
-def aggregate(records: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
-    """Validate records and return deterministic, family-grouped aggregates."""
+def aggregate(
+    records: Iterable[Mapping[str, Any]],
+    expected_pair_keys: Iterable[str] | None = None,
+) -> dict[str, Any]:
+    """Validate records and return deterministic, family-grouped aggregates.
+
+    ``expected_pair_keys`` optionally declares the exact set of pair ids that
+    must be present; missing or unexpected pairs fail closed.
+    """
     validated = [validate_record(record) for record in records]
     if not validated:
         raise SchemaError("no records to aggregate")
     pairs = _group_pairs(validated)
+    if expected_pair_keys is not None:
+        expected = (
+            {expected_pair_keys}
+            if isinstance(expected_pair_keys, str)
+            else set(expected_pair_keys)
+        )
+        if not all(isinstance(key, str) and key.strip() for key in expected):
+            raise SchemaError("expected_pair_keys must contain non-empty strings")
+        actual = {baseline["pair_id"] for baseline, _ in pairs}
+        missing = sorted(expected - actual)
+        unexpected = sorted(actual - expected)
+        parts = []
+        if missing:
+            parts.append(f"missing expected pairs {missing}")
+        if unexpected:
+            parts.append(f"unexpected pairs {unexpected}")
+        if parts:
+            raise SchemaError("; ".join(parts))
     by_family: dict[str, list[tuple[dict[str, Any], dict[str, Any]]]] = {}
     for baseline, candidate in pairs:
         by_family.setdefault(baseline["family"], []).append((baseline, candidate))
