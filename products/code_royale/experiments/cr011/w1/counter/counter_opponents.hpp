@@ -1,13 +1,15 @@
-// CR-011 Wave 1 DS-1D independent opponent engines.
+// CR-011 Wave 1b competitive-strength independent opponent engines.
 //
 // Two public-observation-only Knight fortress policies live in this header:
-//   * HeavyDefenseCounter  - heavy early tower reinforcement (700-800 HP),
-//                            compact protected kiting pocket, economical
-//                            mines and intermittent Knight counterattacks.
-//   * IndependentStressBoss - a separately implemented Boss-style fortress
-//                            using potential-field / tangent routing around
-//                            site obstacles, back-corner protective mine
-//                            reserves and opportunistic safe-exit upgrades.
+//   * HeavyDefenseCounter  - radial-pocket 4-5 turn trajectory rollout,
+//                            early 700-800 HP tower reinforcement, three-tower
+//                            compact fortress, economy expansion and
+//                            synchronized forward Knight bursts.
+//   * IndependentStressBoss - separately implemented potential-field/Voronoi
+//                            safe-pocket policy with tangent routing and a
+//                            multi-step predictive potential-field rollout,
+//                            Boss-style opening envelope, 450-640 HP tower
+//                            band, and synchronized forward Knight bursts.
 //
 // Both policies derive all state from cr011::PublicView observations and keep
 // only their own public observation history.  They are header-only/inline so
@@ -24,1909 +26,2060 @@
 #include <utility>
 #include <vector>
 
-namespace cr011::opponents::counter {
-
 // ===========================================================================
 // HeavyDefenseCounter
 // ===========================================================================
 namespace heavy_detail {
-
-constexpr double kPi = 3.14159265358979323846;
-
-struct Vec2 {
-    double x = 0.0;
-    double y = 0.0;
-};
-
-inline Vec2 operator-(Vec2 a, Vec2 b) { return {a.x - b.x, a.y - b.y}; }
-inline Vec2 operator+(Vec2 a, Vec2 b) { return {a.x + b.x, a.y + b.y}; }
-inline Vec2 operator*(Vec2 a, double s) { return {a.x * s, a.y * s}; }
-inline double length(Vec2 a) { return std::sqrt(a.x * a.x + a.y * a.y); }
-inline double dist(Vec2 a, Vec2 b) { return length(a - b); }
-inline Vec2 normalize(Vec2 a) {
-    const double n = length(a);
-    if (n < 1e-9) return {1.0, 0.0};
-    return {a.x / n, a.y / n};
-}
-
-inline Vec2 sitePos(const PublicSite& s) { return {s.x, s.y}; }
-inline Vec2 unitPos(const PublicUnit& u) { return {u.x, u.y}; }
-
-inline bool onBoard(Vec2 p) {
-    return p.x >= 33.0 && p.x <= 1887.0 && p.y >= 33.0 && p.y <= 967.0;
-}
-
-inline double towerRange(const PublicSite& s) {
-    const double hp = s.value > 0 ? static_cast<double>(s.value) : 0.0;
-    const double r = static_cast<double>(s.r);
-    return std::sqrt(r * r + 1000.0 * hp / kPi);
-}
-
-inline bool touchesSite(Vec2 q, const PublicSite& s) {
-    return dist(q, sitePos(s)) < static_cast<double>(s.r) + 34.5;
-}
-
-inline bool validQueenPoint(Vec2 p, const std::vector<PublicSite>& sites) {
-    if (!onBoard(p)) return false;
-    for (const auto& s : sites) {
-        if (dist(p, sitePos(s)) < static_cast<double>(s.r) + 31.2) return false;
-    }
+using namespace cr011;
+constexpr double PI = 3.14159265358979323846;
+struct P { double x=0,y=0; };
+inline P operator+(P a,P b){return {a.x+b.x,a.y+b.y};}
+inline P operator-(P a,P b){return {a.x-b.x,a.y-b.y};}
+inline P operator*(P a,double s){return {a.x*s,a.y*s};}
+inline double len(P a){return std::sqrt(a.x*a.x+a.y*a.y);}
+inline double dist(P a,P b){return len(a-b);}
+inline P norm(P a){double n=len(a); if(n<1e-9)return{1,0}; return {a.x/n,a.y/n};}
+inline P siteP(const PublicSite&s){return{s.x,s.y};}
+inline P unitP(const PublicUnit&u){return{u.x,u.y};}
+inline bool onMap(P p){return p.x>=33&&p.x<=1887&&p.y>=33&&p.y<=967;}
+inline bool validPoint(P p,const std::vector<PublicSite>&sites){
+    if(!onMap(p))return false;
+    for(auto&s:sites) if(dist(p,siteP(s))<s.r+31.0) return false;
     return true;
 }
-
-inline bool validQueenStep(Vec2 from, Vec2 to,
-                           const std::vector<PublicSite>& sites) {
-    if (!validQueenPoint(to, sites)) return false;
-    const Vec2 mid{(from.x + to.x) * 0.5, (from.y + to.y) * 0.5};
-    for (const auto& s : sites) {
-        if (dist(mid, sitePos(s)) < static_cast<double>(s.r) + 30.4) return false;
-    }
+inline bool validStep(P from,P to,const std::vector<PublicSite>&sites){
+    if(!validPoint(to,sites))return false;
+    P mid{(from.x+to.x)*.5,(from.y+to.y)*.5};
+    for(auto&s:sites) if(dist(mid,siteP(s))<s.r+30.0) return false;
     return true;
 }
+inline bool touches(P q,const PublicSite&s){return dist(q,siteP(s))<s.r+34.5;}
+inline double towerRange(const PublicSite&s){double hp=s.value>0?s.value:0; return std::sqrt(s.r*s.r+1000.0*hp/PI);}
+inline const PublicUnit* findQueen(const PublicView&v,int side){for(auto&u:v.units)if(u.side==side&&u.type==-1)return &u; return nullptr;}
+inline double nearestKnight(const PublicView&v,P p,int* count=nullptr){double b=1e9; int c=0; for(auto&u:v.units)if(u.side==1&&u.type==0){b=std::min(b,dist(p,unitP(u))); ++c;} if(count)*count=c; return b;}
+inline double nearestEnemyAny(const PublicView&v,P p){double b=1e9; for(auto&u:v.units)if(u.side==1)b=std::min(b,dist(p,unitP(u))); return b;}
 
-inline std::vector<Vec2> heavyGridPath(Vec2 start, Vec2 goal,
-                                        const std::vector<PublicSite>& sites) {
-    constexpr int kCols = 64;
-    constexpr int kRows = 34;
-    constexpr double kCell = 30.0;
-    auto cellFree = [&](int c, int r) {
-        if (c < 0 || r < 0 || c >= kCols || r >= kRows) return false;
-        const Vec2 p{c * kCell + 10.0, r * kCell + 10.0};
-        if (!onBoard(p)) return false;
-        for (const auto& s : sites) {
-            if (dist(p, sitePos(s)) < static_cast<double>(s.r) + 31.2) {
-                return false;
+// greedy step toward target with obstacle avoidance and recent loop penalty
+inline P stepToward(const PublicView&v,P from,P target,const P* recent,int rc,bool avoidEnemyTowers){
+    if(dist(from,target)<=60.0 && validStep(from,target,v.sites)) return target;
+    P best=from; double bestScore=1e18; bool found=false;
+    for(int k=0;k<18;k++){
+        double a=2*PI*k/18.0;
+        P cand{from.x+std::cos(a)*60.0,from.y+std::sin(a)*60.0};
+        if(!validStep(from,cand,v.sites)) continue;
+        double score=dist(cand,target);
+        for(int h=0;h<rc;h++) if(dist(cand,recent[h])<12.0) score+=800.0;
+        for(auto&s:v.sites){
+            double clear=dist(cand,siteP(s))-s.r-30.0;
+            if(clear<18.0) score+=(18.0-clear)*0.8;
+            if(avoidEnemyTowers&&s.side==1&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<towerRange(s)*1.03) score+=200.0;
+        }
+        if(!found||score<bestScore){bestScore=score;best=cand;found=true;}
+    }
+    return found?best:from;
+}
+
+
+// greedy threat-aware steering (rev3 prototype): goal attraction + moderate threat avoidance + cover bonus
+inline P steer(const PublicView&v,P from,P target,bool threat,const P*recent,int rc){
+    if(dist(from,target)<=60.0 && validStep(from,target,v.sites)) return target;
+    P best=from; double bestScore=1e18; bool found=false;
+    for(int k=0;k<20;k++){
+        double a=2*PI*k/20.0;
+        P cand{from.x+std::cos(a)*60.0,from.y+std::sin(a)*60.0};
+        if(!validStep(from,cand,v.sites)) continue;
+        double cost=dist(cand,target)*1.10;
+        for(int h=0;h<rc;h++) if(dist(cand,recent[h])<13.0) cost+=600.0;
+        for(auto&s:v.sites){
+            double clear=dist(cand,siteP(s))-s.r-30.0;
+            if(clear<14.0) cost+=(14.0-clear)*1.5;
+            if(s.side==1&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<towerRange(s)*1.03) cost+=160.0;
+        }
+        if(threat){
+            int cover=0;
+            for(auto&s:v.sites) if(s.side==0&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<=towerRange(s)*0.96) ++cover;
+            cost-=cover*55.0;
+            for(auto&u:v.units) if(u.side==1&&u.type==0){
+                double d=dist(cand,unitP(u));
+                if(d<150.0) cost+=(150.0-d)*2.4;
+                if(d<75.0) cost+=(75.0-d)*6.0;
             }
         }
+        if(!found||cost<bestScore){bestScore=cost;best=cand;found=true;}
+    }
+    return found?best:from;
+}
+inline std::vector<P> gridPath(P start,P goal,const std::vector<PublicSite>&sites){
+    constexpr int C=64,R=34; constexpr double cell=30.0;
+    auto freeCell=[&](int c,int r){
+        if(c<0||r<0||c>=C||r>=R)return false;
+        P p{c*cell+10.0,r*cell+10.0};
+        if(!onMap(p))return false;
+        for(auto&s:sites) if(dist(p,siteP(s))<s.r+31.0)return false;
         return true;
     };
-    auto nearestFree = [&](Vec2 p) {
-        const int baseC = static_cast<int>((p.x - 10.0) / kCell);
-        const int baseR = static_cast<int>((p.y - 10.0) / kCell);
-        int bestC = -1, bestR = -1;
-        double bestD = 1e18;
-        for (int dc = -8; dc <= 8; ++dc) {
-            for (int dr = -8; dr <= 8; ++dr) {
-                const int c = baseC + dc;
-                const int r = baseR + dr;
-                if (!cellFree(c, r)) continue;
-                const Vec2 cp{c * kCell + 10.0, r * kCell + 10.0};
-                const double d = dist(cp, p);
-                if (d < bestD) {
-                    bestD = d;
-                    bestC = c;
-                    bestR = r;
-                }
-            }
+    auto nearFree=[&](P p){
+        int bc=int((p.x-10.0)/cell),br=int((p.y-10.0)/cell);
+        int outC=-1,outR=-1; double bd=1e18;
+        for(int dc=-10;dc<=10;dc++)for(int dr=-10;dr<=10;dr++){
+            int c=bc+dc,r=br+dr; if(!freeCell(c,r))continue;
+            P cp{c*cell+10.0,r*cell+10.0}; double d=dist(cp,p);
+            if(d<bd){bd=d;outC=c;outR=r;}
         }
-        return std::pair<int, int>{bestC, bestR};
+        return std::pair<int,int>{outC,outR};
     };
-    const auto sc = nearestFree(start);
-    const auto gc = nearestFree(goal);
-    if (sc.first < 0 || gc.first < 0) return {};
-    const int startIdx = sc.second * kCols + sc.first;
-    const int goalIdx = gc.second * kCols + gc.first;
-    std::vector<int> parent(static_cast<std::size_t>(kCols * kRows), -1);
-    std::vector<int> queue;
-    queue.reserve(512);
-    parent[static_cast<std::size_t>(startIdx)] = startIdx;
-    queue.push_back(startIdx);
-    const int dc[4] = {1, -1, 0, 0};
-    const int dr[4] = {0, 0, 1, -1};
-    bool reached = false;
-    for (std::size_t head = 0; head < queue.size() && !reached; ++head) {
-        const int cur = queue[head];
-        if (cur == goalIdx) {
-            reached = true;
-            break;
-        }
-        const int cc = cur % kCols;
-        const int cr = cur / kCols;
-        for (int k = 0; k < 4; ++k) {
-            const int nc = cc + dc[k];
-            const int nr = cr + dr[k];
-            if (!cellFree(nc, nr)) continue;
-            const int ni = nr * kCols + nc;
-            if (parent[static_cast<std::size_t>(ni)] != -1) continue;
-            parent[static_cast<std::size_t>(ni)] = cur;
-            queue.push_back(ni);
+    auto sc=nearFree(start), gc=nearFree(goal);
+    if(sc.first<0||gc.first<0)return {};
+    int si=sc.second*C+sc.first, gi=gc.second*C+gc.first;
+    std::vector<int> par(C*R,-1); std::vector<int> q; q.reserve(512);
+    par[si]=si; q.push_back(si);
+    const int dc[4]={1,-1,0,0}, dr[4]={0,0,1,-1};
+    bool reached=false;
+    for(size_t h=0;h<q.size()&&!reached;h++){
+        int cur=q[h]; if(cur==gi){reached=true;break;}
+        int cc=cur%C,cr=cur/C;
+        for(int k=0;k<4;k++){
+            int nc=cc+dc[k],nr=cr+dr[k];
+            if(!freeCell(nc,nr))continue;
+            int ni=nr*C+nc; if(par[ni]!=-1)continue;
+            par[ni]=cur; q.push_back(ni);
         }
     }
-    if (!reached) return {};
-    std::vector<Vec2> rev;
-    int cur = goalIdx;
-    while (cur != startIdx) {
-        const int cc = cur % kCols;
-        const int cr = cur / kCols;
-        rev.push_back({cc * kCell + 10.0, cr * kCell + 10.0});
-        cur = parent[static_cast<std::size_t>(cur)];
-        if (cur < 0) return {};
+    if(!reached)return {};
+    std::vector<P> rev;
+    int cur=gi;
+    while(cur!=si){
+        int cc=cur%C,cr=cur/C;
+        rev.push_back({cc*cell+10.0,cr*cell+10.0});
+        cur=par[cur]; if(cur<0)return {};
     }
-    std::reverse(rev.begin(), rev.end());
+    std::reverse(rev.begin(),rev.end());
     rev.push_back(goal);
     return rev;
 }
-
-inline const PublicUnit* findQueen(const PublicView& view, int side) {
-    for (const auto& u : view.units) {
-        if (u.side == side && u.type == -1) return &u;
+inline P evadeStep(const PublicView&v,P from,const P*recent,int rc){
+    P best=from; double bs=-1e18; bool found=false;
+    for(int k=0;k<20;k++){
+        double a=2*PI*k/20.0;
+        P cand{from.x+std::cos(a)*60.0,from.y+std::sin(a)*60.0};
+        if(!validStep(from,cand,v.sites))continue;
+        double sc=0;
+        for(auto&u:v.units)if(u.side==1&&u.type==0){
+            double d=dist(cand,unitP(u));
+            sc += std::min(d,220.0)*1.0;
+        }
+        for(int h=0;h<rc;h++) if(dist(cand,recent[h])<12.0) sc-=400.0;
+        int cover=0;
+        for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<=towerRange(s)*0.96)++cover;
+        sc+=cover*70.0;
+        for(auto&s:v.sites)if(s.side==1&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<towerRange(s)*1.04)sc-=200.0;
+        if(!found||sc>bs){bs=sc;best=cand;found=true;}
     }
-    return nullptr;
+    return found?best:from;
 }
 
-inline const PublicSite* findSite(const PublicView& view, int id) {
-    for (const auto& s : view.sites) {
-        if (s.id == id) return &s;
-    }
-    return nullptr;
-}
+enum class Role { None, NewMine, UpgradeMine, K1, K2, Tower, Repair };
+struct Goal { Role role=Role::None; int site=-1; BuildKind kind=BuildKind::Mine; int minTurn=1; };
 
-inline double nearestKnightDistance(const PublicView& view, Vec2 pos) {
-    double best = 1e9;
-    for (const auto& u : view.units) {
-        if (u.side == 1 && u.type == 0) {
-            best = std::min(best, dist(pos, unitPos(u)));
+struct RollKn { P p; int hp; int id; };
+struct RollTower { P p; double r; int hp; int id; bool firesThisTurn; };
+
+struct RollGoal {
+    bool valid=false;
+    bool mineSafe=true;
+    int site=-1;
+    P center{};
+    double r=0;
+    BuildKind kind=BuildKind::Mine;
+    int roleEnum=0; // matches Policy Role values when used
+    int minTurn=1;
+    bool touchesNow=false;
+};
+
+inline void pushOutSites(P& p,double pad,const std::vector<PublicSite>&sites){
+    for(auto&s:sites){
+        double rr=s.r+pad; double dx=p.x-s.x,dy=p.y-s.y;
+        double d2v=dx*dx+dy*dy;
+        if(d2v<rr*rr){
+            double d=std::sqrt(d2v);
+            if(d<1e-6){dx=1;dy=0;d=1;}
+            p.x=s.x+dx/d*rr; p.y=s.y+dy/d*rr;
         }
     }
-    return best;
+    p.x=std::max(30.0,std::min(1890.0,p.x));
+    p.y=std::max(30.0,std::min(970.0,p.y));
 }
 
-inline double nearestEnemyUnitDistance(const PublicView& view, Vec2 pos) {
-    double best = 1e9;
-    for (const auto& u : view.units) {
-        if (u.side == 1) best = std::min(best, dist(pos, unitPos(u)));
+inline P potentialFieldStep(const PublicView&,P from,P target,const std::vector<RollKn>&ks,const std::vector<PublicSite>&sites){
+    if(dist(from,target)<=60.0 && validStep(from,target,sites)) return target;
+    P g=norm(target-from)*2.0;
+    for(const auto&k:ks){
+        if(k.hp<=0)continue;
+        P dv=from-k.p; double d=len(dv);
+        if(d<280.0&&d>1e-6){
+            double w=(280.0-d)/280.0;
+            P away=norm(dv);
+            g=g+away*(w*w*0.15);
+            P tang{-away.y,away.x};
+            double dot=tang.x*(target.x-from.x)+tang.y*(target.y-from.y);
+            double side=dot>=0?1.0:-1.0;
+            g=g+tang*(w*0.05*side);
+        }
     }
-    return best;
-}
-
-inline double nearestEnemyDistance(const PublicView& view, Vec2 pos) {
-    double best = 1e9;
-    for (const auto& u : view.units) {
-        if (u.side == 1) best = std::min(best, dist(pos, unitPos(u)));
+    for(auto&s:sites){
+        P c=siteP(s); P dv=from-c; double d=len(dv);
+        double clearance=d-(static_cast<double>(s.r)+30.0);
+        if(clearance<42.0){
+            double w=clearance<0?1.0:(42.0-clearance)/42.0;
+            P away=norm(dv);
+            P tang{-away.y,away.x};
+            double dot=tang.x*(target.x-from.x)+tang.y*(target.y-from.y);
+            double side=dot>=0?1.0:-1.0;
+            g=g+tang*(w*0.3*side)+away*(w*w*0.1);
+        }
     }
-    return best;
-}
-
-enum class GoalRole {
-    None,
-    NewMine,
-    UpgradeMine,
-    KnightBarracks,
-    NewTower,
-    RepairTower
-};
-
-struct Goal {
-    GoalRole role = GoalRole::None;
-    int site = -1;
-    BuildKind kind = BuildKind::Mine;
-    int minTurn = 1;
-};
-
-inline bool roleUsesEmptySite(GoalRole role) {
-    return role == GoalRole::NewMine || role == GoalRole::KnightBarracks ||
-           role == GoalRole::NewTower;
-}
-
-// Radial-pocket policy for HeavyDefenseCounter: candidate retreat points are
-// sampled around friendly towers and the home corner; the highest-safety point
-// inside overlapping tower coverage is selected.
-inline bool heavySegmentBlocked(Vec2 from, Vec2 to,
-                                 const std::vector<PublicSite>& sites) {
-    const Vec2 d = to - from;
-    const double len2 = d.x * d.x + d.y * d.y;
-    if (len2 < 1e-6) return false;
-    for (const auto& s : sites) {
-        const Vec2 c = sitePos(s);
-        double t = ((c.x - from.x) * d.x + (c.y - from.y) * d.y) / len2;
-        t = std::max(0.0, std::min(1.0, t));
-        const Vec2 proj{from.x + d.x * t, from.y + d.y * t};
-        if (dist(c, proj) < static_cast<double>(s.r) + 19.0) return true;
+    for(auto&s:sites){
+        if(s.side==1&&s.kind==1&&s.value>0){
+            double rr=towerRange(s)*1.04;
+            double d=dist(from,siteP(s));
+            if(d<rr&&d>1e-6){
+                P away=norm(from-siteP(s));
+                g=g+away*0.9;
+            }
+        }
     }
-    return false;
+    if(len(g)<1e-6)g=norm(target-from);
+    return from+norm(g)*60.0;
 }
 
-inline Vec2 heavyPocketTarget(const PublicView& view, Vec2 q, Vec2 home) {
-    std::vector<const PublicSite*> towers;
-    std::vector<Vec2> points;
-    for (const auto& s : view.sites) {
-        if (s.side == 0 && s.kind == 1 && s.value > 0) {
-            towers.push_back(&s);
-            const Vec2 c = sitePos(s);
-            const std::array<double, 5> rings = {
-                35.0, 80.0, 125.0, 170.0,
-                static_cast<double>(s.r) + 33.5};
-            for (double radius : rings) {
-                const int spokes = 16;
-                for (int k = 0; k < spokes; ++k) {
-                    const double a = 2.0 * kPi * static_cast<double>(k) /
-                                     static_cast<double>(spokes);
-                    const Vec2 p{c.x + std::cos(a) * radius,
-                                 c.y + std::sin(a) * radius};
-                    if (onBoard(p)) points.push_back(p);
+// Evaluate one trajectory for a candidate target. Returns score via reference & sets firstMove/firstBuild.
+inline double simulateTraj(const PublicView&v,P q0,int qhp0,const std::vector<RollKn>&kn0,
+                           const std::vector<RollTower>&tw0,const RollGoal&goal,
+                           P target,bool buildAction,bool potentialStyle,
+                           const P* recent,int recentCount,P& firstMove,bool& firstBuild,int horizon=5){
+    P q=q0; int qhp=qhp0;
+    std::vector<RollKn> ks=kn0;
+    std::vector<RollTower> tw=tw0;
+    bool built=false;
+    bool firstDone=false;
+    firstMove=q; firstBuild=false;
+    double dmgTotal=0;
+    const std::vector<PublicSite>& sites=v.sites;
+    int H=horizon;
+    for(int t=0;t<H;t++){
+        bool doingBuild=false;
+        // Build action this turn?
+        if(!built && goal.valid && goal.minTurn<=0){
+            bool mineRole=(goal.roleEnum==1||goal.roleEnum==2);
+            if(!(mineRole && !goal.mineSafe)){
+                if(t==0 && buildAction) doingBuild=true;
+                else if(t>0 && goal.site>=0 && dist(q,goal.center)<=goal.r+34.5) doingBuild=true;
+            }
+        }
+        if(doingBuild){
+            built=true;
+            if(goal.kind==BuildKind::Tower){
+                if(goal.roleEnum==6){ // repair
+                    for(auto&tt:tw) if(tt.id==goal.site){ tt.hp=std::min(800,tt.hp+100); }
+                } else { // new tower
+                    RollTower nt; nt.p=goal.center; nt.r=goal.r; nt.hp=200; nt.id=goal.site; nt.firesThisTurn=false;
+                    tw.push_back(nt);
+                }
+            }
+            if(t==0){ firstBuild=true; firstMove=q; firstDone=true; }
+        } else {
+            // movement
+            if(t==0 && !firstDone){ firstBuild=false; }
+            P stepTarget=target;
+            if(built && buildAction && t>0){
+                const RollTower* bt=nullptr; double bd=1e18;
+                for(auto&tt:tw){ if(tt.hp<=0)continue; double d=dist(tt.p,q); if(d<bd){bd=d;bt=&tt;} }
+                if(bt){
+                    P away{-1.0,0.0};
+                    double nkd=1e9;
+                    for(auto&k:ks){
+                        double d=dist(k.p,q);
+                        if(d<nkd){ nkd=d; P dv=bt->p-k.p; if(len(dv)>1e-6) away=norm(dv); }
+                    }
+                    stepTarget=bt->p+away*(bt->r+55.0);
+                    if(!validPoint(stepTarget,v.sites)) stepTarget=bt->p+away*(bt->r+65.0);
+                }
+            }
+            if(potentialStyle){
+                P nq=potentialFieldStep(v,q,stepTarget,ks,sites);
+                q=nq;
+            } else {
+                q=steer(v,q,stepTarget,false,nullptr,0);
+            }
+            pushOutSites(q,30.0,sites);
+            if(t==0 && !firstDone){ firstMove=q; firstBuild=false; firstDone=true; }
+        }
+        // Knights move 5 substeps
+        for(auto& k:ks){
+            if(k.hp<=0) continue;
+            for(int sub=0; sub<5; ++sub){
+                double d=dist(k.p,q);
+                if(d<=50.0) break;
+                P dir=norm(q-k.p);
+                double moveLen=std::min(20.0,d);
+                k.p=k.p+dir*moveLen;
+                // touch position stop
+                if(dist(k.p,q)<50.0) k.p=q+(k.p-q)*0.0 + norm(k.p-q)*50.0;
+            }
+            pushOutSites(k.p,20.0,sites);
+        }
+        // knight attacks & aging
+        for(auto& k:ks){
+            if(k.hp<=0) continue;
+            if(dist(k.p,q)<55.0){ qhp-=1; dmgTotal+=1; }
+            k.hp-=1;
+        }
+        // towers fire
+        for(auto& tt:tw){
+            if(tt.hp<=0) continue;
+            double range=std::sqrt(tt.r*tt.r + 1000.0*std::max(0,tt.hp)/PI);
+            if(tt.firesThisTurn){
+                int bestIdx=-1; double bestD=1e18;
+                for(size_t i=0;i<ks.size();++i){
+                    if(ks[i].hp<=0)continue;
+                    double d=dist(ks[i].p,tt.p);
+                    if(d<=range && d<bestD){bestD=d;bestIdx=(int)i;}
+                }
+                if(bestIdx>=0){
+                    double d=dist(ks[bestIdx].p,tt.p);
+                    int dmg=3+static_cast<int>((range-(d-tt.r))/200.0);
+                    if(dmg<1)dmg=1;
+                    ks[bestIdx].hp-=dmg;
+                }
+            }
+            tt.hp-=4;
+            tt.firesThisTurn=true;
+        }
+        // cleanup dead knights
+        ks.erase(std::remove_if(ks.begin(),ks.end(),[](const RollKn&k){return k.hp<=0;}),ks.end());
+        if(qhp<=0){ return -1e7; }
+    }
+    double score=qhp*40.0;
+    // cover at final position
+    int cover=0; double bestTowerDist=1e9;
+    for(auto&tt:tw){
+        if(tt.hp<=0)continue;
+        double range=std::sqrt(tt.r*tt.r+1000.0*tt.hp/PI);
+        double d=dist(q,tt.p);
+        if(d<=range*0.95)++cover;
+        bestTowerDist=std::min(bestTowerDist,d);
+    }
+    score += cover*45.0;
+    // nearest knight distance and crowd penalty at end
+    double nkd=500.0; double crowd=0.0;
+    for(auto&k:ks){
+        double d=dist(k.p,q); nkd=std::min(nkd,d);
+        if(d<240.0) crowd += (240.0-d);
+    }
+    score += nkd*1.4 - crowd*0.35;
+    // enemy tower exposure
+    int enemyCover=0;
+    for(auto&s:sites) if(s.side==1&&s.kind==1&&s.value>0&&dist(q,siteP(s))<towerRange(s)*1.03)++enemyCover;
+    score -= enemyCover*120.0;
+    // goal progress / completion
+    if(goal.valid){
+        if(built){
+            int ot=0,om=0,ob=0;
+            for(auto&ss:sites){
+                if(ss.side!=0)continue;
+                if(ss.kind==1)++ot; else if(ss.kind==0)++om; else if(ss.kind==2&&ss.sub==0)++ob;
+            }
+            double b=(goal.roleEnum==6||goal.roleEnum==5)?90.0:65.0;
+            if(goal.roleEnum==5) b += ot<2?250.0:(ot<3?150.0:60.0);
+            if(goal.roleEnum==1||goal.roleEnum==2) b += om<3?150.0:(om<4?70.0:30.0);
+            if(goal.roleEnum==3||goal.roleEnum==4) b += 130.0;
+            if(goal.roleEnum==6) b += 300.0;
+            score += b;
+        } else {
+            double gw=1.5;
+            if(goal.roleEnum==6) gw=6.0;
+            else if(goal.roleEnum==5) gw=3.0;
+            else if(goal.roleEnum==3||goal.roleEnum==4) gw=2.5;
+            score -= dist(q,goal.center)*gw;
+        }
+    } else {
+        score -= dist(q,q0)*0.05;
+    }
+    // loop/recent penalty
+    for(int h=0;h<recentCount;h++){
+        if(dist(q,recent[h])<20.0) score -= 55.0;
+    }
+    return score;
+}
+
+// Rollout decision: returns build flag and move target.
+struct RollChoice { bool build=false; P target{}; };
+inline RollChoice rolloutChoose(const PublicView&v,P q,int qhp,const Goal&g,
+                                const PublicSite* goalSite,bool touchesGoal,
+                                const P* recent,int recentCount,bool stressStyle,bool stepPF,P& lastTarget,P home){
+    RollGoal rg; rg.valid=(goalSite!=nullptr && g.role!=Role::None);
+    if(rg.valid){
+        rg.site=goalSite->id; rg.center=siteP(*goalSite); rg.r=goalSite->r;
+        rg.kind=g.kind; rg.roleEnum=static_cast<int>(g.role);
+        rg.minTurn=0; // caller already checks turn>=minTurn
+        rg.touchesNow=touchesGoal;
+        if(g.role==Role::NewMine || g.role==Role::UpgradeMine){
+            double margin=goalSite->r+105.0;
+            rg.mineSafe=true;
+            for(auto&u:v.units){
+                if(u.side==1 && dist(unitP(u),siteP(*goalSite))<margin){ rg.mineSafe=false; break; }
+            }
+            if(!rg.mineSafe) rg.valid=false;
+        }
+    }
+    // collect knights (within 650, max 14 nearest)
+    std::vector<RollKn> ks;
+    for(auto&u:v.units){
+        if(u.side==1&&u.type==0&&u.hp>0){
+            double d=dist(q,unitP(u));
+            if(d<750.0) ks.push_back({unitP(u),u.hp,0});
+        }
+    }
+    if(ks.size()>14){
+        std::partial_sort(ks.begin(),ks.begin()+14,ks.end(),[&](const RollKn&a,const RollKn&b){return dist(a.p,q)<dist(b.p,q);});
+        ks.resize(14);
+    }
+    std::vector<RollTower> tw;
+    for(auto&s:v.sites){
+        if(s.side==0&&s.kind==1&&s.value>0) tw.push_back({siteP(s),(double)s.r,s.value,s.id,true});
+    }
+    // generate candidate targets
+    std::vector<P> cands;
+    if(!stressStyle){
+        // Heavy: radial pocket samples around towers + home rings
+        std::vector<const PublicSite*> towers;
+        for(auto&s:v.sites) if(s.side==0&&s.kind==1&&s.value>0) towers.push_back(&s);
+        // quick score candidates and keep best ~9
+        struct CP{P p; double sc;}; std::vector<CP> pool;
+        for(auto* t:towers){
+            P c=siteP(*t);
+            for(double r: {55.0,110.0,170.0,240.0,310.0}){
+                for(int k=0;k<10;k++){
+                    double a=2*PI*k/10.0;
+                    P p{c.x+std::cos(a)*r,c.y+std::sin(a)*r};
+                    if(!validPoint(p,v.sites))continue;
+                    int cover=0; for(auto* t2:towers) if(dist(p,siteP(*t2))<=towerRange(*t2)*0.95)++cover;
+                    double kd=700; double crowd=0;
+                    for(auto&k:ks){ double d=dist(p,k.p); kd=std::min(kd,d); if(d<240) crowd+= (240-d); }
+                    double sc=cover*90.0+std::min(kd,400.0)*1.0-crowd*0.25-dist(p,q)*0.30;
+                    for(auto&s:v.sites) if(s.side==1&&s.kind==1&&s.value>0&&dist(p,siteP(s))<towerRange(s)*1.04) sc-=280.0;
+                    pool.push_back({p,sc});
                 }
             }
         }
-    }
-    for (const auto& s : view.sites) {
-        if (dist(sitePos(s), home) > 700.0) continue;
-        const Vec2 c = sitePos(s);
-        const double radius = static_cast<double>(s.r) + 33.5;
-        for (int k = 0; k < 12; ++k) {
-            const double a = 2.0 * kPi * static_cast<double>(k) / 12.0;
-            const Vec2 p{c.x + std::cos(a) * radius,
-                         c.y + std::sin(a) * radius};
-            if (onBoard(p)) points.push_back(p);
-        }
-    }
-    for (int ring = 0; ring < 2; ++ring) {
-        const double radius = 40.0 + static_cast<double>(ring) * 70.0;
-        for (int k = 0; k < 12; ++k) {
-            const double a = 2.0 * kPi * static_cast<double>(k) / 12.0;
-            const Vec2 p{home.x + std::cos(a) * radius,
-                         home.y + std::sin(a) * radius};
-            if (onBoard(p)) points.push_back(p);
-        }
-    }
-    if (points.empty()) points.push_back(q);
-
-    Vec2 best = q;
-    double bestScore = -1e18;
-    for (std::size_t i = 0; i < points.size(); ++i) {
-        const Vec2 p = points[i];
-        if (!validQueenPoint(p, view.sites)) continue;
-        int cover = 0;
-        double avoidPenalty = 0.0;
-        for (const auto* t : towers) {
-            if (dist(p, sitePos(*t)) <= towerRange(*t) * 0.96) ++cover;
-        }
-        for (const auto& s : view.sites) {
-            if (s.side == 1 && s.kind == 1 && s.value > 0 &&
-                dist(p, sitePos(s)) < towerRange(s) * 1.04) {
-                avoidPenalty += 260.0;
+        if(towers.empty()){
+            for(int ring=0;ring<3;ring++){
+                double r=50.0+ring*60.0;
+                for(int k=0;k<10;k++){double a=2*PI*k/10.0; P p{q.x+std::cos(a)*r,q.y+std::sin(a)*r}; if(validPoint(p,v.sites)) pool.push_back({p,-dist(p,q)});}
             }
         }
-        double knightDist = 700.0;
-        double blockedBonus = 0.0;
-        for (const auto& u : view.units) {
-            if (u.side != 1 || u.type != 0) continue;
-            const Vec2 up = unitPos(u);
-            if (heavySegmentBlocked(up, p, view.sites)) {
-                blockedBonus += 900.0;
+        // escape directions away from local enemy centroid
+        {
+            P cen{0,0}; int cnt=0;
+            for(auto&k:ks) if(dist(k.p,q)<320.0){ cen=cen+k.p; ++cnt; }
+            if(cnt>0){
+                cen=cen*(1.0/cnt);
+                P away=norm(q-cen);
+                for(double r:{220.0,360.0}){
+                    P p=q+away*r;
+                    if(validPoint(p,v.sites)) pool.push_back({p, 1500.0});
+                }
+            }
+        }
+        std::sort(pool.begin(),pool.end(),[](const CP&a,const CP&b){return a.sc>b.sc;});
+        int take=std::min<int>(10,(int)pool.size());
+        for(int i=0;i<take;i++) cands.push_back(pool[i].p);
+        cands.push_back(q);
+    } else {
+        // Stress: Voronoi-style safe-pocket sampling with clearance field and crowd terms
+        std::vector<const PublicSite*> towers;
+        for(auto&s:v.sites) if(s.side==0&&s.kind==1&&s.value>0) towers.push_back(&s);
+        struct CP{P p; double sc;}; std::vector<CP> pool;
+        for(auto* t:towers){
+            P c=siteP(*t);
+            for(double r:{30.0,72.0,114.0,156.0,static_cast<double>(t->r)+33.0,240.0,310.0}){
+                for(int k=0;k<12;k++){
+                    double a=2*PI*k/12.0; P p{c.x+std::cos(a)*r,c.y+std::sin(a)*r};
+                    if(!validPoint(p,v.sites))continue;
+                    int cover=0; double clearance=1e9;
+                    for(auto* t2:towers){
+                        double d=dist(p,siteP(*t2)); double rr=towerRange(*t2)*0.95;
+                        if(d<=rr){++cover; clearance=std::min(clearance,rr-d);}
+                    }
+                    if(clearance>1e8) clearance=0;
+                    double kd=700; double crowd=0;
+                    for(auto&k:ks){ double d=dist(p,k.p); kd=std::min(kd,d); if(d<240.0) crowd+=(240.0-d); }
+                    double sc=cover*90.0+std::min(kd,400.0)*1.0-crowd*0.25+std::min(clearance,180.0)*0.12-dist(p,q)*0.30;
+                    for(auto&s:v.sites) if(s.side==1&&s.kind==1&&s.value>0&&dist(p,siteP(s))<towerRange(s)*1.04) sc-=280.0;
+                    pool.push_back({p,sc});
+                }
+            }
+        }
+        if(towers.empty()){
+            for(int ring=0;ring<2;ring++){
+                double r=45.0+ring*65.0;
+                for(int k=0;k<12;k++){double a=2*PI*k/12.0; P p{q.x+std::cos(a)*r,q.y+std::sin(a)*r}; if(validPoint(p,v.sites)) pool.push_back({p,-dist(p,q)});}
+            }
+        }
+        {
+            P cen{0,0}; int cnt=0;
+            for(auto&k:ks) if(dist(k.p,q)<320.0){ cen=cen+k.p; ++cnt; }
+            if(cnt>0){
+                cen=cen*(1.0/cnt);
+                P away=norm(q-cen);
+                for(double r:{220.0,360.0}){
+                    P p=q+away*r;
+                    if(validPoint(p,v.sites)) pool.push_back({p, 1500.0});
+                }
+            }
+        }
+        std::sort(pool.begin(),pool.end(),[](const CP&a,const CP&b){return a.sc>b.sc;});
+        int take=std::min<int>(12,(int)pool.size());
+        for(int i=0;i<take;i++) cands.push_back(pool[i].p);
+        cands.push_back(q);
+    }
+    // add goal approach candidate if valid
+    P approach{};
+    if(rg.valid){
+        P c=rg.center; P away=home-c;
+        if(len(away)<rg.r+40) away=q-c;
+        if(len(away)<rg.r+40) away={-1,0};
+        approach=c+norm(away)*(rg.r+32.5);
+        if(validPoint(approach,v.sites)) cands.push_back(approach);
+    }
+    double bestScore=-1e18; P bestTarget=q; bool bestBuild=false;
+    // build candidate if touching goal
+    if(rg.valid && touchesGoal && rg.mineSafe){
+        P firstM; bool firstB=false; P noTarget=q;
+        double sc=simulateTraj(v,q,qhp,ks,tw,rg,noTarget,true,stepPF,recent,recentCount,firstM,firstB,5);
+        if(firstB) sc+=10.0;
+        bestScore=sc; bestTarget=q; bestBuild=firstB;
+    }
+    for(P cand:cands){
+        P firstM; bool firstB=false;
+        double sc=simulateTraj(v,q,qhp,ks,tw,rg,cand,false,stepPF,recent,recentCount,firstM,firstB,5);
+        if(len(lastTarget)>1e-6 && dist(cand,lastTarget)<85.0) sc+=18.0;
+        if(sc>bestScore){
+            bestScore=sc; bestTarget=cand; bestBuild=false;
+        }
+    }
+    // if best is moving target, return one-step movement via chosen candidate handling
+    RollChoice out; out.build=bestBuild;
+    if(bestBuild){ out.target=q; lastTarget=q; return out; }
+    // Determine first move for chosen target (using direct or potential style)
+    P next=q;
+    if(stepPF){
+        next=potentialFieldStep(v,q,bestTarget,ks,v.sites);
+    } else {
+        next=steer(v,q,bestTarget,false,nullptr,0);
+    }
+    pushOutSites(next,30.0,v.sites);
+    // if goal touched and we did not choose build, allow direct build when no threat? handled outside
+    out.target=next;
+    lastTarget=bestTarget;
+    return out;
+}
+
+
+struct Policy {
+    static constexpr bool stress=false;
+    bool init=false;
+    P home{};
+    int primaryTower=-1;
+    int k1Site=-1;
+    P enemyHome{1720,800};
+    std::array<int,24> knownMineGold{};
+    std::array<int,24> knownMineRate{};
+    std::array<bool,24> depleted{};
+    std::array<bool,24> hadMine{};
+    std::array<P,8> recent{}; int rc=0, rn=0;
+    int travelGoal=-1; std::vector<P> travelPath; size_t travelIdx=0;
+    int activeRole=-1; int activeSite=-1;
+    int dbgRole=-1, dbgSite=-1, dbgPrimary=-1, dbgVal=-1;
+    std::vector<P> path; size_t pathIdx=0; int pathGoal=-1; P pathTarget{};
+    P lastRollTarget{};
+    int maxMinesSeen=0;
+    std::array<bool,24> everMine{};
+    int everMineCount=0;
+    bool primaryReinforced=false;
+    int activeRepairSite=-1; int activeRepairHigh=0;
+
+    Decision play(const PublicView& v){
+        Decision d;
+        const PublicUnit* oq=findQueen(v,0); const PublicUnit* eq=findQueen(v,1);
+        if(!oq){d.queen=QueenAction::wait(); return d;}
+        P q=unitP(*oq);
+        if(!init){init=true;home=q; enemyHome=eq?unitP(*eq):P{1720,800};}
+        P enemyPos=eq?unitP(*eq):P{1720,800};
+        // update public memory for mine depletion
+        for(auto&s:v.sites){
+            if(s.id<0||s.id>=24) continue;
+            if(s.side==0&&s.kind==0){
+                hadMine[s.id]=true;
+                if(s.gold>=0){knownMineGold[s.id]=s.gold; knownMineRate[s.id]=s.value;}
+                depleted[s.id]=false;
+            } else if(s.side==-1&&s.kind==-1){
+                if(s.gold==0) depleted[s.id]=true;
+                else if(s.gold>0){ depleted[s.id]=false; hadMine[s.id]=false; }
+                else if(hadMine[s.id] && knownMineGold[s.id]>=0 && knownMineRate[s.id]>0 && knownMineGold[s.id]<=knownMineRate[s.id]*2){
+                    depleted[s.id]=true;
+                }
+            }
+        }
+        recent[rn]=q; rn=(rn+1)%8; if(rc<8)++rc;
+        d.train=train(v);
+        if(primaryTower<0){int best=1000000; for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.id<best){best=s.id;primaryTower=s.id;}}
+        {int cm=0; for(auto&ss:v.sites)if(ss.side==0&&ss.kind==0){
+            ++cm;
+            if(ss.id>=0&&ss.id<24&&!everMine[ss.id]){everMine[ss.id]=true;++everMineCount;}
+        } if(cm>maxMinesSeen)maxMinesSeen=cm;}
+        Goal g=plan(v,home,q,enemyPos);
+        if(g.role!=Role::Repair && activeRole==static_cast<int>(g.role) && activeSite>=0){
+            const PublicSite* as=findSite(v,activeSite);
+            bool ok=false;
+            if(as){
+                if(g.role==Role::NewMine) ok = (as->kind==-1 && as->side!=1 && as->gold!=0 && !(activeSite<24&&depleted[activeSite]));
+                else if(g.role==Role::UpgradeMine) ok = (as->side==0 && as->kind==0 && (as->cap<=0 || as->value<as->cap) && !(activeSite<24&&depleted[activeSite]));
+                else if(g.role==Role::K1||g.role==Role::K2||g.role==Role::Tower) ok = (as->kind==-1 && as->side!=1);
+            }
+            if(ok) g.site=activeSite;
+        }
+        if(activeRepairSite>=0){
+            const PublicSite* rs=findSite(v,activeRepairSite);
+            if(rs && rs->side==0 && rs->kind==1 && rs->value>0 && rs->value<activeRepairHigh){
+                g.role=Role::Repair; g.site=activeRepairSite; g.kind=BuildKind::Tower;
             } else {
-                knightDist = std::min(knightDist, dist(up, p));
+                activeRepairSite=-1; activeRepairHigh=0;
             }
         }
-        const double enemyQueenDist = nearestEnemyDistance(view, p);
-        const double coverBonus = 120.0 * static_cast<double>(cover);
-        const double score = coverBonus + blockedBonus +
-                             std::min(knightDist, 500.0) * 1.20 +
-                             std::min(enemyQueenDist, 400.0) * 0.15 -
-                             avoidPenalty - dist(p, home) * 0.25;
-        if (score > bestScore) {
-            bestScore = score;
-            best = p;
+        if(g.role==Role::Repair && g.site>=0 && activeRepairSite<0){
+            activeRepairSite=g.site;
+            activeRepairHigh = stress?545:((g.site==primaryTower)?790:460);
         }
-    }
-    return best;
-}
-
-inline int heavyCoverCount(const PublicView& view, Vec2 p) {
-    int cover = 0;
-    for (const auto& s : view.sites) {
-        if (s.side == 0 && s.kind == 1 && s.value > 0 &&
-            dist(p, sitePos(s)) <= towerRange(s) * 0.96) {
-            ++cover;
+        if(g.role!=Role::None && g.site>=0){ activeRole=static_cast<int>(g.role); activeSite=g.site; }
+        else { activeRole=-1; activeSite=-1; }
+        dbgRole=static_cast<int>(g.role); dbgSite=g.site;
+        double nk=nearestKnight(v,q);
+        bool threat = nk<400.0;
+        const PublicSite* gs=g.site>=0?findSite(v,g.site):nullptr;
+        bool touchingGoal = gs && g.role!=Role::None && touches(q,*gs) && v.turn>=g.minTurn;
+        if(touchingGoal && (g.role==Role::NewMine || g.role==Role::UpgradeMine)){
+            for(auto&u:v.units) if(u.side==1 && dist(unitP(u),siteP(*gs))<gs->r+105.0){ touchingGoal=false; break; }
         }
-    }
-    return cover;
-}
-
-inline Vec2 heavyStepToward(const PublicView& view, Vec2 from, Vec2 target,
-                            bool threatened, const Vec2* recent,
-                            int recentCount) {
-    if (dist(from, target) <= 60.0 && validQueenStep(from, target, view.sites)) {
-        return target;
-    }
-    const int dirs = 16;
-    Vec2 best = from;
-    double bestScore = 1e18;
-    bool found = false;
-    const double step = 60.0;
-    for (int k = 0; k < dirs; ++k) {
-        const double a = 2.0 * kPi * static_cast<double>(k) /
-                         static_cast<double>(dirs);
-        const Vec2 cand{from.x + std::cos(a) * step,
-                        from.y + std::sin(a) * step};
-        if (!validQueenStep(from, cand, view.sites)) continue;
-        double score = dist(cand, target);
-        for (int h = 0; h < recentCount; ++h) {
-            if (dist(cand, recent[h]) < 12.0) score += 650.0;
+        bool giantRepair=false;
+        if(g.role==Role::Repair && gs){
+            for(auto&u:v.units) if(u.side==1 && u.type==2 && dist(unitP(u),siteP(*gs))<650.0) giantRepair=true;
         }
-        if (threatened) {
-            // Target-only tangential steering around site obstacles.
-            for (const auto& s : view.sites) {
-                const double clearance =
-                    dist(cand, sitePos(s)) - static_cast<double>(s.r) - 30.0;
-                if (clearance < 22.0) score += (22.0 - clearance) * 0.3;
+        if(giantRepair && touchingGoal){
+            travelGoal=-1; d.queen=QueenAction::build_at(g.site,g.kind); return d;
+        }
+        if(!threat){
+            if(v.turn==1 && g.role==Role::NewMine && g.site>=0){
+                d.queen=QueenAction::build_at(g.site,BuildKind::Mine); return d;
+            }
+            if(touchingGoal){
+                travelGoal=-1; d.queen=QueenAction::build_at(g.site,g.kind); return d;
             }
         } else {
-            for (const auto& s : view.sites) {
-                if (s.side == 1 && s.kind == 1 && s.value > 0 &&
-                    dist(cand, sitePos(s)) < towerRange(s) * 1.04) {
-                    score += 85.0;
+            RollChoice choice=rolloutChoose(v,q,oq->hp,g,gs,touchingGoal,recent.data(),rc,stress?true:false,stress?true:false,lastRollTarget,home);
+            if(choice.build){
+                travelGoal=-1; d.queen=QueenAction::build_at(g.site,g.kind); return d;
+            }
+            if(dist(choice.target,q)>=1.0){
+                d.queen=moveTo(choice.target,q); return d;
+            }
+            d.queen=QueenAction::wait(); return d;
+        }
+        P target=home; bool followingGoal=false;
+        if(gs && g.role!=Role::None && v.turn>=g.minTurn){
+            P c=siteP(*gs);
+            P away=home-c;
+            if(len(away)<gs->r+35) away=q-c;
+            if(len(away)<1e-6)away={1,0};
+            P approach=c+norm(away)*(gs->r+32.5);
+            if(!validPoint(approach,v.sites)){
+                for(int k=0;k<16;k++){double a=2*PI*k/16; P cand=c+norm({std::cos(a),std::sin(a)})*(gs->r+33.0); if(validPoint(cand,v.sites)){approach=cand;break;}}
+            }
+            bool inCover=false;
+            for(auto&s:v.sites) if(s.side==0&&s.kind==1&&s.value>0&&dist(c,siteP(s))<=towerRange(s)*0.96) inCover=true;
+            if(inCover || !threat || nk>140.0){ target=approach; followingGoal=true; }
+            else target=pocketTarget(v,q,home);
+        } else {
+            target=pocketTarget(v,q,home);
+        }
+        dbgRole=static_cast<int>(g.role); dbgSite=g.site;
+        P next=q;
+        if(followingGoal && dist(q,target)>35.0){
+            int gid=g.site>=0?g.site:-2;
+            if(pathGoal!=gid || len(pathTarget-target)>1.0 || path.empty()){
+                path=gridPath(q,target,v.sites); pathIdx=0; pathGoal=gid; pathTarget=target;
+            }
+            if(!path.empty()){
+                while(pathIdx+1<path.size() && dist(q,path[pathIdx])<22.0) ++pathIdx;
+                if(pathIdx<path.size() && dist(q,path[pathIdx])>170.0){
+                    path=gridPath(q,target,v.sites); pathIdx=0;
+                }
+                if(pathIdx<path.size()){
+                    std::size_t chosen=pathIdx;
+                    for(std::size_t j=pathIdx+1;j<path.size();++j){
+                        if(dist(q,path[j])<=60.5 && validStep(q,path[j],v.sites)) chosen=j;
+                        else if(dist(q,path[j])>60.5) break;
+                    }
+                    if(chosen!=pathIdx){
+                        next=path[chosen]; pathIdx=chosen;
+                    } else {
+                        P wp=path[pathIdx];
+                        if(dist(q,wp)<=60.0 && validStep(q,wp,v.sites)) next=wp;
+                        else next=steer(v,q,wp,false,recent.data(),rc);
+                    }
                 }
             }
         }
-        if (!found || score < bestScore) {
-            bestScore = score;
-            best = cand;
-            found = true;
+        if(dist(next,q)<1.0){
+            next=steer(v,q,target,false,recent.data(),rc);
         }
+        d.queen=moveTo(next,q);
+        return d;
     }
-    return found ? best : from;
-}
+    static const PublicSite* findSite(const PublicView&v,int id){for(auto&s:v.sites)if(s.id==id)return &s;return nullptr;}
+    static QueenAction moveTo(P p,P old){
+        long long x=std::llround(p.x),y=std::llround(p.y),ox=std::llround(old.x),oy=std::llround(old.y);
+        if(x==ox&&y==oy)return QueenAction::wait();
+        return QueenAction::move((int)x,(int)y);
+    }
+    TrainAction train(const PublicView&v){
+        TrainAction t; if(v.remaining<=6)return t;
+        struct B{int id; double d; int ready;};
+        std::vector<B> list;
+        for(auto&s:v.sites)if(s.side==0&&s.kind==2&&s.sub==0)
+            list.push_back({s.id,dist(siteP(s),home),s.value==0?1:0});
+        if(list.empty()) return t;
+        std::sort(list.begin(),list.end(),[](const B&a,const B&b){return a.d<b.d;});
+        int gold=v.gold;
+        if(list.size()==1){
+            if(list[0].ready && gold>=80 && v.turn<=32){t.sites.push_back(list[0].id);}
+            return t;
+        }
+        // all except the nearest barracks (K1 near home) are forward producers
+        std::vector<int> readyFwd;
+        int fwdCount=0;
+        for(std::size_t i=1;i<list.size();++i){
+            ++fwdCount;
+            if(list[i].ready) readyFwd.push_back(list[i].id);
+        }
+        if(static_cast<int>(readyFwd.size())==fwdCount && gold>=80*fwdCount){
+            for(int id:readyFwd)t.sites.push_back(id);
+        }
+        return t;
+    }
+
+    P pocketTarget(const PublicView&v,P q,P home){
+        // candidate radial pocket ring points around friendly towers and home, score by cover & knight distance & block LOS
+        std::vector<P> pts;
+        std::vector<const PublicSite*> towers;
+        for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.value>0){
+            towers.push_back(&s); P c=siteP(s);
+            for(double r:{40.0,90.0,140.0,190.0}){
+                for(int k=0;k<12;k++){double a=2*PI*k/12.0;P p{c.x+std::cos(a)*r,c.y+std::sin(a)*r}; if(onMap(p))pts.push_back(p);}
+            }
+        }
+        for(int ring=0;ring<3;ring++){
+            double r=50.0+ring*60.0;
+            for(int k=0;k<12;k++){double a=2*PI*k/12.0; P p{home.x+std::cos(a)*r,home.y+std::sin(a)*r}; if(onMap(p))pts.push_back(p);}
+        }
+        if(pts.empty())pts.push_back(home);
+        P best=q; double bestScore=-1e18;
+        for(P p:pts){
+            if(!validPoint(p,v.sites))continue;
+            int cover=0;
+            for(auto*t:towers) if(dist(p,siteP(*t))<=towerRange(*t)*0.95) ++cover;
+            double avoid=0;
+            for(auto&s:v.sites)if(s.side==1&&s.kind==1&&s.value>0&&dist(p,siteP(s))<towerRange(s)*1.05) avoid+=300;
+            double kd=700;
+            for(auto&u:v.units)if(u.side==1&&u.type==0){
+                P up=unitP(u);
+                // segment blocked by sites?
+                bool blocked=false;
+                P dv=p-up; double l2=dv.x*dv.x+dv.y*dv.y;
+                if(l2>1e-6)for(auto&s:v.sites){
+                    double t=((siteP(s).x-up.x)*dv.x+(siteP(s).y-up.y)*dv.y)/l2; t=std::max(0.0,std::min(1.0,t));
+                    P pr{up.x+dv.x*t,up.y+dv.y*t}; if(dist(siteP(s),pr)<s.r+19.0){blocked=true;break;}
+                }
+                if(blocked) kd=std::max(kd,560.0); else kd=std::min(kd,dist(up,p));
+            }
+            double score=cover*150.0 + std::min(kd,500.0)*1.3 - avoid - dist(p,q)*0.7 - dist(p,home)*0.15;
+            if(score>bestScore){bestScore=score;best=p;}
+        }
+        return best;
+    }
+    Goal plan(const PublicView&v,P home,P q,P enemyPos){
+        int mines=0, rate=0, towers=0, barracks=0;
+        const PublicSite* primary=nullptr;
+        for(auto&s:v.sites){
+            if(s.side!=0)continue;
+            if(s.kind==0){mines++; if(s.value>0)rate+=s.value;}
+            else if(s.kind==1){towers++; if(s.id==primaryTower) primary=&s;}
+            else if(s.kind==2&&s.sub==0)barracks++;
+        }
+        if(primary==nullptr){int best=1000000;for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.id<best){best=s.id;primary=&s;primaryTower=s.id;}}
+        // pick nearest useful empty site to home for mines
+        auto pickEmpty = [&](double targetHomeDist, double preferForward)->int
+        { (void)preferForward; int best=-1; double bs=1e18;
+          for(auto&s:v.sites){
+            if(s.kind!=-1||s.side==1) continue;
+            if(s.gold==0) continue;
+            if(s.id>=0&&s.id<24&&depleted[s.id]) continue;
+            P c=siteP(s); double dh=dist(c,home), de=dist(c,enemyPos), dq=dist(c,q);
+            double score=0.45*dh + 0.65*dq + (dh>targetHomeDist? (dh-targetHomeDist)*2.2:0) + (de<480? (480-de)*1.2:0);
+            for(auto&u:v.units)if(u.side==1){double du=dist(c,unitP(u)); if(du<220) score+=(220-du)*2.0;}
+            double bestRatio=1e9;
+            for(auto&t:v.sites)if(t.side==0&&t.kind==1&&t.value>0){
+                double ratio=dist(c,siteP(t))/std::max(1.0,towerRange(t));
+                bestRatio=std::min(bestRatio,ratio);
+            }
+            if(bestRatio<1e8){
+                if(bestRatio>0.95) score+=(bestRatio-0.95)*1800.0;
+                if(bestRatio>1.05) score+=1200.0;
+            }
+            for(auto&t:v.sites)if(t.side==1&&t.kind==1&&t.value>0){
+                if(dist(c,siteP(t))<towerRange(t)*1.10) score+=260.0;
+            }
+            if(score<bs){bs=score;best=s.id;}
+          }
+          if(best<0)for(auto&s:v.sites)if(s.kind==-1&&s.side!=1&&!(s.id>=0&&s.id<24&&depleted[s.id])){best=s.id;break;}
+          return best;
+        };
+        auto pickUpgrade = [&]()->int{
+            int best=-1; double bs=1e18;
+            for(auto&s:v.sites){
+                if(s.side!=0||s.kind!=0)continue;
+                if(s.cap>0&&s.value>=s.cap)continue;
+                if(s.gold>=0&&s.gold<=20)continue;
+                if(s.id>=0&&s.id<24&&depleted[s.id])continue;
+                double sc=dist(siteP(s),q)*0.8+0.2*dist(siteP(s),home)+0.03*s.id;
+                if(sc<bs){bs=sc;best=s.id;}
+            }
+            return best;
+        };
+        auto pickTowerSite=[&](double nearHome)->int{
+            std::vector<P> tpos; for(auto&s:v.sites)if(s.side==0&&s.kind==1)tpos.push_back(siteP(s));
+            int best=-1; double bs=1e18;
+            for(auto&s:v.sites){
+                if(s.kind!=-1||s.side==1)continue;
+                P c=siteP(s); double sc;
+                if(tpos.empty()) sc=std::fabs(dist(c,home)-nearHome)+0.15*dist(c,home);
+                else{
+                    double maxE=0,sum=0;
+                    for(auto&t:tpos){double d=dist(c,t);maxE=std::max(maxE,d);sum+=d;}
+                    sc=maxE*1.6+std::fabs(sum/tpos.size()-240.0)*0.45+0.35*dist(c,home);
+                    if(maxE>320) sc+=(maxE-320)*4.0;
+                    if(maxE>400) sc+=(maxE-400)*6.0;
+                    sc+=0.5*dist(c,enemyPos)*0; // no
+                    if(dist(c,home)>480) sc+=(dist(c,home)-480)*2.0;
+                }
+                if(sc<bs){bs=sc;best=s.id;}
+            }
+            if(best<0)for(auto&s:v.sites)if(s.kind==-1&&s.side!=1&&s.gold==0){best=s.id;break;}
+            return best;
+        };
+        auto pickForwardBarracks=[&]()->int{
+            int best=-1; double bs=1e18;
+            for(auto&s:v.sites){
+                if(s.kind!=-1||s.side==1) continue;
+                if(s.id>=0&&s.id<24&&depleted[s.id]) continue;
+                P c=siteP(s);
+                double bestTower=1e9; bool inCover=false;
+                for(auto&t:v.sites) if(t.side==0&&t.kind==1&&t.value>0){
+                    double rr=towerRange(t)*1.18; double d=dist(c,siteP(t));
+                    bestTower=std::min(bestTower,d);
+                    if(d<=rr) inCover=true;
+                }
+                if(!inCover) continue;
+                double closeToEnemy=dist(c,enemyHome);
+                double dh=dist(c,home);
+                double sc=closeToEnemy*1.0 + dh*0.20 + bestTower*0.15;
+                bool inEnemyFire=false;
+                for(auto&t:v.sites) if(t.side==1&&t.kind==1&&t.value>0&&dist(c,siteP(t))<towerRange(t)*1.15){inEnemyFire=true;}
+                if(inEnemyFire) sc+=400.0;
+                if(sc<bs){bs=sc;best=s.id;}
+            }
+            if(best<0){
+                // fallback closest to enemy within 650 of home
+                for(auto&s:v.sites){
+                    if(s.kind!=-1||s.side==1) continue;
+                    if(s.id>=0&&s.id<24&&depleted[s.id]) continue;
+                    P c=siteP(s); double dh=dist(c,home);
+                    double sc=dist(c,enemyHome)+0.4*dh+(dh>700?(dh-700)*2:0);
+                    if(sc<bs){bs=sc;best=s.id;}
+                }
+            }
+            return best;
+        };
+        dbgPrimary = primary?primary->id:-1;
+        dbgVal = primary?primary->value:-1;
+        Goal g;
+        int maxMines = 6;
+        double cluster = stress?380.0:400.0;
+        // opening
+        if(mines==0 && towers==0 && barracks==0 && v.turn<=8){g.role=Role::NewMine;g.site=pickEmpty(cluster,0);g.kind=BuildKind::Mine;return g;}
+        if(mines==1 && rate<3 && towers==0 && barracks==0 && v.turn<=8){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+        }
+        if(barracks==0 && (v.turn>=4 || stress)){
+            g.role=Role::K1; g.site=pickEmpty(stress?330:260,0); g.kind=BuildKind::BarracksKnight;
+            g.minTurn = stress?8:4;
+            return g;
+        }
+        if(towers==0 && (v.turn>=(stress?12:8))){
+            g.role=Role::Tower; g.site=pickTowerSite(stress?220:200); g.kind=BuildKind::Tower;
+            g.minTurn = stress?12:8;
+            return g;
+        }
+        // primary tower early reinforcement to its band
+        if(primary && towers>=1 && !primaryReinforced){
+            if((stress && primary->value>=440)||(!stress && primary->value>=680)) primaryReinforced=true;
+            int target = stress?530:700;
+            if(primary->value<target){
+                g.role=Role::Repair; g.site=primary->id; g.kind=BuildKind::Tower; return g;
+            }
+        }
+        // emergency repair against enemy Giants: sustain the tower they target
+        {
+            const PublicUnit* giant=nullptr; double gd=650.0;
+            for(auto&u:v.units) if(u.side==1&&u.type==2){
+                for(auto&t:v.sites) if(t.side==0&&t.kind==1&&t.value>0){
+                    double d=dist(unitP(u),siteP(t));
+                    if(d<gd){gd=d;giant=&u;}
+                }
+            }
+            if(giant){
+                int target=-1; double bd=1e18;
+                double cap = stress?530.0:740.0;
+                for(auto&t:v.sites)if(t.side==0&&t.kind==1&&t.value>0&&t.value<cap){
+                    double d=dist(unitP(*giant),siteP(t));
+                    if(d<bd){bd=d;target=t.id;}
+                }
+                if(target>=0){g.role=Role::Repair;g.site=target;g.kind=BuildKind::Tower;return g;}
+            }
+        }
+        // primary tower maintenance
+        if(primary && ((stress && primary->value<300) || (!stress && primary->value<400))){
+            g.role=Role::Repair; g.site=primary->id; g.kind=BuildKind::Tower; return g;
+        }
+        // three-tower compact fortress
+        if(towers<2){
+            g.role=Role::Tower; g.site=pickTowerSite(240); g.kind=BuildKind::Tower; return g;
+        }
+        if(towers<3){
+            g.role=Role::Tower; g.site=pickTowerSite(240); g.kind=BuildKind::Tower; return g;
+        }
+        // recharge secondary towers into band before they decay
+        {
+            int weak=-1, wv=1000000;
+            for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.value>0&&s.value<190&&&s!=primary){
+                if(s.value<wv){wv=s.value;weak=s.id;}
+            }
+            if(weak>=0){g.role=Role::Repair;g.site=weak;g.kind=BuildKind::Tower;return g;}
+        }
+        // ensure at least a second mine before offensive investment
+        if(everMineCount<2){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster,0);g.kind=BuildKind::Mine;return g;
+        }
+        // forward second barracks
+        if(barracks<2 && v.turn<205){
+            int fwd=pickForwardBarracks();
+            if(fwd>=0){g.role=Role::K2; g.site=fwd; g.kind=BuildKind::BarracksKnight; return g;}
+        }
+        // forward third barracks for synchronized forward bursts
+        if(barracks<3 && v.turn<200){
+            int fwd=pickForwardBarracks();
+            if(fwd>=0){g.role=Role::K2; g.site=fwd; g.kind=BuildKind::BarracksKnight; return g;}
+        }
+        // critical secondary tower repair
+        {
+            int weak=-1, wv=1000000;
+            for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.value>0&&s.value<65&&&s!=primary){
+                if(s.value<wv){wv=s.value;weak=s.id;}
+            }
+            if(weak>=0){g.role=Role::Repair;g.site=weak;g.kind=BuildKind::Tower;return g;}
+        }
+        // expand to 5 mines, upgrading to cap
+        if(mines<3){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster,0);g.kind=BuildKind::Mine;return g;
+        }
+        if(mines<4){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster+60,0);g.kind=BuildKind::Mine;return g;
+        }
+        if(mines<5){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster+120,0);g.kind=BuildKind::Mine;return g;
+        }
+        int targetIncome = stress?10:11;
+        if(rate<targetIncome){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster+160,0);g.kind=BuildKind::Mine;return g;
+        }
+        int up=pickUpgrade();
+        if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+        if(mines<maxMines){
+            g.role=Role::NewMine;g.site=pickEmpty(cluster+200,0);g.kind=BuildKind::Mine;return g;
+        }
+        return g;
+    }
+};
 
 }  // namespace heavy_detail
-
-class HeavyDefenseCounter final : public cr011::IOpponent {
-public:
-    cr011::Decision play(const cr011::PublicView& view) override {
-        using namespace heavy_detail;
-
-        Decision decision;
-        const PublicUnit* ownQueen = findQueen(view, 0);
-        const PublicUnit* enemyQueen = findQueen(view, 1);
-        if (ownQueen == nullptr) {
-            decision.queen = QueenAction::wait();
-            return decision;
-        }
-        const Vec2 q = unitPos(*ownQueen);
-        if (!initialized_) {
-            initialized_ = true;
-            home_ = q;
-        }
-        const Vec2 home = home_;
-        const Vec2 enemyPos = enemyQueen ? unitPos(*enemyQueen) : Vec2{1720, 800};
-        recent_[recentNext_] = q;
-        recentNext_ = (recentNext_ + 1) % kRecentCap;
-        if (recentCount_ < kRecentCap) ++recentCount_;
-
-        decision.train = chooseTraining(view);
-
-        // Track the first tower we build; it is our primary fortification.
-        if (primaryTower_ < 0) {
-            const PublicSite* lowest = nullptr;
-            for (const auto& s : view.sites) {
-                if (s.side == 0 && s.kind == 1) {
-                    if (lowest == nullptr || s.id < lowest->id) lowest = &s;
-                }
-            }
-            if (lowest) primaryTower_ = lowest->id;
-        }
-
-        const Goal goal = chooseGoal(view, home, q, enemyPos);
-        const double dangerRadius =
-            (ownQueen->hp <= 30 ? 150.0 : 42.0);
-        const bool threatened = nearestKnightDistance(view, q) < dangerRadius;
-
-        const PublicSite* site = goal.site >= 0 ? findSite(view, goal.site)
-                                                : nullptr;
-        if (threatened) {
-            const double nearestKnight = nearestKnightDistance(view, q);
-            travelGoal_ = -1;
-            const bool buildableGoal =
-                goal.role != GoalRole::None && goal.role != GoalRole::NewMine
-                    ? true
-                    : goal.role == GoalRole::NewMine;
-            if (site != nullptr && buildableGoal &&
-                touchesSite(q, *site) && view.turn >= goal.minTurn &&
-                nearestKnight > (ownQueen->hp <= 20 ? 65.0 : 22.0)) {
-                travelGoal_ = -1;
-                decision.queen = QueenAction::build_at(goal.site, goal.kind);
-                return decision;
-            }
-            const bool continueMacro =
-                site != nullptr && nearestKnight > 150.0;
-            if (!continueMacro) {
-                const Vec2 pocket = heavyPocketTarget(view, q, home);
-                if (dist(q, pocket) > 16.0) {
-                    const Vec2 next = heavyStepToward(view, q, pocket, true, recent_.data(), recentCount_);
-                    decision.queen = movePoint(next, q);
-                } else {
-                    const Vec2 next = heavyStepToward(view, q, pocket, true, recent_.data(), recentCount_);
-                    if (dist(next, q) >= 1.0) {
-                        decision.queen = movePoint(next, q);
-                    } else {
-                        decision.queen = QueenAction::wait();
-                    }
-                }
-                return decision;
-            }
-        }
-
-        if (goal.role == GoalRole::None || goal.site < 0) {
-            decision.queen = QueenAction::wait();
-            return decision;
-        }
-        if (site == nullptr) {
-            decision.queen = QueenAction::wait();
-            return decision;
-        }
-
-        if (view.turn == 1) {
-            // Explicit T1 mine request; it either completes immediately when
-            // the starting Queen touches the site or travels once into range.
-            decision.queen = QueenAction::build_at(goal.site, BuildKind::Mine);
-            return decision;
-        }
-
-        if (touchesSite(q, *site)) {
-            if (view.turn < goal.minTurn) {
-                decision.queen = QueenAction::wait();
-            } else {
-                travelGoal_ = -1;
-                decision.queen = QueenAction::build_at(goal.site, goal.kind);
-            }
-            return decision;
-        }
-
-        const Vec2 c = sitePos(*site);
-        Vec2 away = home - c;
-        if (length(away) < static_cast<double>(site->r) + 35.0) away = q - c;
-        if (length(away) < 1e-6) away = {1.0, 0.0};
-        const Vec2 approach =
-            c + normalize(away) * (static_cast<double>(site->r) + 33.0);
-        Vec2 target = approach;
-        if (dist(q, approach) <= 60.0 &&
-            validQueenStep(q, approach, view.sites)) {
-            target = approach;
-        }
-        if (dist(q, target) <= 60.0 &&
-            validQueenStep(q, target, view.sites)) {
-            decision.queen = movePoint(target, q);
-            travelGoal_ = -1;
-            return decision;
-        }
-        if (travelGoal_ != goal.site || travelPath_.empty()) {
-            travelGoal_ = goal.site;
-            travelPath_ = heavyGridPath(q, target, view.sites);
-            travelIdx_ = 0;
-        }
-        Vec2 road = target;
-        if (!travelPath_.empty()) {
-            while (travelIdx_ < travelPath_.size() &&
-                   dist(q, travelPath_[travelIdx_]) < 18.0) {
-                ++travelIdx_;
-            }
-            if (travelIdx_ < travelPath_.size()) {
-                std::size_t look = travelIdx_;
-                for (int step = 0; step < 2 && look + 1 < travelPath_.size();
-                     ++step) {
-                    if (dist(q, travelPath_[look + 1]) <= 62.0 &&
-                        validQueenStep(q, travelPath_[look + 1], view.sites)) {
-                        ++look;
-                    } else {
-                        break;
-                    }
-                }
-                travelIdx_ = look;
-                road = travelPath_[look];
-            }
-        }
-        if (dist(q, road) > 5.0 && dist(q, road) <= 60.0 &&
-            validQueenStep(q, road, view.sites)) {
-            decision.queen = movePoint(road, q);
-            return decision;
-        }
-        if (dist(q, road) <= 5.0) road = target;
-        Vec2 next = heavyStepToward(view, q, road, threatened,
-                                    recent_.data(), recentCount_);
-        if (dist(next, q) < 1.0) {
-            next = heavyStepToward(view, q, target, threatened,
-                                   recent_.data(), recentCount_);
-        }
-        if (dist(next, q) < 1.0) {
-            if (validQueenStep(q, approach, view.sites)) {
-                decision.queen = movePoint(approach, q);
-            } else {
-                decision.queen = QueenAction::wait();
-            }
-        } else {
-            decision.queen = movePoint(next, q);
-        }
-        return decision;
-    }
-
-private:
-    static cr011::QueenAction movePoint(heavy_detail::Vec2 p,
-                                        heavy_detail::Vec2 fallback) {
-        const double px = std::llround(p.x);
-        const double py = std::llround(p.y);
-        const double fx = std::llround(fallback.x);
-        const double fy = std::llround(fallback.y);
-        if (px == fx && py == fy) {
-            const double dx = p.x - fallback.x;
-            const double dy = p.y - fallback.y;
-            if (std::fabs(dx) + std::fabs(dy) < 1e-6) return QueenAction::wait();
-            return QueenAction::move(static_cast<int>(std::llround(fallback.x + dx)),
-                                     static_cast<int>(std::llround(fallback.y + dy)));
-        }
-        return QueenAction::move(static_cast<int>(px), static_cast<int>(py));
-    }
-
-    static cr011::TrainAction chooseTraining(const cr011::PublicView& view) {
-        cr011::TrainAction train;
-        if (view.remaining <= 6) return train;
-        std::vector<int> ready;
-        int barracksCount = 0;
-        for (const auto& s : view.sites) {
-            if (s.side == 0 && s.kind == 2 && s.sub == 0) {
-                ++barracksCount;
-                if (s.value == 0) ready.push_back(s.id);
-            }
-        }
-        std::sort(ready.begin(), ready.end());
-        int gold = view.gold;
-        (void)barracksCount;
-        for (int id : ready) {
-            if (gold < 80) break;
-            train.sites.push_back(id);
-            gold -= 80;
-        }
-        return train;
-    }
-
-    static int lowestIdEmpty(const cr011::PublicView& view) {
-        int best = -1;
-        for (const auto& s : view.sites) {
-            if (s.kind == -1 && s.side != 1) {
-                if (best < 0 || s.id < best) best = s.id;
-            }
-        }
-        return best;
-    }
-
-    static int pickMineSite(const cr011::PublicView& view,
-                            heavy_detail::Vec2 home,
-                            heavy_detail::Vec2 enemyPos) {
-        using namespace heavy_detail;
-        int best = -1;
-        double bestScore = 1e18;
-        for (const auto& s : view.sites) {
-            if (s.kind != -1 || s.side == 1 || s.gold == 0) continue;
-            const Vec2 c = sitePos(s);
-            const double dh = dist(c, home);
-            const double de = dist(c, enemyPos);
-            const double du = nearestEnemyUnitDistance(view, c);
-            const double score =
-                dh + (de < 420.0 ? (420.0 - de) * 0.8 : 0.0) +
-                (du < 240.0 ? (240.0 - du) * 2.5 : 0.0);
-            if (score < bestScore) {
-                bestScore = score;
-                best = s.id;
-            }
-        }
-        return best < 0 ? lowestIdEmpty(view) : best;
-    }
-
-    static int pickK1Site(const cr011::PublicView& view,
-                          heavy_detail::Vec2 home,
-                          heavy_detail::Vec2 enemyPos) {
-        using namespace heavy_detail;
-        int best = -1;
-        double bestScore = 1e18;
-        for (const auto& s : view.sites) {
-            if (s.kind != -1 || s.side == 1) continue;
-            const Vec2 c = sitePos(s);
-            const double dh = dist(c, home);
-            const double de = dist(c, enemyPos);
-            double score = std::fabs(dh - 230.0);
-            if (dh > 400.0) score += (dh - 400.0) * 1.6;
-            if (de < 430.0) score += (430.0 - de) * 1.4;
-            if (score < bestScore) {
-                bestScore = score;
-                best = s.id;
-            }
-        }
-        return best < 0 ? lowestIdEmpty(view) : best;
-    }
-
-    static int pickK2Site(const cr011::PublicView& view,
-                          heavy_detail::Vec2 home,
-                          heavy_detail::Vec2 enemyPos) {
-        using namespace heavy_detail;
-        int best = -1;
-        double bestScore = 1e18;
-        for (const auto& s : view.sites) {
-            if (s.kind != -1 || s.side == 1) continue;
-            const Vec2 c = sitePos(s);
-            const double dh = dist(c, home);
-            const double de = dist(c, enemyPos);
-            double score = std::fabs(dh - 330.0) + 0.22 * de;
-            if (dh > 480.0) score += (dh - 480.0) * 1.4;
-            if (de < 500.0) score += (500.0 - de) * 2.0;
-            if (score < bestScore) {
-                bestScore = score;
-                best = s.id;
-            }
-        }
-        return best < 0 ? lowestIdEmpty(view) : best;
-    }
-
-    static int pickCompactTowerSite(const cr011::PublicView& view,
-                                    heavy_detail::Vec2 home,
-                                    heavy_detail::Vec2 /*enemyPos*/) {
-        using namespace heavy_detail;
-        std::vector<Vec2> towers;
-        for (const auto& s : view.sites) {
-            if (s.side == 0 && s.kind == 1) towers.push_back(sitePos(s));
-        }
-        int best = -1;
-        double bestScore = 1e18;
-        for (const auto& s : view.sites) {
-            if (s.kind != -1 || s.side == 1) continue;
-            const Vec2 c = sitePos(s);
-            double score = 0.0;
-            if (towers.empty()) {
-                score = std::fabs(dist(c, home) - 215.0) +
-                        0.20 * std::max(0.0, dist(c, home) - 380.0);
-            } else {
-                double maxEdge = 0.0;
-                double sumEdge = 0.0;
-                for (const auto& t : towers) {
-                    const double d = dist(c, t);
-                    maxEdge = std::max(maxEdge, d);
-                    sumEdge += d;
-                }
-                const double meanEdge = sumEdge / static_cast<double>(towers.size());
-                score = maxEdge * 1.0 + std::fabs(meanEdge - 260.0) * 0.35 +
-                        0.12 * dist(c, home);
-                if (maxEdge > 390.0) score += (maxEdge - 390.0) * 1.2;
-            }
-            if (score < bestScore) {
-                bestScore = score;
-                best = s.id;
-            }
-        }
-        return best < 0 ? lowestIdEmpty(view) : best;
-    }
-
-    static int pickUpgradeMineSite(const cr011::PublicView& view,
-                                   heavy_detail::Vec2 home) {
-        using namespace heavy_detail;
-        int best = -1;
-        double bestScore = 1e18;
-        for (const auto& s : view.sites) {
-            if (s.side != 0 || s.kind != 0) continue;
-            if (s.cap > 0 && s.value >= s.cap) continue;
-            const double score = dist(sitePos(s), home) + 0.05 * s.id;
-            if (score < bestScore) {
-                bestScore = score;
-                best = s.id;
-            }
-        }
-        return best;
-    }
-
-    static int lowestTowerBelow(const cr011::PublicView& view, int maxHp) {
-        int best = -1;
-        int bestValue = 1000000;
-        for (const auto& s : view.sites) {
-            if (s.side == 0 && s.kind == 1 && s.value < maxHp) {
-                if (s.value < bestValue ||
-                    (s.value == bestValue && (best < 0 || s.id < best))) {
-                    bestValue = s.value;
-                    best = s.id;
-                }
-            }
-        }
-        return best;
-    }
-
-    heavy_detail::Goal chooseGoal(const cr011::PublicView& view,
-                                  heavy_detail::Vec2 home,
-                                  heavy_detail::Vec2 /*q*/,
-                                  heavy_detail::Vec2 enemyPos) {
-        using namespace heavy_detail;
-        int ownMines = 0;
-        int ownMineRate = 0;
-        int ownBarracks = 0;
-        int ownTowers = 0;
-        const PublicSite* primary = nullptr;
-        for (const auto& s : view.sites) {
-            if (s.side != 0) continue;
-            if (s.kind == 0) {
-                ++ownMines;
-                ownMineRate += std::max(0, s.value);
-            } else if (s.kind == 2 && s.sub == 0) {
-                ++ownBarracks;
-            } else if (s.kind == 1) {
-                ++ownTowers;
-                if (s.id == primaryTower_) primary = &s;
-            }
-        }
-        if (primary == nullptr) {
-            int minId = 1000000;
-            for (const auto& s : view.sites) {
-                if (s.side == 0 && s.kind == 1 && s.id < minId) {
-                    minId = s.id;
-                    primary = &s;
-                }
-            }
-            if (primary) primaryTower_ = primary->id;
-        }
-
-        Goal goal;
-        // Opening: one upgraded mine, then K1 as early as possible.
-        if (ownMines == 0) {
-            goal.role = GoalRole::NewMine;
-            goal.site = pickMineSite(view, home, enemyPos);
-            goal.kind = BuildKind::Mine;
-            return goal;
-        }
-        if (ownBarracks == 0) {
-            if (ownMineRate < 3) {
-                const int upgrade = pickUpgradeMineSite(view, home);
-                if (upgrade >= 0) {
-                    goal.role = GoalRole::UpgradeMine;
-                    goal.site = upgrade;
-                    goal.kind = BuildKind::Mine;
-                    return goal;
-                }
-            }
-            goal.role = GoalRole::KnightBarracks;
-            goal.site = pickK1Site(view, home, enemyPos);
-            goal.kind = BuildKind::BarracksKnight;
-            return goal;
-        }
-        if (ownTowers == 0) {
-            goal.role = GoalRole::NewTower;
-            goal.site = pickCompactTowerSite(view, home, enemyPos);
-            goal.kind = BuildKind::Tower;
-            goal.minTurn = 12;
-            return goal;
-        }
-        // Reinforce the primary tower all the way into the 700-800 band.
-        if (primary != nullptr && primary->value < 700) {
-            goal.role = GoalRole::RepairTower;
-            goal.site = primary->id;
-            goal.kind = BuildKind::Tower;
-            return goal;
-        }
-        // Primary tower is already in the 700-800 band.  Add the second mine,
-        // compact second tower and K2, then grow mines and the tower system.
-        if (ownMines < 2) {
-            goal.role = GoalRole::NewMine;
-            goal.site = pickMineSite(view, home, enemyPos);
-            goal.kind = BuildKind::Mine;
-            return goal;
-        }
-        if (ownTowers < 2) {
-            goal.role = GoalRole::NewTower;
-            goal.site = pickCompactTowerSite(view, home, enemyPos);
-            goal.kind = BuildKind::Tower;
-            return goal;
-        }
-        if (ownTowers < 3) {
-            goal.role = GoalRole::NewTower;
-            goal.site = pickCompactTowerSite(view, home, enemyPos);
-            goal.kind = BuildKind::Tower;
-            return goal;
-        }
-        if (ownBarracks < 2 && view.turn < 195) {
-            goal.role = GoalRole::KnightBarracks;
-            goal.site = pickK2Site(view, home, enemyPos);
-            goal.kind = BuildKind::BarracksKnight;
-            return goal;
-        }
-        if (primary != nullptr && primary->value < 700) {
-            goal.role = GoalRole::RepairTower;
-            goal.site = primary->id;
-            goal.kind = BuildKind::Tower;
-            return goal;
-        }
-        if (ownMines < 3) {
-            goal.role = GoalRole::NewMine;
-            goal.site = pickMineSite(view, home, enemyPos);
-            goal.kind = BuildKind::Mine;
-            return goal;
-        }
-        if (ownMines < 4) {
-            goal.role = GoalRole::NewMine;
-            goal.site = pickMineSite(view, home, enemyPos);
-            goal.kind = BuildKind::Mine;
-            return goal;
-        }
-        if (ownMineRate < 6) {
-            const int upgrade = pickUpgradeMineSite(view, home);
-            if (upgrade >= 0) {
-                goal.role = GoalRole::UpgradeMine;
-                goal.site = upgrade;
-                goal.kind = BuildKind::Mine;
-                return goal;
-            }
-        }
-        if (ownTowers < 4) {
-            goal.role = GoalRole::NewTower;
-            goal.site = pickCompactTowerSite(view, home, enemyPos);
-            goal.kind = BuildKind::Tower;
-            return goal;
-        }
-        const int weakTower = lowestTowerBelow(view, 150);
-        if (weakTower >= 0) {
-            goal.role = GoalRole::RepairTower;
-            goal.site = weakTower;
-            goal.kind = BuildKind::Tower;
-            return goal;
-        }
-        if (ownMines < 5) {
-            goal.role = GoalRole::NewMine;
-            goal.site = pickMineSite(view, home, enemyPos);
-            goal.kind = BuildKind::Mine;
-            return goal;
-        }
-        if (ownTowers < 5) {
-            goal.role = GoalRole::NewTower;
-            goal.site = pickCompactTowerSite(view, home, enemyPos);
-            goal.kind = BuildKind::Tower;
-            return goal;
-        }
-        const int maintain = lowestTowerBelow(view, 300);
-        if (maintain >= 0) {
-            goal.role = GoalRole::RepairTower;
-            goal.site = maintain;
-            goal.kind = BuildKind::Tower;
-            return goal;
-        }
-        const int upgrade = pickUpgradeMineSite(view, home);
-        if (upgrade >= 0) {
-            goal.role = GoalRole::UpgradeMine;
-            goal.site = upgrade;
-            goal.kind = BuildKind::Mine;
-            return goal;
-        }
-        return goal;
-    }
-
-    static constexpr int kRecentCap = 8;
-    bool initialized_ = false;
-    heavy_detail::Vec2 home_{};
-    int primaryTower_ = -1;
-    std::array<heavy_detail::Vec2, kRecentCap> recent_{};
-    int recentCount_ = 0;
-    int recentNext_ = 0;
-    int travelGoal_ = -1;
-    std::vector<heavy_detail::Vec2> travelPath_;
-    std::size_t travelIdx_ = 0;
-};
 
 // ===========================================================================
 // IndependentStressBoss
 // ===========================================================================
 namespace stress_detail {
-
-constexpr double kPi = 3.14159265358979323846;
-
-struct Point {
-    double x = 0.0;
-    double y = 0.0;
-};
-
-inline Point operator+(Point a, Point b) { return {a.x + b.x, a.y + b.y}; }
-inline Point operator-(Point a, Point b) { return {a.x - b.x, a.y - b.y}; }
-inline Point operator*(Point a, double s) { return {a.x * s, a.y * s}; }
-inline double norm(Point a) { return std::sqrt(a.x * a.x + a.y * a.y); }
-inline double distance(Point a, Point b) { return norm(a - b); }
-inline Point unit(Point a) {
-    const double n = norm(a);
-    if (n < 1e-9) return {1.0, 0.0};
-    return {a.x / n, a.y / n};
-}
-
-inline Point centerOf(const PublicSite& s) { return {s.x, s.y}; }
-inline Point positionOf(const PublicUnit& u) { return {u.x, u.y}; }
-
-inline bool withinMap(Point p) {
-    return p.x >= 33.0 && p.x <= 1887.0 && p.y >= 33.0 && p.y <= 967.0;
-}
-
-inline double coverageRadius(const PublicSite& s) {
-    const double hp = s.value > 0 ? static_cast<double>(s.value) : 0.0;
-    const double radius = static_cast<double>(s.r);
-    return std::sqrt(radius * radius + 1000.0 * hp / kPi);
-}
-
-inline bool queenTouches(Point q, const PublicSite& s) {
-    return distance(q, centerOf(s)) < static_cast<double>(s.r) + 34.5;
-}
-
-inline bool freePoint(Point p, const std::vector<PublicSite>& sites) {
-    if (!withinMap(p)) return false;
-    for (const auto& s : sites) {
-        if (distance(p, centerOf(s)) < static_cast<double>(s.r) + 31.2) {
-            return false;
-        }
-    }
+using namespace cr011;
+constexpr double PI = 3.14159265358979323846;
+struct P { double x=0,y=0; };
+inline P operator+(P a,P b){return {a.x+b.x,a.y+b.y};}
+inline P operator-(P a,P b){return {a.x-b.x,a.y-b.y};}
+inline P operator*(P a,double s){return {a.x*s,a.y*s};}
+inline double len(P a){return std::sqrt(a.x*a.x+a.y*a.y);}
+inline double dist(P a,P b){return len(a-b);}
+inline P norm(P a){double n=len(a); if(n<1e-9)return{1,0}; return {a.x/n,a.y/n};}
+inline P siteP(const PublicSite&s){return{s.x,s.y};}
+inline P unitP(const PublicUnit&u){return{u.x,u.y};}
+inline bool onMap(P p){return p.x>=33&&p.x<=1887&&p.y>=33&&p.y<=967;}
+inline bool validPoint(P p,const std::vector<PublicSite>&sites){
+    if(!onMap(p))return false;
+    for(auto&s:sites) if(dist(p,siteP(s))<s.r+31.0) return false;
     return true;
 }
-
-inline bool freeStep(Point from, Point to, const std::vector<PublicSite>& sites) {
-    if (!freePoint(to, sites)) return false;
-    const Point half{(from.x + to.x) * 0.5, (from.y + to.y) * 0.5};
-    for (const auto& s : sites) {
-        if (distance(half, centerOf(s)) < static_cast<double>(s.r) + 30.4) {
-            return false;
-        }
-    }
+inline bool validStep(P from,P to,const std::vector<PublicSite>&sites){
+    if(!validPoint(to,sites))return false;
+    P mid{(from.x+to.x)*.5,(from.y+to.y)*.5};
+    for(auto&s:sites) if(dist(mid,siteP(s))<s.r+30.0) return false;
     return true;
 }
+inline bool touches(P q,const PublicSite&s){return dist(q,siteP(s))<s.r+34.5;}
+inline double towerRange(const PublicSite&s){double hp=s.value>0?s.value:0; return std::sqrt(s.r*s.r+1000.0*hp/PI);}
+inline const PublicUnit* findQueen(const PublicView&v,int side){for(auto&u:v.units)if(u.side==side&&u.type==-1)return &u; return nullptr;}
+inline double nearestKnight(const PublicView&v,P p,int* count=nullptr){double b=1e9; int c=0; for(auto&u:v.units)if(u.side==1&&u.type==0){b=std::min(b,dist(p,unitP(u))); ++c;} if(count)*count=c; return b;}
+inline double nearestEnemyAny(const PublicView&v,P p){double b=1e9; for(auto&u:v.units)if(u.side==1)b=std::min(b,dist(p,unitP(u))); return b;}
 
-inline const PublicUnit* queenFor(const PublicView& view, int side) {
-    for (const auto& u : view.units) {
-        if (u.side == side && u.type == -1) return &u;
-    }
-    return nullptr;
-}
-
-inline const PublicSite* siteWithId(const PublicView& view, int id) {
-    for (const auto& s : view.sites) {
-        if (s.id == id) return &s;
-    }
-    return nullptr;
-}
-
-inline bool stressSegmentBlocked(Point from, Point to,
-                                  const std::vector<PublicSite>& sites) {
-    const Point d = to - from;
-    const double len2 = d.x * d.x + d.y * d.y;
-    if (len2 < 1e-6) return false;
-    for (const auto& s : sites) {
-        const Point c = centerOf(s);
-        double t = ((c.x - from.x) * d.x + (c.y - from.y) * d.y) / len2;
-        t = std::max(0.0, std::min(1.0, t));
-        const Point proj{from.x + d.x * t, from.y + d.y * t};
-        if (distance(c, proj) < static_cast<double>(s.r) + 19.0) return true;
-    }
-    return false;
-}
-
-inline double nearestHostileUnitDistance(const PublicView& view, Point p) {
-    double best = 1e9;
-    for (const auto& u : view.units) {
-        if (u.side == 1) best = std::min(best, distance(p, positionOf(u)));
-    }
-    return best;
-}
-
-inline int friendlyCoverCount(const PublicView& view, Point p) {
-    int cover = 0;
-    for (const auto& s : view.sites) {
-        if (s.side == 0 && s.kind == 1 && s.value > 0 &&
-            distance(p, centerOf(s)) <= coverageRadius(s) * 0.96) {
-            ++cover;
+// greedy step toward target with obstacle avoidance and recent loop penalty
+inline P stepToward(const PublicView&v,P from,P target,const P* recent,int rc,bool avoidEnemyTowers){
+    if(dist(from,target)<=60.0 && validStep(from,target,v.sites)) return target;
+    P best=from; double bestScore=1e18; bool found=false;
+    for(int k=0;k<18;k++){
+        double a=2*PI*k/18.0;
+        P cand{from.x+std::cos(a)*60.0,from.y+std::sin(a)*60.0};
+        if(!validStep(from,cand,v.sites)) continue;
+        double score=dist(cand,target);
+        for(int h=0;h<rc;h++) if(dist(cand,recent[h])<12.0) score+=800.0;
+        for(auto&s:v.sites){
+            double clear=dist(cand,siteP(s))-s.r-30.0;
+            if(clear<18.0) score+=(18.0-clear)*0.8;
+            if(avoidEnemyTowers&&s.side==1&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<towerRange(s)*1.03) score+=200.0;
         }
+        if(!found||score<bestScore){bestScore=score;best=cand;found=true;}
     }
-    return cover;
+    return found?best:from;
 }
 
-inline std::vector<Point> stressGridPath(Point start, Point goal,
-                                        const std::vector<PublicSite>& sites) {
-    constexpr int kCols = 64;
-    constexpr int kRows = 34;
-    constexpr double kCell = 30.0;
-    auto cellFree = [&](int c, int r) {
-        if (c < 0 || r < 0 || c >= kCols || r >= kRows) return false;
-        const Point p{c * kCell + 10.0, r * kCell + 10.0};
-        if (!withinMap(p)) return false;
-        for (const auto& s : sites) {
-            if (distance(p, centerOf(s)) < static_cast<double>(s.r) + 31.2) {
-                return false;
+
+// greedy threat-aware steering (rev3 prototype): goal attraction + moderate threat avoidance + cover bonus
+inline P steer(const PublicView&v,P from,P target,bool threat,const P*recent,int rc){
+    if(dist(from,target)<=60.0 && validStep(from,target,v.sites)) return target;
+    P best=from; double bestScore=1e18; bool found=false;
+    for(int k=0;k<20;k++){
+        double a=2*PI*k/20.0;
+        P cand{from.x+std::cos(a)*60.0,from.y+std::sin(a)*60.0};
+        if(!validStep(from,cand,v.sites)) continue;
+        double cost=dist(cand,target)*1.10;
+        for(int h=0;h<rc;h++) if(dist(cand,recent[h])<13.0) cost+=600.0;
+        for(auto&s:v.sites){
+            double clear=dist(cand,siteP(s))-s.r-30.0;
+            if(clear<14.0) cost+=(14.0-clear)*1.5;
+            if(s.side==1&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<towerRange(s)*1.03) cost+=160.0;
+        }
+        if(threat){
+            int cover=0;
+            for(auto&s:v.sites) if(s.side==0&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<=towerRange(s)*0.96) ++cover;
+            cost-=cover*55.0;
+            for(auto&u:v.units) if(u.side==1&&u.type==0){
+                double d=dist(cand,unitP(u));
+                if(d<150.0) cost+=(150.0-d)*2.4;
+                if(d<75.0) cost+=(75.0-d)*6.0;
             }
         }
+        if(!found||cost<bestScore){bestScore=cost;best=cand;found=true;}
+    }
+    return found?best:from;
+}
+inline std::vector<P> gridPath(P start,P goal,const std::vector<PublicSite>&sites){
+    constexpr int C=64,R=34; constexpr double cell=30.0;
+    auto freeCell=[&](int c,int r){
+        if(c<0||r<0||c>=C||r>=R)return false;
+        P p{c*cell+10.0,r*cell+10.0};
+        if(!onMap(p))return false;
+        for(auto&s:sites) if(dist(p,siteP(s))<s.r+31.0)return false;
         return true;
     };
-    auto nearestFree = [&](Point p) {
-        const int baseC = static_cast<int>((p.x - 10.0) / kCell);
-        const int baseR = static_cast<int>((p.y - 10.0) / kCell);
-        int bestC = -1, bestR = -1;
-        double bestD = 1e18;
-        for (int dc = -8; dc <= 8; ++dc) {
-            for (int dr = -8; dr <= 8; ++dr) {
-                const int c = baseC + dc;
-                const int r = baseR + dr;
-                if (!cellFree(c, r)) continue;
-                const Point cp{c * kCell + 10.0, r * kCell + 10.0};
-                const double d = distance(cp, p);
-                if (d < bestD) {
-                    bestD = d;
-                    bestC = c;
-                    bestR = r;
-                }
-            }
+    auto nearFree=[&](P p){
+        int bc=int((p.x-10.0)/cell),br=int((p.y-10.0)/cell);
+        int outC=-1,outR=-1; double bd=1e18;
+        for(int dc=-10;dc<=10;dc++)for(int dr=-10;dr<=10;dr++){
+            int c=bc+dc,r=br+dr; if(!freeCell(c,r))continue;
+            P cp{c*cell+10.0,r*cell+10.0}; double d=dist(cp,p);
+            if(d<bd){bd=d;outC=c;outR=r;}
         }
-        return std::pair<int, int>{bestC, bestR};
+        return std::pair<int,int>{outC,outR};
     };
-    const auto sc = nearestFree(start);
-    const auto gc = nearestFree(goal);
-    if (sc.first < 0 || gc.first < 0) return {};
-    const int startIdx = sc.second * kCols + sc.first;
-    const int goalIdx = gc.second * kCols + gc.first;
-    std::vector<int> parent(static_cast<std::size_t>(kCols * kRows), -1);
-    std::vector<int> queue;
-    queue.reserve(512);
-    parent[static_cast<std::size_t>(startIdx)] = startIdx;
-    queue.push_back(startIdx);
-    const int dc[4] = {1, -1, 0, 0};
-    const int dr[4] = {0, 0, 1, -1};
-    bool reached = false;
-    for (std::size_t head = 0; head < queue.size() && !reached; ++head) {
-        const int cur = queue[head];
-        if (cur == goalIdx) {
-            reached = true;
-            break;
-        }
-        const int cc = cur % kCols;
-        const int cr = cur / kCols;
-        for (int k = 0; k < 4; ++k) {
-            const int nc = cc + dc[k];
-            const int nr = cr + dr[k];
-            if (!cellFree(nc, nr)) continue;
-            const int ni = nr * kCols + nc;
-            if (parent[static_cast<std::size_t>(ni)] != -1) continue;
-            parent[static_cast<std::size_t>(ni)] = cur;
-            queue.push_back(ni);
+    auto sc=nearFree(start), gc=nearFree(goal);
+    if(sc.first<0||gc.first<0)return {};
+    int si=sc.second*C+sc.first, gi=gc.second*C+gc.first;
+    std::vector<int> par(C*R,-1); std::vector<int> q; q.reserve(512);
+    par[si]=si; q.push_back(si);
+    const int dc[4]={1,-1,0,0}, dr[4]={0,0,1,-1};
+    bool reached=false;
+    for(size_t h=0;h<q.size()&&!reached;h++){
+        int cur=q[h]; if(cur==gi){reached=true;break;}
+        int cc=cur%C,cr=cur/C;
+        for(int k=0;k<4;k++){
+            int nc=cc+dc[k],nr=cr+dr[k];
+            if(!freeCell(nc,nr))continue;
+            int ni=nr*C+nc; if(par[ni]!=-1)continue;
+            par[ni]=cur; q.push_back(ni);
         }
     }
-    if (!reached) return {};
-    std::vector<Point> rev;
-    int cur = goalIdx;
-    while (cur != startIdx) {
-        const int cc = cur % kCols;
-        const int cr = cur / kCols;
-        rev.push_back({cc * kCell + 10.0, cr * kCell + 10.0});
-        cur = parent[static_cast<std::size_t>(cur)];
-        if (cur < 0) return {};
+    if(!reached)return {};
+    std::vector<P> rev;
+    int cur=gi;
+    while(cur!=si){
+        int cc=cur%C,cr=cur/C;
+        rev.push_back({cc*cell+10.0,cr*cell+10.0});
+        cur=par[cur]; if(cur<0)return {};
     }
-    std::reverse(rev.begin(), rev.end());
+    std::reverse(rev.begin(),rev.end());
     rev.push_back(goal);
     return rev;
 }
+inline P evadeStep(const PublicView&v,P from,const P*recent,int rc){
+    P best=from; double bs=-1e18; bool found=false;
+    for(int k=0;k<20;k++){
+        double a=2*PI*k/20.0;
+        P cand{from.x+std::cos(a)*60.0,from.y+std::sin(a)*60.0};
+        if(!validStep(from,cand,v.sites))continue;
+        double sc=0;
+        for(auto&u:v.units)if(u.side==1&&u.type==0){
+            double d=dist(cand,unitP(u));
+            sc += std::min(d,220.0)*1.0;
+        }
+        for(int h=0;h<rc;h++) if(dist(cand,recent[h])<12.0) sc-=400.0;
+        int cover=0;
+        for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<=towerRange(s)*0.96)++cover;
+        sc+=cover*70.0;
+        for(auto&s:v.sites)if(s.side==1&&s.kind==1&&s.value>0&&dist(cand,siteP(s))<towerRange(s)*1.04)sc-=200.0;
+        if(!found||sc>bs){bs=sc;best=cand;found=true;}
+    }
+    return found?best:from;
+}
 
-inline double knightProximity(const PublicView& view, Point p) {
-    double best = 1e9;
-    for (const auto& u : view.units) {
-        if (u.side == 1 && u.type == 0) {
-            best = std::min(best, distance(p, positionOf(u)));
+enum class Role { None, NewMine, UpgradeMine, K1, K2, Tower, Repair };
+struct Goal { Role role=Role::None; int site=-1; BuildKind kind=BuildKind::Mine; int minTurn=1; };
+
+struct RollKn { P p; int hp; int id; };
+struct RollTower { P p; double r; int hp; int id; bool firesThisTurn; };
+
+struct RollGoal {
+    bool valid=false;
+    bool mineSafe=true;
+    int site=-1;
+    P center{};
+    double r=0;
+    BuildKind kind=BuildKind::Mine;
+    int roleEnum=0; // matches Policy Role values when used
+    int minTurn=1;
+    bool touchesNow=false;
+};
+
+inline void pushOutSites(P& p,double pad,const std::vector<PublicSite>&sites){
+    for(auto&s:sites){
+        double rr=s.r+pad; double dx=p.x-s.x,dy=p.y-s.y;
+        double d2v=dx*dx+dy*dy;
+        if(d2v<rr*rr){
+            double d=std::sqrt(d2v);
+            if(d<1e-6){dx=1;dy=0;d=1;}
+            p.x=s.x+dx/d*rr; p.y=s.y+dy/d*rr;
         }
     }
-    return best;
+    p.x=std::max(30.0,std::min(1890.0,p.x));
+    p.y=std::max(30.0,std::min(970.0,p.y));
 }
 
-inline double hostileProximity(const PublicView& view, Point p) {
-    double best = 1e9;
-    for (const auto& u : view.units) {
-        if (u.side == 1) best = std::min(best, distance(p, positionOf(u)));
+inline P potentialFieldStep(const PublicView&,P from,P target,const std::vector<RollKn>&ks,const std::vector<PublicSite>&sites){
+    if(dist(from,target)<=60.0 && validStep(from,target,sites)) return target;
+    P g=norm(target-from)*2.0;
+    for(const auto&k:ks){
+        if(k.hp<=0)continue;
+        P dv=from-k.p; double d=len(dv);
+        if(d<280.0&&d>1e-6){
+            double w=(280.0-d)/280.0;
+            P away=norm(dv);
+            g=g+away*(w*w*0.15);
+            P tang{-away.y,away.x};
+            double dot=tang.x*(target.x-from.x)+tang.y*(target.y-from.y);
+            double side=dot>=0?1.0:-1.0;
+            g=g+tang*(w*0.05*side);
+        }
     }
-    return best;
+    for(auto&s:sites){
+        P c=siteP(s); P dv=from-c; double d=len(dv);
+        double clearance=d-(static_cast<double>(s.r)+30.0);
+        if(clearance<42.0){
+            double w=clearance<0?1.0:(42.0-clearance)/42.0;
+            P away=norm(dv);
+            P tang{-away.y,away.x};
+            double dot=tang.x*(target.x-from.x)+tang.y*(target.y-from.y);
+            double side=dot>=0?1.0:-1.0;
+            g=g+tang*(w*0.3*side)+away*(w*w*0.1);
+        }
+    }
+    for(auto&s:sites){
+        if(s.side==1&&s.kind==1&&s.value>0){
+            double rr=towerRange(s)*1.04;
+            double d=dist(from,siteP(s));
+            if(d<rr&&d>1e-6){
+                P away=norm(from-siteP(s));
+                g=g+away*0.9;
+            }
+        }
+    }
+    if(len(g)<1e-6)g=norm(target-from);
+    return from+norm(g)*60.0;
 }
 
-enum class Task {
-    None,
-    ReserveMine,
-    MineUpgrade,
-    K1,
-    TowerBuild,
-    TowerRepair,
-    MineExpand,
-    K2
-};
+// Evaluate one trajectory for a candidate target. Returns score via reference & sets firstMove/firstBuild.
+inline double simulateTraj(const PublicView&v,P q0,int qhp0,const std::vector<RollKn>&kn0,
+                           const std::vector<RollTower>&tw0,const RollGoal&goal,
+                           P target,bool buildAction,bool potentialStyle,
+                           const P* recent,int recentCount,P& firstMove,bool& firstBuild,int horizon=5){
+    P q=q0; int qhp=qhp0;
+    std::vector<RollKn> ks=kn0;
+    std::vector<RollTower> tw=tw0;
+    bool built=false;
+    bool firstDone=false;
+    firstMove=q; firstBuild=false;
+    double dmgTotal=0;
+    const std::vector<PublicSite>& sites=v.sites;
+    int H=horizon;
+    for(int t=0;t<H;t++){
+        bool doingBuild=false;
+        // Build action this turn?
+        if(!built && goal.valid && goal.minTurn<=0){
+            bool mineRole=(goal.roleEnum==1||goal.roleEnum==2);
+            if(!(mineRole && !goal.mineSafe)){
+                if(t==0 && buildAction) doingBuild=true;
+                else if(t>0 && goal.site>=0 && dist(q,goal.center)<=goal.r+34.5) doingBuild=true;
+            }
+        }
+        if(doingBuild){
+            built=true;
+            if(goal.kind==BuildKind::Tower){
+                if(goal.roleEnum==6){ // repair
+                    for(auto&tt:tw) if(tt.id==goal.site){ tt.hp=std::min(800,tt.hp+100); }
+                } else { // new tower
+                    RollTower nt; nt.p=goal.center; nt.r=goal.r; nt.hp=200; nt.id=goal.site; nt.firesThisTurn=false;
+                    tw.push_back(nt);
+                }
+            }
+            if(t==0){ firstBuild=true; firstMove=q; firstDone=true; }
+        } else {
+            // movement
+            if(t==0 && !firstDone){ firstBuild=false; }
+            P stepTarget=target;
+            if(built && buildAction && t>0){
+                const RollTower* bt=nullptr; double bd=1e18;
+                for(auto&tt:tw){ if(tt.hp<=0)continue; double d=dist(tt.p,q); if(d<bd){bd=d;bt=&tt;} }
+                if(bt){
+                    P away{-1.0,0.0};
+                    double nkd=1e9;
+                    for(auto&k:ks){
+                        double d=dist(k.p,q);
+                        if(d<nkd){ nkd=d; P dv=bt->p-k.p; if(len(dv)>1e-6) away=norm(dv); }
+                    }
+                    stepTarget=bt->p+away*(bt->r+55.0);
+                    if(!validPoint(stepTarget,v.sites)) stepTarget=bt->p+away*(bt->r+65.0);
+                }
+            }
+            if(potentialStyle){
+                P nq=potentialFieldStep(v,q,stepTarget,ks,sites);
+                q=nq;
+            } else {
+                q=steer(v,q,stepTarget,false,nullptr,0);
+            }
+            pushOutSites(q,30.0,sites);
+            if(t==0 && !firstDone){ firstMove=q; firstBuild=false; firstDone=true; }
+        }
+        // Knights move 5 substeps
+        for(auto& k:ks){
+            if(k.hp<=0) continue;
+            for(int sub=0; sub<5; ++sub){
+                double d=dist(k.p,q);
+                if(d<=50.0) break;
+                P dir=norm(q-k.p);
+                double moveLen=std::min(20.0,d);
+                k.p=k.p+dir*moveLen;
+                // touch position stop
+                if(dist(k.p,q)<50.0) k.p=q+(k.p-q)*0.0 + norm(k.p-q)*50.0;
+            }
+            pushOutSites(k.p,20.0,sites);
+        }
+        // knight attacks & aging
+        for(auto& k:ks){
+            if(k.hp<=0) continue;
+            if(dist(k.p,q)<55.0){ qhp-=1; dmgTotal+=1; }
+            k.hp-=1;
+        }
+        // towers fire
+        for(auto& tt:tw){
+            if(tt.hp<=0) continue;
+            double range=std::sqrt(tt.r*tt.r + 1000.0*std::max(0,tt.hp)/PI);
+            if(tt.firesThisTurn){
+                int bestIdx=-1; double bestD=1e18;
+                for(size_t i=0;i<ks.size();++i){
+                    if(ks[i].hp<=0)continue;
+                    double d=dist(ks[i].p,tt.p);
+                    if(d<=range && d<bestD){bestD=d;bestIdx=(int)i;}
+                }
+                if(bestIdx>=0){
+                    double d=dist(ks[bestIdx].p,tt.p);
+                    int dmg=3+static_cast<int>((range-(d-tt.r))/200.0);
+                    if(dmg<1)dmg=1;
+                    ks[bestIdx].hp-=dmg;
+                }
+            }
+            tt.hp-=4;
+            tt.firesThisTurn=true;
+        }
+        // cleanup dead knights
+        ks.erase(std::remove_if(ks.begin(),ks.end(),[](const RollKn&k){return k.hp<=0;}),ks.end());
+        if(qhp<=0){ return -1e7; }
+    }
+    double score=qhp*40.0;
+    // cover at final position
+    int cover=0; double bestTowerDist=1e9;
+    for(auto&tt:tw){
+        if(tt.hp<=0)continue;
+        double range=std::sqrt(tt.r*tt.r+1000.0*tt.hp/PI);
+        double d=dist(q,tt.p);
+        if(d<=range*0.95)++cover;
+        bestTowerDist=std::min(bestTowerDist,d);
+    }
+    score += cover*45.0;
+    // nearest knight distance and crowd penalty at end
+    double nkd=500.0; double crowd=0.0;
+    for(auto&k:ks){
+        double d=dist(k.p,q); nkd=std::min(nkd,d);
+        if(d<240.0) crowd += (240.0-d);
+    }
+    score += nkd*1.4 - crowd*0.35;
+    // enemy tower exposure
+    int enemyCover=0;
+    for(auto&s:sites) if(s.side==1&&s.kind==1&&s.value>0&&dist(q,siteP(s))<towerRange(s)*1.03)++enemyCover;
+    score -= enemyCover*120.0;
+    // goal progress / completion
+    if(goal.valid){
+        if(built){
+            int ot=0,om=0,ob=0;
+            for(auto&ss:sites){
+                if(ss.side!=0)continue;
+                if(ss.kind==1)++ot; else if(ss.kind==0)++om; else if(ss.kind==2&&ss.sub==0)++ob;
+            }
+            double b=(goal.roleEnum==6||goal.roleEnum==5)?90.0:65.0;
+            if(goal.roleEnum==5) b += ot<2?250.0:(ot<3?150.0:60.0);
+            if(goal.roleEnum==1||goal.roleEnum==2) b += om<3?150.0:(om<4?70.0:30.0);
+            if(goal.roleEnum==3||goal.roleEnum==4) b += 130.0;
+            if(goal.roleEnum==6) b += 300.0;
+            score += b;
+        } else {
+            double gw=1.5;
+            if(goal.roleEnum==6) gw=6.0;
+            else if(goal.roleEnum==5) gw=3.0;
+            else if(goal.roleEnum==3||goal.roleEnum==4) gw=2.5;
+            score -= dist(q,goal.center)*gw;
+        }
+    } else {
+        score -= dist(q,q0)*0.05;
+    }
+    // loop/recent penalty
+    for(int h=0;h<recentCount;h++){
+        if(dist(q,recent[h])<20.0) score -= 55.0;
+    }
+    return score;
+}
 
-struct Plan {
-    Task task = Task::None;
-    int site = -1;
-    BuildKind kind = BuildKind::Mine;
-    int minTurn = 1;
-};
-
-// Potential-field safe-pocket selection: sample the tower-covered Voronoi-like
-// region around friendly towers and the back corner, then pick the point with
-// the best combination of overlapping coverage and separation from hostiles.
-inline Point safePocket(const PublicView& view, Point home) {
-    std::vector<const PublicSite*> friendlyTowers;
-    std::vector<Point> samples;
-    for (const auto& s : view.sites) {
-        if (s.side == 0 && s.kind == 1 && s.value > 0) {
-            friendlyTowers.push_back(&s);
-            const Point c = centerOf(s);
-            const std::array<double, 5> rings = {
-                30.0, 72.0, 114.0, 156.0,
-                static_cast<double>(s.r) + 33.5};
-            for (double r : rings) {
-                for (int k = 0; k < 16; ++k) {
-                    const double a = 2.0 * kPi * static_cast<double>(k) / 16.0;
-                    const Point p{c.x + std::cos(a) * r,
-                                  c.y + std::sin(a) * r};
-                    if (withinMap(p)) samples.push_back(p);
+// Rollout decision: returns build flag and move target.
+struct RollChoice { bool build=false; P target{}; };
+inline RollChoice rolloutChoose(const PublicView&v,P q,int qhp,const Goal&g,
+                                const PublicSite* goalSite,bool touchesGoal,
+                                const P* recent,int recentCount,bool stressStyle,bool stepPF,P& lastTarget,P home){
+    RollGoal rg; rg.valid=(goalSite!=nullptr && g.role!=Role::None);
+    if(rg.valid){
+        rg.site=goalSite->id; rg.center=siteP(*goalSite); rg.r=goalSite->r;
+        rg.kind=g.kind; rg.roleEnum=static_cast<int>(g.role);
+        rg.minTurn=0; // caller already checks turn>=minTurn
+        rg.touchesNow=touchesGoal;
+        if(g.role==Role::NewMine || g.role==Role::UpgradeMine){
+            double margin=goalSite->r+105.0;
+            rg.mineSafe=true;
+            for(auto&u:v.units){
+                if(u.side==1 && dist(unitP(u),siteP(*goalSite))<margin){ rg.mineSafe=false; break; }
+            }
+            if(!rg.mineSafe) rg.valid=false;
+        }
+    }
+    // collect knights (within 650, max 14 nearest)
+    std::vector<RollKn> ks;
+    for(auto&u:v.units){
+        if(u.side==1&&u.type==0&&u.hp>0){
+            double d=dist(q,unitP(u));
+            if(d<750.0) ks.push_back({unitP(u),u.hp,0});
+        }
+    }
+    if(ks.size()>14){
+        std::partial_sort(ks.begin(),ks.begin()+14,ks.end(),[&](const RollKn&a,const RollKn&b){return dist(a.p,q)<dist(b.p,q);});
+        ks.resize(14);
+    }
+    std::vector<RollTower> tw;
+    for(auto&s:v.sites){
+        if(s.side==0&&s.kind==1&&s.value>0) tw.push_back({siteP(s),(double)s.r,s.value,s.id,true});
+    }
+    // generate candidate targets
+    std::vector<P> cands;
+    if(!stressStyle){
+        // Heavy: radial pocket samples around towers + home rings
+        std::vector<const PublicSite*> towers;
+        for(auto&s:v.sites) if(s.side==0&&s.kind==1&&s.value>0) towers.push_back(&s);
+        // quick score candidates and keep best ~9
+        struct CP{P p; double sc;}; std::vector<CP> pool;
+        for(auto* t:towers){
+            P c=siteP(*t);
+            for(double r: {55.0,110.0,170.0,240.0,310.0}){
+                for(int k=0;k<10;k++){
+                    double a=2*PI*k/10.0;
+                    P p{c.x+std::cos(a)*r,c.y+std::sin(a)*r};
+                    if(!validPoint(p,v.sites))continue;
+                    int cover=0; for(auto* t2:towers) if(dist(p,siteP(*t2))<=towerRange(*t2)*0.95)++cover;
+                    double kd=700; double crowd=0;
+                    for(auto&k:ks){ double d=dist(p,k.p); kd=std::min(kd,d); if(d<240) crowd+= (240-d); }
+                    double sc=cover*90.0+std::min(kd,400.0)*1.0-crowd*0.25-dist(p,q)*0.30;
+                    for(auto&s:v.sites) if(s.side==1&&s.kind==1&&s.value>0&&dist(p,siteP(s))<towerRange(s)*1.04) sc-=280.0;
+                    pool.push_back({p,sc});
                 }
             }
         }
-    }
-    for (const auto& s : view.sites) {
-        if (distance(centerOf(s), home) > 700.0) continue;
-        const Point c = centerOf(s);
-        const double r = static_cast<double>(s.r) + 33.5;
-        for (int k = 0; k < 12; ++k) {
-            const double a = 2.0 * kPi * static_cast<double>(k) / 12.0;
-            const Point p{c.x + std::cos(a) * r,
-                          c.y + std::sin(a) * r};
-            if (withinMap(p)) samples.push_back(p);
-        }
-    }
-    for (int ring = 0; ring < 2; ++ring) {
-        const double r = 45.0 + static_cast<double>(ring) * 65.0;
-        for (int k = 0; k < 16; ++k) {
-            const double a = 2.0 * kPi * static_cast<double>(k) / 16.0;
-            const Point p{home.x + std::cos(a) * r,
-                          home.y + std::sin(a) * r};
-            if (withinMap(p)) samples.push_back(p);
-        }
-    }
-    if (samples.empty()) samples.push_back(home);
-
-    Point best = home;
-    double bestValue = -1e18;
-    for (std::size_t i = 0; i < samples.size(); ++i) {
-        const Point p = samples[i];
-        if (!freePoint(p, view.sites)) continue;
-        int cover = 0;
-        for (const auto* t : friendlyTowers) {
-            if (distance(p, centerOf(*t)) <= coverageRadius(*t) * 0.95) {
-                ++cover;
+        if(towers.empty()){
+            for(int ring=0;ring<3;ring++){
+                double r=50.0+ring*60.0;
+                for(int k=0;k<10;k++){double a=2*PI*k/10.0; P p{q.x+std::cos(a)*r,q.y+std::sin(a)*r}; if(validPoint(p,v.sites)) pool.push_back({p,-dist(p,q)});}
             }
         }
-        int enemyCover = 0;
-        for (const auto& s : view.sites) {
-            if (s.side == 1 && s.kind == 1 && s.value > 0 &&
-                distance(p, centerOf(s)) <= coverageRadius(s) * 1.05) {
-                ++enemyCover;
+        // escape directions away from local enemy centroid
+        {
+            P cen{0,0}; int cnt=0;
+            for(auto&k:ks) if(dist(k.p,q)<320.0){ cen=cen+k.p; ++cnt; }
+            if(cnt>0){
+                cen=cen*(1.0/cnt);
+                P away=norm(q-cen);
+                for(double r:{220.0,360.0}){
+                    P p=q+away*r;
+                    if(validPoint(p,v.sites)) pool.push_back({p, 1500.0});
+                }
             }
         }
-        const double coverValue = 100.0 * static_cast<double>(cover);
-        double knightSpace = 600.0;
-        double blockedBonus = 0.0;
-        for (const auto& u : view.units) {
-            if (u.side != 1 || u.type != 0) continue;
-            const Point up = positionOf(u);
-            if (stressSegmentBlocked(up, p, view.sites)) {
-                blockedBonus += 900.0;
-            } else {
-                knightSpace = std::min(knightSpace, distance(up, p));
+        std::sort(pool.begin(),pool.end(),[](const CP&a,const CP&b){return a.sc>b.sc;});
+        int take=std::min<int>(10,(int)pool.size());
+        for(int i=0;i<take;i++) cands.push_back(pool[i].p);
+        cands.push_back(q);
+    } else {
+        // Stress: Voronoi-style safe-pocket sampling with clearance field and crowd terms
+        std::vector<const PublicSite*> towers;
+        for(auto&s:v.sites) if(s.side==0&&s.kind==1&&s.value>0) towers.push_back(&s);
+        struct CP{P p; double sc;}; std::vector<CP> pool;
+        for(auto* t:towers){
+            P c=siteP(*t);
+            for(double r:{30.0,72.0,114.0,156.0,static_cast<double>(t->r)+33.0,240.0,310.0}){
+                for(int k=0;k<12;k++){
+                    double a=2*PI*k/12.0; P p{c.x+std::cos(a)*r,c.y+std::sin(a)*r};
+                    if(!validPoint(p,v.sites))continue;
+                    int cover=0; double clearance=1e9;
+                    for(auto* t2:towers){
+                        double d=dist(p,siteP(*t2)); double rr=towerRange(*t2)*0.95;
+                        if(d<=rr){++cover; clearance=std::min(clearance,rr-d);}
+                    }
+                    if(clearance>1e8) clearance=0;
+                    double kd=700; double crowd=0;
+                    for(auto&k:ks){ double d=dist(p,k.p); kd=std::min(kd,d); if(d<240.0) crowd+=(240.0-d); }
+                    double sc=cover*90.0+std::min(kd,400.0)*1.0-crowd*0.25+std::min(clearance,180.0)*0.12-dist(p,q)*0.30;
+                    for(auto&s:v.sites) if(s.side==1&&s.kind==1&&s.value>0&&dist(p,siteP(s))<towerRange(s)*1.04) sc-=280.0;
+                    pool.push_back({p,sc});
+                }
             }
         }
-        const double enemySpace =
-            std::min(hostileProximity(view, p), 350.0) * 0.15;
-        const double value = coverValue + blockedBonus +
-                             std::min(knightSpace, 460.0) * 1.20 +
-                             enemySpace -
-                             static_cast<double>(enemyCover) * 450.0 -
-                             distance(p, home) * 0.25;
-        if (value > bestValue) {
-            bestValue = value;
-            best = p;
+        if(towers.empty()){
+            for(int ring=0;ring<2;ring++){
+                double r=45.0+ring*65.0;
+                for(int k=0;k<12;k++){double a=2*PI*k/12.0; P p{q.x+std::cos(a)*r,q.y+std::sin(a)*r}; if(validPoint(p,v.sites)) pool.push_back({p,-dist(p,q)});}
+            }
+        }
+        {
+            P cen{0,0}; int cnt=0;
+            for(auto&k:ks) if(dist(k.p,q)<320.0){ cen=cen+k.p; ++cnt; }
+            if(cnt>0){
+                cen=cen*(1.0/cnt);
+                P away=norm(q-cen);
+                for(double r:{220.0,360.0}){
+                    P p=q+away*r;
+                    if(validPoint(p,v.sites)) pool.push_back({p, 1500.0});
+                }
+            }
+        }
+        std::sort(pool.begin(),pool.end(),[](const CP&a,const CP&b){return a.sc>b.sc;});
+        int take=std::min<int>(12,(int)pool.size());
+        for(int i=0;i<take;i++) cands.push_back(pool[i].p);
+        cands.push_back(q);
+    }
+    // add goal approach candidate if valid
+    P approach{};
+    if(rg.valid){
+        P c=rg.center; P away=home-c;
+        if(len(away)<rg.r+40) away=q-c;
+        if(len(away)<rg.r+40) away={-1,0};
+        approach=c+norm(away)*(rg.r+32.5);
+        if(validPoint(approach,v.sites)) cands.push_back(approach);
+    }
+    double bestScore=-1e18; P bestTarget=q; bool bestBuild=false;
+    // build candidate if touching goal
+    if(rg.valid && touchesGoal && rg.mineSafe){
+        P firstM; bool firstB=false; P noTarget=q;
+        double sc=simulateTraj(v,q,qhp,ks,tw,rg,noTarget,true,stepPF,recent,recentCount,firstM,firstB,5);
+        if(firstB) sc+=10.0;
+        bestScore=sc; bestTarget=q; bestBuild=firstB;
+    }
+    for(P cand:cands){
+        P firstM; bool firstB=false;
+        double sc=simulateTraj(v,q,qhp,ks,tw,rg,cand,false,stepPF,recent,recentCount,firstM,firstB,5);
+        if(len(lastTarget)>1e-6 && dist(cand,lastTarget)<85.0) sc+=18.0;
+        if(sc>bestScore){
+            bestScore=sc; bestTarget=cand; bestBuild=false;
         }
     }
-    return best;
+    // if best is moving target, return one-step movement via chosen candidate handling
+    RollChoice out; out.build=bestBuild;
+    if(bestBuild){ out.target=q; lastTarget=q; return out; }
+    // Determine first move for chosen target (using direct or potential style)
+    P next=q;
+    if(stepPF){
+        next=potentialFieldStep(v,q,bestTarget,ks,v.sites);
+    } else {
+        next=steer(v,q,bestTarget,false,nullptr,0);
+    }
+    pushOutSites(next,30.0,v.sites);
+    // if goal touched and we did not choose build, allow direct build when no threat? handled outside
+    out.target=next;
+    lastTarget=bestTarget;
+    return out;
 }
 
-// Potential-field + tangent steering step.  Candidate headings that collide
-// with site disks are rejected, so the chosen heading is a tangent around
-// blocking sites toward the field target.
-inline Point potentialStep(const PublicView& view, Point from, Point target,
-                           bool evading, const Point* recent,
-                           int recentCount) {
-    if (distance(from, target) <= 60.0 &&
-        freeStep(from, target, view.sites)) {
-        return target;
-    }
-    const int headings = 16;
-    const double step = 60.0;
-    Point best = from;
-    double bestCost = 1e18;
-    bool haveBest = false;
-    for (int k = 0; k < headings; ++k) {
-        const double angle = 2.0 * kPi * static_cast<double>(k) /
-                             static_cast<double>(headings);
-        Point cand{from.x + std::cos(angle) * step,
-                   from.y + std::sin(angle) * step};
-        if (!freeStep(from, cand, view.sites)) continue;
-        double cost = distance(cand, target);
-        for (int h = 0; h < recentCount; ++h) {
-            if (distance(cand, recent[h]) < 12.0) cost += 650.0;
-        }
-        // Site repulsion field, with the target's own approach region stronger.
-        for (const auto& s : view.sites) {
-            const double clearance =
-                distance(cand, centerOf(s)) - static_cast<double>(s.r) - 30.0;
-            if (clearance < 55.0) {
-                cost += (55.0 - clearance) * (evading ? 0.35 : 0.55);
+
+struct Policy {
+    static constexpr bool stress=true;
+    bool init=false;
+    P home{};
+    int primaryTower=-1;
+    int k1Site=-1;
+    P enemyHome{1720,800};
+    std::array<int,24> knownMineGold{};
+    std::array<int,24> knownMineRate{};
+    std::array<bool,24> depleted{};
+    std::array<bool,24> hadMine{};
+    std::array<P,8> recent{}; int rc=0, rn=0;
+    int travelGoal=-1; std::vector<P> travelPath; size_t travelIdx=0;
+    int activeRole=-1; int activeSite=-1;
+    int dbgRole=-1, dbgSite=-1, dbgPrimary=-1, dbgVal=-1;
+    std::vector<P> path; size_t pathIdx=0; int pathGoal=-1; P pathTarget{};
+    P lastRollTarget{};
+    int maxMinesSeen=0;
+    std::array<bool,24> everMine{};
+    int everMineCount=0;
+    bool primaryReinforced=false;
+    int activeRepairSite=-1; int activeRepairHigh=0;
+
+    Decision play(const PublicView& v){
+        Decision d;
+        const PublicUnit* oq=findQueen(v,0); const PublicUnit* eq=findQueen(v,1);
+        if(!oq){d.queen=QueenAction::wait(); return d;}
+        P q=unitP(*oq);
+        if(!init){init=true;home=q; enemyHome=eq?unitP(*eq):P{1720,800};}
+        P enemyPos=eq?unitP(*eq):P{1720,800};
+        // update public memory for mine depletion
+        for(auto&s:v.sites){
+            if(s.id<0||s.id>=24) continue;
+            if(s.side==0&&s.kind==0){
+                hadMine[s.id]=true;
+                if(s.gold>=0){knownMineGold[s.id]=s.gold; knownMineRate[s.id]=s.value;}
+                depleted[s.id]=false;
+            } else if(s.side==-1&&s.kind==-1){
+                if(s.gold==0) depleted[s.id]=true;
+                else if(s.gold>0){ depleted[s.id]=false; hadMine[s.id]=false; }
+                else if(hadMine[s.id] && knownMineGold[s.id]>=0 && knownMineRate[s.id]>0 && knownMineGold[s.id]<=knownMineRate[s.id]*2){
+                    depleted[s.id]=true;
+                }
             }
         }
-        // Enemy tower danger field.
-        for (const auto& s : view.sites) {
-            if (s.side == 1 && s.kind == 1 && s.value > 0 &&
-                distance(cand, centerOf(s)) < coverageRadius(s) * 1.06) {
-                cost += evading ? 320.0 : 170.0;
+        recent[rn]=q; rn=(rn+1)%8; if(rc<8)++rc;
+        d.train=train(v);
+        if(primaryTower<0){int best=1000000; for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.id<best){best=s.id;primaryTower=s.id;}}
+        {int cm=0; for(auto&ss:v.sites)if(ss.side==0&&ss.kind==0){
+            ++cm;
+            if(ss.id>=0&&ss.id<24&&!everMine[ss.id]){everMine[ss.id]=true;++everMineCount;}
+        } if(cm>maxMinesSeen)maxMinesSeen=cm;}
+        Goal g=plan(v,home,q,enemyPos);
+        if(g.role!=Role::Repair && activeRole==static_cast<int>(g.role) && activeSite>=0){
+            const PublicSite* as=findSite(v,activeSite);
+            bool ok=false;
+            if(as){
+                if(g.role==Role::NewMine) ok = (as->kind==-1 && as->side!=1 && as->gold!=0 && !(activeSite<24&&depleted[activeSite]));
+                else if(g.role==Role::UpgradeMine) ok = (as->side==0 && as->kind==0 && (as->cap<=0 || as->value<as->cap) && !(activeSite<24&&depleted[activeSite]));
+                else if(g.role==Role::K1||g.role==Role::K2||g.role==Role::Tower) ok = (as->kind==-1 && as->side!=1);
+            }
+            if(ok) g.site=activeSite;
+        }
+        if(activeRepairSite>=0){
+            const PublicSite* rs=findSite(v,activeRepairSite);
+            if(rs && rs->side==0 && rs->kind==1 && rs->value>0 && rs->value<activeRepairHigh){
+                g.role=Role::Repair; g.site=activeRepairSite; g.kind=BuildKind::Tower;
+            } else {
+                activeRepairSite=-1; activeRepairHigh=0;
             }
         }
-        if (evading) {
-            // Target-only tangential steering; the safe pocket already encodes
-            // obstacle blocking and threat separation.
-            for (const auto& s : view.sites) {
-                const double clearance =
-                    distance(cand, centerOf(s)) - static_cast<double>(s.r) - 30.0;
-                if (clearance < 22.0) cost += (22.0 - clearance) * 0.3;
+        if(g.role==Role::Repair && g.site>=0 && activeRepairSite<0){
+            activeRepairSite=g.site;
+            activeRepairHigh = stress?545:((g.site==primaryTower)?790:460);
+        }
+        if(g.role!=Role::None && g.site>=0){ activeRole=static_cast<int>(g.role); activeSite=g.site; }
+        else { activeRole=-1; activeSite=-1; }
+        dbgRole=static_cast<int>(g.role); dbgSite=g.site;
+        double nk=nearestKnight(v,q);
+        bool threat = nk<400.0;
+        const PublicSite* gs=g.site>=0?findSite(v,g.site):nullptr;
+        bool touchingGoal = gs && g.role!=Role::None && touches(q,*gs) && v.turn>=g.minTurn;
+        if(touchingGoal && (g.role==Role::NewMine || g.role==Role::UpgradeMine)){
+            for(auto&u:v.units) if(u.side==1 && dist(unitP(u),siteP(*gs))<gs->r+105.0){ touchingGoal=false; break; }
+        }
+        bool giantRepair=false;
+        if(g.role==Role::Repair && gs){
+            for(auto&u:v.units) if(u.side==1 && u.type==2 && dist(unitP(u),siteP(*gs))<650.0) giantRepair=true;
+        }
+        if(giantRepair && touchingGoal){
+            travelGoal=-1; d.queen=QueenAction::build_at(g.site,g.kind); return d;
+        }
+        if(!threat){
+            if(v.turn==1 && g.role==Role::NewMine && g.site>=0){
+                d.queen=QueenAction::build_at(g.site,BuildKind::Mine); return d;
+            }
+            if(touchingGoal){
+                travelGoal=-1; d.queen=QueenAction::build_at(g.site,g.kind); return d;
             }
         } else {
-            for (const auto& u : view.units) {
-                if (u.side != 1 || u.type != 0) continue;
-                const Point up = positionOf(u);
-                const double d = distance(cand, up);
-                if (d < 220.0) cost += (220.0 - d) * 1.0;
+            RollChoice choice=rolloutChoose(v,q,oq->hp,g,gs,touchingGoal,recent.data(),rc,stress?true:false,stress?true:false,lastRollTarget,home);
+            if(choice.build){
+                travelGoal=-1; d.queen=QueenAction::build_at(g.site,g.kind); return d;
+            }
+            if(dist(choice.target,q)>=1.0){
+                d.queen=moveTo(choice.target,q); return d;
+            }
+            d.queen=QueenAction::wait(); return d;
+        }
+        P target=home; bool followingGoal=false;
+        if(gs && g.role!=Role::None && v.turn>=g.minTurn){
+            P c=siteP(*gs);
+            P away=home-c;
+            if(len(away)<gs->r+35) away=q-c;
+            if(len(away)<1e-6)away={1,0};
+            P approach=c+norm(away)*(gs->r+32.5);
+            if(!validPoint(approach,v.sites)){
+                for(int k=0;k<16;k++){double a=2*PI*k/16; P cand=c+norm({std::cos(a),std::sin(a)})*(gs->r+33.0); if(validPoint(cand,v.sites)){approach=cand;break;}}
+            }
+            bool inCover=false;
+            for(auto&s:v.sites) if(s.side==0&&s.kind==1&&s.value>0&&dist(c,siteP(s))<=towerRange(s)*0.96) inCover=true;
+            if(inCover || !threat || nk>140.0){ target=approach; followingGoal=true; }
+            else target=pocketTarget(v,q,home);
+        } else {
+            target=pocketTarget(v,q,home);
+        }
+        dbgRole=static_cast<int>(g.role); dbgSite=g.site;
+        P next=q;
+        if(followingGoal && dist(q,target)>35.0){
+            int gid=g.site>=0?g.site:-2;
+            if(pathGoal!=gid || len(pathTarget-target)>1.0 || path.empty()){
+                path=gridPath(q,target,v.sites); pathIdx=0; pathGoal=gid; pathTarget=target;
+            }
+            if(!path.empty()){
+                while(pathIdx+1<path.size() && dist(q,path[pathIdx])<22.0) ++pathIdx;
+                if(pathIdx<path.size() && dist(q,path[pathIdx])>170.0){
+                    path=gridPath(q,target,v.sites); pathIdx=0;
+                }
+                if(pathIdx<path.size()){
+                    std::size_t chosen=pathIdx;
+                    for(std::size_t j=pathIdx+1;j<path.size();++j){
+                        if(dist(q,path[j])<=60.5 && validStep(q,path[j],v.sites)) chosen=j;
+                        else if(dist(q,path[j])>60.5) break;
+                    }
+                    if(chosen!=pathIdx){
+                        next=path[chosen]; pathIdx=chosen;
+                    } else {
+                        P wp=path[pathIdx];
+                        if(dist(q,wp)<=60.0 && validStep(q,wp,v.sites)) next=wp;
+                        else next=steer(v,q,wp,false,recent.data(),rc);
+                    }
+                }
             }
         }
-        // Boundary field.
-        const double edge = std::min(
-            std::min(cand.x - 33.0, 1887.0 - cand.x),
-            std::min(cand.y - 33.0, 967.0 - cand.y));
-        if (edge < 55.0) cost += (55.0 - edge) * 2.0;
-
-        if (!haveBest || cost < bestCost) {
-            bestCost = cost;
-            best = cand;
-            haveBest = true;
+        if(dist(next,q)<1.0){
+            next=steer(v,q,target,false,recent.data(),rc);
         }
+        d.queen=moveTo(next,q);
+        return d;
     }
-    return haveBest ? best : from;
-}
+    static const PublicSite* findSite(const PublicView&v,int id){for(auto&s:v.sites)if(s.id==id)return &s;return nullptr;}
+    static QueenAction moveTo(P p,P old){
+        long long x=std::llround(p.x),y=std::llround(p.y),ox=std::llround(old.x),oy=std::llround(old.y);
+        if(x==ox&&y==oy)return QueenAction::wait();
+        return QueenAction::move((int)x,(int)y);
+    }
+    TrainAction train(const PublicView&v){
+        TrainAction t; if(v.remaining<=6)return t;
+        struct B{int id; double d; int ready;};
+        std::vector<B> list;
+        for(auto&s:v.sites)if(s.side==0&&s.kind==2&&s.sub==0)
+            list.push_back({s.id,dist(siteP(s),home),s.value==0?1:0});
+        if(list.empty()) return t;
+        std::sort(list.begin(),list.end(),[](const B&a,const B&b){return a.d<b.d;});
+        int gold=v.gold;
+        if(list.size()==1){
+            if(list[0].ready && gold>=80 && v.turn<=32){t.sites.push_back(list[0].id);}
+            return t;
+        }
+        // all except the nearest barracks (K1 near home) are forward producers
+        std::vector<int> readyFwd;
+        int fwdCount=0;
+        for(std::size_t i=1;i<list.size();++i){
+            ++fwdCount;
+            if(list[i].ready) readyFwd.push_back(list[i].id);
+        }
+        if(static_cast<int>(readyFwd.size())==fwdCount && gold>=80*fwdCount){
+            for(int id:readyFwd)t.sites.push_back(id);
+        }
+        return t;
+    }
+
+    P pocketTarget(const PublicView&v,P q,P home){
+        // candidate radial pocket ring points around friendly towers and home, score by cover & knight distance & block LOS
+        std::vector<P> pts;
+        std::vector<const PublicSite*> towers;
+        for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.value>0){
+            towers.push_back(&s); P c=siteP(s);
+            for(double r:{40.0,90.0,140.0,190.0}){
+                for(int k=0;k<12;k++){double a=2*PI*k/12.0;P p{c.x+std::cos(a)*r,c.y+std::sin(a)*r}; if(onMap(p))pts.push_back(p);}
+            }
+        }
+        for(int ring=0;ring<3;ring++){
+            double r=50.0+ring*60.0;
+            for(int k=0;k<12;k++){double a=2*PI*k/12.0; P p{home.x+std::cos(a)*r,home.y+std::sin(a)*r}; if(onMap(p))pts.push_back(p);}
+        }
+        if(pts.empty())pts.push_back(home);
+        P best=q; double bestScore=-1e18;
+        for(P p:pts){
+            if(!validPoint(p,v.sites))continue;
+            int cover=0;
+            for(auto*t:towers) if(dist(p,siteP(*t))<=towerRange(*t)*0.95) ++cover;
+            double avoid=0;
+            for(auto&s:v.sites)if(s.side==1&&s.kind==1&&s.value>0&&dist(p,siteP(s))<towerRange(s)*1.05) avoid+=300;
+            double kd=700;
+            for(auto&u:v.units)if(u.side==1&&u.type==0){
+                P up=unitP(u);
+                // segment blocked by sites?
+                bool blocked=false;
+                P dv=p-up; double l2=dv.x*dv.x+dv.y*dv.y;
+                if(l2>1e-6)for(auto&s:v.sites){
+                    double t=((siteP(s).x-up.x)*dv.x+(siteP(s).y-up.y)*dv.y)/l2; t=std::max(0.0,std::min(1.0,t));
+                    P pr{up.x+dv.x*t,up.y+dv.y*t}; if(dist(siteP(s),pr)<s.r+19.0){blocked=true;break;}
+                }
+                if(blocked) kd=std::max(kd,560.0); else kd=std::min(kd,dist(up,p));
+            }
+            double score=cover*150.0 + std::min(kd,500.0)*1.3 - avoid - dist(p,q)*0.7 - dist(p,home)*0.15;
+            if(score>bestScore){bestScore=score;best=p;}
+        }
+        return best;
+    }
+    Goal plan(const PublicView&v,P home,P q,P enemyPos){
+        int mines=0, rate=0, towers=0, barracks=0;
+        const PublicSite* primary=nullptr;
+        for(auto&s:v.sites){
+            if(s.side!=0)continue;
+            if(s.kind==0){mines++; if(s.value>0)rate+=s.value;}
+            else if(s.kind==1){towers++; if(s.id==primaryTower) primary=&s;}
+            else if(s.kind==2&&s.sub==0)barracks++;
+        }
+        if(primary==nullptr){int best=1000000;for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.id<best){best=s.id;primary=&s;primaryTower=s.id;}}
+        // pick nearest useful empty site to home for mines
+        auto pickEmpty = [&](double targetHomeDist, double preferForward)->int
+        { (void)preferForward; int best=-1; double bs=1e18;
+          for(auto&s:v.sites){
+            if(s.kind!=-1||s.side==1) continue;
+            if(s.gold==0) continue;
+            if(s.id>=0&&s.id<24&&depleted[s.id]) continue;
+            P c=siteP(s); double dh=dist(c,home), de=dist(c,enemyPos), dq=dist(c,q);
+            double score=0.45*dh + 0.65*dq + (dh>targetHomeDist? (dh-targetHomeDist)*2.2:0) + (de<480? (480-de)*1.2:0);
+            for(auto&u:v.units)if(u.side==1){double du=dist(c,unitP(u)); if(du<220) score+=(220-du)*2.0;}
+            double bestRatio=1e9;
+            for(auto&t:v.sites)if(t.side==0&&t.kind==1&&t.value>0){
+                double ratio=dist(c,siteP(t))/std::max(1.0,towerRange(t));
+                bestRatio=std::min(bestRatio,ratio);
+            }
+            if(bestRatio<1e8){
+                if(bestRatio>0.95) score+=(bestRatio-0.95)*1800.0;
+                if(bestRatio>1.05) score+=1200.0;
+            }
+            for(auto&t:v.sites)if(t.side==1&&t.kind==1&&t.value>0){
+                if(dist(c,siteP(t))<towerRange(t)*1.10) score+=260.0;
+            }
+            if(score<bs){bs=score;best=s.id;}
+          }
+          if(best<0)for(auto&s:v.sites)if(s.kind==-1&&s.side!=1&&!(s.id>=0&&s.id<24&&depleted[s.id])){best=s.id;break;}
+          return best;
+        };
+        auto pickUpgrade = [&]()->int{
+            int best=-1; double bs=1e18;
+            for(auto&s:v.sites){
+                if(s.side!=0||s.kind!=0)continue;
+                if(s.cap>0&&s.value>=s.cap)continue;
+                if(s.gold>=0&&s.gold<=20)continue;
+                if(s.id>=0&&s.id<24&&depleted[s.id])continue;
+                double sc=dist(siteP(s),q)*0.8+0.2*dist(siteP(s),home)+0.03*s.id;
+                if(sc<bs){bs=sc;best=s.id;}
+            }
+            return best;
+        };
+        auto pickTowerSite=[&](double nearHome)->int{
+            std::vector<P> tpos; for(auto&s:v.sites)if(s.side==0&&s.kind==1)tpos.push_back(siteP(s));
+            int best=-1; double bs=1e18;
+            for(auto&s:v.sites){
+                if(s.kind!=-1||s.side==1)continue;
+                P c=siteP(s); double sc;
+                if(tpos.empty()) sc=std::fabs(dist(c,home)-nearHome)+0.15*dist(c,home);
+                else{
+                    double maxE=0,sum=0;
+                    for(auto&t:tpos){double d=dist(c,t);maxE=std::max(maxE,d);sum+=d;}
+                    sc=maxE*1.6+std::fabs(sum/tpos.size()-240.0)*0.45+0.35*dist(c,home);
+                    if(maxE>320) sc+=(maxE-320)*4.0;
+                    if(maxE>400) sc+=(maxE-400)*6.0;
+                    sc+=0.5*dist(c,enemyPos)*0; // no
+                    if(dist(c,home)>480) sc+=(dist(c,home)-480)*2.0;
+                }
+                if(sc<bs){bs=sc;best=s.id;}
+            }
+            if(best<0)for(auto&s:v.sites)if(s.kind==-1&&s.side!=1&&s.gold==0){best=s.id;break;}
+            return best;
+        };
+        auto pickForwardBarracks=[&]()->int{
+            int best=-1; double bs=1e18;
+            for(auto&s:v.sites){
+                if(s.kind!=-1||s.side==1) continue;
+                if(s.id>=0&&s.id<24&&depleted[s.id]) continue;
+                P c=siteP(s);
+                double bestTower=1e9; bool inCover=false;
+                for(auto&t:v.sites) if(t.side==0&&t.kind==1&&t.value>0){
+                    double rr=towerRange(t)*1.18; double d=dist(c,siteP(t));
+                    bestTower=std::min(bestTower,d);
+                    if(d<=rr) inCover=true;
+                }
+                if(!inCover) continue;
+                double closeToEnemy=dist(c,enemyHome);
+                double dh=dist(c,home);
+                double sc=closeToEnemy*1.0 + dh*0.20 + bestTower*0.15;
+                bool inEnemyFire=false;
+                for(auto&t:v.sites) if(t.side==1&&t.kind==1&&t.value>0&&dist(c,siteP(t))<towerRange(t)*1.15){inEnemyFire=true;}
+                if(inEnemyFire) sc+=400.0;
+                if(sc<bs){bs=sc;best=s.id;}
+            }
+            if(best<0){
+                // fallback closest to enemy within 650 of home
+                for(auto&s:v.sites){
+                    if(s.kind!=-1||s.side==1) continue;
+                    if(s.id>=0&&s.id<24&&depleted[s.id]) continue;
+                    P c=siteP(s); double dh=dist(c,home);
+                    double sc=dist(c,enemyHome)+0.4*dh+(dh>700?(dh-700)*2:0);
+                    if(sc<bs){bs=sc;best=s.id;}
+                }
+            }
+            return best;
+        };
+        dbgPrimary = primary?primary->id:-1;
+        dbgVal = primary?primary->value:-1;
+        Goal g;
+        int maxMines = 6;
+        double cluster = stress?380.0:400.0;
+        // opening
+        if(mines==0 && towers==0 && barracks==0 && v.turn<=8){g.role=Role::NewMine;g.site=pickEmpty(cluster,0);g.kind=BuildKind::Mine;return g;}
+        if(mines==1 && rate<3 && towers==0 && barracks==0 && v.turn<=8){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+        }
+        if(barracks==0 && (v.turn>=4 || stress)){
+            g.role=Role::K1; g.site=pickEmpty(stress?330:260,0); g.kind=BuildKind::BarracksKnight;
+            g.minTurn = stress?8:4;
+            return g;
+        }
+        if(towers==0 && (v.turn>=(stress?12:8))){
+            g.role=Role::Tower; g.site=pickTowerSite(stress?220:200); g.kind=BuildKind::Tower;
+            g.minTurn = stress?12:8;
+            return g;
+        }
+        // primary tower early reinforcement to its band
+        if(primary && towers>=1 && !primaryReinforced){
+            if((stress && primary->value>=440)||(!stress && primary->value>=680)) primaryReinforced=true;
+            int target = stress?530:700;
+            if(primary->value<target){
+                g.role=Role::Repair; g.site=primary->id; g.kind=BuildKind::Tower; return g;
+            }
+        }
+        // emergency repair against enemy Giants: sustain the tower they target
+        {
+            const PublicUnit* giant=nullptr; double gd=650.0;
+            for(auto&u:v.units) if(u.side==1&&u.type==2){
+                for(auto&t:v.sites) if(t.side==0&&t.kind==1&&t.value>0){
+                    double d=dist(unitP(u),siteP(t));
+                    if(d<gd){gd=d;giant=&u;}
+                }
+            }
+            if(giant){
+                int target=-1; double bd=1e18;
+                double cap = stress?530.0:740.0;
+                for(auto&t:v.sites)if(t.side==0&&t.kind==1&&t.value>0&&t.value<cap){
+                    double d=dist(unitP(*giant),siteP(t));
+                    if(d<bd){bd=d;target=t.id;}
+                }
+                if(target>=0){g.role=Role::Repair;g.site=target;g.kind=BuildKind::Tower;return g;}
+            }
+        }
+        // primary tower maintenance
+        if(primary && ((stress && primary->value<300) || (!stress && primary->value<400))){
+            g.role=Role::Repair; g.site=primary->id; g.kind=BuildKind::Tower; return g;
+        }
+        // three-tower compact fortress
+        if(towers<2){
+            g.role=Role::Tower; g.site=pickTowerSite(240); g.kind=BuildKind::Tower; return g;
+        }
+        if(towers<3){
+            g.role=Role::Tower; g.site=pickTowerSite(240); g.kind=BuildKind::Tower; return g;
+        }
+        // recharge secondary towers into band before they decay
+        {
+            int weak=-1, wv=1000000;
+            for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.value>0&&s.value<190&&&s!=primary){
+                if(s.value<wv){wv=s.value;weak=s.id;}
+            }
+            if(weak>=0){g.role=Role::Repair;g.site=weak;g.kind=BuildKind::Tower;return g;}
+        }
+        // ensure at least a second mine before offensive investment
+        if(everMineCount<2){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster,0);g.kind=BuildKind::Mine;return g;
+        }
+        // forward second barracks
+        if(barracks<2 && v.turn<205){
+            int fwd=pickForwardBarracks();
+            if(fwd>=0){g.role=Role::K2; g.site=fwd; g.kind=BuildKind::BarracksKnight; return g;}
+        }
+        // forward third barracks for synchronized forward bursts
+        if(barracks<3 && v.turn<200){
+            int fwd=pickForwardBarracks();
+            if(fwd>=0){g.role=Role::K2; g.site=fwd; g.kind=BuildKind::BarracksKnight; return g;}
+        }
+        // critical secondary tower repair
+        {
+            int weak=-1, wv=1000000;
+            for(auto&s:v.sites)if(s.side==0&&s.kind==1&&s.value>0&&s.value<65&&&s!=primary){
+                if(s.value<wv){wv=s.value;weak=s.id;}
+            }
+            if(weak>=0){g.role=Role::Repair;g.site=weak;g.kind=BuildKind::Tower;return g;}
+        }
+        // expand to 5 mines, upgrading to cap
+        if(mines<3){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster,0);g.kind=BuildKind::Mine;return g;
+        }
+        if(mines<4){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster+60,0);g.kind=BuildKind::Mine;return g;
+        }
+        if(mines<5){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster+120,0);g.kind=BuildKind::Mine;return g;
+        }
+        int targetIncome = stress?10:11;
+        if(rate<targetIncome){
+            int up=pickUpgrade();
+            if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+            g.role=Role::NewMine;g.site=pickEmpty(cluster+160,0);g.kind=BuildKind::Mine;return g;
+        }
+        int up=pickUpgrade();
+        if(up>=0){g.role=Role::UpgradeMine;g.site=up;g.kind=BuildKind::Mine;return g;}
+        if(mines<maxMines){
+            g.role=Role::NewMine;g.site=pickEmpty(cluster+200,0);g.kind=BuildKind::Mine;return g;
+        }
+        return g;
+    }
+};
 
 }  // namespace stress_detail
 
-class IndependentStressBoss final : public cr011::IOpponent {
+namespace cr011::opponents::counter {
+class HeavyDefenseCounter final : public cr011::IOpponent {
 public:
-    cr011::Decision play(const cr011::PublicView& view) override {
-        using namespace stress_detail;
-
-        Decision decision;
-        const PublicUnit* ownQueen = queenFor(view, 0);
-        const PublicUnit* enemyQueen = queenFor(view, 1);
-        if (ownQueen == nullptr) {
-            decision.queen = QueenAction::wait();
-            return decision;
-        }
-        const Point q = positionOf(*ownQueen);
-        if (!ready_) {
-            ready_ = true;
-            home_ = q;
-        }
-        const Point home = home_;
-        const Point enemyPos = enemyQueen ? positionOf(*enemyQueen)
-                                          : Point{1720.0, 800.0};
-        recent_[recentNext_] = q;
-        recentNext_ = (recentNext_ + 1) % kRecentCap;
-        if (recentCount_ < kRecentCap) ++recentCount_;
-
-        decision.train = collectTraining(view);
-
-        if (reserveMineId_ < 0) {
-            const PublicSite* nearest = nullptr;
-            for (const auto& s : view.sites) {
-                if (s.side == 0 && s.kind == 0) {
-                    if (nearest == nullptr ||
-                        distance(centerOf(s), home) <
-                            distance(centerOf(*nearest), home)) {
-                        nearest = &s;
-                    }
-                }
-            }
-            if (nearest) reserveMineId_ = nearest->id;
-        }
-
-        const Plan plan = makePlan(view, home, enemyPos);
-        const double proximity = knightProximity(view, q);
-        const bool evading = proximity < (ownQueen->hp <= 30 ? 150.0 : 42.0);
-
-        if (evading) {
-            const PublicSite* goalSite = plan.site >= 0
-                                             ? siteWithId(view, plan.site)
-                                             : nullptr;
-            const bool buildablePlan = plan.task != Task::None;
-            if (goalSite != nullptr && buildablePlan &&
-                queenTouches(q, *goalSite) && view.turn >= plan.minTurn &&
-                proximity > (ownQueen->hp <= 20 ? 65.0 : 22.0)) {
-                travelGoal_ = -1;
-                decision.queen = QueenAction::build_at(plan.site, plan.kind);
-                return decision;
-            }
-            const bool continueMacro =
-                goalSite != nullptr && proximity > 150.0;
-            if (!continueMacro) {
-                travelGoal_ = -1;
-                const Point pocket = safePocket(view, home);
-                Point next = potentialStep(view, q, pocket, true, recent_.data(), recentCount_);
-                if (distance(next, q) < 1.0) {
-                    decision.queen = QueenAction::wait();
-                } else {
-                    decision.queen = moveTo(next, q);
-                }
-                return decision;
-            }
-        }
-
-        if (view.turn == 1) {
-            const int site = chooseReserveMine(view, home, enemyPos);
-            if (site >= 0) {
-                decision.queen = QueenAction::build_at(site, BuildKind::Mine);
-                return decision;
-            }
-        }
-
-        if (plan.task == Task::None || plan.site < 0) {
-            decision.queen = QueenAction::wait();
-            return decision;
-        }
-        const PublicSite* site = siteWithId(view, plan.site);
-        if (site == nullptr) {
-            decision.queen = QueenAction::wait();
-            return decision;
-        }
-        if (queenTouches(q, *site)) {
-            if (view.turn < plan.minTurn) {
-                decision.queen = QueenAction::wait();
-            } else {
-                travelGoal_ = -1;
-                decision.queen = QueenAction::build_at(plan.site, plan.kind);
-            }
-            return decision;
-        }
-        const Point c = centerOf(*site);
-        Point radial = home - c;
-        if (norm(radial) < static_cast<double>(site->r) + 35.0) radial = q - c;
-        if (norm(radial) < 1e-6) radial = {1.0, 0.0};
-        const Point approach =
-            c + unit(radial) * (static_cast<double>(site->r) + 33.0);
-        if (distance(q, approach) <= 60.0 &&
-            freeStep(q, approach, view.sites)) {
-            decision.queen = moveTo(approach, q);
-            travelGoal_ = -1;
-            return decision;
-        }
-        if (travelGoal_ != plan.site || travelPath_.empty()) {
-            travelGoal_ = plan.site;
-            travelPath_ = stressGridPath(q, approach, view.sites);
-            travelIdx_ = 0;
-        }
-        Point road = approach;
-        if (!travelPath_.empty()) {
-            while (travelIdx_ < travelPath_.size() &&
-                   distance(q, travelPath_[travelIdx_]) < 18.0) {
-                ++travelIdx_;
-            }
-            if (travelIdx_ < travelPath_.size()) {
-                std::size_t look = travelIdx_;
-                for (int step = 0; step < 2 && look + 1 < travelPath_.size();
-                     ++step) {
-                    if (distance(q, travelPath_[look + 1]) <= 62.0 &&
-                        freeStep(q, travelPath_[look + 1], view.sites)) {
-                        ++look;
-                    } else {
-                        break;
-                    }
-                }
-                travelIdx_ = look;
-                road = travelPath_[look];
-            }
-        }
-        if (distance(q, road) > 5.0 && distance(q, road) <= 60.0 &&
-            freeStep(q, road, view.sites)) {
-            decision.queen = moveTo(road, q);
-            return decision;
-        }
-        if (distance(q, road) <= 5.0) road = approach;
-        Point next = potentialStep(view, q, road, false, recent_.data(), recentCount_);
-        if (distance(next, q) < 1.0) {
-            next = potentialStep(view, q, approach, false, recent_.data(), recentCount_);
-        }
-        if (distance(next, q) < 1.0) {
-            if (freePoint(approach, view.sites)) {
-                decision.queen = moveTo(approach, q);
-            } else {
-                decision.queen = QueenAction::wait();
-            }
-        } else {
-            decision.queen = moveTo(next, q);
-        }
-        return decision;
+    cr011::Decision play(const cr011::PublicView& v) override {
+        return impl_.play(v);
     }
 
 private:
-    static cr011::QueenAction moveTo(stress_detail::Point p,
-                                     stress_detail::Point old) {
-        const long long x = std::llround(p.x);
-        const long long y = std::llround(p.y);
-        const long long ox = std::llround(old.x);
-        const long long oy = std::llround(old.y);
-        if (x == ox && y == oy) return QueenAction::wait();
-        return QueenAction::move(static_cast<int>(x), static_cast<int>(y));
-    }
-
-    static cr011::TrainAction collectTraining(const cr011::PublicView& view) {
-        cr011::TrainAction action;
-        if (view.remaining <= 6) return action;
-        std::vector<int> sites;
-        int barracksCount = 0;
-        for (const auto& s : view.sites) {
-            if (s.side == 0 && s.kind == 2 && s.sub == 0) {
-                ++barracksCount;
-                if (s.value == 0) sites.push_back(s.id);
-            }
-        }
-        std::sort(sites.begin(), sites.end());
-        (void)barracksCount;
-        int available = view.gold;
-        for (int id : sites) {
-            if (available < 80) break;
-            action.sites.push_back(id);
-            available -= 80;
-        }
-        return action;
-    }
-
-    static int firstFreeSite(const cr011::PublicView& view) {
-        for (const auto& s : view.sites) {
-            if (s.kind == -1 && s.side != 1) return s.id;
-        }
-        return -1;
-    }
-
-    static int chooseReserveMine(const cr011::PublicView& view,
-                                 stress_detail::Point home,
-                                 stress_detail::Point enemyPos) {
-        using namespace stress_detail;
-        int best = -1;
-        double bestScore = 1e18;
-        for (const auto& s : view.sites) {
-            if (s.kind != -1 || s.side == 1 || s.gold == 0) continue;
-            const Point c = centerOf(s);
-            const double dh = distance(c, home);
-            const double de = distance(c, enemyPos);
-            const double du = nearestHostileUnitDistance(view, c);
-            double score = dh;
-            if (de < 480.0) score += (480.0 - de) * 0.75;
-            if (du < 240.0) score += (240.0 - du) * 2.5;
-            if (score < bestScore) {
-                bestScore = score;
-                best = s.id;
-            }
-        }
-        if (best < 0) {
-            for (const auto& s : view.sites) {
-                if (s.kind == -1 && s.side != 1 && s.gold != 0) {
-                    best = s.id;
-                    break;
-                }
-            }
-        }
-        if (best < 0) best = firstFreeSite(view);
-        return best;
-    }
-
-    static int chooseK1Site(const cr011::PublicView& view,
-                            stress_detail::Point home,
-                            stress_detail::Point enemyPos) {
-        using namespace stress_detail;
-        std::vector<const PublicSite*> empties;
-        for (const auto& s : view.sites) {
-            if (s.kind == -1 && s.side != 1) empties.push_back(&s);
-        }
-        std::sort(empties.begin(), empties.end(),
-                  [&](const PublicSite* a, const PublicSite* b) {
-                      const double da = distance(centerOf(*a), home);
-                      const double db = distance(centerOf(*b), home);
-                      if (da != db) return da < db;
-                      return a->id < b->id;
-                  });
-        int best = -1;
-        double bestScore = 1e18;
-        for (const PublicSite* k : empties) {
-            const Point kc = centerOf(*k);
-            const double dh = distance(kc, home);
-            const double de = distance(kc, enemyPos);
-            double timing = std::fabs(dh - 330.0);
-            if (dh > 520.0) timing += (dh - 520.0) * 1.6;
-            if (de < 430.0) timing += (430.0 - de) * 1.8;
-            std::vector<const PublicSite*> others;
-            for (const PublicSite* s : empties) {
-                if (s->id != k->id && others.size() < 8) others.push_back(s);
-            }
-            double triadCost = 1e9;
-            double triadMax = 500.0;
-            double triadNearK = 300.0;
-            for (std::size_t i = 0; i < others.size(); ++i) {
-                for (std::size_t j = i + 1; j < others.size(); ++j) {
-                    for (std::size_t l = j + 1; l < others.size(); ++l) {
-                        const Point a = centerOf(*others[i]);
-                        const Point b = centerOf(*others[j]);
-                        const Point c = centerOf(*others[l]);
-                        const double e1 = distance(a, b);
-                        const double e2 = distance(a, c);
-                        const double e3 = distance(b, c);
-                        const double maxEdge = std::max(e1, std::max(e2, e3));
-                        const double maxHome =
-                            std::max(distance(a, home),
-                                     std::max(distance(b, home), distance(c, home)));
-                        const double nearK =
-                            std::min(distance(kc, a),
-                                     std::min(distance(kc, b), distance(kc, c)));
-                        double cost = maxEdge +
-                                      (maxHome > 420.0
-                                           ? (maxHome - 420.0) * 2.2
-                                           : 0.0) +
-                                      (maxEdge > 400.0
-                                           ? (maxEdge - 400.0) * 1.5
-                                           : 0.0);
-                        if (cost < triadCost) {
-                            triadCost = cost;
-                            triadMax = maxEdge;
-                            triadNearK = nearK;
-                        }
-                    }
-                }
-            }
-            double score = timing + 0.42 * triadMax + 0.22 * triadNearK +
-                           0.55 * (triadCost - triadMax);
-            if (score < bestScore) {
-                bestScore = score;
-                best = k->id;
-            }
-        }
-        if (best < 0) best = firstFreeSite(view);
-        return best;
-    }
-
-    static int chooseCompactTower(const cr011::PublicView& view,
-                                  stress_detail::Point home,
-                                  int k1Site) {
-        using namespace stress_detail;
-        std::vector<Point> existing;
-        for (const auto& s : view.sites) {
-            if (s.side == 0 && s.kind == 1) existing.push_back(centerOf(s));
-        }
-        const PublicSite* k1 = siteWithId(view, k1Site);
-        int best = -1;
-        double bestScore = 1e18;
-        for (const auto& s : view.sites) {
-            if (s.kind != -1 || s.side == 1) continue;
-            const Point c = centerOf(s);
-            double score = 0.0;
-            if (existing.empty()) {
-                score = 0.85 * std::fabs(distance(c, home) - 225.0);
-                if (k1 != nullptr) {
-                    score += 0.35 * std::fabs(distance(c, centerOf(*k1)) - 300.0);
-                }
-            } else {
-                double maxEdge = 0.0;
-                for (const auto& t : existing) {
-                    maxEdge = std::max(maxEdge, distance(c, t));
-                }
-                double edgeDeviation = 0.0;
-                for (const auto& t : existing) {
-                    edgeDeviation += std::fabs(distance(c, t) - 285.0);
-                }
-                edgeDeviation /= static_cast<double>(existing.size());
-                score = edgeDeviation + 0.45 * maxEdge +
-                        0.16 * distance(c, home);
-                if (maxEdge > 355.0) score += (maxEdge - 355.0) * 1.5;
-            }
-            if (score < bestScore) {
-                bestScore = score;
-                best = s.id;
-            }
-        }
-        if (best < 0) best = firstFreeSite(view);
-        return best;
-    }
-
-    static int chooseMineExpansion(const cr011::PublicView& view,
-                                   stress_detail::Point home,
-                                   stress_detail::Point enemyPos) {
-        using namespace stress_detail;
-        int existingMines = 0;
-        for (const auto& s : view.sites) {
-            if (s.side == 0 && s.kind == 0) ++existingMines;
-        }
-        if (existingMines < 4) {
-            return chooseReserveMine(view, home, enemyPos);
-        }
-        int best = -1;
-        double bestScore = 1e18;
-        for (const auto& s : view.sites) {
-            if (s.side != 0 || s.kind != 0) continue;
-            if (s.cap > 0 && s.value >= s.cap) continue;
-            const double score = distance(centerOf(s), home) + 0.04 * s.id;
-            if (score < bestScore) {
-                bestScore = score;
-                best = s.id;
-            }
-        }
-        return best;
-    }
-
-    static int chooseK2Site(const cr011::PublicView& view,
-                            stress_detail::Point home,
-                            stress_detail::Point enemyPos) {
-        using namespace stress_detail;
-        std::vector<Point> towers;
-        for (const auto& s : view.sites) {
-            if (s.side == 0 && s.kind == 1) towers.push_back(centerOf(s));
-        }
-        int best = -1;
-        double bestScore = 1e18;
-        for (const auto& s : view.sites) {
-            if (s.kind != -1 || s.side == 1) continue;
-            const Point c = centerOf(s);
-            double nearestTower = 1e9;
-            for (const auto& t : towers) {
-                nearestTower = std::min(nearestTower, distance(c, t));
-            }
-            if (towers.empty()) nearestTower = distance(c, home);
-            const double dh = distance(c, home);
-            const double de = distance(c, enemyPos);
-            double score = std::fabs(dh - 330.0) + 0.22 * de +
-                           0.12 * nearestTower;
-            if (dh > 480.0) score += (dh - 480.0) * 1.4;
-            if (de < 500.0) score += (500.0 - de) * 2.0;
-            if (score < bestScore) {
-                bestScore = score;
-                best = s.id;
-            }
-        }
-        if (best < 0) best = firstFreeSite(view);
-        return best;
-    }
-
-    static int weakestTowerBelow(const cr011::PublicView& view, int limit) {
-        int best = -1;
-        int value = 1000000;
-        for (const auto& s : view.sites) {
-            if (s.side == 0 && s.kind == 1 && s.value < limit) {
-                if (s.value < value ||
-                    (s.value == value && (best < 0 || s.id < best))) {
-                    value = s.value;
-                    best = s.id;
-                }
-            }
-        }
-        return best;
-    }
-
-    stress_detail::Plan makePlan(const cr011::PublicView& view,
-                                 stress_detail::Point home,
-                                 stress_detail::Point enemyPos) {
-        using namespace stress_detail;
-        int mineCount = 0;
-        int mineRate = 0;
-        int barracks = 0;
-        int towerCount = 0;
-        for (const auto& s : view.sites) {
-            if (s.side != 0) continue;
-            if (s.kind == 0) {
-                ++mineCount;
-                mineRate += std::max(0, s.value);
-            } else if (s.kind == 2 && s.sub == 0) {
-                ++barracks;
-            } else if (s.kind == 1) {
-                ++towerCount;
-            }
-        }
-
-        Plan plan;
-        // Protected back-corner mine reserve, then first upgrade of it.
-        if (mineCount == 0) {
-            plan.task = Task::ReserveMine;
-            plan.site = chooseReserveMine(view, home, enemyPos);
-            plan.kind = BuildKind::Mine;
-            return plan;
-        }
-        if (mineRate < 3) {
-            int target = -1;
-            int bestRate = 1000;
-            if (reserveMineId_ >= 0) {
-                const PublicSite* r = siteWithId(view, reserveMineId_);
-                if (r != nullptr && r->side == 0 && r->kind == 0 &&
-                    (r->cap <= 0 || r->value < r->cap)) {
-                    target = r->id;
-                }
-            }
-            if (target < 0) {
-                for (const auto& s : view.sites) {
-                    if (s.side == 0 && s.kind == 0 &&
-                        (s.cap <= 0 || s.value < s.cap)) {
-                        if (s.value < bestRate) {
-                            bestRate = s.value;
-                            target = s.id;
-                        }
-                    }
-                }
-            }
-            if (target >= 0) {
-                plan.task = Task::MineUpgrade;
-                plan.site = target;
-                plan.kind = BuildKind::Mine;
-                return plan;
-            }
-        }
-        if (barracks == 0) {
-            plan.task = Task::K1;
-            if (k1Site_ < 0) k1Site_ = chooseK1Site(view, home, enemyPos);
-            plan.site = k1Site_;
-            plan.kind = BuildKind::BarracksKnight;
-            plan.minTurn = 8;
-            return plan;
-        }
-        if (towerCount == 0) {
-            plan.task = Task::TowerBuild;
-            plan.site = chooseCompactTower(view, home, k1Site_);
-            plan.kind = BuildKind::Tower;
-            plan.minTurn = 13;
-            return plan;
-        }
-        // Build the compact three-tower triangle first, then hold it in a
-        // 230-330 HP band (distinct from Heavy's 700-800 band).
-        const int dying = weakestTowerBelow(view, 110);
-        if (dying >= 0) {
-            plan.task = Task::TowerRepair;
-            plan.site = dying;
-            plan.kind = BuildKind::Tower;
-            return plan;
-        }
-        if (towerCount == 0) {
-            plan.task = Task::TowerBuild;
-            plan.site = chooseCompactTower(view, home, k1Site_);
-            plan.kind = BuildKind::Tower;
-            plan.minTurn = 13;
-            return plan;
-        }
-        // Reinforce the first tower into the 400-500 band before spreading
-        // the remaining compact triangle sites (distinct from Heavy 700-800).
-        if (towerCount == 1) {
-            const int primaryTower = weakestTowerBelow(view, 450);
-            if (primaryTower >= 0) {
-                plan.task = Task::TowerRepair;
-                plan.site = primaryTower;
-                plan.kind = BuildKind::Tower;
-                return plan;
-            }
-        }
-        if (mineCount < 2) {
-            plan.task = Task::ReserveMine;
-            plan.site = chooseReserveMine(view, home, enemyPos);
-            plan.kind = BuildKind::Mine;
-            return plan;
-        }
-        if (towerCount < 2) {
-            plan.task = Task::TowerBuild;
-            plan.site = chooseCompactTower(view, home, k1Site_);
-            plan.kind = BuildKind::Tower;
-            return plan;
-        }
-        if (towerCount < 3) {
-            plan.task = Task::TowerBuild;
-            plan.site = chooseCompactTower(view, home, k1Site_);
-            plan.kind = BuildKind::Tower;
-            return plan;
-        }
-        if (barracks < 2 && view.turn < 195) {
-            plan.task = Task::K2;
-            plan.site = chooseK2Site(view, home, enemyPos);
-            plan.kind = BuildKind::BarracksKnight;
-            return plan;
-        }
-        const int weakCore = weakestTowerBelow(view, 220);
-        if (weakCore >= 0) {
-            plan.task = Task::TowerRepair;
-            plan.site = weakCore;
-            plan.kind = BuildKind::Tower;
-            return plan;
-        }
-        // Protected back-corner mine reserve, then opportunistic expansion.
-        if (mineCount < 3) {
-            plan.task = Task::ReserveMine;
-            plan.site = chooseReserveMine(view, home, enemyPos);
-            plan.kind = BuildKind::Mine;
-            return plan;
-        }
-        if (mineCount < 4) {
-            plan.task = Task::MineExpand;
-            plan.site = chooseMineExpansion(view, home, enemyPos);
-            plan.kind = BuildKind::Mine;
-            return plan;
-        }
-        // Opportunistic upgrade-on-safe-exit while passing a protected mine.
-        for (const auto& s : view.sites) {
-            if (s.side == 0 && s.kind == 0 &&
-                (s.cap <= 0 || s.value < s.cap) && mineRate < 6 &&
-                knightProximity(view, centerOf(s)) > 320.0 &&
-                hostileProximity(view, centerOf(s)) > 290.0) {
-                const PublicUnit* q = queenFor(view, 0);
-                if (q != nullptr &&
-                    distance(positionOf(*q), centerOf(s)) <
-                        static_cast<double>(s.r) + 85.0) {
-                    plan.task = Task::MineUpgrade;
-                    plan.site = s.id;
-                    plan.kind = BuildKind::Mine;
-                    return plan;
-                }
-            }
-        }
-        if (mineRate < 6) {
-            const int upgrade = chooseMineExpansion(view, home, enemyPos);
-            if (upgrade >= 0) {
-                const PublicSite* ms = siteWithId(view, upgrade);
-                plan.task = (ms != nullptr && ms->side == 0 && ms->kind == 0)
-                                ? Task::MineUpgrade
-                                : Task::MineExpand;
-                plan.site = upgrade;
-                plan.kind = BuildKind::Mine;
-                return plan;
-            }
-        }
-        if (towerCount < 4) {
-            plan.task = Task::TowerBuild;
-            plan.site = chooseCompactTower(view, home, k1Site_);
-            plan.kind = BuildKind::Tower;
-            return plan;
-        }
-        if (towerCount < 5) {
-            plan.task = Task::TowerBuild;
-            plan.site = chooseCompactTower(view, home, k1Site_);
-            plan.kind = BuildKind::Tower;
-            return plan;
-        }
-        return plan;
-    }
-
-    static constexpr int kRecentCap = 8;
-    bool ready_ = false;
-    stress_detail::Point home_{};
-    int reserveMineId_ = -1;
-    int k1Site_ = -1;
-    std::array<stress_detail::Point, kRecentCap> recent_{};
-    int recentCount_ = 0;
-    int recentNext_ = 0;
-    int travelGoal_ = -1;
-    std::vector<stress_detail::Point> travelPath_;
-    std::size_t travelIdx_ = 0;
+    heavy_detail::Policy impl_;
 };
 
+class IndependentStressBoss final : public cr011::IOpponent {
+public:
+    cr011::Decision play(const cr011::PublicView& v) override {
+        return impl_.play(v);
+    }
+
+private:
+    stress_detail::Policy impl_;
+};
 }  // namespace cr011::opponents::counter
