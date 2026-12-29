@@ -6,12 +6,12 @@ Single operational reference for resuming Code Royale work inside the [game bot 
 
 | Dimension | Current state | Source of truth |
 | --- | --- | --- |
-| **Live ranked bot** | **CR-015** (`42147867`, SHA-256 `9a37d06fb6eb…`, `37,923` bytes) — **PROMOTED TO LEGEND** at `2026-12-29T22:01:46.220Z` (beat Empress Boss at Gold score `25.62` vs. `25.02`; Legend placement currently in progress, starting Global `#154 / 6,381`). Prior Gold #10 release **CR-005** (`42109365`) remains archived for rollback. | [42147867.cpp](releases/42147867.cpp) · [cr015/release.json](experiments/cr015/release.json) · [cr015/README.md](experiments/cr015/README.md) |
-| **Verified CR-015 gates** | Sealed 480-layout qualification **46/46 PASS** (`92,160` games: **+16.88 pp** Gold panel, `701W–9D–250L` direct vs. CR-005, `2` vs. `31` early deaths, `+8.39 pp` fortress). Bounded 7-pair live screen **PASS** (`+0.1429`, `1` improved — 30–20 Empress Boss win — `6` unchanged, `0` worsened, `0` faults across `1,659` turns). Independent Neon release approval + byte-verified readback. | [cr015/final_qualification.json](experiments/cr015/final_qualification.json) · [cr015/live.json](experiments/cr015/live.json) · [cr015/review_release.json](experiments/cr015/review_release.json) |
-| **Rules fingerprint** | Re-check after Legend promotion via `python3 -m products.code_royale rules --online` (Gold rules were `Gold:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37`). | [cr011/w0/physics/README.md](experiments/cr011/w0/physics/README.md) |
+| **Live ranked bot** | **CR-015** (`42147867`, SHA-256 `9a37d06fb6eb…`, `37,923` bytes) — **SETTLED LEGEND #111 / 154** (Global **#111 / 6,381**, Legend rating **`20.45`**, **`54W–54L–2D`** in Legend across 110 battles; promoted out of Gold at **`25.62`** vs. Empress Boss `25.02` with **`58W–31L–1D`**, **`0.0%` early deaths** across 90 Gold battles). Prior Gold #10 release **CR-005** (`42109365`) remains archived for rollback. | [42147867.cpp](releases/42147867.cpp) · [arena.json](history/arena.json) · [cr015-gold.json](history/cr015-gold.json) · [cr015-legend.json](history/cr015-legend.json) · [attribution.json](history/attribution.json) |
+| **Verified CR-015 gates** | Sealed 480-layout qualification **46/46 PASS** (`92,160` games: **+16.88 pp** Gold panel, `701W–9D–250L` direct vs. CR-005, `2` vs. `31` early deaths, `+8.39 pp` fortress). Bounded 7-pair live screen **PASS** (`+0.1429`, `1` improved — 30–20 Empress Boss win — `6` unchanged, `0` worsened, `0` faults across `1,659` turns). Independent Neon release approval + byte-verified readback. | [cr015/final_qualification.json](experiments/cr015/final_qualification.json) · [cr015/live.json](experiments/cr015/live.json) · [cr015/review_release.json](experiments/cr015/review_release.json) · [cr015/release.json](experiments/cr015/release.json) |
+| **Legend rules fingerprint** | `Legend:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37` (identical statement digest to Gold). | Verified via `python3 -m products.code_royale rules --online` |
+| **Settled Legend signals** | Over half of Legend games (**61 / 110**) ended at the 250-turn HP limit (`27` enemy queen kills vs. `21` own deaths, `4.55%` early deaths). Notable seat asymmetry: Seat 0 **`31W–25L` (`55.4%`)** vs. Seat 1 **`23W–29L–2D` (`42.6%`)**. | [cr015-legend.json](history/cr015-legend.json) |
 | **Spent layout identities** | `3,557` historical effective 48-bit layout identities are permanently spent after CR-015's 480-layout sealed qualification (`3,077` excluded prior + `480` sealed). Never reuse for tuning or validation. | [cr015/final_qualification_split.json](experiments/cr015/final_qualification_split.json) |
 | **Side experiments (excluded from CR-015)** | **CR-016** (enemy-Queen contact + barracks demolition: `-0.24 pp`, rejected) and **CR-017** (nearest-Knight tie fix from Neon review: `0.00 pp`, 0 changed rows; carry forward in `cr018+`). | [cr016/README.md](experiments/cr016/README.md) · [cr017/README.md](experiments/cr017/README.md) |
-| **Repository state** | Experiments `cr011/r8..r11`, `cr011/research`, `cr011/w3`, `cr011/w5`, `cr012..cr017`, and `releases/42147867.cpp` are currently local/uncommitted pending Legend settlement, telemetry ingestion, and hygiene-checked publication. | `git status` |
 
 ### First checks for any new agent
 
@@ -24,14 +24,13 @@ python3 qualify.py verify
 python3 qualification_breakdown.py
 python3 release.py check
 
-# 2. Check Legend rules fingerprint and repo factory status
+# 2. Verify repository baselines and factory status from repo root
 cd ../../../..
-python3 -m products.code_royale rules --online
 make PRODUCT=code_royale phase2
 python3 -m factory.tickets list
 ```
 
-> **League-split telemetry warning:** Submission `42147867` played Gold battles before `2026-12-29T22:01:46.220Z` and Legend battles after. Follow the Troll Farm `TF-004` pattern ([HANDOFF.md](../../HANDOFF.md#continuing-the-work)): group battle IDs by promotion timestamp and ingest Gold vs. Legend into separate observation stores rather than mixing leagues in one unfiltered `factory.observe ingest`.
+> **League-split telemetry convention:** Submission `42147867` played 90 Gold battles before `2026-12-29T22:01:46.220Z` (`runs/factory/telemetry.sqlite3` & `runs/factory/cr015-Gold.sqlite3` → [cr015-gold.json](history/cr015-gold.json), [attribution.json](history/attribution.json)) and 110 Legend battles after (`runs/factory/cr015-Legend.sqlite3` → [cr015-legend.json](history/cr015-legend.json)). Keep future refreshes separated by promotion timestamp.
 >
 > **Do not touch frozen files:** Keep `bot.cpp`, `releases/*.cpp`, `cr015/candidate.cpp`, and all spent split ledgers immutable. Never reuse excluded/spent layout seeds for tuning or re-evaluation.
 
@@ -52,7 +51,7 @@ python3 -m factory.tickets list
 | **CR-012** | Joint raid planner (movement + build/repair/upgrade inside search) | `+0.91` / `+1.17 pp` vs. r11 (over-converted mines) | **Dev only** | [cr012/README.md](experiments/cr012/README.md) |
 | **CR-013** | Mine-protection rules inside joint raid planner | Passed dev, failed 3/46 fresh val | **FAIL (4/8 live response deadlines, turns 26–38)** | [cr013/README.md](experiments/cr013/README.md) |
 | **CR-014** | 18 ms iterative-deepening deadline + 64-px spatial bin index | Passed timing (`9.32 ms` p99 `-O2`) | **Live deadline regression PASS (4/4 completed)** | [cr014/README.md](experiments/cr014/README.md) |
-| **CR-015** | Ordered multi-unit contacts + Queen mass + exact separation | Dev **46/46**, Val **46/46**, **Sealed 46/46 (`+16.88 pp`, `701–9–250` vs. CR-005)** | **Shipped (`42147867`) · Live `+0.143` PASS → PROMOTED TO LEGEND (`2026-12-29T22:01:46Z`, placement in progress)** | [cr015/README.md](experiments/cr015/README.md) |
+| **CR-015** | Ordered multi-unit contacts + Queen mass + exact separation | Dev **46/46**, Val **46/46**, **Sealed 46/46 (`+16.88 pp`, `701–9–250` vs. CR-005)** | **Shipped (`42147867`) · Gold `58W–31L–1D` (`0.0%` early deaths) → SETTLED LEGEND #111 / 154 (`54W–54L–2D`, rating `20.45`)** | [cr015/README.md](experiments/cr015/README.md) |
 | **CR-016** | Enemy-Queen contact + barracks demolition in raid search | `-0.24 pp` vs. CR-015 (improved 1-turn fidelity only) | **Rejected (dev)** | [cr016/README.md](experiments/cr016/README.md) |
 | **CR-017** | Nearest-Knight distance-tie selection fix | `0.00 pp` (0/2,304 rows changed vs. CR-015) | **Carry-forward bugfix for post-CR-015** | [cr017/README.md](experiments/cr017/README.md) |
 
@@ -74,18 +73,14 @@ Any continuation—heuristic, search, or learning-based—must respect these fac
 
 Work strictly in phase order. Do not skip Phase 1 to start new candidate development unless CR-015 fails or is explicitly held.
 
-### Phase 1 · Settle CR-015 in Legend and publish clean checkpoint (Immediate)
+### Phase 1 · Legend loss forensics (Immediate next step before `cr018`)
 
-`CR-015` (`42147867`) cleared sealed qualification (46/46), the bounded live screen (`+0.143`, 0 faults), independent Neon approval, and byte-verified submission, and **promoted to Legend** at `2026-12-29T22:01:46.220Z`. Complete post-release observation before designing `cr018`:
+`CR-015` (`42147867`) is settled at **Legend #111 / 154** (`54W–54L–2D`, rating `20.45`), with Gold (`58W–31L–1D`, `0.0%` early deaths) and Legend telemetry archived cleanly ([cr015-gold.json](history/cr015-gold.json), [cr015-legend.json](history/cr015-legend.json), [arena.json](history/arena.json), [attribution.json](history/attribution.json)).
 
-1. **Wait for Legend placement to settle (`percentage == 100`, `in_progress == false`):**
-   - Check `python3 -m products.code_royale rules --online` to confirm the Legend rules fingerprint (verify whether any rule/turn/HP parameter changed vs. Gold).
-   - Separate `42147867` battle IDs by promotion timestamp (`2026-12-29T22:01:46.220Z`) so Gold placement battles and Legend battles are ingested into separate observation stores (`factory.observe`), matching the `TF-004` protocol.
-   - Export refreshed anonymized `history/arena.json`, `history/cr015-gold.json`, `history/cr015-legend.json`, and `history/attribution.json`.
-2. **Analyze real Legend losses:**
-   - Pull the settled Legend loss breakdown (early deaths, turn-limit HP deficits, queen kills, opponent archetypes) to prioritize which Phase 2 track (`Track A/B/C/D`) attacks the actual Legend loss modes.
-3. **Repository checkpoint:**
-   - Reconcile tickets, update `HANDOFF.md` and `STATUS.md` with settled Legend rank/record, run `make check-all`, `python3 -m unittest -b factory.portal.test_server`, and `python3 -m factory.publish hygiene --staged` before committing to `master`.
+Before starting `cr018` implementation, run a focused offline forensics pass on the **54 settled Legend losses** (`runs/factory/cr015-Legend.sqlite3` + archived Legend battle logs):
+1. **Diagnose the Seat-1 gap:** Seat 0 won `55.4%` (`31W–25L`) while Seat 1 won `42.6%` (`23W–29L–2D`). Check whether Seat-1 losses stem from opening site ordering, collision tie-breaking, or opponent timing.
+2. **Diagnose the 61 turn-limit endings (`55.5%` of Legend games):** Separate games lost on HP at turn 250 from the 5 early deaths and 16 late queen deaths to see whether Legend opponents out-scale our macro economy, out-defend our Knights, or exploit our raid-search value tradeoffs.
+3. **Select the first Phase 2 track (`cr018`):** Use the Legend loss taxonomy (carrying forward the verified CR-017 nearest-Knight tie fix) to choose between Track A (learned leaf evaluator), Track B (CMA-ES exploiters), and Track C (macro/opening adaptation).
 
 ---
 

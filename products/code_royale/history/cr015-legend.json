@@ -1,0 +1,67 @@
+{
+  "product": "code_royale",
+  "releases": [
+    {
+      "submission_id": 42147867,
+      "ticket_id": "CR-015",
+      "source_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+      "rules": "Legend:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+      "league": "Legend",
+      "league_rank": 111,
+      "league_total": 154,
+      "rank": 111,
+      "total": 6381,
+      "score": 20.45,
+      "boss_score": null,
+      "in_progress": false,
+      "percentage": 100,
+      "battles": 110,
+      "wins": 54,
+      "losses": 54,
+      "draws": 2,
+      "win_rate": 0.4909,
+      "avg_turns": 214.47,
+      "by_seat": {
+        "0": {
+          "battles": 56,
+          "wins": 31,
+          "losses": 25,
+          "draws": 0,
+          "win_rate": 0.5536
+        },
+        "1": {
+          "battles": 54,
+          "wins": 23,
+          "losses": 29,
+          "draws": 2,
+          "win_rate": 0.4259
+        }
+      },
+      "metrics": {
+        "barracks": 2.3727,
+        "early_death": 0.0455,
+        "max_move_streak": 13.8909,
+        "mines": 16.3182,
+        "moves": 120.6909,
+        "towers": 60.2182,
+        "trains": 11.4455
+      },
+      "metric_samples": {
+        "barracks": 110,
+        "early_death": 110,
+        "max_move_streak": 110,
+        "mines": 110,
+        "moves": 110,
+        "towers": 110,
+        "trains": 110
+      },
+      "endings": {
+        "HP at turn limit": 61,
+        "enemy queen destroyed": 27,
+        "opponent fault": 1,
+        "queen destroyed": 21
+      },
+      "delta_vs_previous": null
+    }
+  ]
+}

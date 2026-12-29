@@ -36,7 +36,7 @@ A fresh clone opens with the published ticket states, notes, linked checks and c
 | [CR-008](products/code_royale/experiments/cr008/README.md) | Blocked | Gold test 3–5 vs 3–5 (0.000) | [Live results](products/code_royale/experiments/CR-008.paired.json) · [Analysis](products/code_royale/experiments/Gold-screens.md) |
 | [CR-009](products/code_royale/experiments/cr009/README.md) | Hold (offline) | Gains of 4.06 percentage points overall and 0.78 against the simulated Empress missed the required 5 and 3 points. CR-005 remains live. | [Results](products/code_royale/experiments/cr009/results.json) · [Replay analysis](products/code_royale/experiments/cr009/diagnosis.md) |
 
-[Code Royale arena snapshot](products/code_royale/history/arena.json) · [Code Royale attribution](products/code_royale/history/attribution.json) · [Troll Farm arena snapshot](products/troll_farm/history/arena.json) · [Silver comparison](products/troll_farm/history/attribution.json) · [Gold](products/troll_farm/history/tf004-gold.json) · [Legend](products/troll_farm/history/tf004-legend.json)
+[Code Royale arena snapshot](products/code_royale/history/arena.json) · [Code Royale attribution](products/code_royale/history/attribution.json) · [CR-015 Gold](products/code_royale/history/cr015-gold.json) · [CR-015 Legend](products/code_royale/history/cr015-legend.json) · [Troll Farm arena snapshot](products/troll_farm/history/arena.json) · [Silver comparison](products/troll_farm/history/attribution.json) · [Gold](products/troll_farm/history/tf004-gold.json) · [Legend](products/troll_farm/history/tf004-legend.json)
 
 ## Explore the Factory Atlas (offline learning site)
 
