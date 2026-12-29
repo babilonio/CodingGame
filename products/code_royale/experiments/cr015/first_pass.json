@@ -1,0 +1,53 @@
+{
+  "sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "source_bytes": 37923,
+  "scenarios": {
+    "economy": 250,
+    "raid": 250,
+    "late": 250,
+    "crowd": 120
+  },
+  "turns": 870,
+  "default": {
+    "turn0_ms": 1.6541,
+    "turn0_ms_by_scenario": {
+      "economy": 1.6541,
+      "raid": 1.5532,
+      "late": 1.4068,
+      "crowd": 1.5615
+    },
+    "per_turn": {
+      "n": 866,
+      "min": 0.0223,
+      "p50": 3.5772,
+      "p95": 10.3178,
+      "p99": 10.606,
+      "max": 10.8309,
+      "mean": 3.9182
+    }
+  },
+  "fallback": {
+    "turn0_ms": 2.1365,
+    "turn0_ms_by_scenario": {
+      "economy": 1.2007,
+      "raid": 1.451,
+      "late": 2.1365,
+      "crowd": 1.7142
+    },
+    "per_turn": {
+      "n": 866,
+      "min": 0.0272,
+      "p50": 0.074,
+      "p95": 0.1684,
+      "p99": 0.5104,
+      "max": 0.6713,
+      "mean": 0.09
+    }
+  },
+  "default_vs_full_changes": 0,
+  "separate_trace": {
+    "searches": 598,
+    "truncated": 1
+  },
+  "checks": "CUTOFF"
+}

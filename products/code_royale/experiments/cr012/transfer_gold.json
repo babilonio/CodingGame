@@ -1,0 +1,848 @@
+{
+  "comparisons": {
+    "joint_vs_movement": {
+      "common_12": {
+        "baseline_income": 5.208027,
+        "candidate_income": 4.880936,
+        "games": 1495
+      },
+      "converted_losses": 184,
+      "family": {
+        "aggressive_adaptive": {
+          "baseline_score": 0.96875,
+          "candidate_score": 0.940104,
+          "gain": -0.028646,
+          "lower": -0.067708,
+          "upper": 0.007812
+        },
+        "boss_fortress": {
+          "baseline_score": 0.989583,
+          "candidate_score": 0.984375,
+          "gain": -0.005208,
+          "lower": -0.026042,
+          "upper": 0.015625
+        },
+        "ctrl_cr005": {
+          "baseline_score": 0.507812,
+          "candidate_score": 0.6875,
+          "gain": 0.179688,
+          "lower": 0.101562,
+          "upper": 0.260417
+        },
+        "ctrl_cr007": {
+          "baseline_score": 0.382812,
+          "candidate_score": 0.466146,
+          "gain": 0.083333,
+          "lower": 0.002604,
+          "upper": 0.161458
+        },
+        "ctrl_cr009": {
+          "baseline_score": 0.494792,
+          "candidate_score": 0.625,
+          "gain": 0.130208,
+          "lower": 0.041667,
+          "upper": 0.21875
+        },
+        "delayed_forward": {
+          "baseline_score": 0.911458,
+          "candidate_score": 0.888021,
+          "gain": -0.023438,
+          "lower": -0.075521,
+          "upper": 0.028646
+        },
+        "heavy_defense": {
+          "baseline_score": 0.963542,
+          "candidate_score": 0.96875,
+          "gain": 0.005208,
+          "lower": -0.03125,
+          "upper": 0.036458
+        },
+        "synchronized_producer": {
+          "baseline_score": 0.815104,
+          "candidate_score": 0.861979,
+          "gain": 0.046875,
+          "lower": -0.015625,
+          "upper": 0.109375
+        }
+      },
+      "losses_to_wins": 172,
+      "lost_wins": 108,
+      "overall": {
+        "baseline_score": 0.754232,
+        "candidate_score": 0.802734,
+        "gain": 0.048503,
+        "lower": 0.022135,
+        "upper": 0.075846
+      },
+      "profile": {
+        "gold": {
+          "baseline_score": 0.754232,
+          "candidate_score": 0.802734,
+          "gain": 0.048503,
+          "lower": 0.022135,
+          "upper": 0.075846
+        }
+      },
+      "seat": {
+        "0": {
+          "baseline_score": 0.753255,
+          "candidate_score": 0.809896,
+          "gain": 0.056641,
+          "lower": 0.022135,
+          "upper": 0.091797
+        },
+        "1": {
+          "baseline_score": 0.755208,
+          "candidate_score": 0.795573,
+          "gain": 0.040365,
+          "lower": 0.003906,
+          "upper": 0.076172
+        }
+      },
+      "wins_to_losses": 100
+    },
+    "joint_vs_r11": {
+      "common_12": {
+        "baseline_income": 4.963904,
+        "candidate_income": 4.881684,
+        "games": 1496
+      },
+      "converted_losses": 148,
+      "family": {
+        "aggressive_adaptive": {
+          "baseline_score": 0.927083,
+          "candidate_score": 0.940104,
+          "gain": 0.013021,
+          "lower": -0.023438,
+          "upper": 0.052083
+        },
+        "boss_fortress": {
+          "baseline_score": 0.981771,
+          "candidate_score": 0.984375,
+          "gain": 0.002604,
+          "lower": -0.015625,
+          "upper": 0.020833
+        },
+        "ctrl_cr005": {
+          "baseline_score": 0.669271,
+          "candidate_score": 0.6875,
+          "gain": 0.018229,
+          "lower": -0.065104,
+          "upper": 0.101562
+        },
+        "ctrl_cr007": {
+          "baseline_score": 0.421875,
+          "candidate_score": 0.466146,
+          "gain": 0.044271,
+          "lower": -0.033854,
+          "upper": 0.119792
+        },
+        "ctrl_cr009": {
+          "baseline_score": 0.630208,
+          "candidate_score": 0.625,
+          "gain": -0.005208,
+          "lower": -0.09375,
+          "upper": 0.083333
+        },
+        "delayed_forward": {
+          "baseline_score": 0.885417,
+          "candidate_score": 0.888021,
+          "gain": 0.002604,
+          "lower": -0.052083,
+          "upper": 0.054688
+        },
+        "heavy_defense": {
+          "baseline_score": 0.973958,
+          "candidate_score": 0.96875,
+          "gain": -0.005208,
+          "lower": -0.046875,
+          "upper": 0.03125
+        },
+        "synchronized_producer": {
+          "baseline_score": 0.838542,
+          "candidate_score": 0.861979,
+          "gain": 0.023438,
+          "lower": -0.033854,
+          "upper": 0.080729
+        }
+      },
+      "losses_to_wins": 139,
+      "lost_wins": 133,
+      "overall": {
+        "baseline_score": 0.791016,
+        "candidate_score": 0.802734,
+        "gain": 0.011719,
+        "lower": -0.015951,
+        "upper": 0.038411
+      },
+      "profile": {
+        "gold": {
+          "baseline_score": 0.791016,
+          "candidate_score": 0.802734,
+          "gain": 0.011719,
+          "lower": -0.015951,
+          "upper": 0.038411
+        }
+      },
+      "review": {
+        "behind": {
+          "gain": 0.030516,
+          "games": 426,
+          "lower": -0.024892,
+          "net_points_by_opponent": {
+            "aggressive_adaptive": 1.5,
+            "ctrl_cr005": 3.5,
+            "ctrl_cr007": 6.0,
+            "ctrl_cr009": 2.0,
+            "heavy_defense": 1.0,
+            "independent_stress_boss": 0.0,
+            "synchronized_producer": -1.0
+          },
+          "upper": 0.082789
+        },
+        "win_to_loss_mean_change": {
+          "k_damage": -19.877049,
+          "pressure_gap_turns": 26.360656,
+          "raid_mine_losses": 1.786885,
+          "turns": 5.885246
+        }
+      },
+      "seat": {
+        "0": {
+          "baseline_score": 0.808594,
+          "candidate_score": 0.809896,
+          "gain": 0.001302,
+          "lower": -0.03125,
+          "upper": 0.034505
+        },
+        "1": {
+          "baseline_score": 0.773438,
+          "candidate_score": 0.795573,
+          "gain": 0.022135,
+          "lower": -0.016927,
+          "upper": 0.059896
+        }
+      },
+      "wins_to_losses": 122
+    },
+    "movement_vs_r11": {
+      "common_12": {
+        "baseline_income": 4.963211,
+        "candidate_income": 5.208027,
+        "games": 1495
+      },
+      "converted_losses": 125,
+      "family": {
+        "aggressive_adaptive": {
+          "baseline_score": 0.927083,
+          "candidate_score": 0.96875,
+          "gain": 0.041667,
+          "lower": 0.005208,
+          "upper": 0.083333
+        },
+        "boss_fortress": {
+          "baseline_score": 0.981771,
+          "candidate_score": 0.989583,
+          "gain": 0.007812,
+          "lower": -0.015625,
+          "upper": 0.03125
+        },
+        "ctrl_cr005": {
+          "baseline_score": 0.669271,
+          "candidate_score": 0.507812,
+          "gain": -0.161458,
+          "lower": -0.25,
+          "upper": -0.075521
+        },
+        "ctrl_cr007": {
+          "baseline_score": 0.421875,
+          "candidate_score": 0.382812,
+          "gain": -0.039062,
+          "lower": -0.111979,
+          "upper": 0.033854
+        },
+        "ctrl_cr009": {
+          "baseline_score": 0.630208,
+          "candidate_score": 0.494792,
+          "gain": -0.135417,
+          "lower": -0.231771,
+          "upper": -0.039062
+        },
+        "delayed_forward": {
+          "baseline_score": 0.885417,
+          "candidate_score": 0.911458,
+          "gain": 0.026042,
+          "lower": -0.03125,
+          "upper": 0.083333
+        },
+        "heavy_defense": {
+          "baseline_score": 0.973958,
+          "candidate_score": 0.963542,
+          "gain": -0.010417,
+          "lower": -0.052083,
+          "upper": 0.026042
+        },
+        "synchronized_producer": {
+          "baseline_score": 0.838542,
+          "candidate_score": 0.815104,
+          "gain": -0.023438,
+          "lower": -0.096354,
+          "upper": 0.049479
+        }
+      },
+      "losses_to_wins": 122,
+      "lost_wins": 185,
+      "overall": {
+        "baseline_score": 0.791016,
+        "candidate_score": 0.754232,
+        "gain": -0.036784,
+        "lower": -0.067057,
+        "upper": -0.007487
+      },
+      "profile": {
+        "gold": {
+          "baseline_score": 0.791016,
+          "candidate_score": 0.754232,
+          "gain": -0.036784,
+          "lower": -0.067057,
+          "upper": -0.007487
+        }
+      },
+      "seat": {
+        "0": {
+          "baseline_score": 0.808594,
+          "candidate_score": 0.753255,
+          "gain": -0.055339,
+          "lower": -0.092448,
+          "upper": -0.01888
+        },
+        "1": {
+          "baseline_score": 0.773438,
+          "candidate_score": 0.755208,
+          "gain": -0.018229,
+          "lower": -0.059245,
+          "upper": 0.022135
+        }
+      },
+      "wins_to_losses": 179
+    }
+  },
+  "compatibility_checked": true,
+  "group": "transfer",
+  "manifests": {
+    "compat": "de4f82ca7c2be238e614e5230cf3647e9aacb16eaba0df48b4bef2a75db15bb9",
+    "joint": "19992cd4971498281a439c010b05db2dccc159117f892dda90bb098e52613f5c",
+    "movement": "21d6641ca163c357788c70c8206cfe086d07be6b5a78cdc3bf67ebc1e0ee5cc8",
+    "r11": "b180becbb7000bcf1e7cc5f711cb5cb926aa497fb7a5d541e91982d854030d02"
+  },
+  "policies": {
+    "joint": {
+      "by_raid": {
+        "ahead": {
+          "draws": 1,
+          "enemy_damaged_in_25": 104,
+          "games": 154,
+          "income12": 6.264901,
+          "loss12": 3.25974,
+          "per_game": {
+            "opp_score": 18.422078,
+            "own_score": 54.785714,
+            "pressure_gap_turns": 57.844156,
+            "protected_income_turns": 171.116883,
+            "raid_mine_losses": 1.61039,
+            "unprotected_retreat_turns": 0.097403,
+            "wasted_project_travel": 12.74026
+          },
+          "raids": 154,
+          "score": 0.912338,
+          "still_playing12": 151,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 2,
+            "k_damage": 6842,
+            "k_purchases": 1890,
+            "k_useful": 1087,
+            "late_death": 1,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 248,
+            "repeated_failed_projects": 0
+          },
+          "wins": 140
+        },
+        "behind": {
+          "draws": 9,
+          "enemy_damaged_in_25": 337,
+          "games": 426,
+          "income12": 4.676056,
+          "loss12": 7.408451,
+          "per_game": {
+            "opp_score": 23.115023,
+            "own_score": 44.025822,
+            "pressure_gap_turns": 88.49061,
+            "protected_income_turns": 175.779343,
+            "raid_mine_losses": 2.49061,
+            "unprotected_retreat_turns": 0.988263,
+            "wasted_project_travel": 11.812207
+          },
+          "raids": 426,
+          "score": 0.710094,
+          "still_playing12": 426,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 5,
+            "k_damage": 16522,
+            "k_purchases": 4846,
+            "k_useful": 2335,
+            "late_death": 21,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 1061,
+            "repeated_failed_projects": 0
+          },
+          "wins": 298
+        },
+        "no_raid": {
+          "draws": 0,
+          "enemy_damaged_in_25": 0,
+          "games": 35,
+          "income12": null,
+          "loss12": null,
+          "per_game": {
+            "opp_score": 0.0,
+            "own_score": 68.428571,
+            "pressure_gap_turns": 20.6,
+            "protected_income_turns": 109.228571,
+            "raid_mine_losses": 0.0,
+            "unprotected_retreat_turns": 0.0,
+            "wasted_project_travel": 4.514286
+          },
+          "raids": 0,
+          "score": 1.0,
+          "still_playing12": 0,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 0,
+            "k_damage": 2363,
+            "k_purchases": 399,
+            "k_useful": 291,
+            "late_death": 0,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 0,
+            "repeated_failed_projects": 0
+          },
+          "wins": 35
+        },
+        "tied": {
+          "draws": 10,
+          "enemy_damaged_in_25": 760,
+          "games": 921,
+          "income12": 4.751087,
+          "loss12": 3.433225,
+          "per_game": {
+            "opp_score": 18.440825,
+            "own_score": 50.070575,
+            "pressure_gap_turns": 78.815418,
+            "protected_income_turns": 168.591748,
+            "raid_mine_losses": 2.380022,
+            "unprotected_retreat_turns": 0.190011,
+            "wasted_project_travel": 12.021716
+          },
+          "raids": 921,
+          "score": 0.819761,
+          "still_playing12": 920,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 1,
+            "k_damage": 39120,
+            "k_purchases": 10455,
+            "k_useful": 5376,
+            "late_death": 37,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 2192,
+            "repeated_failed_projects": 0
+          },
+          "wins": 750
+        }
+      },
+      "draws": 20,
+      "enemy_damaged_in_25": 1201,
+      "games": 1536,
+      "income12": 4.882432,
+      "loss12": 4.543638,
+      "per_game": {
+        "opp_score": 19.315104,
+        "own_score": 49.285156,
+        "pressure_gap_turns": 78.069661,
+        "protected_income_turns": 169.485677,
+        "raid_mine_losses": 2.279297,
+        "unprotected_retreat_turns": 0.397786,
+        "wasted_project_travel": 11.864583
+      },
+      "raids": 1501,
+      "score": 0.802734,
+      "still_playing12": 1497,
+      "totals": {
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "early_death": 8,
+        "k_damage": 64847,
+        "k_purchases": 17590,
+        "k_useful": 9089,
+        "late_death": 59,
+        "opp_faults": 0,
+        "opp_warnings": 0,
+        "raid_mine_losses": 3501,
+        "repeated_failed_projects": 0
+      },
+      "wins": 1223
+    },
+    "movement": {
+      "by_raid": {
+        "ahead": {
+          "draws": 0,
+          "enemy_damaged_in_25": 107,
+          "games": 154,
+          "income12": 6.278146,
+          "loss12": 2.941558,
+          "per_game": {
+            "opp_score": 15.467532,
+            "own_score": 54.25974,
+            "pressure_gap_turns": 56.051948,
+            "protected_income_turns": 168.253247,
+            "raid_mine_losses": 1.181818,
+            "unprotected_retreat_turns": 0.357143,
+            "wasted_project_travel": 11.051948
+          },
+          "raids": 154,
+          "score": 0.922078,
+          "still_playing12": 151,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 0,
+            "k_damage": 7350,
+            "k_purchases": 1937,
+            "k_useful": 1133,
+            "late_death": 1,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 182,
+            "repeated_failed_projects": 0
+          },
+          "wins": 142
+        },
+        "behind": {
+          "draws": 2,
+          "enemy_damaged_in_25": 338,
+          "games": 426,
+          "income12": 4.948113,
+          "loss12": 8.384977,
+          "per_game": {
+            "opp_score": 23.164319,
+            "own_score": 38.075117,
+            "pressure_gap_turns": 75.78169,
+            "protected_income_turns": 158.725352,
+            "raid_mine_losses": 1.230047,
+            "unprotected_retreat_turns": 1.748826,
+            "wasted_project_travel": 10.901408
+          },
+          "raids": 426,
+          "score": 0.638498,
+          "still_playing12": 424,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 34,
+            "k_damage": 16471,
+            "k_purchases": 4687,
+            "k_useful": 2320,
+            "late_death": 48,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 524,
+            "repeated_failed_projects": 0
+          },
+          "wins": 271
+        },
+        "no_raid": {
+          "draws": 0,
+          "enemy_damaged_in_25": 0,
+          "games": 35,
+          "income12": null,
+          "loss12": null,
+          "per_game": {
+            "opp_score": 0.0,
+            "own_score": 68.428571,
+            "pressure_gap_turns": 20.6,
+            "protected_income_turns": 109.228571,
+            "raid_mine_losses": 0.0,
+            "unprotected_retreat_turns": 0.0,
+            "wasted_project_travel": 4.514286
+          },
+          "raids": 0,
+          "score": 1.0,
+          "still_playing12": 0,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 0,
+            "k_damage": 2363,
+            "k_purchases": 399,
+            "k_useful": 291,
+            "late_death": 0,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 0,
+            "repeated_failed_projects": 0
+          },
+          "wins": 35
+        },
+        "tied": {
+          "draws": 7,
+          "enemy_damaged_in_25": 749,
+          "games": 921,
+          "income12": 5.152174,
+          "loss12": 4.122693,
+          "per_game": {
+            "opp_score": 17.514658,
+            "own_score": 45.732899,
+            "pressure_gap_turns": 78.402823,
+            "protected_income_turns": 162.700326,
+            "raid_mine_losses": 1.213898,
+            "unprotected_retreat_turns": 0.656895,
+            "wasted_project_travel": 11.918567
+          },
+          "raids": 921,
+          "score": 0.770358,
+          "still_playing12": 920,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 10,
+            "k_damage": 39625,
+            "k_purchases": 10447,
+            "k_useful": 5328,
+            "late_death": 86,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 1118,
+            "repeated_failed_projects": 0
+          },
+          "wins": 706
+        }
+      },
+      "draws": 9,
+      "enemy_damaged_in_25": 1194,
+      "games": 1536,
+      "income12": 5.208027,
+      "loss12": 5.211193,
+      "per_game": {
+        "opp_score": 18.477214,
+        "own_score": 44.98112,
+        "pressure_gap_turns": 74.117839,
+        "protected_income_turns": 160.936198,
+        "raid_mine_losses": 1.1875,
+        "unprotected_retreat_turns": 0.914714,
+        "wasted_project_travel": 11.380859
+      },
+      "raids": 1501,
+      "score": 0.754232,
+      "still_playing12": 1495,
+      "totals": {
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "early_death": 44,
+        "k_damage": 65809,
+        "k_purchases": 17470,
+        "k_useful": 9072,
+        "late_death": 135,
+        "opp_faults": 0,
+        "opp_warnings": 0,
+        "raid_mine_losses": 1824,
+        "repeated_failed_projects": 0
+      },
+      "wins": 1154
+    },
+    "r11": {
+      "by_raid": {
+        "ahead": {
+          "draws": 0,
+          "enemy_damaged_in_25": 107,
+          "games": 154,
+          "income12": 6.251656,
+          "loss12": 2.753247,
+          "per_game": {
+            "opp_score": 15.909091,
+            "own_score": 54.688312,
+            "pressure_gap_turns": 56.220779,
+            "protected_income_turns": 170.655844,
+            "raid_mine_losses": 1.298701,
+            "unprotected_retreat_turns": 0.181818,
+            "wasted_project_travel": 13.922078
+          },
+          "raids": 154,
+          "score": 0.909091,
+          "still_playing12": 151,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 1,
+            "k_damage": 7284,
+            "k_purchases": 1936,
+            "k_useful": 1144,
+            "late_death": 0,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 200,
+            "repeated_failed_projects": 0
+          },
+          "wins": 140
+        },
+        "behind": {
+          "draws": 5,
+          "enemy_damaged_in_25": 343,
+          "games": 426,
+          "income12": 4.802353,
+          "loss12": 7.805164,
+          "per_game": {
+            "opp_score": 22.967136,
+            "own_score": 42.049296,
+            "pressure_gap_turns": 81.915493,
+            "protected_income_turns": 175.225352,
+            "raid_mine_losses": 1.948357,
+            "unprotected_retreat_turns": 1.037559,
+            "wasted_project_travel": 13.239437
+          },
+          "raids": 426,
+          "score": 0.679577,
+          "still_playing12": 425,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 5,
+            "k_damage": 16697,
+            "k_purchases": 4932,
+            "k_useful": 2426,
+            "late_death": 29,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 830,
+            "repeated_failed_projects": 0
+          },
+          "wins": 287
+        },
+        "no_raid": {
+          "draws": 0,
+          "enemy_damaged_in_25": 0,
+          "games": 35,
+          "income12": null,
+          "loss12": null,
+          "per_game": {
+            "opp_score": 0.0,
+            "own_score": 68.428571,
+            "pressure_gap_turns": 20.6,
+            "protected_income_turns": 109.228571,
+            "raid_mine_losses": 0.0,
+            "unprotected_retreat_turns": 0.0,
+            "wasted_project_travel": 4.514286
+          },
+          "raids": 0,
+          "score": 1.0,
+          "still_playing12": 0,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 0,
+            "k_damage": 2363,
+            "k_purchases": 399,
+            "k_useful": 291,
+            "late_death": 0,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 0,
+            "repeated_failed_projects": 0
+          },
+          "wins": 35
+        },
+        "tied": {
+          "draws": 7,
+          "enemy_damaged_in_25": 762,
+          "games": 921,
+          "income12": 4.827174,
+          "loss12": 3.121607,
+          "per_game": {
+            "opp_score": 17.916395,
+            "own_score": 50.134636,
+            "pressure_gap_turns": 79.830619,
+            "protected_income_turns": 167.435396,
+            "raid_mine_losses": 1.896851,
+            "unprotected_retreat_turns": 0.270358,
+            "wasted_project_travel": 12.178067
+          },
+          "raids": 921,
+          "score": 0.814875,
+          "still_playing12": 920,
+          "totals": {
+            "cand_faults": 0,
+            "cand_warnings": 0,
+            "early_death": 1,
+            "k_damage": 39241,
+            "k_purchases": 10400,
+            "k_useful": 5323,
+            "late_death": 29,
+            "opp_faults": 0,
+            "opp_warnings": 0,
+            "raid_mine_losses": 1747,
+            "repeated_failed_projects": 0
+          },
+          "wins": 747
+        }
+      },
+      "draws": 12,
+      "enemy_damaged_in_25": 1212,
+      "games": 1536,
+      "income12": 4.963904,
+      "loss12": 4.413058,
+      "per_game": {
+        "opp_score": 18.707682,
+        "own_score": 48.765625,
+        "pressure_gap_turns": 76.692057,
+        "protected_income_turns": 168.592448,
+        "raid_mine_losses": 1.807943,
+        "unprotected_retreat_turns": 0.468099,
+        "wasted_project_travel": 12.472656
+      },
+      "raids": 1501,
+      "score": 0.791016,
+      "still_playing12": 1496,
+      "totals": {
+        "cand_faults": 0,
+        "cand_warnings": 0,
+        "early_death": 7,
+        "k_damage": 65585,
+        "k_purchases": 17667,
+        "k_useful": 9184,
+        "late_death": 58,
+        "opp_faults": 0,
+        "opp_warnings": 0,
+        "raid_mine_losses": 2777,
+        "repeated_failed_projects": 0
+      },
+      "wins": 1209
+    }
+  },
+  "profiles": [
+    "gold"
+  ],
+  "reference_sha256": "5054a3ae62224a23f34961c2a50e51b6e0129d314453f2f2b6ab38e18334e0b4",
+  "source_sha256": "0535b4c11aa43c51e5e8aba1eb7a97e5d124ad099e3bd7afbaa44ba5dce0bd34",
+  "split_sha256": "64eaa632a54522f36703f0ae865c06c621bd83338e69be8fba83a1414326c09a",
+  "stage": "development"
+}

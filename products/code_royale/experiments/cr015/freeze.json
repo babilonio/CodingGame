@@ -1,0 +1,256 @@
+{
+  "binary_sha256": "9b3532d17ffee1fa707b855524f2fd304d22f3e56081c2bafad218749889a53f",
+  "bootstrap": {
+    "resamples": 10000,
+    "rng_seed": 900996
+  },
+  "candidate_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "development_sha256": "5614633225888f4f4f3cde46dd0f3797a2e584ffc1122f5e2e61ead530be81a7",
+  "excluded": 2917,
+  "exclusion_sha256": "35a5d28160ab9e1824d8c6deea73900f34427cd353e65ac6480a18be39d463b6",
+  "files": {
+    "factory/arena.py": "9e5c0cce42d1d790409d2ea0cadac72028e68aecee5bf9f965bde9bbc0d04760",
+    "factory/runner.py": "c1c0f8c241bc27fce3878b78ccbad76131dbeff98245e511f582d551be3d7b26",
+    "products/code_royale/experiments/cr011/w0/contracts/splits.py": "43f373195b6f14e6b5d970cec8d8babeacb694897790fe83d315824bf007afb9",
+    "products/code_royale/experiments/cr011/w2/cr011_arena.py": "8c00a35a8870c5459447fc6fb22d31b8723145f6b4a6b49e4129b43574d8e414",
+    "products/code_royale/experiments/cr011/w5/validate.py": "d30c6103bf87429d36663c5ef7559a0f6bb3139929c6afc0f779bf68bac6a65a",
+    "products/code_royale/experiments/cr012/compare.py": "ff60a493a30a57a7f3163fc1a82cec45c9a3a1296b5102a98ddf2658659de7aa",
+    "products/code_royale/experiments/cr012/verify.py": "165b34abf8548c31a8d17f809515438dda27f1940f973c05f93b71ade27099ff",
+    "products/code_royale/experiments/cr013/experiment.py": "0d7c5ae08840badac3b66ddec4dd015c6f2e2354f40b77754d04ef260e9eccda",
+    "products/code_royale/experiments/cr013/validation.py": "64e69d5d1a1308d0cfbcf8bdd35649eafe8490a6d668e088740004cb9a3a5e12",
+    "products/code_royale/experiments/cr014/bench.py": "e93ecacd571c6e88b30a60edf822e208575004fffbe8be823eacacf992055afd",
+    "products/code_royale/experiments/cr015/PLAN.md": "7b94d91678f21fd4e9d9c015568a3a028f626d693246bbde4c22fd8bc83071f8",
+    "products/code_royale/experiments/cr015/adapter.hpp": "3ab2cd4b8728a8452a60b2aeed594bfb72a0fcf46d0ad30a189a86cf5bf8aa38",
+    "products/code_royale/experiments/cr015/bench.cpp": "713539045c17adc71c1fccc60daa869e13e1f91ae8a919aba9776d7756305d81",
+    "products/code_royale/experiments/cr015/candidate.cpp": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+    "products/code_royale/experiments/cr015/check.sh": "f1356bfb3343dbdc065ba736d6f23179d9f9c444fff9ef07aef19045942e1f5e",
+    "products/code_royale/experiments/cr015/dev.json": "5614633225888f4f4f3cde46dd0f3797a2e584ffc1122f5e2e61ead530be81a7",
+    "products/code_royale/experiments/cr015/development.py": "9033a5ecff7ede601e32c63b30fd065d0c1612a4432325a66e4789f4a03e1c5a",
+    "products/code_royale/experiments/cr015/evaluate.py": "b504997c516fad19b08fac4b04bf2871f52abf3e46a91fc63736573d7977c4cb",
+    "products/code_royale/experiments/cr015/first_pass.json": "724dbb5926d173fe08ff823c5922c93acfe13c642d4114094b09ff1dd02cc667",
+    "products/code_royale/experiments/cr015/focus_gold.json": "643a9372e5362e3d9089b08177417b4b7c9f088dcf029fc48067a48caf3b6676",
+    "products/code_royale/experiments/cr015/freeze.py": "254f9fd0f6cf3a65cb89ff5513e40a3ae1940a2fda2c07e88407699a8a188be7",
+    "products/code_royale/experiments/cr015/pooled_gold.json": "ea987e94febcb0f044f0bd1cd6c13901fb8e5ac66ade7294585d616a20ab3d86",
+    "products/code_royale/experiments/cr015/protocol.py": "8dbed0e38a1e5c84af1be651449145f8151517e11944a967a7ec2f69ad8bfd1d",
+    "products/code_royale/experiments/cr015/robustness.json": "cd4cd4d0251aa01cb40b65636b7c464bea53c0ff417beaac7428a34d0a4dcab1",
+    "products/code_royale/experiments/cr015/robustness.py": "adb90700ff976339bdc6171e635437e875639760f488c4dceb117ec0260b62b4",
+    "products/code_royale/experiments/cr015/sensitivity.json": "f994dfc59d909071901db4e8e2442fae2ebd7f7429c2e20fa0e2ddfdd2ace9fb",
+    "products/code_royale/experiments/cr015/sensitivity.py": "75214dcfd8fba3f014383c562ba29a7f3f32f46d19c1746b5f17a7d72a57ed86",
+    "products/code_royale/experiments/cr015/test.cpp": "292ef3a1cca54256a0b7894642c06fee998a4d2e114f79b8f670fe24347234d4",
+    "products/code_royale/experiments/cr015/transfer_gold.json": "6247061e9795af882ee2f35db0dac53a3fca2af0e03042eea7a1513c59088674",
+    "products/code_royale/experiments/cr015/verification.json": "6ef58569a96022be18063c879600218c55f5c33aefbfe48dc1383520cc31dc05"
+  },
+  "gates": {
+    "aggressive_adaptive_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "aggressive_adaptive_retention": [
+      ">=",
+      "4/5"
+    ],
+    "all_incidents": [
+      "<=",
+      "0"
+    ],
+    "boss_compact_gold_gain": [
+      ">",
+      "0"
+    ],
+    "boss_fortress_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "boss_fortress_retention": [
+      ">=",
+      "4/5"
+    ],
+    "boss_gold_gain": [
+      ">=",
+      "1/20"
+    ],
+    "boss_gold_score": [
+      ">=",
+      "11/20"
+    ],
+    "boss_stress_gold_gain": [
+      ">",
+      "0"
+    ],
+    "cand_faults": [
+      "==",
+      "0"
+    ],
+    "cand_warnings": [
+      "==",
+      "0"
+    ],
+    "conv_gain": [
+      ">=",
+      "1/20"
+    ],
+    "conv_lower": [
+      ">",
+      "0"
+    ],
+    "cooldown_violations": [
+      "<=",
+      "0"
+    ],
+    "delayed_forward_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "delayed_forward_retention": [
+      ">=",
+      "4/5"
+    ],
+    "drift_a_gain": [
+      ">=",
+      "1/50"
+    ],
+    "drift_b_gain": [
+      ">=",
+      "1/50"
+    ],
+    "early_death_delta": [
+      "<=",
+      "0"
+    ],
+    "economic_double_punch_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "economic_double_punch_retention": [
+      ">=",
+      "4/5"
+    ],
+    "gold_gain": [
+      ">=",
+      "2/25"
+    ],
+    "gold_lower": [
+      ">",
+      "3/100"
+    ],
+    "h2h_cr005_gold_score": [
+      ">=",
+      "11/20"
+    ],
+    "h2h_cr007_gold_delta": [
+      ">=",
+      "1/50"
+    ],
+    "h2h_cr008_gold_delta": [
+      ">=",
+      "1/50"
+    ],
+    "h2h_cr009_gold_delta": [
+      ">=",
+      "1/50"
+    ],
+    "h2h_cr010_gold_score": [
+      ">=",
+      "13/25"
+    ],
+    "heavy_defense_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "heavy_defense_retention": [
+      ">=",
+      "4/5"
+    ],
+    "late_k_damage_ratio_exposed": [
+      ">=",
+      "19/20"
+    ],
+    "late_k_useful_ratio_exposed": [
+      ">=",
+      "19/20"
+    ],
+    "lfo_min_gain": [
+      ">",
+      "0"
+    ],
+    "low_early_delta": [
+      "<=",
+      "0"
+    ],
+    "opp_hp_delta_boss": [
+      "<=",
+      "0"
+    ],
+    "opp_hp_delta_overall": [
+      "<=",
+      "0"
+    ],
+    "pre181_loss_delta": [
+      "<=",
+      "0"
+    ],
+    "repeated_failed_projects_delta": [
+      "<=",
+      "0"
+    ],
+    "resistant_gold_gain": [
+      ">",
+      "0"
+    ],
+    "seat1_early_delta": [
+      "<=",
+      "0"
+    ],
+    "synchronized_producer_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "synchronized_producer_retention": [
+      ">=",
+      "4/5"
+    ],
+    "travel_mean": [
+      "<=",
+      "12"
+    ],
+    "wasted_travel_per_game_delta": [
+      "<=",
+      "0"
+    ],
+    "win_retention_overall": [
+      ">=",
+      "17/20"
+    ],
+    "worst_family_gold_gain": [
+      ">=",
+      "-1/50"
+    ]
+  },
+  "head_to_head": {
+    "ctrl_cr005": "ctrl_cr005",
+    "ctrl_cr007": "ctrl_cr007",
+    "ctrl_cr008": "ctrl_cr008",
+    "ctrl_cr009": "ctrl_cr009",
+    "ctrl_cr010": "ctrl_cr010"
+  },
+  "panel": {
+    "aggressive_adaptive": "aggressive_adaptive",
+    "compact_fortress_boss": "boss_fortress",
+    "delayed_forward": "delayed_forward",
+    "economic_double_punch": "economic_double_punch",
+    "heavy_defense": "heavy_defense",
+    "independent_stress_boss": "boss_fortress",
+    "synchronized_producer": "synchronized_producer"
+  },
+  "profiles": [
+    "gold",
+    "converged",
+    "drift_a",
+    "drift_b"
+  ],
+  "runner_manifest_sha256": "44aaeff3b15d60cfa0b45aa7fe6ae55e4e56cbb527e6089427a4a0b03f28c033",
+  "seats": [
+    0,
+    1
+  ]
+}

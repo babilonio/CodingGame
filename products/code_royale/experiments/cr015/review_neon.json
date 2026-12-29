@@ -1,0 +1,485 @@
+{
+  "candidate_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "disposition": "Keep the reviewed artifact unchanged during validation. Correct tie handling separately.",
+  "finding": "When several Knights tie for eighth distance, the input order can cause closer Knights to be skipped. In the reported example the planner kept only four of seven nearby Knights.",
+  "limitations": [
+    "Optimized tests completed full searches. Slower builds shortened many searches.",
+    "Local physics are approximate, especially at spawns.",
+    "CR-015 live completion is untested."
+  ],
+  "live_and_ranked": "HOLD",
+  "model": "gemini-4-neon",
+  "scope": "Full-depth offline validation only",
+  "timing": {
+    "builds": {
+      "cr014-O2": {
+        "recons_last_turn_ms": {
+          "pair1": {
+            "max_ms": 8.503,
+            "median_ms": 4.285
+          },
+          "pair5": {
+            "max_ms": 6.26,
+            "median_ms": 3.973
+          },
+          "pair7": {
+            "max_ms": 4.757,
+            "median_ms": 4.729
+          },
+          "pair8": {
+            "max_ms": 6.156,
+            "median_ms": 3.986
+          }
+        },
+        "recons_per_turn_ms": {
+          "max": 6.0806,
+          "mean": 0.3276,
+          "min": 0.0274,
+          "n": 115,
+          "p50": 0.038,
+          "p95": 3.9716,
+          "p99": 4.7837
+        },
+        "stress12_per_turn_ms": {
+          "max": 12.6794,
+          "mean": 4.0492,
+          "min": 0.0395,
+          "n": 39,
+          "p50": 0.0429,
+          "p95": 10.3736,
+          "p99": 12.6794
+        },
+        "synthetic_per_turn_ms": {
+          "max": 10.3805,
+          "mean": 3.6358,
+          "min": 0.0289,
+          "n": 866,
+          "p50": 3.4309,
+          "p95": 9.2338,
+          "p99": 9.3748
+        },
+        "synthetic_turn0_ms": 2.4988,
+        "synthetic_turns": 870
+      },
+      "cr015-O0": {
+        "recons_last_turn_ms": {
+          "pair1": {
+            "max_ms": 14.287,
+            "median_ms": 12.416
+          },
+          "pair5": {
+            "max_ms": 15.927,
+            "median_ms": 15.523
+          },
+          "pair7": {
+            "max_ms": 15.395,
+            "median_ms": 15.093
+          },
+          "pair8": {
+            "max_ms": 15.495,
+            "median_ms": 15.289
+          }
+        },
+        "recons_per_turn_ms": {
+          "max": 16.5043,
+          "mean": 0.8665,
+          "min": 0.028,
+          "n": 115,
+          "p50": 0.0483,
+          "p95": 11.8244,
+          "p99": 15.1352
+        },
+        "stress12_per_turn_ms": {
+          "max": 18.2921,
+          "mean": 7.0251,
+          "min": 0.0375,
+          "n": 39,
+          "p50": 0.0505,
+          "p95": 18.2832,
+          "p99": 18.2921
+        },
+        "synthetic_per_turn_ms": {
+          "max": 21.057,
+          "mean": 9.3661,
+          "min": 0.0208,
+          "n": 866,
+          "p50": 10.374,
+          "p95": 18.2314,
+          "p99": 18.2828
+        },
+        "synthetic_turn0_ms": 2.4477,
+        "synthetic_turns": 870
+      },
+      "cr015-O2": {
+        "recons_last_turn_ms": {
+          "pair1": {
+            "max_ms": 6.521,
+            "median_ms": 5.484
+          },
+          "pair5": {
+            "max_ms": 5.279,
+            "median_ms": 4.0
+          },
+          "pair7": {
+            "max_ms": 7.221,
+            "median_ms": 4.717
+          },
+          "pair8": {
+            "max_ms": 6.483,
+            "median_ms": 5.934
+          }
+        },
+        "recons_per_turn_ms": {
+          "max": 6.1502,
+          "mean": 0.3588,
+          "min": 0.0319,
+          "n": 115,
+          "p50": 0.0398,
+          "p95": 4.1349,
+          "p99": 5.8398
+        },
+        "stress12_per_turn_ms": {
+          "max": 12.5579,
+          "mean": 4.1045,
+          "min": 0.0393,
+          "n": 39,
+          "p50": 0.0406,
+          "p95": 10.5058,
+          "p99": 12.5579
+        },
+        "synthetic_per_turn_ms": {
+          "max": 11.9712,
+          "mean": 3.8813,
+          "min": 0.0233,
+          "n": 866,
+          "p50": 3.5074,
+          "p95": 10.0995,
+          "p99": 10.4182
+        },
+        "synthetic_turn0_ms": 2.2352,
+        "synthetic_turns": 870
+      },
+      "cr015-full": {
+        "recons_last_turn_ms": {
+          "pair1": {
+            "max_ms": 6.555,
+            "median_ms": 4.219
+          },
+          "pair5": {
+            "max_ms": 6.178,
+            "median_ms": 3.993
+          },
+          "pair7": {
+            "max_ms": 6.639,
+            "median_ms": 5.113
+          },
+          "pair8": {
+            "max_ms": 4.535,
+            "median_ms": 3.937
+          }
+        },
+        "recons_per_turn_ms": {
+          "max": 6.879,
+          "mean": 0.3191,
+          "min": 0.0235,
+          "n": 115,
+          "p50": 0.0376,
+          "p95": 3.8866,
+          "p99": 4.6988
+        },
+        "stress12_per_turn_ms": {
+          "max": 10.5322,
+          "mean": 4.0453,
+          "min": 0.0267,
+          "n": 39,
+          "p50": 0.0334,
+          "p95": 10.4894,
+          "p99": 10.5322
+        },
+        "synthetic_per_turn_ms": {
+          "max": 12.7235,
+          "mean": 3.8839,
+          "min": 0.0257,
+          "n": 866,
+          "p50": 3.4984,
+          "p95": 10.0635,
+          "p99": 10.7798
+        },
+        "synthetic_turn0_ms": 2.2329,
+        "synthetic_turns": 870
+      },
+      "cr015-slow": {
+        "recons_last_turn_ms": {
+          "pair1": {
+            "max_ms": 18.182,
+            "median_ms": 18.13
+          },
+          "pair5": {
+            "max_ms": 18.196,
+            "median_ms": 18.067
+          },
+          "pair7": {
+            "max_ms": 18.306,
+            "median_ms": 18.26
+          },
+          "pair8": {
+            "max_ms": 18.23,
+            "median_ms": 18.209
+          }
+        },
+        "recons_per_turn_ms": {
+          "max": 18.236,
+          "mean": 1.1797,
+          "min": 0.0259,
+          "n": 115,
+          "p50": 0.0421,
+          "p95": 18.1098,
+          "p99": 18.2239
+        },
+        "stress12_per_turn_ms": {
+          "max": 18.2794,
+          "mean": 7.0165,
+          "min": 0.0429,
+          "n": 39,
+          "p50": 0.0522,
+          "p95": 18.2684,
+          "p99": 18.2794
+        },
+        "synthetic_per_turn_ms": {
+          "max": 18.5951,
+          "mean": 11.6431,
+          "min": 0.0298,
+          "n": 866,
+          "p50": 18.0681,
+          "p95": 18.3975,
+          "p99": 18.4846
+        },
+        "synthetic_turn0_ms": 4.9363,
+        "synthetic_turns": 870
+      },
+      "cr015-zero": {
+        "recons_last_turn_ms": {
+          "pair1": {
+            "max_ms": 0.183,
+            "median_ms": 0.163
+          },
+          "pair5": {
+            "max_ms": 0.169,
+            "median_ms": 0.159
+          },
+          "pair7": {
+            "max_ms": 0.123,
+            "median_ms": 0.113
+          },
+          "pair8": {
+            "max_ms": 0.141,
+            "median_ms": 0.102
+          }
+        },
+        "recons_per_turn_ms": {
+          "max": 0.3062,
+          "mean": 0.0473,
+          "min": 0.0233,
+          "n": 115,
+          "p50": 0.0369,
+          "p95": 0.1511,
+          "p99": 0.2041
+        },
+        "stress12_per_turn_ms": {
+          "max": 0.2325,
+          "mean": 0.0805,
+          "min": 0.0375,
+          "n": 39,
+          "p50": 0.0487,
+          "p95": 0.1465,
+          "p99": 0.2325
+        },
+        "synthetic_per_turn_ms": {
+          "max": 0.8408,
+          "mean": 0.1015,
+          "min": 0.0276,
+          "n": 866,
+          "p50": 0.0752,
+          "p95": 0.1923,
+          "p99": 0.6767
+        },
+        "synthetic_turn0_ms": 2.1588,
+        "synthetic_turns": 870
+      }
+    },
+    "candidate_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+    "cr015_O2_vs_full_diff_stress12": 0,
+    "cr015_O2_vs_full_diff_synthetic": 0,
+    "scenarios": {
+      "crowd": 120,
+      "economy": 250,
+      "late": 250,
+      "pair1": 26,
+      "pair5": 38,
+      "pair7": 29,
+      "pair8": 26,
+      "raid": 250,
+      "stress12": 40
+    },
+    "traces": {
+      "cr015-O0-trace": {
+        "depth": {
+          "1": 2,
+          "2": 2,
+          "3": 2,
+          "4": 3,
+          "5": 111,
+          "6": 79,
+          "7": 99,
+          "8": 322
+        },
+        "per_scenario": {
+          "crowd": {
+            "searches": 95,
+            "truncated": 95
+          },
+          "economy": {
+            "searches": 53,
+            "truncated": 0
+          },
+          "late": {
+            "searches": 225,
+            "truncated": 174
+          },
+          "pair1": {
+            "searches": 1,
+            "truncated": 0
+          },
+          "pair5": {
+            "searches": 1,
+            "truncated": 0
+          },
+          "pair7": {
+            "searches": 4,
+            "truncated": 0
+          },
+          "pair8": {
+            "searches": 1,
+            "truncated": 0
+          },
+          "raid": {
+            "searches": 225,
+            "truncated": 0
+          },
+          "stress12": {
+            "searches": 15,
+            "truncated": 15
+          }
+        },
+        "searches": 620,
+        "truncated": 284
+      },
+      "cr015-O2-trace": {
+        "depth": {
+          "1": 2,
+          "2": 2,
+          "3": 2,
+          "4": 2,
+          "5": 2,
+          "6": 2,
+          "7": 2,
+          "8": 606
+        },
+        "per_scenario": {
+          "crowd": {
+            "searches": 95,
+            "truncated": 0
+          },
+          "economy": {
+            "searches": 53,
+            "truncated": 0
+          },
+          "late": {
+            "searches": 225,
+            "truncated": 0
+          },
+          "pair1": {
+            "searches": 1,
+            "truncated": 0
+          },
+          "pair5": {
+            "searches": 1,
+            "truncated": 0
+          },
+          "pair7": {
+            "searches": 4,
+            "truncated": 0
+          },
+          "pair8": {
+            "searches": 1,
+            "truncated": 0
+          },
+          "raid": {
+            "searches": 225,
+            "truncated": 0
+          },
+          "stress12": {
+            "searches": 15,
+            "truncated": 0
+          }
+        },
+        "searches": 620,
+        "truncated": 0
+      },
+      "cr015-slow-trace": {
+        "depth": {
+          "1": 2,
+          "2": 2,
+          "3": 116,
+          "4": 160,
+          "5": 63,
+          "6": 94,
+          "7": 44,
+          "8": 139
+        },
+        "per_scenario": {
+          "crowd": {
+            "searches": 95,
+            "truncated": 95
+          },
+          "economy": {
+            "searches": 53,
+            "truncated": 0
+          },
+          "late": {
+            "searches": 225,
+            "truncated": 220
+          },
+          "pair1": {
+            "searches": 1,
+            "truncated": 1
+          },
+          "pair5": {
+            "searches": 1,
+            "truncated": 1
+          },
+          "pair7": {
+            "searches": 4,
+            "truncated": 3
+          },
+          "pair8": {
+            "searches": 1,
+            "truncated": 1
+          },
+          "raid": {
+            "searches": 225,
+            "truncated": 133
+          },
+          "stress12": {
+            "searches": 15,
+            "truncated": 15
+          }
+        },
+        "searches": 620,
+        "truncated": 469
+      }
+    }
+  },
+  "variant": "high",
+  "verdict": "PASS"
+}

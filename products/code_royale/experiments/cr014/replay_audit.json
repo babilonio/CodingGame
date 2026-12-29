@@ -1,0 +1,166 @@
+[
+  {
+    "pair": 1,
+    "profiles": {
+      "gold": {
+        "turns": 51,
+        "matched": 27,
+        "first_difference": 27,
+        "warnings": 3,
+        "own_hp": 0,
+        "enemy_hp": 15,
+        "exact_end": false
+      },
+      "converged": {
+        "turns": 51,
+        "matched": 27,
+        "first_difference": 26,
+        "warnings": 3,
+        "own_hp": 0,
+        "enemy_hp": 12,
+        "exact_end": false
+      },
+      "drift_a": {
+        "turns": 54,
+        "matched": 26,
+        "first_difference": 26,
+        "warnings": 3,
+        "own_hp": 0,
+        "enemy_hp": 15,
+        "exact_end": false
+      },
+      "drift_b": {
+        "turns": 52,
+        "matched": 25,
+        "first_difference": 26,
+        "warnings": 3,
+        "own_hp": 0,
+        "enemy_hp": 16,
+        "exact_end": false
+      }
+    }
+  },
+  {
+    "pair": 5,
+    "profiles": {
+      "gold": {
+        "turns": 41,
+        "matched": 38,
+        "first_difference": 38,
+        "warnings": 0,
+        "own_hp": 40,
+        "enemy_hp": 0,
+        "exact_end": false
+      },
+      "converged": {
+        "turns": 41,
+        "matched": 38,
+        "first_difference": 38,
+        "warnings": 0,
+        "own_hp": 40,
+        "enemy_hp": 0,
+        "exact_end": false
+      },
+      "drift_a": {
+        "turns": 44,
+        "matched": 39,
+        "first_difference": 38,
+        "warnings": 0,
+        "own_hp": 40,
+        "enemy_hp": 0,
+        "exact_end": false
+      },
+      "drift_b": {
+        "turns": 42,
+        "matched": 38,
+        "first_difference": 38,
+        "warnings": 0,
+        "own_hp": 39,
+        "enemy_hp": 0,
+        "exact_end": false
+      }
+    }
+  },
+  {
+    "pair": 7,
+    "profiles": {
+      "gold": {
+        "turns": 250,
+        "matched": 63,
+        "first_difference": 27,
+        "warnings": 7,
+        "own_hp": 60,
+        "enemy_hp": 26,
+        "exact_end": false
+      },
+      "converged": {
+        "turns": 250,
+        "matched": 63,
+        "first_difference": 26,
+        "warnings": 7,
+        "own_hp": 63,
+        "enemy_hp": 12,
+        "exact_end": false
+      },
+      "drift_a": {
+        "turns": 250,
+        "matched": 138,
+        "first_difference": 23,
+        "warnings": 4,
+        "own_hp": 48,
+        "enemy_hp": 25,
+        "exact_end": false
+      },
+      "drift_b": {
+        "turns": 250,
+        "matched": 64,
+        "first_difference": 24,
+        "warnings": 5,
+        "own_hp": 47,
+        "enemy_hp": 30,
+        "exact_end": false
+      }
+    }
+  },
+  {
+    "pair": 8,
+    "profiles": {
+      "gold": {
+        "turns": 154,
+        "matched": 52,
+        "first_difference": 26,
+        "warnings": 0,
+        "own_hp": 27,
+        "enemy_hp": 36,
+        "exact_end": false
+      },
+      "converged": {
+        "turns": 154,
+        "matched": 59,
+        "first_difference": 26,
+        "warnings": 0,
+        "own_hp": 22,
+        "enemy_hp": 36,
+        "exact_end": false
+      },
+      "drift_a": {
+        "turns": 154,
+        "matched": 54,
+        "first_difference": 26,
+        "warnings": 0,
+        "own_hp": 11,
+        "enemy_hp": 48,
+        "exact_end": false
+      },
+      "drift_b": {
+        "turns": 154,
+        "matched": 60,
+        "first_difference": 26,
+        "warnings": 0,
+        "own_hp": 25,
+        "enemy_hp": 48,
+        "exact_end": false
+      }
+    }
+  }
+]

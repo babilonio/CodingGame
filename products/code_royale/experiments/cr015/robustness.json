@@ -1,0 +1,78 @@
+{
+  "panel": {
+    "gold": {
+      "baseline_score": 0.906467,
+      "candidate_score": 0.935113,
+      "gain": 0.028646,
+      "lower": 0.01237,
+      "upper": 0.046007,
+      "early_deaths_before": 7,
+      "early_deaths_after": 0
+    },
+    "converged": {
+      "baseline_score": 0.920573,
+      "candidate_score": 0.935981,
+      "gain": 0.015408,
+      "lower": -0.001736,
+      "upper": 0.032986,
+      "early_deaths_before": 3,
+      "early_deaths_after": 1
+    },
+    "drift_a": {
+      "baseline_score": 0.92513,
+      "candidate_score": 0.924262,
+      "gain": -0.000868,
+      "lower": -0.015842,
+      "upper": 0.014323,
+      "early_deaths_before": 5,
+      "early_deaths_after": 1
+    },
+    "drift_b": {
+      "baseline_score": 0.916016,
+      "candidate_score": 0.935764,
+      "gain": 0.019748,
+      "lower": 0.00434,
+      "upper": 0.035156,
+      "early_deaths_before": 4,
+      "early_deaths_after": 1
+    }
+  },
+  "h2h": {
+    "gold": {
+      "baseline_score": 0.596875,
+      "candidate_score": 0.682813,
+      "gain": 0.085938,
+      "lower": 0.034896,
+      "upper": 0.138021,
+      "early_deaths_before": 5,
+      "early_deaths_after": 2
+    },
+    "converged": {
+      "baseline_score": 0.576562,
+      "candidate_score": 0.659896,
+      "gain": 0.083333,
+      "lower": 0.034896,
+      "upper": 0.133333,
+      "early_deaths_before": 4,
+      "early_deaths_after": 0
+    },
+    "drift_a": {
+      "baseline_score": 0.615104,
+      "candidate_score": 0.618229,
+      "gain": 0.003125,
+      "lower": -0.041667,
+      "upper": 0.045833,
+      "early_deaths_before": 9,
+      "early_deaths_after": 12
+    },
+    "drift_b": {
+      "baseline_score": 0.571875,
+      "candidate_score": 0.618229,
+      "gain": 0.046354,
+      "lower": 0.0,
+      "upper": 0.091146,
+      "early_deaths_before": 9,
+      "early_deaths_after": 3
+    }
+  }
+}

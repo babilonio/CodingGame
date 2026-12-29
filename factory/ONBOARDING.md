@@ -4,7 +4,7 @@ Keep one product per puzzle. Record the league, rules fingerprint, protocol vers
 budgets, baseline digest and objective on the ticket. Hand off at each review with
 a reproducible command, revision, result and unresolved risks.
 
-## Tier 1 · DeepSeek and other low-cost workers
+## Tier 1 · DeepSeek Flash and other low-cost workers
 
 Work entirely offline from approved rules and sanitized fixtures. Give workers no
 credentials, online launchers or access to the qualification holdout.
@@ -35,10 +35,24 @@ credentials, online launchers or access to the qualification holdout.
    Keep 0–5% punching bags for debugging only. Label related variants as one family.
 5. **Climb in stages.** Target Wood, then Bronze, then Silver/Gold where available.
    Use development layouts to improve fundamentals and beat local league proxies.
-   Hand each promotion candidate to Tier 2. After promotion, refresh the rules,
+   Hand each promotion candidate to Tier 3. After promotion, refresh the rules,
    fixtures, referee parity and panel before resuming.
 
-## Tier 2 · Frontier review by Neon and Astra
+## Tier 2 · Strategy development with Kimi K3.1 Pro
+
+Use Kimi between DeepSeek Flash and Astra when a task involves competing strategy
+choices or integrating several components. In OpenCode Go select
+`opencode-go/kimi-k3.1-pro`. Keep the same offline access limits as Tier 1.
+
+1. Turn the lead's design into a playable prototype. Keep a working baseline
+   and isolate the decision under test.
+2. Compare alternatives on matched development games. Inspect lost wins,
+   latency and failure cases. Give DeepSeek Flash specific regression cases to add.
+3. Send the prototype, reproducible comparison and unresolved trade-offs to
+   Tier 3. Leave changes to the evaluation criteria and release decisions
+   with the independent review process.
+
+## Tier 3 · Frontier review by Neon and Astra
 
 Assign one implementer and a separate reviewer. Stop at each barrier until the
 reviewer can reproduce the evidence on the frozen revision.

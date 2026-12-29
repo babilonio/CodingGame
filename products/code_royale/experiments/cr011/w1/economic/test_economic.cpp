@@ -637,9 +637,9 @@ void test_protocol_round_trip(const std::vector<int64_t>& seeds) {
     }
 }
 
-void test_mine_recovery_under_raid(EconomicOpponentId id) {
+void test_mine_recovery_under_raid(EconomicOpponentId id, int64_t layout) {
     const std::array<int64_t, 4> seeds = {314159265, 271828182, 161803398,
-                                          24205169};
+                                          layout};
     bool anyRecovered = false;
     for (int64_t seed : seeds) {
         cr011::physics::Game game(seed, cr011::physics::Profile::Gold);
@@ -879,7 +879,7 @@ int main(int argc, char** argv) {
         for (EconomicOpponentId id :
              {EconomicOpponentId::DoublePunch,
               EconomicOpponentId::Synchronized}) {
-            test_mine_recovery_under_raid(id);
+            test_mine_recovery_under_raid(id, seeds.at(0));
             test_barracks_rebuild_after_loss(id);
         }
         std::cout << "synthetic_raid_and_barracks_recovery OK\n";

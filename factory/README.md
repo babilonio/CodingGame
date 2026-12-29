@@ -22,7 +22,7 @@ This directory contains no game rules. Each product passes its own adapter to [t
 
 ## Add a product
 
-[scaffold.py](scaffold.py) creates a runnable example. See the [two-tier playbook](ONBOARDING.md) for referee parity, qualification and live review.
+[scaffold.py](scaffold.py) creates a runnable example. See the [three-tier playbook](ONBOARDING.md) for referee parity, strategy development, qualification and live review.
 
 ```sh
 python3 -m factory.scaffold new demo --puzzle-id demo --lines 2 --first-ms 1000 --turn-ms 50 --dry-run

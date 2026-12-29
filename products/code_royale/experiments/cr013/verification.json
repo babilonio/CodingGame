@@ -1,0 +1,68 @@
+{
+  "sha256": "9d7a135068b7d2766e55b2da13264f7bd644899d127ccd5ce6f6bd81c79023d4",
+  "source_bytes": 34366,
+  "scenarios": {
+    "economy": 250,
+    "raid": 250,
+    "late": 250,
+    "crowd": 120
+  },
+  "latency_ms": {
+    "default": {
+      "turn0_ms": 2.7351,
+      "turn0_ms_by_scenario": {
+        "economy": 1.2753,
+        "raid": 1.6939,
+        "late": 2.7351,
+        "crowd": 1.6514
+      },
+      "per_turn": {
+        "n": 866,
+        "min": 0.029,
+        "p50": 4.5095,
+        "p95": 11.9648,
+        "p99": 12.409,
+        "max": 13.6219,
+        "mean": 4.7185
+      }
+    },
+    "movement": {
+      "turn0_ms": 2.2162,
+      "turn0_ms_by_scenario": {
+        "economy": 0.7508,
+        "raid": 1.3282,
+        "late": 2.2162,
+        "crowd": 1.1773
+      },
+      "per_turn": {
+        "n": 866,
+        "min": 0.027,
+        "p50": 4.126,
+        "p95": 12.8802,
+        "p99": 13.0567,
+        "max": 13.7187,
+        "mean": 5.0894
+      }
+    },
+    "joint": {
+      "turn0_ms": 1.8462,
+      "turn0_ms_by_scenario": {
+        "economy": 1.2436,
+        "raid": 1.3081,
+        "late": 1.8462,
+        "crowd": 1.7808
+      },
+      "per_turn": {
+        "n": 866,
+        "min": 0.0257,
+        "p50": 6.4672,
+        "p95": 12.2599,
+        "p99": 12.5109,
+        "max": 13.3533,
+        "mean": 5.4311
+      }
+    }
+  },
+  "turns": 870,
+  "checks": "PASS"
+}

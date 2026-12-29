@@ -1,0 +1,30 @@
+{
+  "disposition": "Not reproduced. The check at candidate.cpp line 571 requires layer > 1. Line 584 records the first layer before the next deadline check at line 588. Recompiled test.cpp and confirmed an already expired deadline returns a valid depth-one action in all 16 directions.",
+  "evidence": {
+    "binary_sha256": "9b3532d17ffee1fa707b855524f2fd304d22f3e56081c2bafad218749889a53f",
+    "candidate_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+    "dev_report_exact_match": true,
+    "development_overlap_with_previous_validation": 0,
+    "development_sha256": "5614633225888f4f4f3cde46dd0f3797a2e584ffc1122f5e2e61ead530be81a7",
+    "excluded_effective48_layouts": 2917,
+    "exclusion_sha256": "35a5d28160ab9e1824d8c6deea73900f34427cd353e65ac6480a18be39d463b6",
+    "freeze_file_count": 30,
+    "freeze_file_mismatches": {},
+    "freeze_sha256": "657820af29122c6926f56fa8ade1001f1389bddd22cf0cb2a463cceee4b5f185",
+    "gate_count": 46,
+    "gate_pass_count": 46,
+    "gold_common_column_mismatches": 0,
+    "gold_development_rows": 2304,
+    "runner_manifest_sha256": "44aaeff3b15d60cfa0b45aa7fe6ae55e4e56cbb527e6089427a4a0b03f28c033",
+    "total_games": 18432
+  },
+  "finding": "Reviewer suggested a clock exit before layer one might leave the reported depth at minus one.",
+  "limitations": [
+    "Known spawn discrepancies and Drift A sensitivity remain.",
+    "Full-depth results do not establish live search depth or ranked performance."
+  ],
+  "model": "opencode-go/kimi-k3.1-pro",
+  "scope": "Full-depth offline validation only",
+  "variant": "high",
+  "verdict": "PASS"
+}

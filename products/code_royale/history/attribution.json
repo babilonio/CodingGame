@@ -333,6 +333,81 @@
         "queen destroyed": 20
       },
       "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42147867,
+      "ticket_id": null,
+      "source_sha256": null,
+      "rules": "Gold:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+      "league": "Gold",
+      "league_rank": 348,
+      "league_total": 371,
+      "rank": 501,
+      "total": 6381,
+      "score": 8.89,
+      "boss_score": 25.02,
+      "in_progress": true,
+      "percentage": 4,
+      "battles": 4,
+      "wins": 4,
+      "losses": 0,
+      "draws": 0,
+      "win_rate": 1.0,
+      "avg_turns": 193.0,
+      "by_seat": {
+        "0": {
+          "battles": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": null
+        },
+        "1": {
+          "battles": 4,
+          "wins": 4,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        }
+      },
+      "metrics": {
+        "barracks": 2.75,
+        "early_death": 0.0,
+        "max_move_streak": 14.0,
+        "mines": 16.5,
+        "moves": 112.5,
+        "towers": 53.0,
+        "trains": 13.25
+      },
+      "metric_samples": {
+        "barracks": 4,
+        "early_death": 4,
+        "max_move_streak": 4,
+        "mines": 4,
+        "moves": 4,
+        "towers": 4,
+        "trains": 4
+      },
+      "endings": {
+        "HP at turn limit": 1,
+        "enemy queen destroyed": 3
+      },
+      "delta_vs_previous": {
+        "previous_submission_id": 42109365,
+        "score": -14.44,
+        "league_rank": 338,
+        "win_rate": 0.41,
+        "avg_turns": -10.91,
+        "metrics": {
+          "barracks": -6.89,
+          "early_death": -0.02,
+          "max_move_streak": 0.67,
+          "mines": -46.83,
+          "moves": 46.24,
+          "towers": -9.16,
+          "trains": 1.48
+        }
+      }
     }
   ]
 }

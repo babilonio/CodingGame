@@ -1,0 +1,14 @@
+{
+  "driver_sha256": "1f2e3cb36941ef49f929f40f28fe2ab003fabbac2214cce8054d6c28941a9b84",
+  "effective48_sha256": "5549243e9e9b14bae0b392d707a4490e30e44514529e3aabd081af10e9c57b01",
+  "excluded_before_allocation": 3077,
+  "freeze_sha256": "657820af29122c6926f56fa8ade1001f1389bddd22cf0cb2a463cceee4b5f185",
+  "layouts": 480,
+  "name": "final_qualification",
+  "ordered_sha256": "c0b618ef859aac56883f9907a6a4921d04ab7d0575c0f252f42092f70851c456",
+  "per_starting_hp": 30,
+  "raw_sha256": "402acf83fcecea5d74e098b80cf70df5e025d7849e3a9de12b0a4ab6d8640dfa",
+  "review_sha256": "9a55af76c240509c3ef4b8d24750614fd740b35a0c88b72675b87290973c1f9e",
+  "status": "spent",
+  "validation_sha256": "4c2a4807cb01c0c72bc8a45daaa850d28e1b68ace4c7015e909ba27c422632f0"
+}

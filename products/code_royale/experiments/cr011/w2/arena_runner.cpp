@@ -280,6 +280,7 @@ struct ActiveProject {
     int site = -1;
     Role role = Role::Mine;
     int miss_turns = 0;
+    bool inferred = false;
     bool active() const { return id > 0; }
 };
 
@@ -343,16 +344,43 @@ Row run_game(const std::string& layout_id, int64_t seed, int seat,
         }
 
         // Public-command order logging and project tracking for candidate.
-        if (cand_dec.queen.kind == QueenAction::Kind::Build) {
-            const Role r = role_from_build(cand_dec.queen.building);
-            const int site_id = cand_dec.queen.site;
-            recorder.record_order_request(t, OrderKind::Build, r,
-                                          UnitKind::Knight, site_id);
-            const bool traveling = views[seat].touched != site_id;
+        const auto& action = cand_dec.queen;
+        const auto& view = views[seat];
+        const bool build = action.kind == QueenAction::Kind::Build;
+        const bool move = action.kind == QueenAction::Kind::Move;
+        int site_id = action.site;
+        Role r = role_from_build(action.building);
+        // MOVE can carry evaluation-only site/role intent in the unused
+        // fields of QueenAction. Also catch unannotated center-directed trips.
+        if (move) {
+            const auto* own = cr011::w2::find_queen(view, 0);
+            const auto* target = cr011::w2::find_site(view, site_id);
+            if (site_id >= 0 && (!target || !own ||
+                dist_sq(action.x, action.y, target->x, target->y) >=
+                dist_sq(own->x, own->y, target->x, target->y)))
+                throw std::runtime_error("invalid project waypoint");
+            for (const auto& site : view.sites) {
+                if (dist_sq(action.x, action.y, site.x, site.y) > 1) continue;
+                if (target && target->id != site.id)
+                    throw std::runtime_error("contradictory project destination");
+                site_id = site.id;
+                if (!target && proj.site == site_id) r = proj.role;
+                break;
+            }
+        }
+        recorder.record_order_request(t, build ? OrderKind::Build :
+            move ? OrderKind::Move : OrderKind::Wait, r, UnitKind::Knight, site_id);
+        if (build || (move && site_id >= 0)) {
+            const bool traveling = move || view.touched != site_id;
+            if (build && proj.site == site_id && proj.role != r && proj.inferred) {
+                // A center-directed MOVE cannot reveal the intended role.
+                r = proj.role;
+            }
             if (!proj.active()) {
                 proj.id = ++next_proj_id;
                 proj.site = site_id;
                 proj.role = r;
+                proj.inferred = move && action.site < 0;
                 proj.miss_turns = 0;
                 recorder.record_project_start(t, proj.id, r, site_id);
             } else if (proj.site != site_id || proj.role != r) {
@@ -360,6 +388,7 @@ Row run_game(const std::string& layout_id, int64_t seed, int seat,
                 proj.id = ++next_proj_id;
                 proj.site = site_id;
                 proj.role = r;
+                proj.inferred = move && action.site < 0;
                 proj.miss_turns = 0;
                 recorder.record_project_start(t, proj.id, r, site_id);
             } else {
@@ -367,10 +396,6 @@ Row run_game(const std::string& layout_id, int64_t seed, int seat,
             }
             if (traveling) recorder.record_project_travel(t, proj.id);
         } else {
-            const OrderKind ok = cand_dec.queen.kind == QueenAction::Kind::Move
-                                     ? OrderKind::Move
-                                     : OrderKind::Wait;
-            recorder.record_order_request(t, ok, Role::Mine, UnitKind::Knight, -1);
             if (proj.active()) {
                 ++proj.miss_turns;
                 if (proj.miss_turns >= 2) {
@@ -406,7 +431,7 @@ Row run_game(const std::string& layout_id, int64_t seed, int seat,
             if (cb.side != seat) continue;
             const Role r = role_from_site(cb.kind, cb.sub);
             recorder.record_build_completed(t, cb.site_id, r);
-            if (proj.active() && proj.site == cb.site_id && proj.role == r) {
+            if (proj.active() && proj.site == cb.site_id && (proj.role == r || proj.inferred)) {
                 recorder.record_project_complete(t, proj.id);
                 proj = ActiveProject{};
             }

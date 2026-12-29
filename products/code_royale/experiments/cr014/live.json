@@ -1,0 +1,65 @@
+{
+  "kind": "deadline-regression",
+  "candidate": "CR-014",
+  "candidate_sha256": "cfac47cba363ef4b5a939f6e4ae8b9d2a3eb5e2ff4e72f52ff75f3106347bc52",
+  "rules": "Gold:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+  "ranked": 42109365,
+  "test_game_cap": 4,
+  "test_games_used": 4,
+  "submissions": 0,
+  "verdict": "PASS",
+  "scope": "Completion and protocol only",
+  "timeouts": 0,
+  "legacy_opening_check": "FAIL",
+  "opening_identical_to_cr013": true,
+  "games": [
+    {
+      "pair": 1,
+      "cr013_replay_id": 955664550,
+      "cr013_failed_turn": 26,
+      "matched_prior_own": 25,
+      "matched_prior_enemy": 25,
+      "replay_id": 956358387,
+      "turns": 54,
+      "own_hp": 0,
+      "enemy_hp": 9,
+      "result": "lost"
+    },
+    {
+      "pair": 5,
+      "cr013_replay_id": 955667261,
+      "cr013_failed_turn": 38,
+      "matched_prior_own": 37,
+      "matched_prior_enemy": 37,
+      "replay_id": 956358633,
+      "turns": 56,
+      "own_hp": 38,
+      "enemy_hp": 0,
+      "result": "won"
+    },
+    {
+      "pair": 7,
+      "cr013_replay_id": 955678258,
+      "cr013_failed_turn": 29,
+      "matched_prior_own": 28,
+      "matched_prior_enemy": 28,
+      "replay_id": 956358880,
+      "turns": 250,
+      "own_hp": 53,
+      "enemy_hp": 16,
+      "result": "won"
+    },
+    {
+      "pair": 8,
+      "cr013_replay_id": 955678361,
+      "cr013_failed_turn": 26,
+      "matched_prior_own": 25,
+      "matched_prior_enemy": 25,
+      "replay_id": 956359081,
+      "turns": 154,
+      "own_hp": 0,
+      "enemy_hp": 45,
+      "result": "lost"
+    }
+  ]
+}

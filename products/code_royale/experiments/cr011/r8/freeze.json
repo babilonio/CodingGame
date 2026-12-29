@@ -1,0 +1,219 @@
+{
+  "binary_sha256": "9a040b32d70e0211efa2b851a6997af804e060516f3a58c453c6ec327ac4f4e8",
+  "candidate_sha256": "e8f2add7059ad29742b3beb37e686262d793a44a4cb4336fa745d768729a5b9a",
+  "files": {
+    "factory/arena.py": "9e5c0cce42d1d790409d2ea0cadac72028e68aecee5bf9f965bde9bbc0d04760",
+    "products/code_royale/experiments/cr011/PLAN.md": "b2d53bea1a39e41d0341351434c107bdac1cb77faa63a7e7f67d6378cae49701",
+    "products/code_royale/experiments/cr011/r8/adapter.hpp": "cb1dd7a045e83904f6af77ad562d6963fe4ef16977a9fb6749dd2943654ad52f",
+    "products/code_royale/experiments/cr011/r8/candidate.cpp": "e8f2add7059ad29742b3beb37e686262d793a44a4cb4336fa745d768729a5b9a",
+    "products/code_royale/experiments/cr011/r8/dev.json": "05aee8561fbef12b209a1fe0e7a9760c9bbb784a594e40edf3461a65aff2e0eb",
+    "products/code_royale/experiments/cr011/r8/evaluate.py": "ef9c6f036e31670eb13b23c3385678436e24a1ccc4e37090255b6d2dfedb72cb",
+    "products/code_royale/experiments/cr011/r8/test_candidate.cpp": "4c7c6111cd15073785260914fd9bd194aae7924fb3aa069798aff3d099652a8e",
+    "products/code_royale/experiments/cr011/w0/contracts/spent_splits.json": "5c050efe22d3ae74000b946e963915e46b659d326ac1a14e27418d60caf61e93",
+    "products/code_royale/experiments/cr011/w0/contracts/splits.py": "43f373195b6f14e6b5d970cec8d8babeacb694897790fe83d315824bf007afb9",
+    "products/code_royale/experiments/cr011/w2/cr011_arena.py": "8c00a35a8870c5459447fc6fb22d31b8723145f6b4a6b49e4129b43574d8e414",
+    "products/code_royale/experiments/cr011/w3/verify.py": "1177786438b9d6621298ea8cb5807f36e93eedba48e86ac14dc14229813984f6",
+    "products/code_royale/experiments/cr011/w5/validate.py": "d30c6103bf87429d36663c5ef7559a0f6bb3139929c6afc0f779bf68bac6a65a"
+  },
+  "gates": {
+    "aggressive_adaptive_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "aggressive_adaptive_retention": [
+      ">=",
+      "4/5"
+    ],
+    "all_incidents": [
+      "<=",
+      "0"
+    ],
+    "boss_compact_gold_gain": [
+      ">",
+      "0"
+    ],
+    "boss_fortress_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "boss_fortress_retention": [
+      ">=",
+      "4/5"
+    ],
+    "boss_gold_gain": [
+      ">=",
+      "1/20"
+    ],
+    "boss_gold_score": [
+      ">=",
+      "11/20"
+    ],
+    "boss_stress_gold_gain": [
+      ">",
+      "0"
+    ],
+    "cand_faults": [
+      "==",
+      "0"
+    ],
+    "cand_warnings": [
+      "==",
+      "0"
+    ],
+    "conv_gain": [
+      ">=",
+      "1/20"
+    ],
+    "conv_lower": [
+      ">",
+      "0"
+    ],
+    "cooldown_violations": [
+      "<=",
+      "0"
+    ],
+    "delayed_forward_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "delayed_forward_retention": [
+      ">=",
+      "4/5"
+    ],
+    "drift_a_gain": [
+      ">=",
+      "1/50"
+    ],
+    "drift_b_gain": [
+      ">=",
+      "1/50"
+    ],
+    "early_death_delta": [
+      "<=",
+      "0"
+    ],
+    "economic_double_punch_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "economic_double_punch_retention": [
+      ">=",
+      "4/5"
+    ],
+    "gold_gain": [
+      ">=",
+      "2/25"
+    ],
+    "gold_lower": [
+      ">",
+      "3/100"
+    ],
+    "h2h_cr005_gold_score": [
+      ">=",
+      "11/20"
+    ],
+    "h2h_cr007_gold_delta": [
+      ">=",
+      "1/50"
+    ],
+    "h2h_cr008_gold_delta": [
+      ">=",
+      "1/50"
+    ],
+    "h2h_cr009_gold_delta": [
+      ">=",
+      "1/50"
+    ],
+    "h2h_cr010_gold_score": [
+      ">=",
+      "13/25"
+    ],
+    "heavy_defense_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "heavy_defense_retention": [
+      ">=",
+      "4/5"
+    ],
+    "late_k_damage_ratio_exposed": [
+      ">=",
+      "19/20"
+    ],
+    "late_k_useful_ratio_exposed": [
+      ">=",
+      "19/20"
+    ],
+    "lfo_min_gain": [
+      ">",
+      "0"
+    ],
+    "low_early_delta": [
+      "<=",
+      "0"
+    ],
+    "opp_hp_delta_boss": [
+      "<=",
+      "0"
+    ],
+    "opp_hp_delta_overall": [
+      "<=",
+      "0"
+    ],
+    "pre181_loss_delta": [
+      "<=",
+      "0"
+    ],
+    "repeated_failed_projects_delta": [
+      "<=",
+      "0"
+    ],
+    "resistant_gold_gain": [
+      ">",
+      "0"
+    ],
+    "seat1_early_delta": [
+      "<=",
+      "0"
+    ],
+    "synchronized_producer_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "synchronized_producer_retention": [
+      ">=",
+      "4/5"
+    ],
+    "travel_mean": [
+      "<=",
+      "12"
+    ],
+    "wasted_travel_per_game_delta": [
+      "<=",
+      "0"
+    ],
+    "win_retention_overall": [
+      ">=",
+      "17/20"
+    ],
+    "worst_family_gold_gain": [
+      ">=",
+      "-1/50"
+    ]
+  },
+  "layouts": {
+    "final_qualification": 480,
+    "validation": 160
+  },
+  "profiles": [
+    "gold",
+    "converged",
+    "drift_a",
+    "drift_b"
+  ],
+  "runner_manifest_sha256": "bcffe9db7eafd3befc2dc37f716a25e6d709642a1e35d4c6a2a4b481fef113d5",
+  "seats": [
+    0,
+    1
+  ]
+}

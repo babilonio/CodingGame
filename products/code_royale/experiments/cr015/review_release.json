@@ -1,0 +1,21 @@
+{
+  "model": "gemini-4-neon",
+  "verdict": "APPROVED",
+  "scope": "One ranked submission of the exact reviewed CR-015 source; settled rank still requires observation",
+  "candidate_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "baseline_submission_id": 42109365,
+  "qualification_games": 92160,
+  "qualification_gates_passed": 46,
+  "live_pairs": 7,
+  "live_candidate_turns": 1659,
+  "live_candidate_faults": 0,
+  "live_mean_gain": 0.14285714285714285,
+  "audit_report_sha256": "492567b5b162ebabe70b88cb133aaecae3d224438aea54714fff1d056f8d6dcf",
+  "caveats": [
+    "Seven-pair live screen does not establish expected arena rank",
+    "Server search depth is not exposed; silent truncation remains possible",
+    "CR-017 and known model corrections are excluded from this frozen source"
+  ],
+  "manual_api_approved": true,
+  "submission_mechanics": "Neon approved one manual official-API submission because factory.job's legacy fixed strategy fixtures intentionally do not match CR-015 and the bounded diagnostic job is complete. Require saved intent, one POST, reconciliation and exact readback."
+}

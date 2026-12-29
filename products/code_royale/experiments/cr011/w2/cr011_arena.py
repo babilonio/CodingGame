@@ -8,6 +8,7 @@ during calibration or touches ``cr010/holdout.seeds``.
 from __future__ import annotations
 
 import argparse
+import hashlib
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
 import json
@@ -24,18 +25,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from factory.arena import (  # noqa: E402
+    STRICT,
     GateSpec,
     MatrixSpec,
     SplitRegistry,
-    build_sanitized,
-    build_strict,
-    check_source_size,
     compute_cpp_manifest,
     ensure_verified_binary,
     evaluate_gates,
     leave_family_out,
     load_verified_matrix,
-    measure_protocol_latency,
     paired_comparison,
     parse_matrix_csv,
     sanitized_json,
@@ -53,7 +51,6 @@ BUILD_DIR = ROOT / "build" / "cr011" / "w2"
 RUNS_DIR = ROOT / "runs" / "cr011" / "w2"
 RUNNER_SRC = HERE / "arena_runner.cpp"
 CONTROLS_SRC = W0_CONTRACTS / "controls.cpp"
-RUNNER_BIN = BUILD_DIR / "arena_runner"
 
 PROFILES = ("gold", "converged", "drift_a", "drift_b")
 PANEL_OPPONENTS = {
@@ -106,6 +103,7 @@ HISTORICAL_CONTROLS = ("CR007", "CR008", "CR009", "CR010")
 NEGATIVE_SPECS = (
     ("neg_no_late_train", ("late_k_useful_ratio_exposed", "late_k_damage_ratio_exposed")),
     ("neg_no_route_avoid", ("early_death_delta", "gold_gain")),
+    ("neg_move_loop", ("repeated_failed_projects_delta", "wasted_travel_per_game_delta")),
     ("neg_siege_loop", ("repeated_failed_projects_delta", "wasted_travel_per_game_delta")),
     ("neg_no_double_punch", ("pressure_gap_delta", "gold_gain")),
     ("neg_fixed_heading_dodge", ("early_death_delta", "unprotected_retreat_delta")),
@@ -156,7 +154,21 @@ def verify_split_integrity(split_name: str, seed_path: Path) -> list[int]:
     return seeds
 
 
-def cr011_row_validator(row) -> bool:
+def cr011_row_validator(row, max_hp=100) -> bool:
+    if max(row["own_score"], row["opp_score"]) > max_hp:
+        raise ValueError("terminal HP exceeds starting HP")
+    dead = row["own_score"] == 0
+    if (row["early_death"] != (dead and row["turns"] <= 100)
+            or row["late_death"] != (dead and row["turns"] > 100)
+            or row["survived_horizon"] != (row["turns"] == 250 and row["own_score"] > 0)):
+        raise ValueError("inconsistent life state")
+    if row["turns"] < 250 and min(row["own_score"], row["opp_score"]) > 0:
+        raise ValueError("unterminated game")
+    for key in ("k_purchases", "k_spawned", "k_useful", "k_damage"):
+        if row["late_" + key] > row[key]:
+            raise ValueError("late count exceeds total")
+    if not row["exposed_turns"] and any(row[k] for k in METRIC_SCHEMA if k.startswith("late_") and k != "late_death"):
+        raise ValueError("late events without exposure")
     if not (1 <= row["turns"] <= 250):
         raise ValueError(f"turns out of range: {row['turns']}")
     if row["cand_faults"] == 0 and not (0 <= row["own_score"] <= 100):
@@ -167,22 +179,12 @@ def cr011_row_validator(row) -> bool:
         raise ValueError(f"opp_score out of range: {row['opp_score']}")
     if row["opp_faults"] == 1 and row["opp_score"] != -1:
         raise ValueError("faulted opponent must have opp_score == -1")
-    if row["early_death"] + row["late_death"] > 1:
-        raise ValueError("cannot have both early_death and late_death")
-    if row["early_death"] and (row["turns"] > 100 or row["own_score"] != 0):
-        raise ValueError("early_death inconsistent with turns/HP")
-    if row["late_death"] and (row["turns"] <= 100 or row["own_score"] != 0):
-        raise ValueError("late_death inconsistent with turns/HP")
-    if row["survived_horizon"] and (row["turns"] != 250 or row["own_score"] <= 0):
-        raise ValueError("survived_horizon inconsistent with turns/HP")
     if row["exposed_turns"] != max(0, row["turns"] - 180):
         raise ValueError("exposed_turns inconsistent with turns")
     if not (row["k_useful"] <= row["k_spawned"] <= row["k_purchases"]):
         raise ValueError("invalid knight lifecycle counts")
     if not (row["late_k_useful"] <= row["late_k_spawned"]):
         raise ValueError("late_k_useful exceeds late_k_spawned")
-    if row["late_k_purchases"] > row["k_purchases"]:
-        raise ValueError("late_k_purchases exceeds k_purchases")
     if row["repeated_failed_projects"] > 0 and row["abandoned_projects"] == 0:
         raise ValueError("repeated_failed_projects requires abandoned_projects > 0")
     return True
@@ -191,6 +193,7 @@ def cr011_row_validator(row) -> bool:
 def make_spec(seeds: list[int], suite: str, profiles: tuple[str, ...]) -> MatrixSpec:
     total = len(seeds)
     layouts = {layout_id_for(i, total): hp_stratum(s) for i, s in enumerate(seeds)}
+    hp = {layout_id_for(i, total): hp_for_seed(s) for i, s in enumerate(seeds)}
     opps = PANEL_OPPONENTS if suite == "panel" else H2H_OPPONENTS
     return MatrixSpec(
         layouts=layouts,
@@ -199,14 +202,20 @@ def make_spec(seeds: list[int], suite: str, profiles: tuple[str, ...]) -> Matrix
         seats=(0, 1),
         metrics=METRIC_SCHEMA,
         score_order="higher",
-        row_validator=cr011_row_validator,
+        row_validator=lambda row: cr011_row_validator(row, hp[row["layout_id"]]),
     )
 
 
-def ensure_runner(seed_file: Path) -> tuple[Path, str]:
+def ensure_runner(seed_file: Path, external=False) -> tuple[Path, str]:
     sources = (RUNNER_SRC, CONTROLS_SRC)
-    binary = ensure_verified_binary(sources, RUNNER_BIN, seed_file=seed_file)
-    manifest = compute_cpp_manifest(sources, seed_file=seed_file)
+    flags = STRICT
+    if external:
+        flags += ('-DCR011_CANDIDATE_HEADER="../w3/adapter.hpp"',)
+    manifest = compute_cpp_manifest(sources, seed_file=seed_file, flags=flags)
+    path = BUILD_DIR / ("runner-" + manifest["sha256"][:16])
+    binary = ensure_verified_binary(sources, path, seed_file=seed_file, flags=flags)
+    if compute_cpp_manifest(sources, seed_file=seed_file, flags=flags) != manifest:
+        raise RuntimeError("runner sources changed during build")
     return binary, manifest["sha256"]
 
 
@@ -245,6 +254,11 @@ def run_or_load_matrix(
     force: bool = False,
 ) -> list[dict]:
     spec = make_spec(seeds, suite, profiles)
+    if candidate not in ("external", "CR005", *HISTORICAL_CONTROLS, *(n for n, _ in NEGATIVE_SPECS)):
+        raise ValueError("unknown candidate")
+    identity = [manifest_sha, candidate, suite, profiles, split_name,
+                hashlib.sha256(seed_path.read_bytes()).hexdigest(), METRIC_SCHEMA]
+    manifest_sha = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     prof_tag = "_".join(profiles)
     cache_path = RUNS_DIR / f"{split_name}__{suite}__{prof_tag}__{candidate}.csv"
     if not force and cache_path.exists():
@@ -358,15 +372,25 @@ def compute_enriched_report(
         else None
     )
 
-    # Late-game exposure-safe ratios (all_baseline_exposed on Gold if present, else overall).
-    eval_pairs = gold_pairs if gold_pairs else pairs
-    exposed = [(b, c) for b, c in eval_pairs if b["exposed_turns"] > 0]
-    base_late_useful = sum(b["late_k_useful"] for b, _ in exposed)
-    cand_late_useful = sum(c["late_k_useful"] for _, c in exposed)
-    base_late_dmg = sum(b["late_k_damage"] for b, _ in exposed)
-    cand_late_dmg = sum(c["late_k_damage"] for _, c in exposed)
-    late_k_useful_ratio = _frac_ratio(cand_late_useful, base_late_useful)
-    late_k_damage_ratio = _frac_ratio(cand_late_dmg, base_late_dmg)
+    # Integer multiplicities match the family-balanced bootstrap. Keep
+    # actual game counts for warnings, faults and absolute violations.
+    eval_pairs = [pair for pair in gold_pairs
+                  for _ in range(1 if pair[0]["family"] == "boss_fortress" else 2)]
+    exposed = [(b, c) for b, c in eval_pairs if b["exposed_turns"]]
+    common = [(b, c) for b, c in exposed if c["exposed_turns"]]
+    full = [(b, c) for b, c in common if b["survived_horizon"] and c["survived_horizon"]]
+
+    def retention(group):
+        wins = [c for b, c in group if b["score"] == "1"]
+        return _frac_ratio(sum(c["score"] == "1" for c in wins), len(wins))
+
+    def rate_ratio(group, field):
+        # Rates per exposed turn avoid punishing decisive early wins.
+        return _frac_ratio(sum(c[field] for _, c in group) * sum(b["exposed_turns"] for b, _ in group),
+                           sum(b[field] for b, _ in group) * sum(c["exposed_turns"] for _, c in group))
+
+    late_k_useful_ratio = rate_ratio(exposed, "late_k_useful")
+    late_k_damage_ratio = rate_ratio(exposed, "late_k_damage")
 
     # Metrics for plan gates & negative controls.
     metrics: dict[str, Fraction | int | None] = {
@@ -383,7 +407,7 @@ def compute_enriched_report(
         "resistant_gold_gain": resistant_gold_gain,
         "worst_family_gold_gain": worst_family_gold_gain,
         "lfo_min_gain": min(v["gain"] for v in lfo.values()) if lfo else None,
-        "win_retention_overall": report["overall"]["retention_rate"],
+        "win_retention_overall": retention(eval_pairs),
         "opp_hp_delta_overall": _subset_mean_delta(eval_pairs, "opp_score", lambda *_: True),
         "opp_hp_delta_boss": _subset_mean_delta(
             gold_pairs, "opp_score", lambda b, _: b["family"] == "boss_fortress"
@@ -405,6 +429,26 @@ def compute_enriched_report(
         "cand_faults": sum(c["cand_faults"] for _, c in pairs),
     }
 
+    for name, group in (("all_baseline_exposed", exposed), ("common_surviving", common),
+                        ("full_horizon_survivors", full)):
+        metrics[name + "_weight"] = len(group)
+        for field in ("late_k_useful", "late_k_damage"):
+            metrics[name + "_" + field] = rate_ratio(group, field)
+    for score, label in (("1", "wins"), ("0", "losses"), ("0.5", "draws")):
+        metrics["pre181_" + label + "_weight"] = sum(
+            not c["exposed_turns"] and c["score"] == score for _, c in exposed)
+    metrics["pre181_loss_delta"] = sum(
+        int(c["turns"] <= 180 and c["score"] == "0") -
+        int(b["turns"] <= 180 and b["score"] == "0") for b, c in eval_pairs)
+    metrics["seat1_early_delta"] = _subset_sum_delta(eval_pairs, "early_death", lambda b, _: b["seat"] == 1)
+    metrics["low_early_delta"] = _subset_sum_delta(
+        eval_pairs, "early_death", lambda b, _: spec_panel.layouts[b["layout_id"]] == "low_25_45")
+    for fam in family_gold_gains:
+        group = [(b, c) for b, c in gold_pairs if b["family"] == fam]
+        metrics[fam + "_retention"] = retention(group)
+        metrics[fam + "_hp_delta"] = _subset_mean_delta(group, "opp_score", lambda *_: True)
+    metrics["travel_mean"] = _frac_ratio(sum(c["wasted_project_travel"] for _, c in eval_pairs), len(eval_pairs))
+    h_pairs = []
     if base_h2h is not None and cand_h2h is not None and spec_h2h is not None:
         h_pairs = list(zip(validate_matrix(base_h2h, spec_h2h), validate_matrix(cand_h2h, spec_h2h), strict=True))
         for ctrl in H2H_OPPONENTS:
@@ -414,6 +458,9 @@ def compute_enriched_report(
             metrics[f"h2h_{ctrl}_gold_score"] = sc
             metrics[f"h2h_{ctrl}_gold_delta"] = delta
 
+    metrics["cooldown_violations"] = sum(c["repeated_failed_projects"] for _, c in pairs + h_pairs)
+    metrics["all_incidents"] = sum(row[field] for pair in pairs + h_pairs for row in pair
+                                   for field in ("cand_warnings", "opp_warnings", "cand_faults", "opp_faults"))
     report["metrics"] = metrics
     return report
 
@@ -444,13 +491,20 @@ def release_gates(*, include_h2h: bool = True) -> tuple[GateSpec, ...]:
         GateSpec("cand_warnings", "metrics.cand_warnings", "==", Fraction(0, 1), "FAIL"),
         GateSpec("cand_faults", "metrics.cand_faults", "==", Fraction(0, 1), "FAIL"),
     ]
+    for fam in sorted(set(PANEL_OPPONENTS.values())):
+        gates.append(GateSpec(fam + "_retention", "metrics." + fam + "_retention", ">=", Fraction(4, 5)))
+        gates.append(GateSpec(fam + "_hp_delta", "metrics." + fam + "_hp_delta", "<=", 1))
+    for name in ("seat1_early_delta", "low_early_delta", "pre181_loss_delta",
+                 "cooldown_violations", "all_incidents"):
+        gates.append(GateSpec(name, "metrics." + name, "<=", 0))
+    gates.append(GateSpec("travel_mean", "metrics.travel_mean", "<=", 12))
     if include_h2h:
         gates.extend([
             GateSpec("h2h_cr005_gold_score", "metrics.h2h_ctrl_cr005_gold_score", ">=", Fraction(55, 100), "FAIL"),
             GateSpec("h2h_cr010_gold_score", "metrics.h2h_ctrl_cr010_gold_score", ">=", Fraction(52, 100), "FAIL"),
-            GateSpec("h2h_cr007_gold_delta", "metrics.h2h_ctrl_cr007_gold_delta", ">", Fraction(0, 1), "FAIL"),
-            GateSpec("h2h_cr008_gold_delta", "metrics.h2h_ctrl_cr008_gold_delta", ">", Fraction(0, 1), "FAIL"),
-            GateSpec("h2h_cr009_gold_delta", "metrics.h2h_ctrl_cr009_gold_delta", ">", Fraction(0, 1), "FAIL"),
+            GateSpec("h2h_cr007_gold_delta", "metrics.h2h_ctrl_cr007_gold_delta", ">=", Fraction(2, 100), "FAIL"),
+            GateSpec("h2h_cr008_gold_delta", "metrics.h2h_ctrl_cr008_gold_delta", ">=", Fraction(2, 100), "FAIL"),
+            GateSpec("h2h_cr009_gold_delta", "metrics.h2h_ctrl_cr009_gold_delta", ">=", Fraction(2, 100), "FAIL"),
         ])
     return tuple(gates)
 
@@ -670,7 +724,7 @@ def cmd_negative_controls(args: argparse.Namespace) -> int:
 def cmd_evaluate(args: argparse.Namespace) -> int:
     seed_path = CALIBRATION_SEEDS if args.split == "calibration" else DEV_SEEDS
     seeds = verify_split_integrity(args.split, seed_path)
-    binary, manifest_sha = ensure_runner(seed_path)
+    binary, manifest_sha = ensure_runner(seed_path, args.candidate == "external")
     spec_panel = make_spec(seeds, "panel", PROFILES)
     spec_h2h = make_spec(seeds, "h2h", PROFILES)
     base_panel = run_or_load_matrix(
@@ -695,7 +749,14 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     )
     rep = compute_enriched_report(base_panel, cand_panel, spec_panel, base_h2h, cand_h2h, spec_h2h)
     ev = evaluate_gates(rep, release_gates(include_h2h=True))
-    print(json.dumps(summarize_evaluation(args.candidate, rep, ev), indent=2, sort_keys=True))
+    summary = summarize_evaluation(args.candidate, rep, ev, unlabeled=args.candidate == "CR009")
+    summary.update(split=args.split, runner_manifest_sha256=manifest_sha, release_qualified=False)
+    if args.candidate == "external":
+        summary["standalone"] = json.loads(subprocess.check_output(
+            [sys.executable, CR011 / "w3/verify.py"], text=True))
+        if ensure_runner(seed_path, external=True)[1] != manifest_sha:
+            raise RuntimeError("candidate changed during evaluation")
+    print(json.dumps(summary, indent=2, sort_keys=True))
     return {"PASS": 0, "FAIL": 1, "HOLD": 2}[ev["verdict"]]
 
 

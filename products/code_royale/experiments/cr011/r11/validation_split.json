@@ -1,0 +1,11 @@
+{
+  "effective48_sha256": "282e07a2e2f0488ecea5da3d672d42fa44ac2ef42f46494aaaea8b2e0b1b4e0c",
+  "excluded_before_allocation": 2109,
+  "freeze_sha256": "5aae792dd0ff5aba8e57e0631bc11124fe8cd341b82b668aba90549e8d6c23de",
+  "layouts": 160,
+  "name": "validation",
+  "ordered_sha256": "c3cd2dfe47b98676fc8e3f5b4f40728e617835e4102f1f1d302c7d772e9fd3fe",
+  "per_starting_hp": 10,
+  "raw_sha256": "1c0526b0b27a4d9600695661e8fbbdcb50821d8faa50ca27c1b579dc5ffce4e6",
+  "status": "spent"
+}

@@ -1,5 +1,7 @@
 # Code Royale
 
+**Current status and continuation plan:** Read [STATUS.md](STATUS.md) first for the live ranked baseline (`CR-005`), the `CR-006`→`CR-017` experiment ledger, the active `CR-015` sealed qualification gate, and the ordered factory-aligned roadmap (including post-CR-015 search + learning research).
+
 The [C++17 candidate](bot.cpp) preserves the decisions of the [archived Python bot](../../legacy/code_royale.py). [adapter.py](adapter.py) connects the game to the [shared factory](../../factory/README.md).
 
 ## Local verification

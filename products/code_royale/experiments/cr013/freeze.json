@@ -1,0 +1,244 @@
+{
+  "binary_sha256": "aa9774475e02e8eb2f568a3b391f6d77b1884d098592c3b09d8c95e2f47f4e89",
+  "bootstrap": {
+    "resamples": 10000,
+    "rng_seed": 900996
+  },
+  "candidate_sha256": "9d7a135068b7d2766e55b2da13264f7bd644899d127ccd5ce6f6bd81c79023d4",
+  "excluded": 2749,
+  "exclusion_sha256": "a395fe6a870ea5f1da908293d39080d694751bc4bae799a90568902ad0f6bceb",
+  "files": {
+    "factory/arena.py": "9e5c0cce42d1d790409d2ea0cadac72028e68aecee5bf9f965bde9bbc0d04760",
+    "factory/runner.py": "c1c0f8c241bc27fce3878b78ccbad76131dbeff98245e511f582d551be3d7b26",
+    "products/code_royale/experiments/cr011/w0/contracts/spent_splits.json": "5c050efe22d3ae74000b946e963915e46b659d326ac1a14e27418d60caf61e93",
+    "products/code_royale/experiments/cr011/w0/contracts/splits.py": "43f373195b6f14e6b5d970cec8d8babeacb694897790fe83d315824bf007afb9",
+    "products/code_royale/experiments/cr011/w2/cr011_arena.py": "8c00a35a8870c5459447fc6fb22d31b8723145f6b4a6b49e4129b43574d8e414",
+    "products/code_royale/experiments/cr011/w5/validate.py": "d30c6103bf87429d36663c5ef7559a0f6bb3139929c6afc0f779bf68bac6a65a",
+    "products/code_royale/experiments/cr012/adapter.hpp": "80f3ca3845ec4e5f2880ae63e4d37649cca14432139d20705b608f3db5dfb0d8",
+    "products/code_royale/experiments/cr012/compare.py": "ff60a493a30a57a7f3163fc1a82cec45c9a3a1296b5102a98ddf2658659de7aa",
+    "products/code_royale/experiments/cr012/verify.py": "165b34abf8548c31a8d17f809515438dda27f1940f973c05f93b71ade27099ff",
+    "products/code_royale/experiments/cr013/candidate.cpp": "9d7a135068b7d2766e55b2da13264f7bd644899d127ccd5ce6f6bd81c79023d4",
+    "products/code_royale/experiments/cr013/check.sh": "ce36fd2a776c9f4d21336ae859223f136baae7f285551ec17a456f30d050ec64",
+    "products/code_royale/experiments/cr013/dev.json": "0a082cdf56496f8ccab71c02aab1fb2278ebf6beeac5bc1cb82c5738be13718e",
+    "products/code_royale/experiments/cr013/development.py": "10a8b8b957a0f032bfc89a09a20225d535aa3d66017cbe0f949f1535c60c25f9",
+    "products/code_royale/experiments/cr013/experiment.py": "0d7c5ae08840badac3b66ddec4dd015c6f2e2354f40b77754d04ef260e9eccda",
+    "products/code_royale/experiments/cr013/test.cpp": "b2b8c89eaa1b1627e82d3bf42406732753348bd66ed37b632d05283835307301",
+    "products/code_royale/experiments/cr013/validation.py": "64e69d5d1a1308d0cfbcf8bdd35649eafe8490a6d668e088740004cb9a3a5e12",
+    "products/code_royale/experiments/cr013/verification.json": "3d68983999831bc7d631f44d29cadc35bf9c006929896812b52f92a50f6d2fc0"
+  },
+  "gates": {
+    "aggressive_adaptive_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "aggressive_adaptive_retention": [
+      ">=",
+      "4/5"
+    ],
+    "all_incidents": [
+      "<=",
+      "0"
+    ],
+    "boss_compact_gold_gain": [
+      ">",
+      "0"
+    ],
+    "boss_fortress_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "boss_fortress_retention": [
+      ">=",
+      "4/5"
+    ],
+    "boss_gold_gain": [
+      ">=",
+      "1/20"
+    ],
+    "boss_gold_score": [
+      ">=",
+      "11/20"
+    ],
+    "boss_stress_gold_gain": [
+      ">",
+      "0"
+    ],
+    "cand_faults": [
+      "==",
+      "0"
+    ],
+    "cand_warnings": [
+      "==",
+      "0"
+    ],
+    "conv_gain": [
+      ">=",
+      "1/20"
+    ],
+    "conv_lower": [
+      ">",
+      "0"
+    ],
+    "cooldown_violations": [
+      "<=",
+      "0"
+    ],
+    "delayed_forward_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "delayed_forward_retention": [
+      ">=",
+      "4/5"
+    ],
+    "drift_a_gain": [
+      ">=",
+      "1/50"
+    ],
+    "drift_b_gain": [
+      ">=",
+      "1/50"
+    ],
+    "early_death_delta": [
+      "<=",
+      "0"
+    ],
+    "economic_double_punch_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "economic_double_punch_retention": [
+      ">=",
+      "4/5"
+    ],
+    "gold_gain": [
+      ">=",
+      "2/25"
+    ],
+    "gold_lower": [
+      ">",
+      "3/100"
+    ],
+    "h2h_cr005_gold_score": [
+      ">=",
+      "11/20"
+    ],
+    "h2h_cr007_gold_delta": [
+      ">=",
+      "1/50"
+    ],
+    "h2h_cr008_gold_delta": [
+      ">=",
+      "1/50"
+    ],
+    "h2h_cr009_gold_delta": [
+      ">=",
+      "1/50"
+    ],
+    "h2h_cr010_gold_score": [
+      ">=",
+      "13/25"
+    ],
+    "heavy_defense_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "heavy_defense_retention": [
+      ">=",
+      "4/5"
+    ],
+    "late_k_damage_ratio_exposed": [
+      ">=",
+      "19/20"
+    ],
+    "late_k_useful_ratio_exposed": [
+      ">=",
+      "19/20"
+    ],
+    "lfo_min_gain": [
+      ">",
+      "0"
+    ],
+    "low_early_delta": [
+      "<=",
+      "0"
+    ],
+    "opp_hp_delta_boss": [
+      "<=",
+      "0"
+    ],
+    "opp_hp_delta_overall": [
+      "<=",
+      "0"
+    ],
+    "pre181_loss_delta": [
+      "<=",
+      "0"
+    ],
+    "repeated_failed_projects_delta": [
+      "<=",
+      "0"
+    ],
+    "resistant_gold_gain": [
+      ">",
+      "0"
+    ],
+    "seat1_early_delta": [
+      "<=",
+      "0"
+    ],
+    "synchronized_producer_hp_delta": [
+      "<=",
+      "1"
+    ],
+    "synchronized_producer_retention": [
+      ">=",
+      "4/5"
+    ],
+    "travel_mean": [
+      "<=",
+      "12"
+    ],
+    "wasted_travel_per_game_delta": [
+      "<=",
+      "0"
+    ],
+    "win_retention_overall": [
+      ">=",
+      "17/20"
+    ],
+    "worst_family_gold_gain": [
+      ">=",
+      "-1/50"
+    ]
+  },
+  "head_to_head": {
+    "ctrl_cr005": "ctrl_cr005",
+    "ctrl_cr007": "ctrl_cr007",
+    "ctrl_cr008": "ctrl_cr008",
+    "ctrl_cr009": "ctrl_cr009",
+    "ctrl_cr010": "ctrl_cr010"
+  },
+  "layouts": 160,
+  "panel": {
+    "aggressive_adaptive": "aggressive_adaptive",
+    "compact_fortress_boss": "boss_fortress",
+    "delayed_forward": "delayed_forward",
+    "economic_double_punch": "economic_double_punch",
+    "heavy_defense": "heavy_defense",
+    "independent_stress_boss": "boss_fortress",
+    "synchronized_producer": "synchronized_producer"
+  },
+  "per_starting_hp": 10,
+  "profiles": [
+    "gold",
+    "converged",
+    "drift_a",
+    "drift_b"
+  ],
+  "runner_manifest_sha256": "5172e59b27e79e8bc7cd1da089c418441245b76fa11580e4d56c3df579ce1f75",
+  "seats": [
+    0,
+    1
+  ]
+}

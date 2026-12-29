@@ -1,0 +1,82 @@
+{
+  "kind": "live-diagnostic-summary",
+  "verdict": "FAIL",
+  "candidate": "CR-013",
+  "candidate_sha256": "9d7a135068b7d2766e55b2da13264f7bd644899d127ccd5ce6f6bd81c79023d4",
+  "baseline": "CR-005 / submission 42109365",
+  "baseline_sha256": "35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57",
+  "rules": "Gold:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+  "predeclared_pairs": 8,
+  "test_games_used": 16,
+  "test_game_cap": 16,
+  "submissions": 0,
+  "complete_pairs": 4,
+  "improved": 2,
+  "unchanged": 1,
+  "worsened": 1,
+  "mean_gain": null,
+  "reason": "Four candidate response deadlines make the other four pairs incomplete; no aggregate paired gain is defined.",
+  "paired_report": "../../../../runs/cr013/live/paired-20261228T215749.184388Z.json",
+  "pairs": [
+    {
+      "original_game_id": 393932401,
+      "opponent": "Empress Boss",
+      "baseline": "lost",
+      "candidate": "response deadline on turn 26",
+      "candidate_replay_id": 955664550
+    },
+    {
+      "original_game_id": 952709655,
+      "opponent_id": 6569812,
+      "baseline": "won",
+      "candidate": "lost",
+      "gain": -1,
+      "candidate_replay_id": 955664736
+    },
+    {
+      "original_game_id": 952703810,
+      "opponent_id": 3075464,
+      "baseline": "won",
+      "candidate": "won",
+      "gain": 0,
+      "candidate_replay_id": 955665749
+    },
+    {
+      "original_game_id": 952699085,
+      "opponent_id": 1888608,
+      "baseline": "lost",
+      "candidate": "won",
+      "gain": 1,
+      "candidate_replay_id": 955666170
+    },
+    {
+      "original_game_id": 952705725,
+      "opponent_id": 6805116,
+      "baseline": "won",
+      "candidate": "response deadline on turn 38",
+      "candidate_replay_id": 955667261
+    },
+    {
+      "original_game_id": 598007656,
+      "opponent": "Empress Boss",
+      "baseline": "lost",
+      "candidate": "won",
+      "gain": 1,
+      "candidate_replay_id": 955667488
+    },
+    {
+      "original_game_id": 952704057,
+      "opponent_id": 5307469,
+      "baseline": "lost",
+      "candidate": "response deadline on turn 29",
+      "candidate_replay_id": 955678258
+    },
+    {
+      "original_game_id": 952694825,
+      "opponent_id": 6292248,
+      "baseline": "draw",
+      "candidate": "response deadline on turn 26",
+      "candidate_replay_id": 955678361
+    }
+  ]
+}

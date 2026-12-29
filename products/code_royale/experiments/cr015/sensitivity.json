@@ -1,0 +1,116 @@
+{
+  "sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "offline_sha256": "c862ee658c3c5cf23649a170b1da13cd2aeedca94426f3935216aa89a0eae461",
+  "groups": {
+    "focus": {
+      "manifest": "a4c4639c708d8dacc116c0fc6c467286169f2108a8fd5e55fe56b1068a87f4b5",
+      "short": {
+        "games": 768,
+        "score": 0.700521,
+        "wins": 532,
+        "draws": 12,
+        "totals": {
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0,
+          "repeated_failed_projects": 0,
+          "early_death": 2,
+          "late_death": 57,
+          "raid_mine_losses": 1511,
+          "k_useful": 4167,
+          "k_damage": 27912,
+          "k_purchases": 9455
+        },
+        "per_game": {
+          "own_score": 44.768229,
+          "opp_score": 25.58724,
+          "wasted_project_travel": 13.039062,
+          "protected_income_turns": 182.08724,
+          "unprotected_retreat_turns": 0.726562,
+          "pressure_gap_turns": 99.304688,
+          "raid_mine_losses": 1.967448
+        },
+        "raids": 766,
+        "loss12": 4.511749,
+        "still_playing12": 764,
+        "income12": 4.752618,
+        "enemy_damaged_in_25": 646
+      },
+      "vs_full": {
+        "baseline_score": 0.757161,
+        "candidate_score": 0.700521,
+        "gain": -0.056641,
+        "lower": -0.089844,
+        "upper": -0.022786
+      },
+      "vs_cr013": {
+        "baseline_score": 0.708984,
+        "candidate_score": 0.700521,
+        "gain": -0.008464,
+        "lower": -0.045573,
+        "upper": 0.029297
+      }
+    },
+    "transfer": {
+      "manifest": "a4c4639c708d8dacc116c0fc6c467286169f2108a8fd5e55fe56b1068a87f4b5",
+      "short": {
+        "games": 1536,
+        "score": 0.837565,
+        "wins": 1280,
+        "draws": 13,
+        "totals": {
+          "cand_warnings": 0,
+          "cand_faults": 0,
+          "opp_warnings": 0,
+          "opp_faults": 0,
+          "repeated_failed_projects": 0,
+          "early_death": 2,
+          "late_death": 48,
+          "raid_mine_losses": 2159,
+          "k_useful": 9310,
+          "k_damage": 67912,
+          "k_purchases": 18085
+        },
+        "per_game": {
+          "own_score": 50.721354,
+          "opp_score": 17.10612,
+          "wasted_project_travel": 11.71875,
+          "protected_income_turns": 166.30599,
+          "unprotected_retreat_turns": 0.451823,
+          "pressure_gap_turns": 75.791667,
+          "raid_mine_losses": 1.405599
+        },
+        "raids": 1501,
+        "loss12": 3.432378,
+        "still_playing12": 1497,
+        "income12": 5.208417,
+        "enemy_damaged_in_25": 1205
+      },
+      "vs_full": {
+        "baseline_score": 0.871745,
+        "candidate_score": 0.837565,
+        "gain": -0.03418,
+        "lower": -0.055339,
+        "upper": -0.013672
+      },
+      "vs_cr013": {
+        "baseline_score": 0.817708,
+        "candidate_score": 0.837565,
+        "gain": 0.019857,
+        "lower": -0.004557,
+        "upper": 0.044596
+      }
+    }
+  },
+  "vs_full": {
+    "exploratory": true,
+    "games": 2304,
+    "gain": -0.041667,
+    "lower": -0.061632,
+    "upper": -0.021918,
+    "improved_layouts": 31,
+    "unchanged_layouts": 10,
+    "worse_layouts": 55
+  }
+}

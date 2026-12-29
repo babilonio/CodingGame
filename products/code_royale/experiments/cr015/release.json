@@ -1,0 +1,13 @@
+{
+  "candidate": "CR-015",
+  "mechanism": "manual official API with Neon approval",
+  "previous_submission_id": 42109365,
+  "readback_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "reconciled_after_error": false,
+  "reviewer": "gemini-4-neon",
+  "rules": "Gold:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+  "source_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "submission_id": 42147867,
+  "submissions": 1,
+  "verified": true
+}

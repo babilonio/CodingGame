@@ -98,7 +98,7 @@ private:
 // pursuit without cooldown (reproducing CR-010 Pair 0 thrash signature).
 class NegSiegeLoop final : public IPolicy {
 public:
-    NegSiegeLoop() : base_(make_control(ControlId::CR005)) {}
+    explicit NegSiegeLoop(bool move = false) : move_(move), base_(make_control(ControlId::CR005)) {}
 
     Decision play(const PublicView& view) override {
         const PublicUnit* own = find_queen(view, 0);
@@ -135,7 +135,9 @@ public:
                     // neutral site with 2-turn retreats to abandon without
                     // cooldown or completion.
                     if ((view.turn - 60) % 5 < 3) {
-                        d.queen = QueenAction::build_at(target_id,
+                        const auto* target = find_site(view, target_id);
+                        d.queen = move_ ? QueenAction::move(target->x, target->y)
+                                        : QueenAction::build_at(target_id,
                                                         BuildKind::BarracksGiant);
                     } else {
                         d.queen = QueenAction::move(home_x_, home_y_);
@@ -147,6 +149,7 @@ public:
     }
 
 private:
+    bool move_;
     std::unique_ptr<IPolicy> base_;
     bool home_set_ = false;
     int home_x_ = 200;
@@ -233,6 +236,7 @@ private:
 inline std::unique_ptr<IPolicy> make_negative_control(const std::string& name) {
     if (name == "neg_no_late_train") return std::make_unique<NegNoLateTrain>();
     if (name == "neg_no_route_avoid") return std::make_unique<NegNoRouteAvoid>();
+    if (name == "neg_move_loop") return std::make_unique<NegSiegeLoop>(true);
     if (name == "neg_siege_loop") return std::make_unique<NegSiegeLoop>();
     if (name == "neg_no_double_punch") return std::make_unique<NegNoDoublePunch>();
     if (name == "neg_fixed_heading_dodge")

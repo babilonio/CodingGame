@@ -1,0 +1,10 @@
+{
+  "exploratory": true,
+  "games": 2304,
+  "gain": 0.019531,
+  "lower": 0.001953,
+  "upper": 0.037543,
+  "improved_layouts": 48,
+  "unchanged_layouts": 13,
+  "worse_layouts": 35
+}

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <sstream>
@@ -68,10 +69,10 @@ bool containsNonKnightBuild(const Decision& d) {
             d.queen.building == cr011::BuildKind::BarracksGiant);
 }
 
+std::vector<int64_t> calibration;
+
 std::vector<int64_t> sampleSeeds() {
-    // Public calibration layouts (from w0/contracts/calibration.seeds).
-    return {24205169,   132255297,  247187154, 192737749, 568182861, 5164578,
-            45284292,   254350159,  227750365, 406770528, 976853629, 521024246};
+    return {calibration.begin(), calibration.begin() + 12};
 }
 
 double median(std::vector<double> values) {
@@ -201,7 +202,7 @@ DriveStats driveGame(int64_t seed, bool stress, int maxTurns,
 }
 
 void testHiddenStateMutation(bool stress) {
-    const int64_t seed = 24205169;
+    const int64_t seed = calibration.at(0);
     cr011::physics::Game game(seed, cr011::physics::Profile::Gold);
     auto policy = makeOpponent(stress);
     WaitPolicy wait;
@@ -249,7 +250,7 @@ void testHiddenStateMutation(bool stress) {
 }
 
 void testHeavyDefenseBehavior() {
-    const DriveStats stats = driveGame(24205169, false, 110);
+    const DriveStats stats = driveGame(calibration.at(0), false, 110);
     require(stats.firstMineTurn == 1, "Heavy T1 mine request");
     require(stats.warnings == 0 && stats.faults == 0,
             "Heavy zero warnings/faults");
@@ -262,8 +263,8 @@ void testHeavyDefenseBehavior() {
     require(stats.firstTrainTurn >= stats.firstBarracksTurn,
             "Heavy trains after barracks");
     // Repeat-run determinism for the same public game.
-    const DriveStats again = driveGame(24205169, false, 110, true);
-    require(again.decisionLog == driveGame(24205169, false, 110, true).decisionLog,
+    const DriveStats again = driveGame(calibration.at(0), false, 110, true);
+    require(again.decisionLog == driveGame(calibration.at(0), false, 110, true).decisionLog,
             "Heavy deterministic repeat-run");
 }
 
@@ -311,9 +312,9 @@ void testStressBossBehavior() {
             "Stress tower band remains distinct from Heavy 650+");
 
     // Longer run checks deterministic repeatability and no non-Knight use.
-    const DriveStats runA = driveGame(24205169, true, 80);
-    const DriveStats runB1 = driveGame(24205169, true, 80, true);
-    const DriveStats runB2 = driveGame(24205169, true, 80, true);
+    const DriveStats runA = driveGame(calibration.at(0), true, 80);
+    const DriveStats runB1 = driveGame(calibration.at(0), true, 80, true);
+    const DriveStats runB2 = driveGame(calibration.at(0), true, 80, true);
     require(runB1.decisionLog == runB2.decisionLog,
             "Stress deterministic repeat-run");
     require(runA.nonKnightViolations == 0, "Stress long Knight-only");
@@ -423,7 +424,7 @@ void testMultiTranslationUnitLinkage() {
 void testZeroIllegalAndFreshPolicyReset() {
     // Fresh instances must produce identical first decisions (no shared state).
     const PublicView view = cr011::observe_public_view(
-        cr011::physics::Game(24205169, cr011::physics::Profile::Gold), 0);
+        cr011::physics::Game(calibration.at(0), cr011::physics::Profile::Gold), 0);
     auto h1 = makeOpponent(false);
     auto h2 = makeOpponent(false);
     auto s1 = makeOpponent(true);
@@ -436,8 +437,13 @@ void testZeroIllegalAndFreshPolicyReset() {
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
     try {
+        std::ifstream input(argc > 1 ? argv[1] :
+            "products/code_royale/experiments/cr011/w0/contracts/calibration.seeds");
+        int64_t value;
+        while (input >> value) calibration.push_back(value);
+        if (calibration.size() != 96) throw std::runtime_error("expected 96 calibration layouts");
         require(counter_tu2_control_name() == "CR005",
                 "TU2 control linkage");
         testHiddenStateMutation(false);

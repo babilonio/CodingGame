@@ -1,0 +1,53 @@
+{
+  "sha256": "bdf6ca29f127f1d87106684b5b8fd9efc670f9d285569b3654c5573ef6b267e7",
+  "source_bytes": 38771,
+  "scenarios": {
+    "economy": 250,
+    "raid": 250,
+    "late": 250,
+    "crowd": 120
+  },
+  "turns": 870,
+  "default": {
+    "turn0_ms": 1.6359,
+    "turn0_ms_by_scenario": {
+      "economy": 1.6359,
+      "raid": 1.2719,
+      "late": 1.5511,
+      "crowd": 1.5982
+    },
+    "per_turn": {
+      "n": 866,
+      "min": 0.0228,
+      "p50": 4.0592,
+      "p95": 10.59,
+      "p99": 10.9816,
+      "max": 11.8389,
+      "mean": 4.3025
+    }
+  },
+  "fallback": {
+    "turn0_ms": 1.6323,
+    "turn0_ms_by_scenario": {
+      "economy": 1.0413,
+      "raid": 1.4518,
+      "late": 1.464,
+      "crowd": 1.6323
+    },
+    "per_turn": {
+      "n": 866,
+      "min": 0.0216,
+      "p50": 0.0799,
+      "p95": 0.1625,
+      "p99": 0.4772,
+      "max": 0.5003,
+      "mean": 0.0879
+    }
+  },
+  "default_vs_full_changes": 0,
+  "separate_trace": {
+    "searches": 1794,
+    "truncated": 0
+  },
+  "checks": "PASS"
+}

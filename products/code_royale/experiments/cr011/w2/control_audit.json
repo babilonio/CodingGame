@@ -404,13 +404,13 @@
             "op": ">=",
             "status": "PASS",
             "threshold": "17/20",
-            "value": "3767/4184"
+            "value": "759/850"
           },
           {
             "op": "<=",
             "status": "FAIL",
             "threshold": "0",
-            "value": "6641/1344"
+            "value": "803/144"
           },
           {
             "op": "<=",
@@ -422,31 +422,31 @@
             "op": "<=",
             "status": "PASS",
             "threshold": "0",
-            "value": "-7"
+            "value": "-12"
           },
           {
             "op": ">=",
             "status": "FAIL",
             "threshold": "19/20",
-            "value": "236/249"
+            "value": "114829800/124810477"
           },
           {
             "op": ">=",
             "status": "FAIL",
             "threshold": "19/20",
-            "value": "6979/12718"
+            "value": "90275/170082"
           },
           {
             "op": "<=",
             "status": "FAIL",
             "threshold": "0",
-            "value": "2858"
+            "value": "4977"
           },
           {
             "op": "<=",
             "status": "FAIL",
             "threshold": "0",
-            "value": "1927/672"
+            "value": "377/128"
           },
           {
             "op": "==",
@@ -459,6 +459,114 @@
             "status": "PASS",
             "threshold": "0",
             "value": "0"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "9/10"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "1",
+            "value": "1447/192"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "79/81"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "1",
+            "value": "217/192"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "26/29"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "1",
+            "value": "893/192"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "4/5",
+            "value": "90/119"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "1",
+            "value": "19/2"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "155/157"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-787/192"
+          },
+          {
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "4/5",
+            "value": "100/127"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "1",
+            "value": "1415/96"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-9"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-11"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-72"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "76127"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "12",
+            "value": "27529/1152"
           },
           {
             "op": ">=",
@@ -473,21 +581,21 @@
             "value": "101/192"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "23/128"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "7/48"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "35/384"
           }
         ],
@@ -1094,12 +1202,21 @@
         "verdict": "FAIL"
       },
       "failed_gates": [
+        "aggressive_adaptive_hp_delta",
+        "boss_fortress_hp_delta",
         "conv_gain",
+        "cooldown_violations",
+        "delayed_forward_hp_delta",
+        "economic_double_punch_hp_delta",
+        "economic_double_punch_retention",
         "late_k_damage_ratio_exposed",
         "late_k_useful_ratio_exposed",
         "opp_hp_delta_boss",
         "opp_hp_delta_overall",
         "repeated_failed_projects_delta",
+        "synchronized_producer_hp_delta",
+        "synchronized_producer_retention",
+        "travel_mean",
         "wasted_travel_per_game_delta"
       ],
       "family_gains": {
@@ -1135,11 +1252,41 @@
         }
       },
       "gates": {
+        "aggressive_adaptive_hp_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "1",
+          "value": "1447/192"
+        },
+        "aggressive_adaptive_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "9/10"
+        },
+        "all_incidents": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
         "boss_compact_gold_gain": {
           "op": ">",
           "status": "PASS",
           "threshold": "0",
           "value": "31/384"
+        },
+        "boss_fortress_hp_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "1",
+          "value": "217/192"
+        },
+        "boss_fortress_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "79/81"
         },
         "boss_gold_gain": {
           "op": ">=",
@@ -1183,6 +1330,24 @@
           "threshold": "0",
           "value": "55/2304"
         },
+        "cooldown_violations": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "76127"
+        },
+        "delayed_forward_hp_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "1",
+          "value": "893/192"
+        },
+        "delayed_forward_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "26/29"
+        },
         "drift_a_gain": {
           "op": ">=",
           "status": "PASS",
@@ -1199,7 +1364,19 @@
           "op": "<=",
           "status": "PASS",
           "threshold": "0",
-          "value": "-7"
+          "value": "-12"
+        },
+        "economic_double_punch_hp_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "1",
+          "value": "19/2"
+        },
+        "economic_double_punch_retention": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "4/5",
+          "value": "90/119"
         },
         "gold_gain": {
           "op": ">=",
@@ -1220,21 +1397,21 @@
           "value": "87/128"
         },
         "h2h_cr007_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "23/128"
         },
         "h2h_cr008_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "7/48"
         },
         "h2h_cr009_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "35/384"
         },
         "h2h_cr010_gold_score": {
@@ -1243,23 +1420,41 @@
           "threshold": "13/25",
           "value": "101/192"
         },
+        "heavy_defense_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-787/192"
+        },
+        "heavy_defense_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "155/157"
+        },
         "late_k_damage_ratio_exposed": {
           "op": ">=",
           "status": "FAIL",
           "threshold": "19/20",
-          "value": "6979/12718"
+          "value": "90275/170082"
         },
         "late_k_useful_ratio_exposed": {
           "op": ">=",
           "status": "FAIL",
           "threshold": "19/20",
-          "value": "236/249"
+          "value": "114829800/124810477"
         },
         "lfo_min_gain": {
           "op": ">",
           "status": "PASS",
           "threshold": "0",
           "value": "49/1280"
+        },
+        "low_early_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-11"
         },
         "opp_hp_delta_boss": {
           "op": "<=",
@@ -1271,13 +1466,19 @@
           "op": "<=",
           "status": "FAIL",
           "threshold": "0",
-          "value": "6641/1344"
+          "value": "803/144"
+        },
+        "pre181_loss_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-72"
         },
         "repeated_failed_projects_delta": {
           "op": "<=",
           "status": "FAIL",
           "threshold": "0",
-          "value": "2858"
+          "value": "4977"
         },
         "resistant_gold_gain": {
           "op": ">",
@@ -1285,17 +1486,41 @@
           "threshold": "0",
           "value": "29/384"
         },
+        "seat1_early_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-9"
+        },
+        "synchronized_producer_hp_delta": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "1",
+          "value": "1415/96"
+        },
+        "synchronized_producer_retention": {
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "4/5",
+          "value": "100/127"
+        },
+        "travel_mean": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "12",
+          "value": "27529/1152"
+        },
         "wasted_travel_per_game_delta": {
           "op": "<=",
           "status": "FAIL",
           "threshold": "0",
-          "value": "1927/672"
+          "value": "377/128"
         },
         "win_retention_overall": {
           "op": ">=",
           "status": "PASS",
           "threshold": "17/20",
-          "value": "3767/4184"
+          "value": "759/850"
         },
         "worst_family_gold_gain": {
           "op": ">=",
@@ -1314,17 +1539,36 @@
         "synchronized_producer": 0.066016
       },
       "metrics": {
+        "aggressive_adaptive_hp_delta": 7.536458,
+        "aggressive_adaptive_retention": 0.9,
+        "all_baseline_exposed_late_k_damage": 0.530773,
+        "all_baseline_exposed_late_k_useful": 0.920033,
+        "all_baseline_exposed_weight": 1538,
+        "all_incidents": 0,
         "boss_compact_gold_gain": 0.080729,
+        "boss_fortress_hp_delta": 1.130208,
+        "boss_fortress_retention": 0.975309,
         "boss_gold_gain": 0.089844,
         "boss_gold_score": 0.936198,
         "boss_stress_gold_gain": 0.098958,
         "cand_faults": 0,
         "cand_warnings": 0,
+        "common_surviving_late_k_damage": 0.534399,
+        "common_surviving_late_k_useful": 0.943306,
+        "common_surviving_weight": 1410,
         "conv_gain": 0.049045,
         "conv_lower": 0.023872,
+        "cooldown_violations": 76127,
+        "delayed_forward_hp_delta": 4.651042,
+        "delayed_forward_retention": 0.896552,
         "drift_a_gain": 0.027778,
         "drift_b_gain": 0.041016,
-        "early_death_delta": -7,
+        "early_death_delta": -12,
+        "economic_double_punch_hp_delta": 9.5,
+        "economic_double_punch_retention": 0.756303,
+        "full_horizon_survivors_late_k_damage": 0.824944,
+        "full_horizon_survivors_late_k_useful": 1.123503,
+        "full_horizon_survivors_weight": 920,
         "gold_gain": 0.087457,
         "gold_lower": 0.057075,
         "h2h_ctrl_cr005_gold_delta": 0.179688,
@@ -1337,17 +1581,28 @@
         "h2h_ctrl_cr009_gold_score": 0.588542,
         "h2h_ctrl_cr010_gold_delta": 0.078125,
         "h2h_ctrl_cr010_gold_score": 0.526042,
-        "late_k_damage_ratio_exposed": 0.54875,
-        "late_k_useful_ratio_exposed": 0.947791,
+        "heavy_defense_hp_delta": -4.098958,
+        "heavy_defense_retention": 0.987261,
+        "late_k_damage_ratio_exposed": 0.530773,
+        "late_k_useful_ratio_exposed": 0.920033,
         "lfo_min_gain": 0.038281,
+        "low_early_delta": -11,
         "opp_hp_delta_boss": 1.130208,
-        "opp_hp_delta_overall": 4.94122,
-        "pressure_gap_delta": 1.054315,
-        "repeated_failed_projects_delta": 2858,
+        "opp_hp_delta_overall": 5.576389,
+        "pre181_draws_weight": 0,
+        "pre181_loss_delta": -72,
+        "pre181_losses_weight": 0,
+        "pre181_wins_weight": 128,
+        "pressure_gap_delta": 1.121962,
+        "repeated_failed_projects_delta": 4977,
         "resistant_gold_gain": 0.075521,
-        "unprotected_retreat_delta": -0.879464,
-        "wasted_travel_per_game_delta": 2.86756,
-        "win_retention_overall": 0.900335,
+        "seat1_early_delta": -9,
+        "synchronized_producer_hp_delta": 14.739583,
+        "synchronized_producer_retention": 0.787402,
+        "travel_mean": 23.896701,
+        "unprotected_retreat_delta": -0.904948,
+        "wasted_travel_per_game_delta": 2.945312,
+        "win_retention_overall": 0.892941,
         "worst_family_gold_gain": 0.026042
       },
       "overall": {
@@ -1796,13 +2051,13 @@
             "op": ">=",
             "status": "PASS",
             "threshold": "17/20",
-            "value": "3949/4184"
+            "value": "1597/1700"
           },
           {
             "op": "<=",
             "status": "PASS",
             "threshold": "0",
-            "value": "-209/28"
+            "value": "-9547/1152"
           },
           {
             "op": "<=",
@@ -1814,31 +2069,31 @@
             "op": "<=",
             "status": "PASS",
             "threshold": "0",
-            "value": "-4"
+            "value": "-8"
           },
           {
             "op": ">=",
-            "status": "FAIL",
+            "status": "PASS",
             "threshold": "19/20",
-            "value": "590/747"
+            "value": "21214625/18560994"
           },
           {
             "op": ">=",
-            "status": "FAIL",
+            "status": "PASS",
             "threshold": "19/20",
-            "value": "11915/12718"
+            "value": "1975848925/1444042566"
           },
           {
             "op": "<=",
             "status": "FAIL",
             "threshold": "0",
-            "value": "1640"
+            "value": "2867"
           },
           {
             "op": "<=",
             "status": "FAIL",
             "threshold": "0",
-            "value": "559/672"
+            "value": "673/768"
           },
           {
             "op": "==",
@@ -1851,6 +2106,114 @@
             "status": "PASS",
             "threshold": "0",
             "value": "0"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "67/70"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-983/96"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "307/324"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-485/192"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "133/145"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-1349/192"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "109/119"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-889/64"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "151/157"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-149/48"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "118/127"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-207/16"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-6"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-9"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-54"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "70786"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "12",
+            "value": "50291/2304"
           },
           {
             "op": ">=",
@@ -1865,21 +2228,21 @@
             "value": "245/384"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "97/384"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "7/32"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "23/128"
           }
         ],
@@ -2486,9 +2849,9 @@
         "verdict": "FAIL"
       },
       "failed_gates": [
-        "late_k_damage_ratio_exposed",
-        "late_k_useful_ratio_exposed",
+        "cooldown_violations",
         "repeated_failed_projects_delta",
+        "travel_mean",
         "wasted_travel_per_game_delta"
       ],
       "family_gains": {
@@ -2524,11 +2887,41 @@
         }
       },
       "gates": {
+        "aggressive_adaptive_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-983/96"
+        },
+        "aggressive_adaptive_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "67/70"
+        },
+        "all_incidents": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
         "boss_compact_gold_gain": {
           "op": ">",
           "status": "PASS",
           "threshold": "0",
           "value": "17/192"
+        },
+        "boss_fortress_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-485/192"
+        },
+        "boss_fortress_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "307/324"
         },
         "boss_gold_gain": {
           "op": ">=",
@@ -2572,6 +2965,24 @@
           "threshold": "0",
           "value": "55/576"
         },
+        "cooldown_violations": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "70786"
+        },
+        "delayed_forward_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-1349/192"
+        },
+        "delayed_forward_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "133/145"
+        },
         "drift_a_gain": {
           "op": ">=",
           "status": "PASS",
@@ -2588,7 +2999,19 @@
           "op": "<=",
           "status": "PASS",
           "threshold": "0",
-          "value": "-4"
+          "value": "-8"
+        },
+        "economic_double_punch_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-889/64"
+        },
+        "economic_double_punch_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "109/119"
         },
         "gold_gain": {
           "op": ">=",
@@ -2609,21 +3032,21 @@
           "value": "23/32"
         },
         "h2h_cr007_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "97/384"
         },
         "h2h_cr008_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "7/32"
         },
         "h2h_cr009_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "23/128"
         },
         "h2h_cr010_gold_score": {
@@ -2632,23 +3055,41 @@
           "threshold": "13/25",
           "value": "245/384"
         },
+        "heavy_defense_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-149/48"
+        },
+        "heavy_defense_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "151/157"
+        },
         "late_k_damage_ratio_exposed": {
           "op": ">=",
-          "status": "FAIL",
+          "status": "PASS",
           "threshold": "19/20",
-          "value": "11915/12718"
+          "value": "1975848925/1444042566"
         },
         "late_k_useful_ratio_exposed": {
           "op": ">=",
-          "status": "FAIL",
+          "status": "PASS",
           "threshold": "19/20",
-          "value": "590/747"
+          "value": "21214625/18560994"
         },
         "lfo_min_gain": {
           "op": ">",
           "status": "PASS",
           "threshold": "0",
           "value": "1721/15360"
+        },
+        "low_early_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-9"
         },
         "opp_hp_delta_boss": {
           "op": "<=",
@@ -2660,13 +3101,19 @@
           "op": "<=",
           "status": "PASS",
           "threshold": "0",
-          "value": "-209/28"
+          "value": "-9547/1152"
+        },
+        "pre181_loss_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-54"
         },
         "repeated_failed_projects_delta": {
           "op": "<=",
           "status": "FAIL",
           "threshold": "0",
-          "value": "1640"
+          "value": "2867"
         },
         "resistant_gold_gain": {
           "op": ">",
@@ -2674,17 +3121,41 @@
           "threshold": "0",
           "value": "205/1152"
         },
+        "seat1_early_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-6"
+        },
+        "synchronized_producer_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-207/16"
+        },
+        "synchronized_producer_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "118/127"
+        },
+        "travel_mean": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "12",
+          "value": "50291/2304"
+        },
         "wasted_travel_per_game_delta": {
           "op": "<=",
           "status": "FAIL",
           "threshold": "0",
-          "value": "559/672"
+          "value": "673/768"
         },
         "win_retention_overall": {
           "op": ">=",
           "status": "PASS",
           "threshold": "17/20",
-          "value": "3949/4184"
+          "value": "1597/1700"
         },
         "worst_family_gold_gain": {
           "op": ">=",
@@ -2703,17 +3174,36 @@
         "synchronized_producer": 0.112044
       },
       "metrics": {
+        "aggressive_adaptive_hp_delta": -10.239583,
+        "aggressive_adaptive_retention": 0.957143,
+        "all_baseline_exposed_late_k_damage": 1.368276,
+        "all_baseline_exposed_late_k_useful": 1.142968,
+        "all_baseline_exposed_weight": 1538,
+        "all_incidents": 0,
         "boss_compact_gold_gain": 0.088542,
+        "boss_fortress_hp_delta": -2.526042,
+        "boss_fortress_retention": 0.947531,
         "boss_gold_gain": 0.075521,
         "boss_gold_score": 0.921875,
         "boss_stress_gold_gain": 0.0625,
         "cand_faults": 0,
         "cand_warnings": 0,
+        "common_surviving_late_k_damage": 1.494846,
+        "common_surviving_late_k_useful": 1.251361,
+        "common_surviving_weight": 1123,
         "conv_gain": 0.121745,
         "conv_lower": 0.095486,
+        "cooldown_violations": 70786,
+        "delayed_forward_hp_delta": -7.026042,
+        "delayed_forward_retention": 0.917241,
         "drift_a_gain": 0.101562,
         "drift_b_gain": 0.103299,
-        "early_death_delta": -4,
+        "early_death_delta": -8,
+        "economic_double_punch_hp_delta": -13.890625,
+        "economic_double_punch_retention": 0.915966,
+        "full_horizon_survivors_late_k_damage": 1.333862,
+        "full_horizon_survivors_late_k_useful": 1.219888,
+        "full_horizon_survivors_weight": 546,
         "gold_gain": 0.153646,
         "gold_lower": 0.12283,
         "h2h_ctrl_cr005_gold_delta": 0.21875,
@@ -2726,17 +3216,28 @@
         "h2h_ctrl_cr009_gold_score": 0.677083,
         "h2h_ctrl_cr010_gold_delta": 0.190104,
         "h2h_ctrl_cr010_gold_score": 0.638021,
-        "late_k_damage_ratio_exposed": 0.936861,
-        "late_k_useful_ratio_exposed": 0.789826,
+        "heavy_defense_hp_delta": -3.104167,
+        "heavy_defense_retention": 0.961783,
+        "late_k_damage_ratio_exposed": 1.368276,
+        "late_k_useful_ratio_exposed": 1.142968,
         "lfo_min_gain": 0.112044,
+        "low_early_delta": -9,
         "opp_hp_delta_boss": -2.526042,
-        "opp_hp_delta_overall": -7.464286,
-        "pressure_gap_delta": -11.02753,
-        "repeated_failed_projects_delta": 1640,
+        "opp_hp_delta_overall": -8.287326,
+        "pre181_draws_weight": 0,
+        "pre181_loss_delta": -54,
+        "pre181_losses_weight": 12,
+        "pre181_wins_weight": 403,
+        "pressure_gap_delta": -12.975694,
+        "repeated_failed_projects_delta": 2867,
         "resistant_gold_gain": 0.177951,
-        "unprotected_retreat_delta": -0.578869,
-        "wasted_travel_per_game_delta": 0.831845,
-        "win_retention_overall": 0.943834,
+        "seat1_early_delta": -6,
+        "synchronized_producer_hp_delta": -12.9375,
+        "synchronized_producer_retention": 0.929134,
+        "travel_mean": 21.827691,
+        "unprotected_retreat_delta": -0.599392,
+        "wasted_travel_per_game_delta": 0.876302,
+        "win_retention_overall": 0.939412,
         "worst_family_gold_gain": 0.075521
       },
       "overall": {
@@ -3185,13 +3686,13 @@
             "op": ">=",
             "status": "PASS",
             "threshold": "17/20",
-            "value": "4075/4184"
+            "value": "414/425"
           },
           {
             "op": "<=",
             "status": "PASS",
             "threshold": "0",
-            "value": "-171/112"
+            "value": "-3863/2304"
           },
           {
             "op": "<=",
@@ -3203,31 +3704,31 @@
             "op": "<=",
             "status": "PASS",
             "threshold": "0",
-            "value": "-1"
+            "value": "-2"
           },
           {
             "op": ">=",
             "status": "PASS",
             "threshold": "19/20",
-            "value": "745/747"
+            "value": "241846725/228258908"
           },
           {
             "op": ">=",
             "status": "PASS",
             "threshold": "19/20",
-            "value": "6407/6359"
+            "value": "701888125/657722556"
           },
           {
             "op": "<=",
             "status": "FAIL",
             "threshold": "0",
-            "value": "47"
+            "value": "119"
           },
           {
             "op": "<=",
             "status": "FAIL",
             "threshold": "0",
-            "value": "97/448"
+            "value": "95/384"
           },
           {
             "op": "==",
@@ -3240,6 +3741,114 @@
             "status": "PASS",
             "threshold": "0",
             "value": "0"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "67/70"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-473/192"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "53/54"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-241/384"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "142/145"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "67/192"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "116/119"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-341/96"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "154/157"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-143/192"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "123/127"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-145/48"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-2"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-2"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-8"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "61221"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "12",
+            "value": "24421/1152"
           },
           {
             "op": ">=",
@@ -3254,21 +3863,21 @@
             "value": "59/128"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "35/384"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "1/24"
           },
           {
-            "op": ">",
-            "status": "PASS",
-            "threshold": "0",
+            "op": ">=",
+            "status": "FAIL",
+            "threshold": "1/50",
             "value": "1/384"
           }
         ],
@@ -3877,11 +4486,14 @@
       "failed_gates": [
         "boss_gold_gain",
         "conv_gain",
+        "cooldown_violations",
         "gold_gain",
         "gold_lower",
         "h2h_cr005_gold_score",
+        "h2h_cr009_gold_delta",
         "h2h_cr010_gold_score",
         "repeated_failed_projects_delta",
+        "travel_mean",
         "wasted_travel_per_game_delta"
       ],
       "family_gains": {
@@ -3917,11 +4529,41 @@
         }
       },
       "gates": {
+        "aggressive_adaptive_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-473/192"
+        },
+        "aggressive_adaptive_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "67/70"
+        },
+        "all_incidents": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
         "boss_compact_gold_gain": {
           "op": ">",
           "status": "PASS",
           "threshold": "0",
           "value": "1/192"
+        },
+        "boss_fortress_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-241/384"
+        },
+        "boss_fortress_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "53/54"
         },
         "boss_gold_gain": {
           "op": ">=",
@@ -3965,6 +4607,24 @@
           "threshold": "0",
           "value": "23/1536"
         },
+        "cooldown_violations": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "61221"
+        },
+        "delayed_forward_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "67/192"
+        },
+        "delayed_forward_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "142/145"
+        },
         "drift_a_gain": {
           "op": ">=",
           "status": "PASS",
@@ -3981,7 +4641,19 @@
           "op": "<=",
           "status": "PASS",
           "threshold": "0",
-          "value": "-1"
+          "value": "-2"
+        },
+        "economic_double_punch_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-341/96"
+        },
+        "economic_double_punch_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "116/119"
         },
         "gold_gain": {
           "op": ">=",
@@ -4002,21 +4674,21 @@
           "value": "193/384"
         },
         "h2h_cr007_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "35/384"
         },
         "h2h_cr008_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "1/24"
         },
         "h2h_cr009_gold_delta": {
-          "op": ">",
-          "status": "PASS",
-          "threshold": "0",
+          "op": ">=",
+          "status": "FAIL",
+          "threshold": "1/50",
           "value": "1/384"
         },
         "h2h_cr010_gold_score": {
@@ -4025,23 +4697,41 @@
           "threshold": "13/25",
           "value": "59/128"
         },
+        "heavy_defense_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-143/192"
+        },
+        "heavy_defense_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "154/157"
+        },
         "late_k_damage_ratio_exposed": {
           "op": ">=",
           "status": "PASS",
           "threshold": "19/20",
-          "value": "6407/6359"
+          "value": "701888125/657722556"
         },
         "late_k_useful_ratio_exposed": {
           "op": ">=",
           "status": "PASS",
           "threshold": "19/20",
-          "value": "745/747"
+          "value": "241846725/228258908"
         },
         "lfo_min_gain": {
           "op": ">",
           "status": "PASS",
           "threshold": "0",
           "value": "53/1920"
+        },
+        "low_early_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-2"
         },
         "opp_hp_delta_boss": {
           "op": "<=",
@@ -4053,13 +4743,19 @@
           "op": "<=",
           "status": "PASS",
           "threshold": "0",
-          "value": "-171/112"
+          "value": "-3863/2304"
+        },
+        "pre181_loss_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-8"
         },
         "repeated_failed_projects_delta": {
           "op": "<=",
           "status": "FAIL",
           "threshold": "0",
-          "value": "47"
+          "value": "119"
         },
         "resistant_gold_gain": {
           "op": ">",
@@ -4067,17 +4763,41 @@
           "threshold": "0",
           "value": "19/384"
         },
+        "seat1_early_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-2"
+        },
+        "synchronized_producer_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-145/48"
+        },
+        "synchronized_producer_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "123/127"
+        },
+        "travel_mean": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "12",
+          "value": "24421/1152"
+        },
         "wasted_travel_per_game_delta": {
           "op": "<=",
           "status": "FAIL",
           "threshold": "0",
-          "value": "97/448"
+          "value": "95/384"
         },
         "win_retention_overall": {
           "op": ">=",
           "status": "PASS",
           "threshold": "17/20",
-          "value": "4075/4184"
+          "value": "414/425"
         },
         "worst_family_gold_gain": {
           "op": ">=",
@@ -4096,17 +4816,36 @@
         "synchronized_producer": 0.027604
       },
       "metrics": {
+        "aggressive_adaptive_hp_delta": -2.463542,
+        "aggressive_adaptive_retention": 0.957143,
+        "all_baseline_exposed_late_k_damage": 1.067149,
+        "all_baseline_exposed_late_k_useful": 1.059528,
+        "all_baseline_exposed_weight": 1538,
+        "all_incidents": 0,
         "boss_compact_gold_gain": 0.005208,
+        "boss_fortress_hp_delta": -0.627604,
+        "boss_fortress_retention": 0.981481,
         "boss_gold_gain": 0.007812,
         "boss_gold_score": 0.854167,
         "boss_stress_gold_gain": 0.010417,
         "cand_faults": 0,
         "cand_warnings": 0,
+        "common_surviving_late_k_damage": 1.109708,
+        "common_surviving_late_k_useful": 1.079898,
+        "common_surviving_weight": 1448,
         "conv_gain": 0.032335,
         "conv_lower": 0.014974,
+        "cooldown_violations": 61221,
+        "delayed_forward_hp_delta": 0.348958,
+        "delayed_forward_retention": 0.97931,
         "drift_a_gain": 0.027778,
         "drift_b_gain": 0.031033,
-        "early_death_delta": -1,
+        "early_death_delta": -2,
+        "economic_double_punch_hp_delta": -3.552083,
+        "economic_double_punch_retention": 0.97479,
+        "full_horizon_survivors_late_k_damage": 1.039854,
+        "full_horizon_survivors_late_k_useful": 1.054861,
+        "full_horizon_survivors_weight": 938,
         "gold_gain": 0.039497,
         "gold_lower": 0.022569,
         "h2h_ctrl_cr005_gold_delta": 0.002604,
@@ -4119,17 +4858,28 @@
         "h2h_ctrl_cr009_gold_score": 0.5,
         "h2h_ctrl_cr010_gold_delta": 0.013021,
         "h2h_ctrl_cr010_gold_score": 0.460938,
-        "late_k_damage_ratio_exposed": 1.007548,
-        "late_k_useful_ratio_exposed": 0.997323,
+        "heavy_defense_hp_delta": -0.744792,
+        "heavy_defense_retention": 0.980892,
+        "late_k_damage_ratio_exposed": 1.067149,
+        "late_k_useful_ratio_exposed": 1.059528,
         "lfo_min_gain": 0.027604,
+        "low_early_delta": -2,
         "opp_hp_delta_boss": -0.627604,
-        "opp_hp_delta_overall": -1.526786,
-        "pressure_gap_delta": -2.594494,
-        "repeated_failed_projects_delta": 47,
+        "opp_hp_delta_overall": -1.676649,
+        "pre181_draws_weight": 0,
+        "pre181_loss_delta": -8,
+        "pre181_losses_weight": 17,
+        "pre181_wins_weight": 73,
+        "pressure_gap_delta": -2.951823,
+        "repeated_failed_projects_delta": 119,
         "resistant_gold_gain": 0.049479,
-        "unprotected_retreat_delta": 0.03869,
-        "wasted_travel_per_game_delta": 0.216518,
-        "win_retention_overall": 0.973948,
+        "seat1_early_delta": -2,
+        "synchronized_producer_hp_delta": -3.020833,
+        "synchronized_producer_retention": 0.968504,
+        "travel_mean": 21.198785,
+        "unprotected_retreat_delta": 0.069444,
+        "wasted_travel_per_game_delta": 0.247396,
+        "win_retention_overall": 0.974118,
         "worst_family_gold_gain": 0.002604
       },
       "overall": {
@@ -4578,13 +5328,13 @@
             "op": ">=",
             "status": "PASS",
             "threshold": "17/20",
-            "value": "987/1046"
+            "value": "321/340"
           },
           {
             "op": "<=",
             "status": "PASS",
             "threshold": "0",
-            "value": "-2797/1344"
+            "value": "-4951/2304"
           },
           {
             "op": "<=",
@@ -4596,31 +5346,31 @@
             "op": "<=",
             "status": "PASS",
             "threshold": "0",
-            "value": "-3"
-          },
-          {
-            "op": ">=",
-            "status": "FAIL",
-            "threshold": "19/20",
-            "value": "78/83"
+            "value": "-5"
           },
           {
             "op": ">=",
             "status": "PASS",
             "threshold": "19/20",
-            "value": "12399/12718"
+            "value": "228937400/216794449"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "19/20",
+            "value": "2021076700/1874063979"
           },
           {
             "op": "<=",
             "status": "FAIL",
             "threshold": "0",
-            "value": "401"
+            "value": "777"
           },
           {
             "op": "<=",
             "status": "FAIL",
             "threshold": "0",
-            "value": "715/1344"
+            "value": "761/1152"
           },
           {
             "op": "==",
@@ -4633,6 +5383,114 @@
             "status": "PASS",
             "threshold": "0",
             "value": "0"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "27/28"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-55/32"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "307/324"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-643/384"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "139/145"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-7/24"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "109/119"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-89/24"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "151/157"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-47/48"
+          },
+          {
+            "op": ">=",
+            "status": "PASS",
+            "threshold": "4/5",
+            "value": "115/127"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "1",
+            "value": "-217/48"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-2"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-5"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "-34"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "0",
+            "value": "61932"
+          },
+          {
+            "op": "<=",
+            "status": "PASS",
+            "threshold": "0",
+            "value": "0"
+          },
+          {
+            "op": "<=",
+            "status": "FAIL",
+            "threshold": "12",
+            "value": "8299/384"
           },
           {
             "op": ">=",
@@ -4647,21 +5505,21 @@
             "value": "1/2"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "59/384"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "31/384"
           },
           {
-            "op": ">",
+            "op": ">=",
             "status": "PASS",
-            "threshold": "0",
+            "threshold": "1/50",
             "value": "1/24"
           }
         ],
@@ -5270,10 +6128,11 @@
       "failed_gates": [
         "boss_gold_gain",
         "conv_gain",
+        "cooldown_violations",
         "gold_gain",
         "h2h_cr010_gold_score",
-        "late_k_useful_ratio_exposed",
         "repeated_failed_projects_delta",
+        "travel_mean",
         "wasted_travel_per_game_delta"
       ],
       "family_gains": {
@@ -5309,11 +6168,41 @@
         }
       },
       "gates": {
+        "aggressive_adaptive_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-55/32"
+        },
+        "aggressive_adaptive_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "27/28"
+        },
+        "all_incidents": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "0"
+        },
         "boss_compact_gold_gain": {
           "op": ">",
           "status": "PASS",
           "threshold": "0",
           "value": "13/384"
+        },
+        "boss_fortress_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-643/384"
+        },
+        "boss_fortress_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "307/324"
         },
         "boss_gold_gain": {
           "op": ">=",
@@ -5357,6 +6246,24 @@
           "threshold": "0",
           "value": "5/288"
         },
+        "cooldown_violations": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "0",
+          "value": "61932"
+        },
+        "delayed_forward_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-7/24"
+        },
+        "delayed_forward_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "139/145"
+        },
         "drift_a_gain": {
           "op": ">=",
           "status": "PASS",
@@ -5373,7 +6280,19 @@
           "op": "<=",
           "status": "PASS",
           "threshold": "0",
-          "value": "-3"
+          "value": "-5"
+        },
+        "economic_double_punch_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-89/24"
+        },
+        "economic_double_punch_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "109/119"
         },
         "gold_gain": {
           "op": ">=",
@@ -5394,21 +6313,21 @@
           "value": "53/96"
         },
         "h2h_cr007_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "59/384"
         },
         "h2h_cr008_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "31/384"
         },
         "h2h_cr009_gold_delta": {
-          "op": ">",
+          "op": ">=",
           "status": "PASS",
-          "threshold": "0",
+          "threshold": "1/50",
           "value": "1/24"
         },
         "h2h_cr010_gold_score": {
@@ -5417,23 +6336,41 @@
           "threshold": "13/25",
           "value": "1/2"
         },
+        "heavy_defense_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-47/48"
+        },
+        "heavy_defense_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "151/157"
+        },
         "late_k_damage_ratio_exposed": {
           "op": ">=",
           "status": "PASS",
           "threshold": "19/20",
-          "value": "12399/12718"
+          "value": "2021076700/1874063979"
         },
         "late_k_useful_ratio_exposed": {
           "op": ">=",
-          "status": "FAIL",
+          "status": "PASS",
           "threshold": "19/20",
-          "value": "78/83"
+          "value": "228937400/216794449"
         },
         "lfo_min_gain": {
           "op": ">",
           "status": "PASS",
           "threshold": "0",
           "value": "173/3840"
+        },
+        "low_early_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-5"
         },
         "opp_hp_delta_boss": {
           "op": "<=",
@@ -5445,13 +6382,19 @@
           "op": "<=",
           "status": "PASS",
           "threshold": "0",
-          "value": "-2797/1344"
+          "value": "-4951/2304"
+        },
+        "pre181_loss_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-34"
         },
         "repeated_failed_projects_delta": {
           "op": "<=",
           "status": "FAIL",
           "threshold": "0",
-          "value": "401"
+          "value": "777"
         },
         "resistant_gold_gain": {
           "op": ">",
@@ -5459,17 +6402,41 @@
           "threshold": "0",
           "value": "23/288"
         },
+        "seat1_early_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "0",
+          "value": "-2"
+        },
+        "synchronized_producer_hp_delta": {
+          "op": "<=",
+          "status": "PASS",
+          "threshold": "1",
+          "value": "-217/48"
+        },
+        "synchronized_producer_retention": {
+          "op": ">=",
+          "status": "PASS",
+          "threshold": "4/5",
+          "value": "115/127"
+        },
+        "travel_mean": {
+          "op": "<=",
+          "status": "FAIL",
+          "threshold": "12",
+          "value": "8299/384"
+        },
         "wasted_travel_per_game_delta": {
           "op": "<=",
           "status": "FAIL",
           "threshold": "0",
-          "value": "715/1344"
+          "value": "761/1152"
         },
         "win_retention_overall": {
           "op": ">=",
           "status": "PASS",
           "threshold": "17/20",
-          "value": "987/1046"
+          "value": "321/340"
         },
         "worst_family_gold_gain": {
           "op": ">=",
@@ -5488,17 +6455,36 @@
         "synchronized_producer": 0.045052
       },
       "metrics": {
+        "aggressive_adaptive_hp_delta": -1.71875,
+        "aggressive_adaptive_retention": 0.964286,
+        "all_baseline_exposed_late_k_damage": 1.078446,
+        "all_baseline_exposed_late_k_useful": 1.056011,
+        "all_baseline_exposed_weight": 1538,
+        "all_incidents": 0,
         "boss_compact_gold_gain": 0.033854,
+        "boss_fortress_hp_delta": -1.674479,
+        "boss_fortress_retention": 0.947531,
         "boss_gold_gain": 0.029948,
         "boss_gold_score": 0.876302,
         "boss_stress_gold_gain": 0.026042,
         "cand_faults": 0,
         "cand_warnings": 0,
+        "common_surviving_late_k_damage": 1.098385,
+        "common_surviving_late_k_useful": 1.062885,
+        "common_surviving_weight": 1396,
         "conv_gain": 0.04145,
         "conv_lower": 0.017361,
+        "cooldown_violations": 61932,
+        "delayed_forward_hp_delta": -0.291667,
+        "delayed_forward_retention": 0.958621,
         "drift_a_gain": 0.048394,
         "drift_b_gain": 0.057509,
-        "early_death_delta": -3,
+        "early_death_delta": -5,
+        "economic_double_punch_hp_delta": -3.708333,
+        "economic_double_punch_retention": 0.915966,
+        "full_horizon_survivors_late_k_damage": 1.070319,
+        "full_horizon_survivors_late_k_useful": 1.108291,
+        "full_horizon_survivors_weight": 837,
         "gold_gain": 0.063585,
         "gold_lower": 0.040799,
         "h2h_ctrl_cr005_gold_delta": 0.052083,
@@ -5511,17 +6497,28 @@
         "h2h_ctrl_cr009_gold_score": 0.539062,
         "h2h_ctrl_cr010_gold_delta": 0.052083,
         "h2h_ctrl_cr010_gold_score": 0.5,
-        "late_k_damage_ratio_exposed": 0.974917,
-        "late_k_useful_ratio_exposed": 0.939759,
+        "heavy_defense_hp_delta": -0.979167,
+        "heavy_defense_retention": 0.961783,
+        "late_k_damage_ratio_exposed": 1.078446,
+        "late_k_useful_ratio_exposed": 1.056011,
         "lfo_min_gain": 0.045052,
+        "low_early_delta": -5,
         "opp_hp_delta_boss": -1.674479,
-        "opp_hp_delta_overall": -2.081101,
-        "pressure_gap_delta": -4.02753,
-        "repeated_failed_projects_delta": 401,
+        "opp_hp_delta_overall": -2.148872,
+        "pre181_draws_weight": 0,
+        "pre181_loss_delta": -34,
+        "pre181_losses_weight": 15,
+        "pre181_wins_weight": 127,
+        "pressure_gap_delta": -4.220486,
+        "repeated_failed_projects_delta": 777,
         "resistant_gold_gain": 0.079861,
-        "unprotected_retreat_delta": -0.055804,
-        "wasted_travel_per_game_delta": 0.531994,
-        "win_retention_overall": 0.943595,
+        "seat1_early_delta": -2,
+        "synchronized_producer_hp_delta": -4.520833,
+        "synchronized_producer_retention": 0.905512,
+        "travel_mean": 21.611979,
+        "unprotected_retreat_delta": -0.075521,
+        "wasted_travel_per_game_delta": 0.66059,
+        "win_retention_overall": 0.944118,
         "worst_family_gold_gain": 0.020833
       },
       "overall": {
@@ -5646,7 +6643,7 @@
     "drift_a",
     "drift_b"
   ],
-  "runner_manifest_sha256": "38eb658dc27606d16f86016000039076c5020ef29f2771a5b442c865ea230b4e",
+  "runner_manifest_sha256": "b2f0dbe4f7e2fd3ef0897d206ca1ae44cbd0d419a8f8c9d015147b1930bcef79",
   "schema": "cr011-w2-control-audit-v1",
   "split": "calibration"
 }

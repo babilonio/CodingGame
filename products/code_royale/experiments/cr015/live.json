@@ -1,0 +1,169 @@
+{
+  "kind": "live-diagnostic-summary",
+  "verdict": "PASS",
+  "candidate": "CR-015",
+  "candidate_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "baseline": "CR-005 / submission 42109365",
+  "baseline_sha256": "35cd81c66f0b4a6b40677bb5e1cbfad6dcd46c5c443ee1442fb6bc22f820ef57",
+  "rules": "Gold:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+  "predeclared_pairs": 7,
+  "test_game_cap": 16,
+  "server_test_games_used": 15,
+  "corrected_plan_games": 14,
+  "invalid_baseline_requests": 1,
+  "submissions": 0,
+  "complete_pairs": 7,
+  "improved": 1,
+  "unchanged": 6,
+  "worsened": 0,
+  "candidate_faults": 0,
+  "mean_gain": 0.14285714285714285,
+  "paired_report": "../../../../runs/code_royale/paired-20261229T214126.023502Z.json",
+  "invalid_request": {
+    "replay_id": 956398231,
+    "reason": "Battle-list position mistaken for replay agent seat; valid baseline replay excluded and invalid cohort closed.",
+    "candidate_games": 0
+  },
+  "pairs": [
+    {
+      "original_game_id": 956132679,
+      "seat": 1,
+      "baseline": "lost",
+      "candidate": "lost",
+      "gain": 0,
+      "baseline_replay_id": 956398904,
+      "candidate_replay_id": 956399023,
+      "baseline_scores": [
+        77.0,
+        0.0
+      ],
+      "candidate_scores": [
+        72.0,
+        6.0
+      ],
+      "baseline_turns": 249,
+      "candidate_turns": 250,
+      "opponent_id": 7062686
+    },
+    {
+      "original_game_id": 956135603,
+      "seat": 0,
+      "baseline": "lost",
+      "candidate": "lost",
+      "gain": 0,
+      "baseline_replay_id": 956399295,
+      "candidate_replay_id": 956399161,
+      "baseline_scores": [
+        64.0,
+        76.0
+      ],
+      "candidate_scores": [
+        65.0,
+        82.0
+      ],
+      "baseline_turns": 250,
+      "candidate_turns": 250,
+      "opponent_id": 7062705
+    },
+    {
+      "original_game_id": 956131779,
+      "seat": 1,
+      "baseline": "lost",
+      "candidate": "lost",
+      "gain": 0,
+      "baseline_replay_id": 956399446,
+      "candidate_replay_id": 956399609,
+      "baseline_scores": [
+        70.0,
+        0.0
+      ],
+      "candidate_scores": [
+        77.0,
+        0.0
+      ],
+      "baseline_turns": 245,
+      "candidate_turns": 184,
+      "opponent_id": 7062686
+    },
+    {
+      "original_game_id": 469919336,
+      "seat": 0,
+      "baseline": "lost",
+      "candidate": "won",
+      "gain": 1,
+      "baseline_replay_id": 956400007,
+      "candidate_replay_id": 956399766,
+      "baseline_scores": [
+        19.0,
+        34.0
+      ],
+      "candidate_scores": [
+        30.0,
+        20.0
+      ],
+      "baseline_turns": 250,
+      "candidate_turns": 250,
+      "opponent": "Empress Boss"
+    },
+    {
+      "original_game_id": 956128856,
+      "seat": 1,
+      "baseline": "lost",
+      "candidate": "lost",
+      "gain": 0,
+      "baseline_replay_id": 956400128,
+      "candidate_replay_id": 956400275,
+      "baseline_scores": [
+        28.0,
+        0.0
+      ],
+      "candidate_scores": [
+        30.0,
+        0.0
+      ],
+      "baseline_turns": 161,
+      "candidate_turns": 233,
+      "opponent_id": 7062686
+    },
+    {
+      "original_game_id": 956134184,
+      "seat": 0,
+      "baseline": "lost",
+      "candidate": "lost",
+      "gain": 0,
+      "baseline_replay_id": 956400558,
+      "candidate_replay_id": 956400396,
+      "baseline_scores": [
+        0.0,
+        40.0
+      ],
+      "candidate_scores": [
+        0.0,
+        40.0
+      ],
+      "baseline_turns": 114,
+      "candidate_turns": 242,
+      "opponent_id": 7062705
+    },
+    {
+      "original_game_id": 373594377,
+      "seat": 0,
+      "baseline": "lost",
+      "candidate": "lost",
+      "gain": 0,
+      "baseline_replay_id": 956400651,
+      "candidate_replay_id": 956400727,
+      "baseline_scores": [
+        75.0,
+        78.0
+      ],
+      "candidate_scores": [
+        79.0,
+        85.0
+      ],
+      "baseline_turns": 250,
+      "candidate_turns": 250,
+      "opponent": "Empress Boss"
+    }
+  ]
+}

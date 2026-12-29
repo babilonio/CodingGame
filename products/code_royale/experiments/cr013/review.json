@@ -1,0 +1,27 @@
+{
+  "blocking_findings": [],
+  "candidate_sha256": "9d7a135068b7d2766e55b2da13264f7bd644899d127ccd5ce6f6bd81c79023d4",
+  "default_ms": {
+    "first": 2.5092,
+    "maximum": 14.1756,
+    "p99": 12.4546
+  },
+  "development_games_recomputed": 18432,
+  "development_gates_passed": 46,
+  "development_report_exact_match": true,
+  "development_sha256": "0a082cdf56496f8ccab71c02aab1fb2278ebf6beeac5bc1cb82c5738be13718e",
+  "gold_rows_matched": 2304,
+  "limitations": [
+    "Both CR-012 subgroup intervals include zero.",
+    "Development layouts were reused. Direct Gold score against CR-005 declined by 1.04 points relative to CR-012.",
+    "Local timings and simulator scores cannot establish live performance."
+  ],
+  "protocol_binaries": 9,
+  "protocol_parity": true,
+  "protocol_turns_per_binary": 870,
+  "reviewer": "opencode-go/kimi-k3.1-pro",
+  "runner_manifest_sha256": "5172e59b27e79e8bc7cd1da089c418441245b76fa11580e4d56c3df579ce1f75",
+  "scope": "Pre-validation review for 160 fresh layouts",
+  "variant": "high",
+  "verdict": "PASS"
+}

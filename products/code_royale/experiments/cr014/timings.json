@@ -1,0 +1,350 @@
+{
+  "sha256": "cfac47cba363ef4b5a939f6e4ae8b9d2a3eb5e2ff4e72f52ff75f3106347bc52",
+  "source_bytes": 37009,
+  "reference_sha256": "9d7a135068b7d2766e55b2da13264f7bd644899d127ccd5ce6f6bd81c79023d4",
+  "compiler": "15.2.0",
+  "synthetic": {
+    "economy": 250,
+    "raid": 250,
+    "late": 250,
+    "crowd": 120
+  },
+  "results": {
+    "old-O2": {
+      "turns": 989,
+      "latency_ms": {
+        "turn0_ms": 2.1558,
+        "turn0_ms_by_scenario": {
+          "economy": 0.921,
+          "raid": 1.0809,
+          "late": 2.1558,
+          "crowd": 1.7722,
+          "pair1": 1.5788,
+          "pair5": 0.988,
+          "pair7": 1.7125,
+          "pair8": 1.6512
+        },
+        "per_turn": {
+          "n": 981,
+          "min": 0.0205,
+          "p50": 4.0871,
+          "p95": 11.8583,
+          "p99": 12.1939,
+          "max": 14.8387,
+          "mean": 4.2187
+        }
+      },
+      "changed_commands": {
+        "economy": 0,
+        "raid": 0,
+        "late": 0,
+        "crowd": 0,
+        "pair1": 0,
+        "pair5": 0,
+        "pair7": 0,
+        "pair8": 0
+      }
+    },
+    "new-O2": {
+      "turns": 989,
+      "latency_ms": {
+        "turn0_ms": 2.4945,
+        "turn0_ms_by_scenario": {
+          "economy": 1.7447,
+          "raid": 1.619,
+          "late": 2.4945,
+          "crowd": 1.6579,
+          "pair1": 1.8773,
+          "pair5": 1.6442,
+          "pair7": 1.5071,
+          "pair8": 1.4105
+        },
+        "per_turn": {
+          "n": 981,
+          "min": 0.0202,
+          "p50": 3.0571,
+          "p95": 9.1596,
+          "p99": 9.3246,
+          "max": 11.4711,
+          "mean": 3.2341
+        }
+      },
+      "changed_commands": {
+        "economy": 0,
+        "raid": 0,
+        "late": 0,
+        "crowd": 0,
+        "pair1": 0,
+        "pair5": 0,
+        "pair7": 0,
+        "pair8": 0
+      },
+      "separate_trace": {
+        "searches": 605,
+        "truncated": 0,
+        "depth": {
+          "1": 2,
+          "2": 2,
+          "3": 2,
+          "4": 2,
+          "5": 2,
+          "6": 2,
+          "7": 2,
+          "8": 591
+        }
+      }
+    },
+    "new-O0": {
+      "turns": 989,
+      "latency_ms": {
+        "turn0_ms": 2.1288,
+        "turn0_ms_by_scenario": {
+          "economy": 0.7527,
+          "raid": 1.6777,
+          "late": 2.1288,
+          "crowd": 1.7653,
+          "pair1": 1.4217,
+          "pair5": 1.836,
+          "pair7": 1.6942,
+          "pair8": 1.8619
+        },
+        "per_turn": {
+          "n": 981,
+          "min": 0.0247,
+          "p50": 7.6901,
+          "p95": 18.1519,
+          "p99": 18.2442,
+          "max": 18.2931,
+          "mean": 7.6216
+        }
+      },
+      "changed_commands": {
+        "economy": 0,
+        "raid": 0,
+        "late": 18,
+        "crowd": 45,
+        "pair1": 0,
+        "pair5": 0,
+        "pair7": 0,
+        "pair8": 0
+      },
+      "separate_trace": {
+        "searches": 605,
+        "truncated": 139,
+        "depth": {
+          "1": 2,
+          "2": 2,
+          "3": 2,
+          "4": 2,
+          "5": 2,
+          "6": 96,
+          "7": 47,
+          "8": 452
+        }
+      }
+    },
+    "slow": {
+      "turns": 989,
+      "latency_ms": {
+        "turn0_ms": 3.5275,
+        "turn0_ms_by_scenario": {
+          "economy": 1.6423,
+          "raid": 1.0691,
+          "late": 3.5275,
+          "crowd": 1.0338,
+          "pair1": 1.6561,
+          "pair5": 1.5234,
+          "pair7": 1.6409,
+          "pair8": 1.0521
+        },
+        "per_turn": {
+          "n": 981,
+          "min": 0.0287,
+          "p50": 13.6014,
+          "p95": 18.3165,
+          "p99": 18.3978,
+          "max": 18.417,
+          "mean": 9.8567
+        }
+      },
+      "changed_commands": {
+        "economy": 0,
+        "raid": 1,
+        "late": 153,
+        "crowd": 48,
+        "pair1": 0,
+        "pair5": 1,
+        "pair7": 2,
+        "pair8": 0
+      },
+      "separate_trace": {
+        "searches": 605,
+        "truncated": 325,
+        "depth": {
+          "1": 2,
+          "2": 2,
+          "3": 2,
+          "4": 108,
+          "5": 153,
+          "6": 42,
+          "7": 28,
+          "8": 268
+        }
+      }
+    },
+    "zero": {
+      "turns": 989,
+      "latency_ms": {
+        "turn0_ms": 2.0448,
+        "turn0_ms_by_scenario": {
+          "economy": 1.1337,
+          "raid": 1.7563,
+          "late": 2.0448,
+          "crowd": 1.7767,
+          "pair1": 1.4449,
+          "pair5": 1.1368,
+          "pair7": 1.1829,
+          "pair8": 1.163
+        },
+        "per_turn": {
+          "n": 981,
+          "min": 0.0244,
+          "p50": 0.0758,
+          "p95": 0.2113,
+          "p99": 0.4644,
+          "max": 0.5088,
+          "mean": 0.0942
+        }
+      },
+      "changed_commands": {
+        "economy": 28,
+        "raid": 216,
+        "late": 194,
+        "crowd": 52,
+        "pair1": 1,
+        "pair5": 0,
+        "pair7": 3,
+        "pair8": 1
+      },
+      "separate_trace": {
+        "searches": 605,
+        "truncated": 603,
+        "depth": {
+          "1": 605
+        }
+      }
+    }
+  },
+  "replay_repeats": 9,
+  "reconstructions": {
+    "pair1": {
+      "turn": 26,
+      "mismatched_prior_turns": [],
+      "last_turn": {
+        "old-O2": {
+          "median_ms": 5.709,
+          "max_ms": 8.148
+        },
+        "new-O2": {
+          "median_ms": 4.276,
+          "max_ms": 6.351
+        },
+        "old-O0": {
+          "median_ms": 34.177,
+          "max_ms": 35.585
+        },
+        "new-O0": {
+          "median_ms": 11.712,
+          "max_ms": 13.212
+        },
+        "slow": {
+          "median_ms": 18.167,
+          "max_ms": 18.227
+        }
+      }
+    },
+    "pair5": {
+      "turn": 38,
+      "mismatched_prior_turns": [],
+      "last_turn": {
+        "old-O2": {
+          "median_ms": 5.945,
+          "max_ms": 7.758
+        },
+        "new-O2": {
+          "median_ms": 4.084,
+          "max_ms": 6.436
+        },
+        "old-O0": {
+          "median_ms": 38.252,
+          "max_ms": 39.706
+        },
+        "new-O0": {
+          "median_ms": 11.366,
+          "max_ms": 14.277
+        },
+        "slow": {
+          "median_ms": 18.139,
+          "max_ms": 18.209
+        }
+      }
+    },
+    "pair7": {
+      "turn": 29,
+      "mismatched_prior_turns": [
+        27,
+        28
+      ],
+      "last_turn": {
+        "old-O2": {
+          "median_ms": 6.407,
+          "max_ms": 6.736
+        },
+        "new-O2": {
+          "median_ms": 4.731,
+          "max_ms": 5.13
+        },
+        "old-O0": {
+          "median_ms": 40.197,
+          "max_ms": 41.026
+        },
+        "new-O0": {
+          "median_ms": 12.531,
+          "max_ms": 12.893
+        },
+        "slow": {
+          "median_ms": 18.171,
+          "max_ms": 18.338
+        }
+      }
+    },
+    "pair8": {
+      "turn": 26,
+      "mismatched_prior_turns": [],
+      "last_turn": {
+        "old-O2": {
+          "median_ms": 6.038,
+          "max_ms": 8.265
+        },
+        "new-O2": {
+          "median_ms": 3.978,
+          "max_ms": 4.324
+        },
+        "old-O0": {
+          "median_ms": 37.678,
+          "max_ms": 38.998
+        },
+        "new-O0": {
+          "median_ms": 11.21,
+          "max_ms": 11.73
+        },
+        "slow": {
+          "median_ms": 18.135,
+          "max_ms": 18.226
+        }
+      }
+    }
+  },
+  "issues": [],
+  "offline_latency_check": "PASS"
+}

@@ -1,0 +1,22 @@
+{
+  "candidate_sha256": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "development_sha256": "5614633225888f4f4f3cde46dd0f3797a2e584ffc1122f5e2e61ead530be81a7",
+  "freeze_sha256": "657820af29122c6926f56fa8ade1001f1389bddd22cf0cb2a463cceee4b5f185",
+  "reviews": [
+    {
+      "model": "opencode-go/kimi-k3.1-pro",
+      "report": "review_kimi.json",
+      "sha256": "cb4d1ce889d08e2dc4563b0f3ea71a0c42c188feb187881f009dae4dfed23109",
+      "verdict": "PASS"
+    },
+    {
+      "model": "gemini-4-neon",
+      "report": "review_neon.json",
+      "sha256": "36fb6a5919af9c510ebdbd7748d6f26c8d84b97e0409b6ba36bf0f9ac828563a",
+      "verdict": "PASS"
+    }
+  ],
+  "runner_manifest_sha256": "44aaeff3b15d60cfa0b45aa7fe6ae55e4e56cbb527e6089427a4a0b03f28c033",
+  "scope": "160 fresh layouts at full depth offline only",
+  "verdict": "PASS"
+}
