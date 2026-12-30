@@ -1,0 +1,34 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "complete": 8,
+  "improved": 3,
+  "unchanged": 5,
+  "worsened": 0,
+  "mean_gain": 0.375,
+  "policy": {
+    "rules": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+    "baseline_sha256": "c2a7527b83f2f4669665d66e762d768f57a76e721301c47693ae0fc1ca7ccc56",
+    "candidate_sha256": "62f6740f31d3a50336b87249414111b4369fed9db11c0c51f712621f898cbea4",
+    "min_pairs": 8,
+    "min_gain": 0.125
+  },
+  "ticket_id": "COTC-001",
+  "job_id": "job-1798644440114246215-b269a167",
+  "cohort_sha256": "40be2f0a522304c5c88117bd8f5296a0c72d6f3927fc1d69114e358af2a5d13b",
+  "original_plan_sha256": "40b3a7067b8b2d6f9912b8482e2f0f00692bbb064ecbe8a87a1761e50bf14e24",
+  "report_sha256": "fdb75b355bdb1991132b85de21ef989f4e1c31ddd1872d110fa2422468a7b55d",
+  "games_used": 16,
+  "baseline": {
+    "wins": 4,
+    "draws": 0,
+    "losses": 4,
+    "faults": 0
+  },
+  "candidate": {
+    "wins": 7,
+    "draws": 0,
+    "losses": 1,
+    "faults": 0
+  }
+}

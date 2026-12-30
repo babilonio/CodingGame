@@ -47,6 +47,18 @@
       "note": "Independent adversarial review (Kimi 3.1 Pro): APPROVE_SEALED_SPLIT for Silver-climb gate. Zero CRITICAL/HIGH findings. Reproduced audit, latency (6.20ms turn0 / 0.49ms later max), dry-run 8-pair plan, Phase 2 and hygiene. Medium follow-ups for COTC-002+: exact simultaneous-collision simulation, qualify.py fault instrumentation, non-saturated diverse sparring panel; Gold/Legend strategic gaps: mine laying/chains, non-straight-line enemy prediction, joint fleet planning.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 80,
+      "ticket": "COTC-001",
+      "time": 1798647194.0728629,
+      "action": "note",
+      "state": "review",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Independent final release review requested from Kimi 3.1 Pro for frozen candidate 62f6740f31d3. Sealed split 01 spent once. All 20 predicates passed on 576 pairs, gain +0.6823 (95% interval +0.6372 to +0.7240), report a4a8bc843583. Silver screen PASS on 8/8 pairs, 7W 0D 1L vs 4W 0D 4L, gain +0.375, zero faults. All six gates verified. 16 tests, zero submissions. Please audit stored evidence and record an independent job verdict before release. Do not rerun qualification or live games.",
+      "run": null,
+      "sha": null
     }
   ]
 }
