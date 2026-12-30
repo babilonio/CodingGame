@@ -121,6 +121,18 @@
       "note": "Independent qualification review requested from Kimi 3.1 Pro. Frozen source a17180499cad and manifest 4066cd7a8051. Replayed 110 Silver outcomes, 15467 orders and 26463 motion stages. Strategy 5000 and sanitizer 1000 passed. Development 06 gained +0.2240 on 288 pairs with 95% interval +0.1493 to +0.2986. Duel gain remains uncertain. Audit via python3 -m products.coders_of_the_caribbean.experiments.cotc002.audit and see the experiment guide. Split 02 unspent, no live games or submissions. Recheck Silver context before spending. Independent final release review required later.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 86,
+      "ticket": "COTC-002",
+      "time": 1798648986.2984705,
+      "action": "note",
+      "state": "review",
+      "actor": "kimi-3.1-pro-review",
+      "owner": "astra-implementation",
+      "note": "Independent adversarial pre-qualification review (Kimi 3.1 Pro): APPROVE_SEALED_SPLIT for Silver qualification split 02 ONLY (does not authorize live games or submission). Zero CRITICAL/HIGH findings. Verified audit, protocol runner, latency (6.57ms turn0 / 2.56ms later max + 94-entity dense stress 1.90ms max), dry-run 8-pair plan, Phase 2 and hygiene. Medium notes: 1v1 duel improvement unproven with hunter subgroup regression (-0.0469) \u2014 inspect sealed 1v1 stratum & subgroups before any live games; hunter/trapper share a beam planner.",
+      "run": null,
+      "sha": null
     }
   ]
 }

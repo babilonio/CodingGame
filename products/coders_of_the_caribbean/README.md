@@ -2,9 +2,9 @@
 
 The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the-caribbean) was already in Silver when onboarding began on 30 December 2026. The [previous release](history/attribution.json) is submission 17169922, settled at 100%, Silver 1111/1417, rated 12.43 against a 30.19 boss. Its 153 battles since promotion on 27 November were 80 wins, 72 losses and one draw.
 
-## COTC-002 awaiting independent review
+## COTC-002 sealed qualification
 
-The [candidate](experiments/cotc002/candidate.cpp) and [gate manifest](experiments/cotc002/gates.json) are frozen for Silver. **Qualification split 02 and all COTC-002 external games remain unspent.** See the [audit commands, loss analysis and review criteria](experiments/cotc002/README.md) before continuing. On promotion, recheck the new rules and replace the Silver screen before any live testing.
+Kimi 3.1 Pro approved spending **only sealed offline qualification split 02** (0 CRITICAL / 0 HIGH findings; 1v1 stratum and hunter subgroup to be inspected before authorizing any live games). The [candidate](experiments/cotc002/candidate.cpp) and [gate manifest](experiments/cotc002/gates.json) remain frozen for Silver, and all COTC-002 live games and submission remain unspent. See [COTC-002 review notes](experiments/cotc002/README.md).
 
 The new fleet planner accounts for simultaneous collisions, evasive steering, shell threats, mine traps and usable rum. All 110 Silver games replayed with matching terminal scores and orders. All 26,463 motion stages agreed with the pinned Java referee. On 288 development pairs, the gain over COTC-001 was +0.2240 points per game with a 95% interval of +0.1493 to +0.2986. Single-ship improvement remains uncertain. Strategy passed 5,000 turns and ASan/UBSan passed 1,000. Across 2,187 timing requests, maximum latency was 7.11 ms on turn zero and 2.74 ms later. The source is 24,336 bytes.
 
