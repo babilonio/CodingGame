@@ -4,11 +4,15 @@ The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the
 
 ## COTC-002 qualification
 
-**All six gates passed. Independent final release review is pending.** Submission `42154895` (`COTC-001`) remains active in Silver #1/1,417 (promotion-eligible).
+**Submission 42155157 settled first in Silver at 100% on 30 December 2026.** At 17:11 UTC it ranked 1/1,418 in Silver and 349/5,137 overall, rated **36.55** against the **30.88** boss (**+3.79** score vs. `COTC-001`'s 32.76). CodinGame confirmed eligibility for the next promotion run (expected around **18:55 UTC**). Gold and Legend remain unverified.
+
+[Attribution](history/attribution.json) covers all 110 completed Silver games from the release at 17:07:34.200 UTC to this snapshot: **101 wins, 2 draws and 7 losses** (**91.8% win rate**, **+10.91%** vs. `COTC-001`), with 0.0% faults and 6.95 mines laid per game.
+
+All six gates passed. Kimi 3.1 Pro independently approved release (`APPROVE_RELEASE`; 0 CRITICAL / 0 HIGH / 0 MEDIUM / 0 LOW findings) after verifying the corrected seat-level summary. The authorized dry run passed, followed by one ranked submission with exact byte-for-byte readback (`a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d`).
 
 **[Split 02 passed](experiments/COTC-002.gates.json) and is spent.** The [candidate](experiments/cotc002/candidate.cpp) and [gates](experiments/cotc002/gates.json) remain frozen; see [pre-qualification notes](experiments/cotc002/README.md).
 
-The [Silver live screen](experiments/COTC-002.paired-summary.json) passed all eight predeclared pairs (16/16 games, zero faults on either side). COTC-002 went **6–0–2** and COTC-001 went **5–0–3** in wins, draws and losses: **3 improved, 3 unchanged, 2 worsened**, mean gain **`+0.125`** (exact minimum threshold `+0.125`). By fleet size: 3-ship **4–0** vs **2–2** (`+0.50`), 2-ship **1–1** vs **2–0** (`−0.50`), 1-ship **1–1** vs **1–1** (`0.00`: flipped the prior 95-turn rotation-block duel loss `76–0`, lost a 134-turn duel `0–2`). By seat: seat 0 `+0.25`, seat 1 `0.00`. No submissions have been spent on COTC-002.
+The [Silver live screen](experiments/COTC-002.paired-summary.json) ([paired artifact](experiments/COTC-002.paired.json), [plan](experiments/COTC-002.plan.json)) passed all eight predeclared pairs (16/16 games, zero faults on either side). COTC-002 went **6–0–2** and COTC-001 went **5–0–3** in wins, draws and losses: **3 improved, 3 unchanged, 2 worsened**, mean gain **`+0.125`** (exact minimum threshold `+0.125`). By fleet size: 3-ship **4–0** vs **2–2** (`+0.50`), 2-ship **1–1** vs **2–0** (`−0.50`), 1-ship **1–1** vs **1–1** (`0.00`: flipped the prior 95-turn rotation-block duel loss `76–0`, lost a 134-turn duel `0–2`). By seat: seat 0 `+0.25`, seat 1 `0.00`.
 
 On 96 fresh layouts, 32 per fleet size, COTC-002 went **431–10–135** and COTC-001 went **238–202–136** in wins, draws and losses. Across 576 pairs (1,152 offline games) the gain was **+0.1684 points per game** with a 95% interval of **+0.1172 to +0.2170**. All 20 predicates and 20 negative controls passed. All eight warning and fault counts were zero.
 
@@ -78,6 +82,6 @@ COTC-001 searches six turns ahead with a beam of 40 distinct poses per ship. It 
 
 ## Campaign
 
-[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed two of 12 attempts, used 16 of 160 external evaluations and made one of six releases. [COTC-001](tickets.json) and its job are complete. The [queue history](history/tickets.json) records the reviews, release and COTC-002 review request.
+[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed two of 12 attempts, used 32 of 160 external evaluations and made two of six releases. [COTC-001 and COTC-002](tickets.json) and their jobs are complete. The [queue history](history/tickets.json) records the reviews, releases and completions. Waiting for the next promotion run (expected around 18:55 UTC) before diagnosing Gold games and starting COTC-003.
 
 Keep the prior source, logs, seeds, matrix CSVs and live plan private under the ignored product run directory. The factory stores context-keyed observations in one telemetry database. On promotion, read the live rules and league history again. Bound each slice by its actual UTC entry and exit times, use the matching rules fingerprint, and verify the current submission before ingesting. Use explicit battle IDs for an older context when the live fingerprint has changed. Check for 100% settlement and completed Legend battles on the verified submission before reporting success.

@@ -181,6 +181,30 @@
       "note": "Fixed Kimi 3.1 Pro BLOCK_RELEASE finding: programmatically recomputed COTC-002.paired-summary.json and fixed README.md seat breakdown (seat 0: candidate 3-0-1 vs baseline 2-0-2, gain +0.25; seat 1: candidate 3-0-1 vs baseline 3-0-1, gain 0.00). Re-requesting Kimi 3.1 Pro final release re-review.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 91,
+      "ticket": "COTC-002",
+      "time": 1798650334.982602,
+      "action": "note",
+      "state": "review",
+      "actor": "kimi-3.1-pro-review",
+      "owner": "astra-implementation",
+      "note": "Independent final release re-review (Kimi 3.1 Pro): APPROVE_RELEASE for COTC-002 Silver submission. Verified corrected seat-level publication (seat 0: 3-0-1 vs 2-0-2, +0.25; seat 1: 3-0-1 vs 3-0-1, 0.00), all 6 gates, sealed +0.1684, live +0.125, 0 faults, clean 16-op provenance, hygiene, and 0 pending ops.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 92,
+      "ticket": "COTC-002",
+      "time": 1798650461.706971,
+      "action": "complete",
+      "state": "done",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Verified live Silver submission 42155157, exact readback a17180499cad.",
+      "run": null,
+      "sha": null
     }
   ]
 }

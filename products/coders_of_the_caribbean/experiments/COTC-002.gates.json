@@ -95,5 +95,24 @@
       "metadata": {}
     }
   },
-  "review": null
+  "review": {
+    "reviewer": "kimi-3.1-pro-review",
+    "verdict": "approved",
+    "note": "Independent final release audit passed for COTC-002 (6/6 gates verified: sealed +0.1684, live 8-pair +0.125 == threshold, 0 faults, seat-level publication fixed and verified).",
+    "time": 1798650332.6590097,
+    "candidate_source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+    "candidate_binary_sha256": "8794879cd7b34dccae505a6b2f5c02e460e91ce45f4fc92a04ce5c68f62b892e",
+    "gate_manifest_sha256": "4066cd7a805183281496a4aecd2c4195ab146a3ca41e36391c62215c06e505e7",
+    "gate_result_digests": {
+      "strategy": "61c18a21d7fc5e2c95595ef2157b09a2459d0539181345d6dcc667515d5b7b7d",
+      "sanitizer": "90c5e03ceae270f4dba77f5adf0264aeba7a3f0789186691a75ac1fb173e31ac",
+      "parity": "2363e8c59a2b3a01c7fe4e7606e5a479f3479f42bd727c06f18b0e0129f42457",
+      "latency": "640a8831813922bccfa280608d07e8367fbeb513ed3e0a675caf39868b768c38",
+      "matrix": "b9e08f70fe6704da2c9e57c1d050acec944ab54d215a12e52361d34a4af21270",
+      "paired": "8cb59d16e629684d677b68f5d858501908124b0a6868a32536ced427512ce1ad"
+    },
+    "paired_manifest_sha256": "91c2e94723079daeb61a62037772e1bf5a7ac0fa35cd33a4bacce270e8de7935",
+    "paired_cohort_sha256": "18990684fce5e8642a6d5e3ffb39d34c490ddb0820ef6c9f0892b2231ea3fbf2",
+    "rules": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f"
+  }
 }

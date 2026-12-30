@@ -1,0 +1,234 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "pairs": [
+    {
+      "game_id": 956883642,
+      "options": "seed=646046562\nmineCount=6\nbarrelCount=13\nshipsPerPlayer=3",
+      "seat": 0,
+      "opponent": 1577156,
+      "baseline": {
+        "game_id": 956895098,
+        "result": "lost",
+        "scores": [
+          0.0,
+          12.0
+        ],
+        "turns": 105,
+        "report_sha256": "0804b7cc955041be7730bd875b8150866420c48405045422cc2c1c4c5afdc2cc"
+      },
+      "candidate": {
+        "game_id": 956895535,
+        "result": "won",
+        "scores": [
+          10.0,
+          0.0
+        ],
+        "turns": 104,
+        "report_sha256": "860ebfb725ee9dc96bc46f158a8a8490430695440bcc71239059799062e77590"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 956883489,
+      "options": "seed=366371833\nmineCount=8\nbarrelCount=18\nshipsPerPlayer=3",
+      "seat": 1,
+      "opponent": 6949282,
+      "baseline": {
+        "game_id": 956895816,
+        "result": "lost",
+        "scores": [
+          26.0,
+          0.0
+        ],
+        "turns": 106,
+        "report_sha256": "5e9b1af2bacc3f4aa4843c817ffbc71f367461a9df7ed36b8f36e4271ac0cc5a"
+      },
+      "candidate": {
+        "game_id": 956895684,
+        "result": "won",
+        "scores": [
+          0.0,
+          111.0
+        ],
+        "turns": 81,
+        "report_sha256": "e46eaca0c8cab7f4cc961e7cc079b884ee031243fc85717370e5930081ce1c53"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 956883999,
+      "options": "seed=50551735\nmineCount=5\nbarrelCount=18\nshipsPerPlayer=2",
+      "seat": 1,
+      "opponent": 1592977,
+      "baseline": {
+        "game_id": 956895904,
+        "result": "won",
+        "scores": [
+          0.0,
+          5.0
+        ],
+        "turns": 115,
+        "report_sha256": "690eeb192f4da486a0399b157971f887edd221a9db83c2c98ffd4c5d2485d90c"
+      },
+      "candidate": {
+        "game_id": 956896004,
+        "result": "won",
+        "scores": [
+          0.0,
+          19.0
+        ],
+        "turns": 108,
+        "report_sha256": "da03fbc1337cc3b13ecbed036f308a622d45615c10644efc4e8f4a8eb5fe5b9f"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 956884034,
+      "options": "seed=441302734\nmineCount=10\nbarrelCount=25\nshipsPerPlayer=1",
+      "seat": 0,
+      "opponent": 7058419,
+      "baseline": {
+        "game_id": 956896242,
+        "result": "lost",
+        "scores": [
+          0.0,
+          15.0
+        ],
+        "turns": 95,
+        "report_sha256": "c31c3a75f374ed7b411045aefadb2e30fdf801210279b2d5ebe0c8997505404d"
+      },
+      "candidate": {
+        "game_id": 956896161,
+        "result": "won",
+        "scores": [
+          76.0,
+          0.0
+        ],
+        "turns": 88,
+        "report_sha256": "cbfb50d1788701821a6503dca58a88e13a218219ee2b07a68d4239879007708d"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 956883445,
+      "options": "seed=898430882\nmineCount=6\nbarrelCount=22\nshipsPerPlayer=1",
+      "seat": 1,
+      "opponent": 6873277,
+      "baseline": {
+        "game_id": 956896373,
+        "result": "won",
+        "scores": [
+          0.0,
+          34.0
+        ],
+        "turns": 87,
+        "report_sha256": "7fe639f20945d14aa2ea65363dba588d8345069d9fed3811f6dff42bc464954e"
+      },
+      "candidate": {
+        "game_id": 956896488,
+        "result": "lost",
+        "scores": [
+          2.0,
+          0.0
+        ],
+        "turns": 134,
+        "report_sha256": "8ea6f4b5cab1eecf425d5c287bfd5b0968c2db86df16e310f42508db561af53e"
+      },
+      "gain": -1
+    },
+    {
+      "game_id": 956882805,
+      "options": "seed=287769241\nmineCount=7\nbarrelCount=12\nshipsPerPlayer=2",
+      "seat": 0,
+      "opponent": 1538880,
+      "baseline": {
+        "game_id": 956896741,
+        "result": "won",
+        "scores": [
+          60.0,
+          0.0
+        ],
+        "turns": 34,
+        "report_sha256": "3943a30d5c3c0c96d884d07e3dbc5a3e193e1df45b0730e78899a32c9089be21"
+      },
+      "candidate": {
+        "game_id": 956896622,
+        "result": "lost",
+        "scores": [
+          0.0,
+          14.0
+        ],
+        "turns": 111,
+        "report_sha256": "3841407659b0c167353cde994c5aea6cc157ab88002f08b8bd1e1d0051179593"
+      },
+      "gain": -1
+    },
+    {
+      "game_id": 956882813,
+      "options": "seed=47931477\nmineCount=10\nbarrelCount=13\nshipsPerPlayer=3",
+      "seat": 0,
+      "opponent": 6947345,
+      "baseline": {
+        "game_id": 956896845,
+        "result": "won",
+        "scores": [
+          24.0,
+          0.0
+        ],
+        "turns": 76,
+        "report_sha256": "f2034227296617b91c58fa58dc899259e99c19bdca4bb99ffd3cd7a61c95170e"
+      },
+      "candidate": {
+        "game_id": 956896930,
+        "result": "won",
+        "scores": [
+          211.0,
+          0.0
+        ],
+        "turns": 49,
+        "report_sha256": "17df0c06fb356e93f0727aa6be05ff15261e4753ca38b6f0d58a3ddb4b0897ef"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 956882706,
+      "options": "seed=677117220\nmineCount=9\nbarrelCount=12\nshipsPerPlayer=3",
+      "seat": 1,
+      "opponent": 1309283,
+      "baseline": {
+        "game_id": 956897158,
+        "result": "won",
+        "scores": [
+          0.0,
+          65.0
+        ],
+        "turns": 75,
+        "report_sha256": "0a307870188d64ee64af1f938f644f37b10697d43e8006dc87ba64cefbbd57b1"
+      },
+      "candidate": {
+        "game_id": 956897068,
+        "result": "won",
+        "scores": [
+          0.0,
+          40.0
+        ],
+        "turns": 83,
+        "report_sha256": "36d96e4ec7b2c35622edfc987d87ee26e4134aaf3b70024aa7fc5b434cb13265"
+      },
+      "gain": 0
+    }
+  ],
+  "complete": 8,
+  "improved": 3,
+  "unchanged": 3,
+  "worsened": 2,
+  "mean_gain": 0.125,
+  "policy": {
+    "rules": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+    "baseline_sha256": "62f6740f31d3a50336b87249414111b4369fed9db11c0c51f712621f898cbea4",
+    "candidate_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+    "min_pairs": 8,
+    "min_gain": 0.125
+  }
+}

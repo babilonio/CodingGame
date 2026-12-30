@@ -75,6 +75,7 @@
       "in_progress": false,
       "percentage": 100,
       "interval_start_utc": "2026-12-30T16:21:48.605Z",
+      "interval_end_utc": "2026-12-30T17:07:34.200Z",
       "battles": 110,
       "wins": 89,
       "losses": 19,
@@ -130,6 +131,79 @@
           "mine_orders": 0.0,
           "ship_turns": 51.6287,
           "turns": 27.7138
+        }
+      }
+    },
+    {
+      "submission_id": 42155157,
+      "ticket_id": "COTC-002",
+      "source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+      "rules": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+      "league": "Silver",
+      "league_rank": 1,
+      "league_total": 1418,
+      "rank": 349,
+      "total": 5137,
+      "score": 36.55,
+      "boss_score": 30.88,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2026-12-30T17:07:34.200Z",
+      "battles": 110,
+      "wins": 101,
+      "losses": 7,
+      "draws": 2,
+      "win_rate": 0.9182,
+      "avg_turns": 85.53,
+      "by_seat": {
+        "0": {
+          "battles": 53,
+          "wins": 46,
+          "losses": 5,
+          "draws": 2,
+          "win_rate": 0.8679
+        },
+        "1": {
+          "battles": 57,
+          "wins": 55,
+          "losses": 2,
+          "draws": 0,
+          "win_rate": 0.9649
+        }
+      },
+      "metrics": {
+        "autopilot_orders": 0.0,
+        "fault": 0.0,
+        "fire_orders": 51.7727,
+        "initial_ships": 2.0091,
+        "mine_orders": 6.9455,
+        "ship_turns": 156.9636,
+        "turns": 85.5273
+      },
+      "metric_samples": {
+        "autopilot_orders": 110,
+        "fault": 110,
+        "fire_orders": 110,
+        "initial_ships": 110,
+        "mine_orders": 110,
+        "ship_turns": 110,
+        "turns": 110
+      },
+      "endings": {},
+      "delta_vs_previous": {
+        "previous_submission_id": 42154895,
+        "score": 3.79,
+        "league_rank": 0,
+        "win_rate": 0.1091,
+        "avg_turns": 5.34,
+        "metrics": {
+          "autopilot_orders": 0.0,
+          "fault": 0.0,
+          "fire_orders": 5.9182,
+          "initial_ships": 0.0636,
+          "mine_orders": 6.9455,
+          "ship_turns": 16.3545,
+          "turns": 5.3364
         }
       }
     }

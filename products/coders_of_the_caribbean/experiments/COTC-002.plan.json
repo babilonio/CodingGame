@@ -1,0 +1,137 @@
+{
+  "rules": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+  "baseline_sha256": "62f6740f31d3a50336b87249414111b4369fed9db11c0c51f712621f898cbea4",
+  "candidate_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+  "min_pairs": 8,
+  "min_gain": 0.125,
+  "pairs": [
+    {
+      "game_id": 956883642,
+      "options": "seed=646046562\nmineCount=6\nbarrelCount=13\nshipsPerPlayer=3",
+      "seat": 0,
+      "opponent": 1577156,
+      "scores": [
+        0.0,
+        12.0
+      ],
+      "baseline": "runs/coders_of_the_caribbean/COTC-002/956883642-baseline.json",
+      "candidate": "runs/coders_of_the_caribbean/COTC-002/956883642-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 956883489,
+      "options": "seed=366371833\nmineCount=8\nbarrelCount=18\nshipsPerPlayer=3",
+      "seat": 1,
+      "opponent": 6949282,
+      "scores": [
+        26.0,
+        0.0
+      ],
+      "baseline": "runs/coders_of_the_caribbean/COTC-002/956883489-baseline.json",
+      "candidate": "runs/coders_of_the_caribbean/COTC-002/956883489-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 956883999,
+      "options": "seed=50551735\nmineCount=5\nbarrelCount=18\nshipsPerPlayer=2",
+      "seat": 1,
+      "opponent": 1592977,
+      "scores": [
+        14.0,
+        0.0
+      ],
+      "baseline": "runs/coders_of_the_caribbean/COTC-002/956883999-baseline.json",
+      "candidate": "runs/coders_of_the_caribbean/COTC-002/956883999-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 956884034,
+      "options": "seed=441302734\nmineCount=10\nbarrelCount=25\nshipsPerPlayer=1",
+      "seat": 0,
+      "opponent": 7058419,
+      "scores": [
+        0.0,
+        15.0
+      ],
+      "baseline": "runs/coders_of_the_caribbean/COTC-002/956884034-baseline.json",
+      "candidate": "runs/coders_of_the_caribbean/COTC-002/956884034-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 956883445,
+      "options": "seed=898430882\nmineCount=6\nbarrelCount=22\nshipsPerPlayer=1",
+      "seat": 1,
+      "opponent": 6873277,
+      "scores": [
+        0.0,
+        34.0
+      ],
+      "baseline": "runs/coders_of_the_caribbean/COTC-002/956883445-baseline.json",
+      "candidate": "runs/coders_of_the_caribbean/COTC-002/956883445-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 956882805,
+      "options": "seed=287769241\nmineCount=7\nbarrelCount=12\nshipsPerPlayer=2",
+      "seat": 0,
+      "opponent": 1538880,
+      "scores": [
+        12.0,
+        0.0
+      ],
+      "baseline": "runs/coders_of_the_caribbean/COTC-002/956882805-baseline.json",
+      "candidate": "runs/coders_of_the_caribbean/COTC-002/956882805-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 956882813,
+      "options": "seed=47931477\nmineCount=10\nbarrelCount=13\nshipsPerPlayer=3",
+      "seat": 0,
+      "opponent": 6947345,
+      "scores": [
+        24.0,
+        0.0
+      ],
+      "baseline": "runs/coders_of_the_caribbean/COTC-002/956882813-baseline.json",
+      "candidate": "runs/coders_of_the_caribbean/COTC-002/956882813-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 956882706,
+      "options": "seed=677117220\nmineCount=9\nbarrelCount=12\nshipsPerPlayer=3",
+      "seat": 1,
+      "opponent": 1309283,
+      "scores": [
+        0.0,
+        65.0
+      ],
+      "baseline": "runs/coders_of_the_caribbean/COTC-002/956882706-baseline.json",
+      "candidate": "runs/coders_of_the_caribbean/COTC-002/956882706-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    }
+  ]
+}
