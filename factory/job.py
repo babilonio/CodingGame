@@ -1811,6 +1811,7 @@ class JobStore:
         baseline_source,
         *,
         language="C++",
+        baseline_language=None,
         delay_seconds=1.5,
         check_limits=True,
         send=replay.request,
@@ -1830,6 +1831,7 @@ class JobStore:
                 plan_path,
                 baseline_source,
                 language=language,
+                baseline_language=baseline_language,
                 delay_seconds=delay_seconds,
                 check_limits=check_limits,
                 send=send,
@@ -1845,6 +1847,7 @@ class JobStore:
         baseline_source,
         *,
         language="C++",
+        baseline_language=None,
         delay_seconds=1.5,
         check_limits=True,
         send=replay.request,
@@ -2013,7 +2016,7 @@ class JobStore:
                     target,
                     role,
                     sources[role],
-                    language=language,
+                    language=(baseline_language or language) if role == "baseline" else language,
                     cohort_sha256=cohort_sha,
                     expected_rules=plan["rules"],
                     expected_sha256=base_sha if role == "baseline" else cand_sha,
@@ -2640,6 +2643,8 @@ def main():
     rp.add_argument("plan", type=Path)
     rp.add_argument("--work-plan", type=Path)
     rp.add_argument("--baseline", type=Path)
+    rp.add_argument("--language", default="C++")
+    rp.add_argument("--baseline-language")
     rp.add_argument("--connector")
     rp.add_argument("--scheduler", action="store_true")
     rp.add_argument("--delay", type=float, default=1.5)
@@ -2772,6 +2777,8 @@ def main():
                 prod,
                 plan_to_use,
                 args.baseline or prod.SOURCE,
+                language=args.language,
+                baseline_language=args.baseline_language,
                 delay_seconds=args.delay,
                 check_limits=not args.skip_limits_check,
                 connector=conn,

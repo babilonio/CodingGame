@@ -1380,7 +1380,7 @@ class TelemetryStore:
         before = None
         while True:
             page = _call(
-                lambda b=before: connector.list_outcomes(product_mod.ID, submission_id=sid, before=b, limit=100)
+                lambda b=before: connector.list_outcomes(product_mod.ID, cursor=b, submission_id=sid, limit=100)
             )
             for row in page.get("battles") or []:
                 if row.get("done"):

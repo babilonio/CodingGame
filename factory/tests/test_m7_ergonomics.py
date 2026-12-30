@@ -27,6 +27,7 @@ class _FakeProduct:
         return {
             "game_id": log["game_id"],
             "scores": sc,
+            "turns": len(log["frames"]),
             "result": "won" if d > 0 else "lost" if d < 0 else "draw",
             "fault": False,
         }
@@ -334,7 +335,7 @@ class M7ErgonomicsTests(unittest.TestCase):
                         },
                     }
 
-                def list_outcomes(self, pid, *, submission_id=None, before=None, limit=100):
+                def list_outcomes(self, pid, cursor=None, *, submission_id=None, limit=100):
                     return {"battles": battles, "next_before": None}
 
                 def fetch_outcome(self, gid):
@@ -374,6 +375,114 @@ class M7ErgonomicsTests(unittest.TestCase):
             rep = json.loads((root / "attribution.json").read_text(encoding="utf-8"))
             self.assertEqual(len(rep["releases"]), 3)
             self.assertEqual([r["league"] for r in rep["releases"]], ["Silver", "Gold", "Legend"])
+
+    def test_connector_list_outcomes_submission_id_and_run_plan_baseline_language(self):
+        from factory import connector as connector_mod
+
+        calls = []
+
+        def capture(path, payload=None):
+            calls.append((path, payload))
+            return {"battles": [], "next_before": None}
+
+        conn = connector_mod.CodinGameConnector(request_fn=capture)
+        conn.list_outcomes("demo", cursor=99, limit=50, submission_id=42)
+        conn.list_outcomes("demo", cursor=99, limit=50)
+        self.assertEqual(
+            [c[0] for c in calls],
+            [
+                "/puzzles/demo/battles?limit=50&submission=42&before=99",
+                "/puzzles/demo/battles?limit=50&before=99",
+            ],
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            runs = root / "runs"
+            runs.mkdir()
+            db_path = root / "tickets.sqlite3"
+            prod = _FakeProduct(runs)
+            q = tickets.Queue(db_path)
+            q.create(
+                "code_royale",
+                {"id": "CR-903", "priority": 1, "title": "Cross-lang plan", "evidence": "ev", "criteria": "crit", "replays": []},
+                "impl",
+            )
+            store = job_mod.JobStore(db_path)
+            job = store.start("CR-903", "impl")
+            base_src = root / "baseline.py"
+            base_src.write_text("print('0 0')\n", encoding="utf-8")
+            cand_src = root / "candidate.cpp"
+            cand_src.write_text("int main(){return 0;}\n", encoding="utf-8")
+            cand_bin = root / "candidate.bin"
+            cand_bin.write_bytes(b"ELF")
+            store.freeze_candidate(job["job_id"], "impl", cand_src, cand_bin)
+
+            rules_fp = "Gold:" + digest(b"rules")
+            plan_path = root / "plan.json"
+            plan = {
+                "rules": rules_fp,
+                "baseline_sha256": digest(base_src.read_bytes()),
+                "candidate_sha256": digest(cand_src.read_bytes()),
+                "min_pairs": 1,
+                "min_gain": 0.125,
+                "pairs": [
+                    {
+                        "game_id": 100,
+                        "options": "seed=1",
+                        "seat": 0,
+                        "opponent": 55,
+                        "scores": [0.0, 0.0],
+                    }
+                ],
+            }
+            plan_path.write_text(json.dumps(plan), encoding="utf-8")
+
+            sent_languages = []
+            next_gid = [2000]
+
+            def fake_send(path, payload=None):
+                if path == f"/puzzles/{prod.ID}":
+                    return {
+                        "league": "Gold",
+                        "statement": "rules",
+                        "limits": {"requests": {"remaining": 100}},
+                    }
+                if path == f"/puzzles/{prod.ID}/test-games":
+                    sent_languages.append(payload["language"])
+                    next_gid[0] += 1
+                    is_cand = payload["language"] == "C++"
+                    return {
+                        "status": "done",
+                        "limits": {"requests": {"remaining": 99}},
+                        "log": {
+                            "game_id": next_gid[0],
+                            "game_options": "seed=1",
+                            "agents": [
+                                {"index": 0, "me": True, "agent_id": 1},
+                                {"index": 1, "me": False, "agent_id": 55},
+                            ],
+                            "scores": [10.0, 0.0] if is_cand else [0.0, 10.0],
+                            "frames": [{"frame": 0}],
+                        },
+                    }
+                raise AssertionError(f"Unexpected path: {path}")
+
+            result, _ = store.run_paired_plan(
+                job["job_id"],
+                "impl",
+                prod,
+                plan_path,
+                base_src,
+                language="C++",
+                baseline_language="Python3",
+                delay_seconds=0,
+                check_limits=False,
+                send=fake_send,
+            )
+            self.assertEqual(sent_languages, ["Python3", "C++"])
+            self.assertEqual(result["verdict"], "PASS")
+            self.assertEqual(result["mean_gain"], 1.0)
 
 
 if __name__ == "__main__":

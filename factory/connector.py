@@ -66,7 +66,12 @@ class EnvironmentConnector(Protocol):
     def readback_artifact(self, product_id: str, release_id: int | str) -> dict[str, Any]: ...
 
     def list_outcomes(
-        self, product_id: str, cursor: int | str | None = None, *, limit: int = 100
+        self,
+        product_id: str,
+        cursor: int | str | None = None,
+        *,
+        limit: int = 100,
+        submission_id: int | None = None,
     ) -> dict[str, Any]: ...
 
     def fetch_outcome(self, outcome_id: int | str) -> dict[str, Any]: ...
@@ -157,10 +162,16 @@ class CodinGameConnector:
         }
 
     def list_outcomes(
-        self, product_id: str, cursor: int | str | None = None, *, limit: int = 100
+        self,
+        product_id: str,
+        cursor: int | str | None = None,
+        *,
+        limit: int = 100,
+        submission_id: int | None = None,
     ) -> dict[str, Any]:
-        suffix = f"&before={int(cursor)}" if cursor is not None else ""
-        return self._request(f"/puzzles/{product_id}/battles?limit={int(limit)}{suffix}")
+        sub_q = f"&submission={int(submission_id)}" if submission_id is not None else ""
+        before_q = f"&before={int(cursor)}" if cursor is not None else ""
+        return self._request(f"/puzzles/{product_id}/battles?limit={int(limit)}{sub_q}{before_q}")
 
     def fetch_outcome(self, outcome_id: int | str) -> dict[str, Any]:
         return self._request(f"/games/{int(outcome_id)}?format=json")
