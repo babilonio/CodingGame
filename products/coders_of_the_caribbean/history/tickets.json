@@ -59,6 +59,18 @@
       "note": "Independent final release review requested from Kimi 3.1 Pro for frozen candidate 62f6740f31d3. Sealed split 01 spent once. All 20 predicates passed on 576 pairs, gain +0.6823 (95% interval +0.6372 to +0.7240), report a4a8bc843583. Silver screen PASS on 8/8 pairs, 7W 0D 1L vs 4W 0D 4L, gain +0.375, zero faults. All six gates verified. 16 tests, zero submissions. Please audit stored evidence and record an independent job verdict before release. Do not rerun qualification or live games.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 81,
+      "ticket": "COTC-001",
+      "time": 1798647561.138386,
+      "action": "note",
+      "state": "review",
+      "actor": "kimi-3.1-pro-review",
+      "owner": "astra-implementation",
+      "note": "Independent final release review (Kimi 3.1 Pro): APPROVE_RELEASE for COTC-001 Silver submission. Verified all 6 gates, sealed matrix (+0.6823), 8-pair Silver live screen (+0.375, 0 faults), frozen digests, hygiene, and zero pending external ops.",
+      "run": null,
+      "sha": null
     }
   ]
 }

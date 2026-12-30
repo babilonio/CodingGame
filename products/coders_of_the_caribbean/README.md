@@ -4,7 +4,7 @@ The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the
 
 ## COTC-001 qualification
 
-**All six gates passed. Independent final release review is pending.** Submission 17169922 remains active.
+**All six gates passed and Kimi 3.1 Pro recorded independent final release approval (`APPROVE_RELEASE`; 0 CRITICAL / 0 HIGH / 0 MEDIUM findings).** Executing authorized live release for COTC-001.
 
 Kimi 3.1 Pro approved the sealed split with no critical or high findings. The [candidate](experiments/cotc001/candidate.cpp), [development evidence](experiments/cotc001/evidence.json) and [gate configuration](experiments/cotc001/gates.json) stayed frozen throughout qualification. The [review instructions](arena/README.md) describe the protocol. **Split 01 is spent.** Recompute the statistics from the saved matrices without rerunning qualification.
 
@@ -39,6 +39,6 @@ The experimental bot searches six turns ahead with a beam of 40 distinct poses p
 
 ## Campaign
 
-[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed one of 12 metered attempts, used 16 of 160 external evaluations and made zero releases. The ticket planner created [COTC-001](tickets.json) and the queue records the [final review request](history/tickets.json). Job `job-1798644440114246215-b269a167`, owned by `astra-implementation`, has used all 16 test games and still has one submission available. Its single 24-hour attempt ends on 31 December 2026 at 15:27:20 UTC. If the job expires, start a new bounded attempt through the factory and rebind evidence before spending anything.
+[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has reserved one of 12 metered attempts (0 committed), used 16 of 160 external evaluations and made zero releases. The ticket planner created [COTC-001](tickets.json) and the queue records the [final review request](history/tickets.json). Job `job-1798644440114246215-b269a167`, owned by `astra-implementation`, has used all 16 test games and still has one submission available. Its single 24-hour attempt ends on 31 December 2026 at 15:27:20 UTC. If the job expires, start a new bounded attempt through the factory and rebind evidence before spending anything.
 
 Keep the prior source, logs, seeds, matrix CSVs and live plan private under the ignored product run directory. The factory stores context-keyed observations in one telemetry database. On promotion, read the live rules and league history again. Bound each slice by its actual UTC entry and exit times, use the matching rules fingerprint, and verify the current submission before ingesting. Use explicit battle IDs for an older context when the live fingerprint has changed. Check for 100% settlement and completed Legend battles on the verified submission before reporting success.
