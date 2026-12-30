@@ -169,6 +169,18 @@
       "note": "Silver 8-pair live screen completed 16/16 games (PASS, mean_gain +0.125 == min_gain +0.125, 0 faults on either side). Candidate 6-0-2 vs COTC-001 5-0-3 (3 improved, 3 unchanged, 2 worsened). 3v3: 4-0 vs 2-2 (+0.50); 2v2: 1-1 vs 2-0 (-0.50); 1v1: 1-1 vs 1-1 (0.00; flipped 95-turn rotation-block loss 76-0, lost 134-turn duel 0-2). Note: Astra 6.3 delegate hit Codex usage limit until 8:58 PM after launching resume_cotc002.py, which finished all 16 games cleanly with 0 pending ops. Requesting Kimi 3.1 Pro independent final release review (APPROVE_RELEASE vs BLOCK_RELEASE).",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 90,
+      "ticket": "COTC-002",
+      "time": 1798650251.2585294,
+      "action": "note",
+      "state": "review",
+      "actor": "coordinator",
+      "owner": "astra-implementation",
+      "note": "Fixed Kimi 3.1 Pro BLOCK_RELEASE finding: programmatically recomputed COTC-002.paired-summary.json and fixed README.md seat breakdown (seat 0: candidate 3-0-1 vs baseline 2-0-2, gain +0.25; seat 1: candidate 3-0-1 vs baseline 3-0-1, gain 0.00). Re-requesting Kimi 3.1 Pro final release re-review.",
+      "run": null,
+      "sha": null
     }
   ]
 }
