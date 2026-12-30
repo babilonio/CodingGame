@@ -4,7 +4,32 @@ The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the
 
 ## COTC-002 sealed qualification
 
-Kimi 3.1 Pro approved spending **only sealed offline qualification split 02** (0 CRITICAL / 0 HIGH findings; 1v1 stratum and hunter subgroup to be inspected before authorizing any live games). The [candidate](experiments/cotc002/candidate.cpp) and [gate manifest](experiments/cotc002/gates.json) remain frozen for Silver, and all COTC-002 live games and submission remain unspent. See [COTC-002 review notes](experiments/cotc002/README.md).
+**[Split 02 passed](experiments/COTC-002.gates.json) and is spent.** Kimi 3.1 Pro approved this offline run only, with no critical or high findings. The [candidate](experiments/cotc002/candidate.cpp) and [gates](experiments/cotc002/gates.json) remain frozen. The [pre-qualification notes](experiments/cotc002/README.md) describe the original design. The eight-pair live screen awaits independent review. COTC-002 has used zero live games and zero submissions.
+
+On 96 fresh layouts, 32 per fleet size, COTC-002 went **431–10–135** and COTC-001 went **238–202–136** in wins, draws and losses. Across 576 pairs (1,152 offline games) the gain was **+0.1684 points per game** with a 95% interval of **+0.1172 to +0.2170**. All 20 predicates and 20 negative controls passed. All eight warning and fault counts were zero.
+
+| Opponent family | Gain | Lower bound with family omitted |
+| --- | ---: | ---: |
+| COTC-001 | +0.2266 | +0.0755 |
+| Hunter | +0.0833 | +0.1471 |
+| Trapper | +0.1953 | +0.0911 |
+
+Seats 0 and 1 gained +0.1649 and +0.1719. Fleets of two and three gained +0.2240 and +0.2031. The frozen gates require positive point gains for each seat, fleet size and family, and positive lower bounds overall and with each family omitted. Hunter's own lower bound across fleet sizes was zero. Hunter and trapper share a planner.
+
+### Single-ship results
+
+| Opponent | Pairs | COTC-001 W/D/L | COTC-002 W/D/L | Gain | 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All | 192 | 75/74/43 | 125/4/63 | +0.0781 | −0.0130 to +0.1719 |
+| COTC-001 | 64 | 0/64/0 | 33/2/29 | +0.0313 | −0.1094 to +0.1641 |
+| Hunter | 64 | 47/2/15 | 48/1/15 | +0.0078 | −0.1172 to +0.1328 |
+| Trapper | 64 | 28/8/28 | 44/1/19 | +0.1953 | +0.0078 to +0.3828 |
+
+The hunter duel estimate moved from −0.0469 in development to a net half point gained across 64 sealed pairs. A regression remains plausible. Trapper accounts for 12.5 of the 15 net points gained in duels. Single-ship losses rose by 20, including 29 losses where baseline self-play drew. The intervals use 2,000 whole-layout resamples with seed 43, keeping both seats together. The opponent-specific duel intervals are exploratory and unadjusted for multiple comparisons.
+
+At 16:45 UTC on 30 December 2026, submission 42154895 still matched COTC-001 byte for byte. Silver's fingerprint matched the frozen plan. Promotion was pending. Recheck the league and active source before any authorized screen. A move to Gold invalidates the Silver plan.
+
+### Development evidence
 
 The new fleet planner accounts for simultaneous collisions, evasive steering, shell threats, mine traps and usable rum. All 110 Silver games replayed with matching terminal scores and orders. All 26,463 motion stages agreed with the pinned Java referee. On 288 development pairs, the gain over COTC-001 was +0.2240 points per game with a 95% interval of +0.1493 to +0.2986. Single-ship improvement remains uncertain. Strategy passed 5,000 turns and ASan/UBSan passed 1,000. Across 2,187 timing requests, maximum latency was 7.11 ms on turn zero and 2.74 ms later. The source is 24,336 bytes.
 

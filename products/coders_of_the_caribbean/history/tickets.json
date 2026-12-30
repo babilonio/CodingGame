@@ -133,6 +133,18 @@
       "note": "Independent adversarial pre-qualification review (Kimi 3.1 Pro): APPROVE_SEALED_SPLIT for Silver qualification split 02 ONLY (does not authorize live games or submission). Zero CRITICAL/HIGH findings. Verified audit, protocol runner, latency (6.57ms turn0 / 2.56ms later max + 94-entity dense stress 1.90ms max), dry-run 8-pair plan, Phase 2 and hygiene. Medium notes: 1v1 duel improvement unproven with hunter subgroup regression (-0.0469) \u2014 inspect sealed 1v1 stratum & subgroups before any live games; hunter/trapper share a beam planner.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 87,
+      "ticket": "COTC-002",
+      "time": 1798649169.7297623,
+      "action": "note",
+      "state": "review",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Sealed split 02 spent once. Matrix PASS bound to report 91c93b069a7c. All 20 predicates and 20 controls passed, eight counters zero. On 96 layouts and 576 pairs COTC-002 went 431/10/135 against baseline 238/202/136, gain +0.1684 (95% CI +0.1172 to +0.2170). Duel gain +0.0781 (\u22120.0130 to +0.1719). Duel gains vs COTC-001 +0.03125, hunter +0.0078125 and trapper +0.1953125. Hunter CI \u22120.1172 to +0.1328 leaves regression possible. Silver fingerprint unchanged, 42154895 active at 16:45 UTC. Kimi 3.1 Pro to review before any eight-pair screen. Zero live games or submissions. Recheck context before spending. No release approval.",
+      "run": null,
+      "sha": null
     }
   ]
 }

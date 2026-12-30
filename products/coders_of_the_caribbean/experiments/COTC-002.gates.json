@@ -1,0 +1,99 @@
+{
+  "ticket_id": "COTC-002",
+  "job_id": "job-1798647991524075194-947c0cd5",
+  "product": "coders_of_the_caribbean",
+  "candidate_source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+  "candidate_binary_sha256": "8794879cd7b34dccae505a6b2f5c02e460e91ce45f4fc92a04ce5c68f62b892e",
+  "gate_manifest": {
+    "manifest_version": 1,
+    "env_fingerprint": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+    "gates": [
+      {
+        "gate_id": "strategy",
+        "kind": "verify",
+        "required": true,
+        "runner": "factory.job"
+      },
+      {
+        "gate_id": "sanitizer",
+        "kind": "sanitizer",
+        "required": true,
+        "runner": "factory.job"
+      },
+      {
+        "gate_id": "parity",
+        "kind": "custom",
+        "required": true,
+        "runner": "products.coders_of_the_caribbean.experiments.cotc002.parity",
+        "config_sha256": "65046b07731dc1f8262f37f0b69343417e72a51ad36c38fdc32cf3ad5022aa8e"
+      },
+      {
+        "gate_id": "latency",
+        "kind": "latency",
+        "required": true,
+        "runner": "products.coders_of_the_caribbean.experiments.cotc002.latency",
+        "config_sha256": "4af15ba7f0e942ca08d7f6c9d2b808536fa1210915239e9a30af3dc585bbc634"
+      },
+      {
+        "gate_id": "matrix",
+        "kind": "offline_matrix",
+        "required": true,
+        "runner": "products.coders_of_the_caribbean.experiments.cotc002.qualify",
+        "config_sha256": "49ca842b984f7d6ccc95ba9f6cd0804313fc8394b7deb74be93a62abf2133867"
+      },
+      {
+        "gate_id": "paired",
+        "kind": "live_paired",
+        "required": true,
+        "runner": "factory.job",
+        "config_sha256": "01be102e18c5cf61ee90edefd958dedfc18192f815fb6ced8bbd516eacb56cc4"
+      }
+    ]
+  },
+  "gate_manifest_sha256": "4066cd7a805183281496a4aecd2c4195ab146a3ca41e36391c62215c06e505e7",
+  "gate_results": {
+    "latency": {
+      "gate_id": "latency",
+      "kind": "latency",
+      "verdict": "PASS",
+      "candidate_source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+      "candidate_binary_sha256": "8794879cd7b34dccae505a6b2f5c02e460e91ce45f4fc92a04ce5c68f62b892e",
+      "env_fingerprint": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+      "gate_manifest_sha256": "4066cd7a805183281496a4aecd2c4195ab146a3ca41e36391c62215c06e505e7",
+      "config_sha256": "4af15ba7f0e942ca08d7f6c9d2b808536fa1210915239e9a30af3dc585bbc634",
+      "report_sha256": "dbae83e3fb9dc2478c1e2f87f714b9a80dffb9cc03cb17ec17aecbc5aae8bf02",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798648429.505846,
+      "metadata": {}
+    },
+    "matrix": {
+      "gate_id": "matrix",
+      "kind": "offline_matrix",
+      "verdict": "PASS",
+      "candidate_source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+      "candidate_binary_sha256": "8794879cd7b34dccae505a6b2f5c02e460e91ce45f4fc92a04ce5c68f62b892e",
+      "env_fingerprint": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+      "gate_manifest_sha256": "4066cd7a805183281496a4aecd2c4195ab146a3ca41e36391c62215c06e505e7",
+      "config_sha256": "49ca842b984f7d6ccc95ba9f6cd0804313fc8394b7deb74be93a62abf2133867",
+      "report_sha256": "91c93b069a7cb9a8cece5671c7c0476b001672bccd52d2136c704336ccc5db29",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798649121.122657,
+      "metadata": {}
+    },
+    "parity": {
+      "gate_id": "parity",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+      "candidate_binary_sha256": "8794879cd7b34dccae505a6b2f5c02e460e91ce45f4fc92a04ce5c68f62b892e",
+      "env_fingerprint": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+      "gate_manifest_sha256": "4066cd7a805183281496a4aecd2c4195ab146a3ca41e36391c62215c06e505e7",
+      "config_sha256": "65046b07731dc1f8262f37f0b69343417e72a51ad36c38fdc32cf3ad5022aa8e",
+      "report_sha256": "ba0f0fc913c394420baa034368eeb6a82c6277a58af34b11dd8ffd88119f344f",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798648429.4142096,
+      "metadata": {}
+    }
+  },
+  "review": null
+}
