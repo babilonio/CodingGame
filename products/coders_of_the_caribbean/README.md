@@ -2,11 +2,15 @@
 
 The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the-caribbean) was already in Silver when onboarding began on 30 December 2026. The [previous release](history/attribution.json) is submission 17169922, settled at 100%, Silver 1111/1417, rated 12.43 against a 30.19 boss. Its 153 battles since promotion on 27 November were 80 wins, 72 losses and one draw.
 
+## COTC-002 Gold promotion & settlement
+
+**Submission 42155157 was promoted to Gold at `18:55:04.024Z` and settled first in Gold at 100% on 30 December 2026.** At 19:08 UTC it ranked **1/131 in Gold** and **220/5,137 overall**, rated **22.39** against the **21.17** boss. CodinGame confirmed eligibility for **Legend promotion** in ~83 minutes (expected around **20:31 UTC / 21:31 CET**). Legend remains unreached.
+
+[Attribution](history/attribution.json) tracks Silver and Gold separately under their context-keyed rules fingerprints:
+- **Gold** (`Gold:a6cc576f...`, 110 battles since `18:55:04.024Z`): **77 wins, 2 draws, 31 losses** (**70.0% win rate**; seat 0 `70.6%`, seat 1 `69.5%`, 0.0% faults, 7.77 mines/game, avg 103.68 turns).
+- **Silver** (`Silver:a6cc576f...`, closed at `18:55:04.024Z`, 110 battles): **101 wins, 2 draws, 7 losses** (**91.8% win rate**, **+10.91%** vs. `COTC-001`), rated **36.55** against the **30.88** boss (**+3.79** score).
+
 ## COTC-002 qualification
-
-**Submission 42155157 settled first in Silver at 100% on 30 December 2026.** At 17:11 UTC it ranked 1/1,418 in Silver and 349/5,137 overall, rated **36.55** against the **30.88** boss (**+3.79** score vs. `COTC-001`'s 32.76). CodinGame confirmed eligibility for the next promotion run (expected around **18:55 UTC**). Gold and Legend remain unverified.
-
-[Attribution](history/attribution.json) covers all 110 completed Silver games from the release at 17:07:34.200 UTC to this snapshot: **101 wins, 2 draws and 7 losses** (**91.8% win rate**, **+10.91%** vs. `COTC-001`), with 0.0% faults and 6.95 mines laid per game.
 
 All six gates passed. Kimi 3.1 Pro independently approved release (`APPROVE_RELEASE`; 0 CRITICAL / 0 HIGH / 0 MEDIUM / 0 LOW findings) after verifying the corrected seat-level summary. The authorized dry run passed, followed by one ranked submission with exact byte-for-byte readback (`a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d`).
 
@@ -82,6 +86,6 @@ COTC-001 searches six turns ahead with a beam of 40 distinct poses per ship. It 
 
 ## Campaign
 
-[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed two of 12 attempts, used 32 of 160 external evaluations and made two of six releases. [COTC-001 and COTC-002](tickets.json) and their jobs are complete. The [queue history](history/tickets.json) records the reviews, releases and completions. Waiting for the next promotion run (expected around 18:55 UTC) before diagnosing Gold games and starting COTC-003.
+[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed two of 12 attempts, used 32 of 160 external evaluations and made two of six releases. [COTC-001 and COTC-002](tickets.json) and their jobs are complete. The [queue history](history/tickets.json) records the reviews, releases and completions. Waiting for the Gold -> Legend promotion run (expected around 20:31 UTC / 21:31 CET) and checking settled Legend status before starting COTC-003 if needed.
 
 Keep the prior source, logs, seeds, matrix CSVs and live plan private under the ignored product run directory. The factory stores context-keyed observations in one telemetry database. On promotion, read the live rules and league history again. Bound each slice by its actual UTC entry and exit times, use the matching rules fingerprint, and verify the current submission before ingesting. Use explicit battle IDs for an older context when the live fingerprint has changed. Check for 100% settlement and completed Legend battles on the verified submission before reporting success.

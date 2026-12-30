@@ -149,6 +149,7 @@
       "in_progress": false,
       "percentage": 100,
       "interval_start_utc": "2026-12-30T17:07:34.200Z",
+      "interval_end_utc": "2026-12-30T18:55:04.024Z",
       "battles": 110,
       "wins": 101,
       "losses": 7,
@@ -206,6 +207,64 @@
           "turns": 5.3364
         }
       }
+    },
+    {
+      "submission_id": 42155157,
+      "ticket_id": "COTC-002",
+      "source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+      "rules": "Gold:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+      "league": "Gold",
+      "league_rank": 1,
+      "league_total": 131,
+      "rank": 220,
+      "total": 5137,
+      "score": 22.39,
+      "boss_score": 21.17,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2026-12-30T18:55:04.024Z",
+      "battles": 110,
+      "wins": 77,
+      "losses": 31,
+      "draws": 2,
+      "win_rate": 0.7,
+      "avg_turns": 103.68,
+      "by_seat": {
+        "0": {
+          "battles": 51,
+          "wins": 36,
+          "losses": 14,
+          "draws": 1,
+          "win_rate": 0.7059
+        },
+        "1": {
+          "battles": 59,
+          "wins": 41,
+          "losses": 17,
+          "draws": 1,
+          "win_rate": 0.6949
+        }
+      },
+      "metrics": {
+        "autopilot_orders": 0.0,
+        "fault": 0.0,
+        "fire_orders": 67.4727,
+        "initial_ships": 2.1455,
+        "mine_orders": 7.7727,
+        "ship_turns": 205.5909,
+        "turns": 103.6818
+      },
+      "metric_samples": {
+        "autopilot_orders": 110,
+        "fault": 110,
+        "fire_orders": 110,
+        "initial_ships": 110,
+        "mine_orders": 110,
+        "ship_turns": 110,
+        "turns": 110
+      },
+      "endings": {},
+      "delta_vs_previous": null
     }
   ]
 }
