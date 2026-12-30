@@ -1,0 +1,244 @@
+{
+  "ticket_id": "MPR-001",
+  "report_sha256": "576e5ec210070fa34380a49b60cb4e07c987ecb05fdcf31ed467345cf1d1e30e",
+  "checks": 33,
+  "negative_controls": 33,
+  "verdict": "PASS",
+  "overall": {
+    "layouts": 48,
+    "baseline_score": "3/16",
+    "candidate_score": "1",
+    "gain": "13/16",
+    "lower": "55/72",
+    "upper": "247/288",
+    "pair_count": 288,
+    "baseline_wins": 54,
+    "baseline_losses": 234,
+    "retained_wins": 54,
+    "converted": 234,
+    "retention_rate": "1",
+    "conversion_rate": "1",
+    "baseline": {
+      "turns": 72540,
+      "own_score": 54,
+      "opp_score": 234,
+      "cand_warnings": 0,
+      "cand_faults": 0,
+      "opp_warnings": 0,
+      "opp_faults": 0,
+      "collisions": 14493
+    },
+    "candidate": {
+      "turns": 54183,
+      "own_score": 288,
+      "opp_score": 0,
+      "cand_warnings": 0,
+      "cand_faults": 0,
+      "opp_warnings": 0,
+      "opp_faults": 0,
+      "collisions": 13468
+    }
+  },
+  "family": {
+    "drift": {
+      "pair_count": 96,
+      "baseline_score": "29/96",
+      "candidate_score": "1",
+      "gain": "67/96",
+      "lower": "29/48",
+      "upper": "19/24"
+    },
+    "ram": {
+      "pair_count": 96,
+      "baseline_score": "1/12",
+      "candidate_score": "1",
+      "gain": "11/12",
+      "lower": "83/96",
+      "upper": "31/32"
+    },
+    "rollout": {
+      "pair_count": 96,
+      "baseline_score": "17/96",
+      "candidate_score": "1",
+      "gain": "79/96",
+      "lower": "73/96",
+      "upper": "85/96"
+    }
+  },
+  "stratum": {
+    "3": {
+      "pair_count": 72,
+      "baseline_score": "7/24",
+      "candidate_score": "1",
+      "gain": "17/24",
+      "lower": "7/12",
+      "upper": "59/72"
+    },
+    "4": {
+      "pair_count": 72,
+      "baseline_score": "11/72",
+      "candidate_score": "1",
+      "gain": "61/72",
+      "lower": "55/72",
+      "upper": "67/72"
+    },
+    "5": {
+      "pair_count": 72,
+      "baseline_score": "5/36",
+      "candidate_score": "1",
+      "gain": "31/36",
+      "lower": "19/24",
+      "upper": "11/12"
+    },
+    "6": {
+      "pair_count": 72,
+      "baseline_score": "1/6",
+      "candidate_score": "1",
+      "gain": "5/6",
+      "lower": "53/72",
+      "upper": "11/12"
+    }
+  },
+  "seat": {
+    "0": {
+      "pair_count": 144,
+      "baseline_score": "5/24",
+      "candidate_score": "1",
+      "gain": "19/24",
+      "lower": "103/144",
+      "upper": "31/36"
+    },
+    "1": {
+      "pair_count": 144,
+      "baseline_score": "1/6",
+      "candidate_score": "1",
+      "gain": "5/6",
+      "lower": "37/48",
+      "upper": "43/48"
+    }
+  },
+  "leave_family_out": {
+    "drift": {
+      "pair_count": 192,
+      "baseline_score": "25/192",
+      "candidate_score": "1",
+      "gain": "167/192",
+      "lower": "79/96",
+      "upper": "11/12"
+    },
+    "ram": {
+      "pair_count": 192,
+      "baseline_score": "23/96",
+      "candidate_score": "1",
+      "gain": "73/96",
+      "lower": "67/96",
+      "upper": "79/96"
+    },
+    "rollout": {
+      "pair_count": 192,
+      "baseline_score": "37/192",
+      "candidate_score": "1",
+      "gain": "155/192",
+      "lower": "3/4",
+      "upper": "83/96"
+    }
+  },
+  "cross": {
+    "3-drift": {
+      "pair_count": 24,
+      "baseline_score": "1/3",
+      "candidate_score": "1",
+      "gain": "2/3",
+      "lower": "5/12",
+      "upper": "7/8"
+    },
+    "3-ram": {
+      "pair_count": 24,
+      "baseline_score": "5/24",
+      "candidate_score": "1",
+      "gain": "19/24",
+      "lower": "2/3",
+      "upper": "11/12"
+    },
+    "3-rollout": {
+      "pair_count": 24,
+      "baseline_score": "1/3",
+      "candidate_score": "1",
+      "gain": "2/3",
+      "lower": "13/24",
+      "upper": "19/24"
+    },
+    "4-drift": {
+      "pair_count": 24,
+      "baseline_score": "1/4",
+      "candidate_score": "1",
+      "gain": "3/4",
+      "lower": "7/12",
+      "upper": "11/12"
+    },
+    "4-ram": {
+      "pair_count": 24,
+      "baseline_score": "1/24",
+      "candidate_score": "1",
+      "gain": "23/24",
+      "lower": "7/8",
+      "upper": "1"
+    },
+    "4-rollout": {
+      "pair_count": 24,
+      "baseline_score": "1/6",
+      "candidate_score": "1",
+      "gain": "5/6",
+      "lower": "17/24",
+      "upper": "23/24"
+    },
+    "5-drift": {
+      "pair_count": 24,
+      "baseline_score": "1/3",
+      "candidate_score": "1",
+      "gain": "2/3",
+      "lower": "13/24",
+      "upper": "19/24"
+    },
+    "5-ram": {
+      "pair_count": 24,
+      "baseline_score": "1/24",
+      "candidate_score": "1",
+      "gain": "23/24",
+      "lower": "7/8",
+      "upper": "1"
+    },
+    "5-rollout": {
+      "pair_count": 24,
+      "baseline_score": "1/24",
+      "candidate_score": "1",
+      "gain": "23/24",
+      "lower": "7/8",
+      "upper": "1"
+    },
+    "6-drift": {
+      "pair_count": 24,
+      "baseline_score": "7/24",
+      "candidate_score": "1",
+      "gain": "17/24",
+      "lower": "1/2",
+      "upper": "7/8"
+    },
+    "6-ram": {
+      "pair_count": 24,
+      "baseline_score": "1/24",
+      "candidate_score": "1",
+      "gain": "23/24",
+      "lower": "7/8",
+      "upper": "1"
+    },
+    "6-rollout": {
+      "pair_count": 24,
+      "baseline_score": "1/6",
+      "candidate_score": "1",
+      "gain": "5/6",
+      "lower": "17/24",
+      "upper": "23/24"
+    }
+  }
+}

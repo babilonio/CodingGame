@@ -1,0 +1,127 @@
+{
+  "ticket_id": "MPR-001",
+  "job_id": "job-1798672426392464451-cdebb55e",
+  "product": "mad_pod_racing",
+  "candidate_source_sha256": "1cfbe1b905ee615498055ec8494fa01d1d00a1921134b01917182a23aeeace53",
+  "candidate_binary_sha256": "78849d644297b78495810e9343d0dbda7fee97886ecf71c1b5453464a99fe3ba",
+  "gate_manifest": {
+    "manifest_version": 1,
+    "env_fingerprint": "Gold:e4007dd4d2b5186344089e28ec73f749a242ae0ce0aa36bf4ff66bcdf7859d88",
+    "gates": [
+      {
+        "gate_id": "strategy",
+        "kind": "verify",
+        "required": true,
+        "runner": "factory.job"
+      },
+      {
+        "gate_id": "sanitizer",
+        "kind": "sanitizer",
+        "required": true,
+        "runner": "factory.job"
+      },
+      {
+        "gate_id": "parity",
+        "kind": "custom",
+        "required": true,
+        "runner": "products.mad_pod_racing.experiments.mpr001.parity",
+        "config_sha256": "bc3238d5f180c23d4ae6f8e45da901b8965583f8e995b253d10ce8a023ef19d1"
+      },
+      {
+        "gate_id": "latency",
+        "kind": "latency",
+        "required": true,
+        "runner": "products.mad_pod_racing.experiments.mpr001.latency",
+        "config_sha256": "fc78c30339877f0b9d2879b5afeca880aecfca68aa682fd2a95d87b427f78abf"
+      },
+      {
+        "gate_id": "matrix",
+        "kind": "offline_matrix",
+        "required": true,
+        "runner": "products.mad_pod_racing.experiments.mpr001.qualify",
+        "config_sha256": "1471a861caafd2fe0bedd98cb320596388ed61824c585539372e4fa6907f424a"
+      },
+      {
+        "gate_id": "paired",
+        "kind": "live_paired",
+        "required": true,
+        "runner": "factory.job",
+        "config_sha256": "bd2d79fd83ab2af47166c16cfeb69ef889402eb369d64b27a17b7d3fe87fbd5a"
+      }
+    ]
+  },
+  "gate_manifest_sha256": "cf6c988b96d8e0d1a42ccfe1d27165050dfa64069b922186675c4ee27e7de1b4",
+  "gate_results": {
+    "latency": {
+      "gate_id": "latency",
+      "kind": "latency",
+      "verdict": "PASS",
+      "candidate_source_sha256": "1cfbe1b905ee615498055ec8494fa01d1d00a1921134b01917182a23aeeace53",
+      "candidate_binary_sha256": "78849d644297b78495810e9343d0dbda7fee97886ecf71c1b5453464a99fe3ba",
+      "env_fingerprint": "Gold:e4007dd4d2b5186344089e28ec73f749a242ae0ce0aa36bf4ff66bcdf7859d88",
+      "gate_manifest_sha256": "cf6c988b96d8e0d1a42ccfe1d27165050dfa64069b922186675c4ee27e7de1b4",
+      "config_sha256": "fc78c30339877f0b9d2879b5afeca880aecfca68aa682fd2a95d87b427f78abf",
+      "report_sha256": "e8dca5d28910078a1f07398102a86d9e8f1824e56e33cc873309d4677b472ebb",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798673012.4460602,
+      "metadata": {}
+    },
+    "matrix": {
+      "gate_id": "matrix",
+      "kind": "offline_matrix",
+      "verdict": "PASS",
+      "candidate_source_sha256": "1cfbe1b905ee615498055ec8494fa01d1d00a1921134b01917182a23aeeace53",
+      "candidate_binary_sha256": "78849d644297b78495810e9343d0dbda7fee97886ecf71c1b5453464a99fe3ba",
+      "env_fingerprint": "Gold:e4007dd4d2b5186344089e28ec73f749a242ae0ce0aa36bf4ff66bcdf7859d88",
+      "gate_manifest_sha256": "cf6c988b96d8e0d1a42ccfe1d27165050dfa64069b922186675c4ee27e7de1b4",
+      "config_sha256": "1471a861caafd2fe0bedd98cb320596388ed61824c585539372e4fa6907f424a",
+      "report_sha256": "576e5ec210070fa34380a49b60cb4e07c987ecb05fdcf31ed467345cf1d1e30e",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798673829.293661,
+      "metadata": {}
+    },
+    "parity": {
+      "gate_id": "parity",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "1cfbe1b905ee615498055ec8494fa01d1d00a1921134b01917182a23aeeace53",
+      "candidate_binary_sha256": "78849d644297b78495810e9343d0dbda7fee97886ecf71c1b5453464a99fe3ba",
+      "env_fingerprint": "Gold:e4007dd4d2b5186344089e28ec73f749a242ae0ce0aa36bf4ff66bcdf7859d88",
+      "gate_manifest_sha256": "cf6c988b96d8e0d1a42ccfe1d27165050dfa64069b922186675c4ee27e7de1b4",
+      "config_sha256": "bc3238d5f180c23d4ae6f8e45da901b8965583f8e995b253d10ce8a023ef19d1",
+      "report_sha256": "8e9b31702a5a3af198b020e5cc1a532125835df074348154813619142bc1c060",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798673012.3033082,
+      "metadata": {}
+    },
+    "sanitizer": {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "verdict": "PASS",
+      "candidate_source_sha256": "1cfbe1b905ee615498055ec8494fa01d1d00a1921134b01917182a23aeeace53",
+      "candidate_binary_sha256": "78849d644297b78495810e9343d0dbda7fee97886ecf71c1b5453464a99fe3ba",
+      "env_fingerprint": "Gold:e4007dd4d2b5186344089e28ec73f749a242ae0ce0aa36bf4ff66bcdf7859d88",
+      "gate_manifest_sha256": "cf6c988b96d8e0d1a42ccfe1d27165050dfa64069b922186675c4ee27e7de1b4",
+      "config_sha256": null,
+      "report_sha256": "34b2435f14d373f0c631606d2d9b278539f3ef8cac438e8bfd7502cdcc3d07c4",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798673012.1436875,
+      "metadata": {}
+    },
+    "strategy": {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "verdict": "PASS",
+      "candidate_source_sha256": "1cfbe1b905ee615498055ec8494fa01d1d00a1921134b01917182a23aeeace53",
+      "candidate_binary_sha256": "78849d644297b78495810e9343d0dbda7fee97886ecf71c1b5453464a99fe3ba",
+      "env_fingerprint": "Gold:e4007dd4d2b5186344089e28ec73f749a242ae0ce0aa36bf4ff66bcdf7859d88",
+      "gate_manifest_sha256": "cf6c988b96d8e0d1a42ccfe1d27165050dfa64069b922186675c4ee27e7de1b4",
+      "config_sha256": null,
+      "report_sha256": "6e6b5afd57fe26e94a369b7ebdc6acf6d1a59f5ab0bde97c2bfaa9cc0ebf0bbc",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798673012.002702,
+      "metadata": {}
+    }
+  },
+  "review": null
+}

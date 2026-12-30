@@ -1,8 +1,8 @@
 # MPR-001 qualification review
 
-**Awaiting Kimi 3.1 Pro.** Job `job-1798672426392464451-cdebb55e` expires 31 December 2026 at 23:13:46 UTC. The [candidate](candidate.cpp), [gates](gates.json), [evidence](evidence.json) and private Gold plan are frozen. No sealed split, live game or submission has been spent. Campaign release authority remains off.
+**Historical prequalification snapshot.** See the [release checkpoint](../../README.md#ranked-submission-42157394) for the later submission and partial screen. Job `job-1798672426392464451-cdebb55e` expires 31 December 2026 at 23:13:46 UTC. The [candidate](candidate.cpp), [gates](gates.json), [evidence](evidence.json) and private Gold plan are frozen. No sealed split, live game or submission has been spent. Campaign release authority remains off.
 
-## Read-only checks
+## Read-only checks at freeze time
 
 Use this checkout with its private artifacts. These commands do not call the live API, generate seeds or spend a split. The product audit reconstructs build manifests, checks the exclusion ledger, verifies both CSV sidecars and all matrix keys, recomputes 33 gates and negative controls and compares the aggregates with the published evidence. It expects the prequalification ledger.
 

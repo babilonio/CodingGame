@@ -35,6 +35,18 @@
       "note": "Frozen 1cfbe1b905ee with strategy, sanitizer, local parity and latency evidence. Awaiting independent qualification review. Public one-pod replay matched. Live Gold multi-turn parity pending. Calibration retired after contact loop, calibration-02 passed. No qualification, online play or release.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 96,
+      "ticket": "MPR-001",
+      "time": 1798674232.049844,
+      "action": "note",
+      "state": "active",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "User authorized immediate release before final review. Sealed qualification passed. Two diagnostic games were separate. Paired screen paused between games after 16 of 24, no verdict. Ranked submission 42157394 verified by scheduler readback. Do not resubmit.",
+      "run": null,
+      "sha": null
     }
   ]
 }
