@@ -84,5 +84,43 @@
       "run": null,
       "sha": null
     }
+  ],
+  "COTC-002": [
+    {
+      "seq": 83,
+      "ticket": "COTC-002",
+      "time": 1798647991.5121171,
+      "action": "create",
+      "state": "queued",
+      "actor": "planner",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 84,
+      "ticket": "COTC-002",
+      "time": 1798647991.524651,
+      "action": "start",
+      "state": "active",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Started bounded job job-1798647991524075194-947c0cd5 at 914beb7",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 85,
+      "ticket": "COTC-002",
+      "time": 1798648573.3390274,
+      "action": "review",
+      "state": "review",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Independent qualification review requested from Kimi 3.1 Pro. Frozen source a17180499cad and manifest 4066cd7a8051. Replayed 110 Silver outcomes, 15467 orders and 26463 motion stages. Strategy 5000 and sanitizer 1000 passed. Development 06 gained +0.2240 on 288 pairs with 95% interval +0.1493 to +0.2986. Duel gain remains uncertain. Audit via python3 -m products.coders_of_the_caribbean.experiments.cotc002.audit and see the experiment guide. Split 02 unspent, no live games or submissions. Recheck Silver context before spending. Independent final release review required later.",
+      "run": null,
+      "sha": null
+    }
   ]
 }

@@ -1,0 +1,566 @@
+{
+  "job_id": "job-1798647991524075194-947c0cd5",
+  "candidate_source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+  "candidate_binary_sha256": "8794879cd7b34dccae505a6b2f5c02e460e91ce45f4fc92a04ce5c68f62b892e",
+  "gate_manifest_sha256": "4066cd7a805183281496a4aecd2c4195ab146a3ca41e36391c62215c06e505e7",
+  "cohort_sha256": "18990684fce5e8642a6d5e3ffb39d34c490ddb0820ef6c9f0892b2231ea3fbf2",
+  "strategy": {
+    "verdict": "PASS",
+    "verify_id": "ver-1798648417556679776-9ef3c369",
+    "binary_sha256": "8794879cd7b34dccae505a6b2f5c02e460e91ce45f4fc92a04ce5c68f62b892e",
+    "source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+    "count": 5000,
+    "seed": 996,
+    "holdout_sha256": null
+  },
+  "sanitizer": {
+    "verdict": "PASS",
+    "verify_id": "ver-1798648417556679776-9ef3c369",
+    "binary_sha256": "9ffe1ddd2f1035c9ed1f62d78a8bd82ae6dce26c9b2447cf75dcded5b7a2c81b",
+    "source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+    "count": 1000,
+    "seed": 996,
+    "holdout_sha256": null
+  },
+  "parity": {
+    "referee_sha256": "00b026355d40f461ba436e62cb730d906000cd17884f7e8072e2e4d9ecd41567",
+    "totals": {
+      "turns": 8821,
+      "matched_orders": 15467,
+      "matches": 110,
+      "wins": 89,
+      "draws": 2,
+      "losses": 19,
+      "motion_stages": 26463
+    },
+    "groups": {
+      "wins": {
+        "their_center": 135,
+        "our_barrel": 932,
+        "our_barrel_rum": 3237,
+        "their_barrel": 628,
+        "their_barrel_rum": 3336,
+        "our_blocked_turn": 39,
+        "our_hull": 54,
+        "our_stop": 194,
+        "our_center": 28,
+        "their_hull": 171,
+        "their_contact": 17,
+        "their_stop": 243,
+        "their_splash": 15,
+        "their_blocked_turn": 96,
+        "our_splash": 15,
+        "our_contact": 9
+      },
+      "draws": {
+        "our_barrel": 22,
+        "our_barrel_rum": 63,
+        "their_barrel": 19,
+        "their_barrel_rum": 113,
+        "our_stop": 9,
+        "their_stop": 4,
+        "our_hull": 1,
+        "our_contact": 2,
+        "their_blocked_turn": 3,
+        "their_hull": 2,
+        "their_contact": 2,
+        "their_center": 3,
+        "our_blocked_turn": 1,
+        "our_center": 1
+      },
+      "losses": {
+        "our_barrel": 166,
+        "our_barrel_rum": 622,
+        "their_stop": 31,
+        "our_stop": 46,
+        "our_center": 11,
+        "their_center": 12,
+        "their_barrel": 149,
+        "their_barrel_rum": 805,
+        "our_blocked_turn": 69,
+        "our_hull": 16,
+        "their_blocked_turn": 73,
+        "their_hull": 14,
+        "our_contact": 7,
+        "our_splash": 4,
+        "their_contact": 2,
+        "their_splash": 1
+      }
+    },
+    "non_wins": [
+      {
+        "turns": 110,
+        "scores": [
+          0,
+          0
+        ],
+        "ships": 3,
+        "events": {
+          "our_barrel": 9,
+          "our_barrel_rum": 21,
+          "their_barrel": 8,
+          "their_barrel_rum": 65,
+          "our_stop": 9,
+          "their_stop": 4,
+          "our_hull": 1,
+          "our_contact": 2,
+          "their_blocked_turn": 2,
+          "their_hull": 1,
+          "their_contact": 2,
+          "their_center": 2
+        }
+      },
+      {
+        "turns": 74,
+        "scores": [
+          0,
+          74
+        ],
+        "ships": 2,
+        "events": {
+          "our_barrel": 7,
+          "our_barrel_rum": 88,
+          "their_stop": 3,
+          "our_stop": 6,
+          "our_center": 2,
+          "their_center": 1,
+          "their_barrel": 6,
+          "their_barrel_rum": 97,
+          "our_blocked_turn": 3,
+          "our_hull": 3,
+          "their_blocked_turn": 3,
+          "their_hull": 1,
+          "our_contact": 1
+        }
+      },
+      {
+        "turns": 91,
+        "scores": [
+          0,
+          30
+        ],
+        "ships": 1,
+        "events": {
+          "their_barrel": 5,
+          "their_barrel_rum": 21,
+          "our_barrel": 5,
+          "our_barrel_rum": 16,
+          "our_stop": 1,
+          "our_contact": 1
+        }
+      },
+      {
+        "turns": 78,
+        "scores": [
+          0,
+          69
+        ],
+        "ships": 2,
+        "events": {
+          "our_barrel": 15,
+          "our_barrel_rum": 48,
+          "their_barrel": 11,
+          "their_barrel_rum": 63,
+          "our_blocked_turn": 2,
+          "their_blocked_turn": 2,
+          "their_stop": 5,
+          "our_hull": 1,
+          "our_center": 2,
+          "their_center": 2
+        }
+      },
+      {
+        "turns": 73,
+        "scores": [
+          0,
+          72
+        ],
+        "ships": 2,
+        "events": {
+          "their_barrel": 6,
+          "their_barrel_rum": 18,
+          "our_barrel": 6,
+          "our_barrel_rum": 18,
+          "our_blocked_turn": 1,
+          "our_splash": 1,
+          "their_stop": 2,
+          "our_stop": 1,
+          "our_contact": 1,
+          "our_center": 1
+        }
+      },
+      {
+        "turns": 79,
+        "scores": [
+          0,
+          44
+        ],
+        "ships": 1,
+        "events": {
+          "their_barrel": 6,
+          "their_barrel_rum": 23,
+          "our_barrel": 8,
+          "our_barrel_rum": 29,
+          "our_stop": 1,
+          "our_center": 1
+        }
+      },
+      {
+        "turns": 102,
+        "scores": [
+          0,
+          13
+        ],
+        "ships": 1,
+        "events": {
+          "their_barrel": 9,
+          "their_barrel_rum": 40,
+          "our_barrel": 12,
+          "our_barrel_rum": 52,
+          "their_blocked_turn": 1,
+          "our_contact": 1,
+          "their_hull": 1,
+          "our_stop": 1,
+          "our_hull": 1
+        }
+      },
+      {
+        "turns": 75,
+        "scores": [
+          0,
+          44
+        ],
+        "ships": 2,
+        "events": {
+          "their_barrel": 9,
+          "their_barrel_rum": 53,
+          "our_barrel": 7,
+          "our_barrel_rum": 17,
+          "their_stop": 6,
+          "our_stop": 5,
+          "their_blocked_turn": 4,
+          "our_center": 2,
+          "their_hull": 4,
+          "our_splash": 1,
+          "our_hull": 1
+        }
+      },
+      {
+        "turns": 120,
+        "scores": [
+          0,
+          16
+        ],
+        "ships": 1,
+        "events": {
+          "their_barrel": 11,
+          "their_barrel_rum": 36,
+          "our_barrel": 13,
+          "our_barrel_rum": 30,
+          "our_stop": 3,
+          "our_splash": 1
+        }
+      },
+      {
+        "turns": 106,
+        "scores": [
+          0,
+          26
+        ],
+        "ships": 3,
+        "events": {
+          "our_barrel": 10,
+          "our_barrel_rum": 55,
+          "their_barrel": 10,
+          "their_barrel_rum": 68,
+          "their_blocked_turn": 2,
+          "our_blocked_turn": 3,
+          "their_center": 3,
+          "our_hull": 3,
+          "our_stop": 5,
+          "our_center": 3,
+          "their_hull": 1
+        }
+      },
+      {
+        "turns": 122,
+        "scores": [
+          0,
+          4
+        ],
+        "ships": 1,
+        "events": {
+          "our_barrel": 7,
+          "our_barrel_rum": 22,
+          "their_barrel": 4,
+          "their_barrel_rum": 26,
+          "their_stop": 1
+        }
+      },
+      {
+        "turns": 100,
+        "scores": [
+          0,
+          10
+        ],
+        "ships": 3,
+        "events": {
+          "their_barrel": 4,
+          "their_barrel_rum": 15,
+          "our_barrel": 7,
+          "our_barrel_rum": 37,
+          "their_stop": 3,
+          "our_blocked_turn": 1,
+          "our_stop": 5,
+          "our_contact": 1,
+          "their_contact": 2,
+          "their_hull": 1,
+          "our_hull": 2
+        }
+      },
+      {
+        "turns": 105,
+        "scores": [
+          0,
+          12
+        ],
+        "ships": 3,
+        "events": {
+          "our_barrel": 5,
+          "our_barrel_rum": 18,
+          "their_barrel": 7,
+          "their_barrel_rum": 27,
+          "our_stop": 4,
+          "their_stop": 2,
+          "their_center": 1,
+          "their_hull": 1,
+          "our_splash": 1,
+          "our_contact": 1
+        }
+      },
+      {
+        "turns": 112,
+        "scores": [
+          0,
+          15
+        ],
+        "ships": 3,
+        "events": {
+          "their_barrel": 9,
+          "their_barrel_rum": 55,
+          "our_barrel": 7,
+          "our_barrel_rum": 24,
+          "their_stop": 2,
+          "our_stop": 6,
+          "their_splash": 1,
+          "their_center": 3,
+          "their_hull": 2
+        }
+      },
+      {
+        "turns": 86,
+        "scores": [
+          0,
+          28
+        ],
+        "ships": 1,
+        "events": {
+          "their_barrel": 11,
+          "their_barrel_rum": 39,
+          "our_barrel": 4,
+          "our_barrel_rum": 11,
+          "our_hull": 1,
+          "their_blocked_turn": 1,
+          "their_hull": 1,
+          "our_blocked_turn": 1
+        }
+      },
+      {
+        "turns": 114,
+        "scores": [
+          0,
+          0
+        ],
+        "ships": 1,
+        "events": {
+          "their_barrel": 11,
+          "their_barrel_rum": 48,
+          "our_barrel": 13,
+          "our_barrel_rum": 42,
+          "their_hull": 1,
+          "their_blocked_turn": 1,
+          "our_blocked_turn": 1,
+          "their_center": 1,
+          "our_center": 1
+        }
+      },
+      {
+        "turns": 118,
+        "scores": [
+          0,
+          31
+        ],
+        "ships": 1,
+        "events": {
+          "their_barrel": 8,
+          "their_barrel_rum": 49,
+          "our_barrel": 18,
+          "our_barrel_rum": 43,
+          "our_hull": 1,
+          "their_stop": 1,
+          "our_stop": 1
+        }
+      },
+      {
+        "turns": 101,
+        "scores": [
+          0,
+          14
+        ],
+        "ships": 2,
+        "events": {
+          "their_barrel": 9,
+          "their_barrel_rum": 41,
+          "our_barrel": 9,
+          "our_barrel_rum": 28,
+          "their_center": 2,
+          "their_stop": 2,
+          "our_stop": 2,
+          "their_blocked_turn": 1,
+          "our_hull": 2
+        }
+      },
+      {
+        "turns": 119,
+        "scores": [
+          0,
+          7
+        ],
+        "ships": 1,
+        "events": {
+          "their_barrel": 7,
+          "their_barrel_rum": 26,
+          "our_barrel": 7,
+          "our_barrel_rum": 19,
+          "their_blocked_turn": 1,
+          "our_blocked_turn": 1
+        }
+      },
+      {
+        "turns": 139,
+        "scores": [
+          0,
+          9
+        ],
+        "ships": 1,
+        "events": {
+          "our_barrel": 9,
+          "our_barrel_rum": 47,
+          "their_barrel": 8,
+          "their_barrel_rum": 73,
+          "our_stop": 4,
+          "their_stop": 4,
+          "their_hull": 1,
+          "their_blocked_turn": 1,
+          "our_hull": 1
+        }
+      },
+      {
+        "turns": 95,
+        "scores": [
+          0,
+          15
+        ],
+        "ships": 1,
+        "events": {
+          "our_barrel": 10,
+          "our_barrel_rum": 20,
+          "their_barrel": 9,
+          "their_barrel_rum": 35,
+          "our_contact": 1,
+          "our_stop": 1,
+          "their_hull": 1,
+          "our_blocked_turn": 57,
+          "their_blocked_turn": 57
+        }
+      }
+    ]
+  },
+  "latency": {
+    "turn0_max_ms": 7.108174999302719,
+    "turn_p99_ms": 1.840528999309754,
+    "turn_max_ms": 2.739978001045529,
+    "sessions": 21,
+    "requests": 2187,
+    "source_bytes": 24336,
+    "source_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+    "binary_sha256": "8794879cd7b34dccae505a6b2f5c02e460e91ce45f4fc92a04ce5c68f62b892e"
+  },
+  "calibration_wdl": {
+    "incumbent vs hunter": [
+      21,
+      0,
+      15
+    ],
+    "incumbent vs trapper": [
+      16,
+      0,
+      20
+    ],
+    "hunter vs trapper": [
+      15,
+      1,
+      20
+    ]
+  },
+  "development": {
+    "overall": {
+      "layouts": 48,
+      "baseline_score": "55/96",
+      "candidate_score": "51/64",
+      "gain": "43/192",
+      "lower": "43/288",
+      "upper": "43/144",
+      "pair_count": 288,
+      "baseline_wins": 116,
+      "baseline_losses": 74,
+      "retained_wins": 94,
+      "converted": 57,
+      "retention_rate": "47/58",
+      "conversion_rate": "57/74",
+      "baseline": {
+        "turns": 20765,
+        "own_score": 4961,
+        "opp_score": 2142,
+        "cand_warnings": 0,
+        "cand_faults": 0,
+        "opp_warnings": 0,
+        "opp_faults": 0,
+        "exposed_turns": 8244,
+        "survived_horizon": 234
+      },
+      "candidate": {
+        "turns": 28165,
+        "own_score": 12349,
+        "opp_score": 737,
+        "cand_warnings": 0,
+        "cand_faults": 0,
+        "opp_warnings": 0,
+        "opp_faults": 0,
+        "exposed_turns": 8640,
+        "survived_horizon": 288
+      }
+    },
+    "sealed": false,
+    "gates": "PASS",
+    "controls": "PASS"
+  },
+  "private_digests": {
+    "COTC-002.plan.json": "fd13149690354c427f0fe9b5b95adc804c1c6e1dfaa095a4d11aacff1e9866bb",
+    "calibration-03/calibration.json": "28acca3b9124dfbcb72e3e00b91180e872b161e7d3b7bb25d82a85951e2f937d",
+    "parity2.json": "ba0f0fc913c394420baa034368eeb6a82c6277a58af34b11dd8ffd88119f344f",
+    "latency2.json": "dbae83e3fb9dc2478c1e2f87f714b9a80dffb9cc03cb17ec17aecbc5aae8bf02",
+    "development-06/manifest.json": "966beeff359b60f0a71fd7c750dd9e887b2ab240461cb6caa98c2c615550614e",
+    "development-06/report.json": "9134e6773c71fa52a4659041feafecfc50aed18a4a796cc34fc3fb8fc7c4705e"
+  }
+}

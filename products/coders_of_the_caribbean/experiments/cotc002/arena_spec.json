@@ -1,0 +1,8 @@
+{
+  "seats": [0, 1],
+  "profiles": ["fleet"],
+  "required_strata": ["1", "2", "3"],
+  "required_families": ["incumbent", "hunter", "trapper"],
+  "opponents": {"incumbent": "incumbent", "hunter": "hunter", "trapper": "trapper"},
+  "metrics": {"exposed_turns": "count", "survived_horizon": "flag"}
+}

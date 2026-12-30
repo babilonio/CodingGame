@@ -2,6 +2,12 @@
 
 The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the-caribbean) was already in Silver when onboarding began on 30 December 2026. The [previous release](history/attribution.json) is submission 17169922, settled at 100%, Silver 1111/1417, rated 12.43 against a 30.19 boss. Its 153 battles since promotion on 27 November were 80 wins, 72 losses and one draw.
 
+## COTC-002 awaiting independent review
+
+The [candidate](experiments/cotc002/candidate.cpp) and [gate manifest](experiments/cotc002/gates.json) are frozen for Silver. **Qualification split 02 and all COTC-002 external games remain unspent.** See the [audit commands, loss analysis and review criteria](experiments/cotc002/README.md) before continuing. On promotion, recheck the new rules and replace the Silver screen before any live testing.
+
+The new fleet planner accounts for simultaneous collisions, evasive steering, shell threats, mine traps and usable rum. All 110 Silver games replayed with matching terminal scores and orders. All 26,463 motion stages agreed with the pinned Java referee. On 288 development pairs, the gain over COTC-001 was +0.2240 points per game with a 95% interval of +0.1493 to +0.2986. Single-ship improvement remains uncertain. Strategy passed 5,000 turns and ASan/UBSan passed 1,000. Across 2,187 timing requests, maximum latency was 7.11 ms on turn zero and 2.74 ms later. The source is 24,336 bytes.
+
 ## COTC-001 qualification
 
 **Submission 42154895 settled first in Silver at 100% on 30 December 2026.** At 16:25 UTC it ranked 1/1,417 in Silver and 349/5,137 overall, rated 32.76 against the 30.66 boss. CodinGame confirmed eligibility for the next promotion run, expected around 18:55 UTC. Gold and Legend remain unverified.
@@ -43,6 +49,6 @@ COTC-001 searches six turns ahead with a beam of 40 distinct poses per ship. It 
 
 ## Campaign
 
-[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed one of 12 attempts, used 16 of 160 external evaluations and made one of six releases. [COTC-001](tickets.json) and its job are complete. The [queue history](history/tickets.json) records the reviews and release.
+[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed two of 12 attempts, used 16 of 160 external evaluations and made one of six releases. [COTC-001](tickets.json) and its job are complete. The [queue history](history/tickets.json) records the reviews, release and COTC-002 review request.
 
 Keep the prior source, logs, seeds, matrix CSVs and live plan private under the ignored product run directory. The factory stores context-keyed observations in one telemetry database. On promotion, read the live rules and league history again. Bound each slice by its actual UTC entry and exit times, use the matching rules fingerprint, and verify the current submission before ingesting. Use explicit battle IDs for an older context when the live fingerprint has changed. Check for 100% settlement and completed Legend battles on the verified submission before reporting success.

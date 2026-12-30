@@ -1,0 +1,46 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "required": true,
+      "runner": "factory.job"
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "required": true,
+      "runner": "factory.job"
+    },
+    {
+      "gate_id": "parity",
+      "kind": "custom",
+      "required": true,
+      "runner": "products.coders_of_the_caribbean.experiments.cotc002.parity",
+      "config_sha256": "65046b07731dc1f8262f37f0b69343417e72a51ad36c38fdc32cf3ad5022aa8e"
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "required": true,
+      "runner": "products.coders_of_the_caribbean.experiments.cotc002.latency",
+      "config_sha256": "4af15ba7f0e942ca08d7f6c9d2b808536fa1210915239e9a30af3dc585bbc634"
+    },
+    {
+      "gate_id": "matrix",
+      "kind": "offline_matrix",
+      "required": true,
+      "runner": "products.coders_of_the_caribbean.experiments.cotc002.qualify",
+      "config_sha256": "49ca842b984f7d6ccc95ba9f6cd0804313fc8394b7deb74be93a62abf2133867"
+    },
+    {
+      "gate_id": "paired",
+      "kind": "live_paired",
+      "required": true,
+      "runner": "factory.job",
+      "config_sha256": "01be102e18c5cf61ee90edefd958dedfc18192f815fb6ced8bbd516eacb56cc4"
+    }
+  ]
+}
