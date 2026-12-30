@@ -1,6 +1,6 @@
 # Software factory specification
 
-[Agent handoff](../HANDOFF.md) · [Implementation plan and coverage](IMPLEMENTATION_PLAN.md) · [Adapter and CLI guide](README.md)
+[Agent handoff](../HANDOFF.md) · [Factory-only architecture & campaign plan](ARCHITECTURE.md) · [Implementation plan and coverage](IMPLEMENTATION_PLAN.md) · [Adapter and CLI guide](README.md)
 
 ## Purpose
 

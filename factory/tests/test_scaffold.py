@@ -88,3 +88,40 @@ class ScaffoldTests(unittest.TestCase):
                 self.assertEqual(sum(r["verdict"] == "FAIL" and "mutation" in r for r in reports), 4)
                 self.assertTrue(all((r["first_ms_limit"], r["turn_ms_limit"]) == (1200, 100)
                                     for r in reports))
+
+    def test_variable_scaffold_phase2_cli_and_hygiene(self):
+        repo = Path(__file__).resolve().parents[2]
+        shutil.copy(repo / "Makefile", self.root)
+        (self.root / "factory/tests").mkdir(parents=True)
+        shutil.copy(repo / "factory/tests/test_runner.py", self.root / "factory/tests")
+        for module in (repo / "factory").glob("*.py"):
+            shutil.copy(module, self.root / "factory")
+        env = dict(os.environ, PYTHONPATH="", CXX="g++", CXXFLAGS=" ".join(arena.STRICT))
+        for key in ("MAKEFLAGS", "MAKELEVEL", "MFLAGS"):
+            env.pop(key, None)
+
+        def run(*cmd):
+            proc = subprocess.run(cmd, cwd=self.root, text=True, env=env, timeout=90,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            self.assertEqual(proc.returncode, 0, proc.stdout)
+            return proc.stdout
+
+        files = run(sys.executable, "-m", "factory.scaffold", "new", "demo_var",
+                    "--root", self.root, "--puzzle-id", "demo-var", "--lines", "variable",
+                    "--first-ms", "1200", "--turn-ms", "100").splitlines()
+        self.assertEqual(len(files), 14)
+        self.assertEqual(publish.check_hygiene(files, repo_root=self.root),
+                         {"checked": 14, "issues": []})
+        portal = json.loads((self.root / "products/demo_var/portal.json").read_text())
+        self.assertEqual(portal["evidence"]["metrics"], [["Lines per turn", "variable (1-3)"]])
+        output = run("make", "PRODUCT=demo_var", "phase2")
+        for expected in ("Ran 3 tests", "PASS port", "PASS strategy",
+                         "0 differences across 1000 synthetic turns"):
+            self.assertIn(expected, output)
+        self.assertEqual(output.count("Detected "), 4)
+        self.assertIn("('HIGH', 'HIGH', 'HIGH')",
+                      run(sys.executable, "-m", "products.demo_var", "case", "boundary"))
+        run(sys.executable, "-m", "products.demo_var", "probe", "5", "--seed", "42")
+        bench = run(sys.executable, "-m", "products.demo_var", "benchmark",
+                    "--count", "25", "--seed", "42")
+        self.assertIn("0 differences across 25 synthetic turns", bench)

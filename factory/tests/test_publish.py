@@ -659,6 +659,64 @@ class PublishTests(unittest.TestCase):
             publish._sanitize_side(bad_metric_key)
         self.assertNotIn(secret, str(ctx2.exception))
 
+    def test_publish_job_gate_bundle_and_tamper_guards(self):
+        from factory import job as job_mod
+        from factory.runner import digest
+
+        db_path = self.root / "runs" / "factory" / "tickets.sqlite3"
+        pub_root = self.root / "pub"
+        prod_dir = pub_root / "products" / "code_royale"
+        (prod_dir / "experiments").mkdir(parents=True)
+        ticket_spec = dict(id="CR-901", priority=1, title="Gate pub", evidence="m", criteria="p")
+        (prod_dir / "tickets.json").write_text(json.dumps([ticket_spec]))
+        src = self.root / "cand.cpp"
+        bin_path = self.root / "cand"
+        rep = self.root / "matrix.json"
+        src.write_text("int main(){return 0;}\n")
+        bin_path.write_bytes(b"ELF-GATE-TEST")
+        rep.write_text('{"verdict":"PASS","games":100}\n')
+        with patch.object(tickets, "ROOT", pub_root):
+            store = job_mod.JobStore(db_path, ["code_royale"])
+            j = store.start("CR-901", "coord", base_sha="a" * 40)
+            jid = j["job_id"]
+            store.freeze_candidate(jid, "coord", src, bin_path)
+            manifest = {
+                "manifest_version": 1,
+                "env_fingerprint": "Gold:" + "1" * 64,
+                "gates": [
+                    {"gate_id": "matrix", "kind": "offline_matrix", "required": True, "runner": "arena"}
+                ],
+            }
+            store.freeze_gate_manifest(jid, "coord", manifest)
+            store.record_gate_result(jid, "coord", "matrix", "PASS", report_path=rep)
+            store.record_review(jid, "reviewer", "approved", "verified")
+            out = publish.publish_job(jid, db_path=db_path, repo_root=pub_root)
+            gates_file = Path(out["gates"]["path"])
+            self.assertTrue(gates_file.is_file())
+            gates_text = gates_file.read_text()
+            self.assertNotIn(str(rep), gates_text)
+            payload = json.loads(gates_text)
+            self.assertEqual(payload["gate_results"]["matrix"]["report_sha256"], digest(rep.read_bytes()))
+            self.assertEqual(payload["review"]["verdict"], "approved")
+            self.assertEqual(
+                publish.check_hygiene([str(gates_file.relative_to(pub_root))], repo_root=pub_root)["issues"],
+                [],
+            )
+
+            # Tampered report on disk fails publication.
+            rep.write_text('{"verdict":"FAIL"}\n')
+            with self.assertRaisesRegex(publish.HygieneError, "digest mismatch"):
+                publish.publish_job(jid, db_path=db_path, repo_root=pub_root)
+            rep.write_text('{"verdict":"PASS","games":100}\n')
+
+            # Tampered manifest digest in SQLite fails publication.
+            with store.transaction() as db:
+                row = store._get(db, jid)
+                row["artifacts"]["gate_manifest_sha256"] = "0" * 64
+                store._save(db, row)
+            with self.assertRaisesRegex(publish.HygieneError, "manifest digest"):
+                publish.publish_job(jid, db_path=db_path, repo_root=pub_root)
+
 
 if __name__ == "__main__":
     unittest.main()

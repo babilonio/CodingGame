@@ -390,3 +390,37 @@ int main() {
             with self.assertRaises(error):
                 arena.measure_protocol_latency(path, [["1\n", "2\n"]], lines=1,
                                                validate=lambda lines, _: lines == ["OK"])
+
+    def test_variable_lines_latency_and_rejections(self):
+        path = self.root / "var_protocol.py"
+        path.write_text(
+            "import sys\n"
+            "for s in sys.stdin:\n"
+            "    n = int(s)\n"
+            "    print(*([f'{n}:{i}' for i in range(n)]), sep='\\n', flush=True)\n"
+        )
+        stats = arena.measure_protocol_latency(
+            path,
+            [["1\n", "3\n", "2\n"]],
+            lines=lambda _index, request: int(request),
+            validate=lambda lines, request: lines == [
+                f"{int(request)}:{i}" for i in range(int(request))
+            ],
+        )
+        self.assertGreater(stats["turn0_max_ms"], 0)
+        self.assertGreaterEqual(stats["turn_max_ms"], stats["turn_p99_ms"])
+        self.assertGreater(stats["turn_p99_ms"], 0)
+
+        with self.assertRaisesRegex(InteractionError, "extra"):
+            arena.measure_protocol_latency(
+                path,
+                [["1\n", "2\n"]],
+                lines=lambda index, _request: 1,
+                validate=lambda lines, _: len(lines) == 1,
+            )
+
+        for bad in (0, -2, True, "2"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "protocol contract"):
+                arena.measure_protocol_latency(
+                    path, [["1\n", "2\n"]], lines=bad, validate=lambda lines, _: True
+                )

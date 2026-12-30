@@ -53,3 +53,62 @@ for line in sys.stdin:
     def test_limit_stderr(self):
         with self.assertRaisesRegex(InteractionError, "stderr limit"):
             run("import sys; input(); print('x' * 10000, file=sys.stderr)", stderr_limit=1024)
+
+    def test_variable_lines_callable(self):
+        program = """
+import sys
+for line in sys.stdin:
+    n = int(line)
+    for i in range(n):
+        print(f"L{i}", flush=False)
+    sys.stdout.flush()
+"""
+        results = interact(
+            [sys.executable, "-E", "-c", program],
+            ("2\n", "3\n", "1\n"),
+            lines=lambda _index, request: int(request),
+            first_timeout=0.6,
+            turn_timeout=0.2,
+        )
+        self.assertEqual(
+            [r.lines for r in results],
+            [["L0", "L1"], ["L0", "L1", "L2"], ["L0"]],
+        )
+
+    def test_variable_lines_catches_extra_and_short(self):
+        program = "import sys\nfor line in sys.stdin:\n    print('a\\nb', flush=True)\n"
+        with self.assertRaisesRegex(InteractionError, "turn 1.*extra"):
+            interact(
+                [sys.executable, "-E", "-c", program],
+                ("2\n", "1\n"),
+                lines=lambda _index, request: int(request),
+                first_timeout=0.6,
+                turn_timeout=0.2,
+            )
+        with self.assertRaisesRegex(InteractionError, "turn 1.*deadline"):
+            interact(
+                [sys.executable, "-E", "-c", program],
+                ("2\n", "3\n"),
+                lines=lambda _index, request: int(request),
+                first_timeout=0.6,
+                turn_timeout=0.2,
+            )
+
+    def test_rejects_invalid_line_counts(self):
+        for bad in (0, -1, True, "1"):
+            with self.subTest(static=bad), self.assertRaises(ValueError):
+                interact(
+                    [sys.executable, "-E", "-c", "pass"],
+                    ("1\n",),
+                    lines=bad,
+                    first_timeout=0.6,
+                    turn_timeout=0.2,
+                )
+            with self.subTest(callable_ret=bad), self.assertRaisesRegex(ValueError, "turn 0"):
+                interact(
+                    [sys.executable, "-E", "-c", "pass"],
+                    ("1\n",),
+                    lines=lambda _index, _request, value=bad: value,
+                    first_timeout=0.6,
+                    turn_timeout=0.2,
+                )

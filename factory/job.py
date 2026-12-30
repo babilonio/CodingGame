@@ -5,11 +5,12 @@ ticket workflow in runs/factory/tickets.sqlite3. Run `python3 -m factory.job --h
 """
 
 import argparse
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 import importlib
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import sqlite3
 import subprocess
@@ -19,8 +20,8 @@ from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener
 
-from factory import checks, paired, replay, tickets
-from factory.runner import digest, save_report_with_digest
+from factory import checks, meter as meter_mod, paired, replay, tickets
+from factory.runner import digest, path_lock, save_report_with_digest
 
 RESERVED_OP_KEYS = frozenset(
     {
@@ -48,6 +49,82 @@ DEFAULT_BUDGET = {
 }
 LIVE_JOB_STATES = ("running", "paused", "blocked")
 TERMINAL_STATES = {"completed", "failed", "stopped"}
+VALID_GATE_KINDS = frozenset(
+    {"verify", "sanitizer", "offline_matrix", "latency", "live_paired", "custom"}
+)
+VALID_GATE_VERDICTS = frozenset({"PASS", "FAIL", "HOLD", "INCONCLUSIVE"})
+GATE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_MANIFEST_KEYS = frozenset({"manifest_version", "env_fingerprint", "gates"})
+_GATE_KEYS = frozenset({"gate_id", "kind", "required", "runner", "config_sha256"})
+
+
+def _json_sha256(payload):
+    return digest(json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8"))
+
+
+def _validate_gate_manifest(raw):
+    if not isinstance(raw, dict):
+        raise JobError("Gate manifest must be a JSON object")
+    unknown = set(raw) - _MANIFEST_KEYS
+    if unknown:
+        raise JobError(f"Unknown gate manifest fields: {sorted(unknown)}")
+    if type(raw.get("manifest_version")) is not int or raw["manifest_version"] != 1:
+        raise JobError("Gate manifest manifest_version must be integer 1")
+    env_fp = raw.get("env_fingerprint")
+    if not isinstance(env_fp, str) or not 1 <= len(env_fp.strip()) <= 200:
+        raise JobError("Gate manifest env_fingerprint must be a non-empty string (1-200 chars)")
+    gates_raw = raw.get("gates")
+    if not isinstance(gates_raw, list) or not gates_raw:
+        raise JobError("Gate manifest must declare at least one gate")
+    gates = []
+    seen_ids = set()
+    has_required = False
+    for entry in gates_raw:
+        if not isinstance(entry, dict):
+            raise JobError("Each gate entry must be a JSON object")
+        extra = set(entry) - _GATE_KEYS
+        if extra:
+            raise JobError(f"Unknown gate fields: {sorted(extra)}")
+        gid = entry.get("gate_id")
+        if not isinstance(gid, str) or not GATE_ID_RE.fullmatch(gid):
+            raise JobError(f"Invalid gate_id: {gid!r}")
+        if gid in seen_ids:
+            raise JobError(f"Duplicate gate_id in gate manifest: {gid!r}")
+        seen_ids.add(gid)
+        kind = entry.get("kind")
+        if kind not in VALID_GATE_KINDS:
+            raise JobError(f"Invalid gate kind for {gid!r}: {kind!r}")
+        required = entry.get("required")
+        if type(required) is not bool:
+            raise JobError(f"Gate {gid!r} required field must be boolean")
+        has_required |= required
+        runner = entry.get("runner")
+        if not isinstance(runner, str) or not 1 <= len(runner.strip()) <= 200:
+            raise JobError(f"Gate {gid!r} runner must be a non-empty string (1-200 chars)")
+        cfg_sha = entry.get("config_sha256")
+        if cfg_sha is not None and (not isinstance(cfg_sha, str) or not SHA256_RE.fullmatch(cfg_sha)):
+            raise JobError(f"Gate {gid!r} config_sha256 must be a 64-char lowercase hex SHA-256")
+        normalized_gate = {
+            "gate_id": gid,
+            "kind": kind,
+            "required": required,
+            "runner": runner.strip(),
+        }
+        if cfg_sha is not None:
+            normalized_gate["config_sha256"] = cfg_sha
+        gates.append(normalized_gate)
+    if not has_required:
+        raise JobError("Gate manifest must declare at least one required gate")
+    return {
+        "manifest_version": 1,
+        "env_fingerprint": env_fp.strip(),
+        "gates": gates,
+    }
+
+
+def _gate_manifest_digest(manifest):
+    return _json_sha256(manifest)
 
 
 class JobError(ValueError):
@@ -81,6 +158,43 @@ def _new_id(prefix):
 def _read_source_utf8(path):
     raw = Path(path).resolve().read_bytes()
     return raw.decode("utf-8"), digest(raw)
+
+
+def _connector_eval_send(connector, product_id):
+    def _send(path, payload=None):
+        if path == f"/puzzles/{product_id}":
+            return connector.get_env(product_id)["raw"]
+        if path == f"/limits?puzzle={product_id}":
+            return connector.get_limits(product_id)
+        if path == f"/puzzles/{product_id}/test-games":
+            return connector.run_eval(product_id, payload)
+        if path.startswith("/test-games/"):
+            return connector.poll_eval(int(path.rsplit("/", 1)[1]))
+        raise JobError(f"Unsupported connector eval path: {path}")
+
+    return _send
+
+
+def _connector_submit_send(connector, product_id):
+    def _send(path, payload=None):
+        if path == "/me":
+            return connector.whoami()
+        if path == f"/puzzles/{product_id}":
+            return connector.get_env(product_id)["raw"]
+        if path == f"/limits?puzzle={product_id}":
+            return connector.get_limits(product_id)
+        if path == f"/puzzles/{product_id}/submissions" and payload is None:
+            return {"submissions": connector.list_releases(product_id)}
+        if path == f"/puzzles/{product_id}/submissions" and payload is not None:
+            posted = connector.submit_artifact(product_id, payload)
+            return {"submission_id": posted["release_id"]}
+        if path.startswith(f"/puzzles/{product_id}/submissions/"):
+            rid = int(path.rsplit("/", 1)[1])
+            rb = connector.readback_artifact(product_id, rid)
+            return {"submission_id": rb["release_id"], "code": rb["code"]}
+        raise JobError(f"Unsupported connector submit path: {path}")
+
+    return _send
 
 
 def submit_request(path, payload=None):
@@ -407,10 +521,23 @@ class JobStore:
         budget=None,
         lease_seconds=DEFAULT_LEASE_SECONDS,
         unattended=False,
+        meter=None,
         now=None,
     ):
         actor = tickets.field(actor, "Actor", 60)
         cfg = _validate_budget(budget)
+        meter_snapshot = None
+        if meter is not None:
+            if not isinstance(meter, meter_mod.CostMeter):
+                raise JobError("meter must implement CostMeter")
+            if meter.is_enforceable():
+                if unattended and meter.remaining() <= 0:
+                    raise BudgetExceeded("Attached cost meter is exhausted")
+                cfg["cost_meter"] = meter.meter_id
+                cfg["unattended_allowed"] = True
+            elif unattended:
+                raise BudgetExceeded("Cost meter is unknown; unattended execution is disabled")
+            meter_snapshot = meter.snapshot()
         if unattended and (cfg["cost_meter"] == "unknown" or not cfg["unattended_allowed"]):
             raise BudgetExceeded("Cost meter is unknown; unattended execution is disabled")
         sha = base_sha or git_head()
@@ -481,7 +608,7 @@ class JobStore:
                     ts,
                     json.dumps(cfg),
                     json.dumps(usage),
-                    json.dumps({}),
+                    json.dumps({"cost_meter": meter_snapshot} if meter_snapshot is not None else {}),
                 ),
             )
             self._log(db, job_id, actor, "create", {"ticket": ticket_id, "base_sha": sha, "budget": cfg}, ts)
@@ -606,6 +733,137 @@ class JobStore:
         names.extend(hist.get("implementers") or [])
         return {name for name in names if name}
 
+    def _verify_gate_bundle(self, job, *, expected_rules=None):
+        art = job["artifacts"]
+        src_sha = art.get("candidate_source_sha256")
+        bin_sha = art.get("candidate_binary_sha256")
+        manifest = _validate_gate_manifest(art.get("gate_manifest"))
+        manifest_sha = _gate_manifest_digest(manifest)
+        if art.get("gate_manifest_sha256") != manifest_sha:
+            raise JobError("Frozen gate manifest digest mismatch")
+        env_fp = manifest["env_fingerprint"]
+        if expected_rules is not None and env_fp != expected_rules:
+            raise JobError("Rules changed relative to frozen gate manifest")
+        results = art.get("gate_results") or {}
+        if not isinstance(results, dict):
+            raise JobError("Malformed gate_results in job artifacts")
+        preplay = art.get("preplay_plan")
+        ev = art.get("paired_evaluation")
+        gate_digests = {}
+        for spec in manifest["gates"]:
+            gid = spec["gate_id"]
+            kind = spec["kind"]
+            required = spec["required"]
+            if kind == "live_paired":
+                if preplay is None and ev is None:
+                    if required:
+                        raise JobError(f"Required gate {gid!r} (live_paired) has not passed")
+                    continue
+                if not isinstance(preplay, dict):
+                    raise JobError(f"Gate {gid!r} (live_paired) lacks a recorded pre-play cohort freeze")
+                preplay_rules = preplay.get("rules")
+                preplay_cohort = preplay.get("cohort_sha256")
+                if (
+                    not isinstance(preplay_rules, str)
+                    or preplay_rules != env_fp
+                    or not isinstance(preplay_cohort, str)
+                    or not preplay_cohort.strip()
+                    or preplay.get("candidate_sha256") != src_sha
+                ):
+                    raise JobError(f"Gate {gid!r} (live_paired) pre-play cohort freeze is incomplete or mismatched")
+                if not isinstance(ev, dict) or ev.get("verdict") != "PASS" or ev.get("candidate_sha256") != src_sha:
+                    raise JobError(f"Gate {gid!r} (live_paired) has not passed paired evaluation")
+                if ev.get("preplay_cohort_sha256") != preplay_cohort or ev.get("rules") != env_fp:
+                    raise JobError(f"Gate {gid!r} (live_paired) paired evidence does not match pre-play freeze")
+                if (
+                    not isinstance(ev.get("manifest_sha256"), str)
+                    or not SHA256_RE.fullmatch(ev["manifest_sha256"])
+                    or not isinstance(ev.get("report_sha256"), str)
+                    or not SHA256_RE.fullmatch(ev["report_sha256"])
+                ):
+                    raise JobError(f"Gate {gid!r} (live_paired) paired digests are missing or invalid")
+                gate_digests[gid] = _json_sha256(
+                    {
+                        "kind": "live_paired",
+                        "manifest_sha256": ev["manifest_sha256"],
+                        "cohort_sha256": preplay_cohort,
+                        "report_sha256": ev["report_sha256"],
+                        "rules": env_fp,
+                    }
+                )
+                continue
+
+            rec = results.get(gid)
+            if rec is not None:
+                if not isinstance(rec, dict) or rec.get("verdict") != "PASS":
+                    raise JobError(f"Gate {gid!r} ({kind}) has not passed")
+                if rec.get("kind") != kind:
+                    raise JobError(f"Gate {gid!r} kind mismatch: expected {kind!r}")
+                if (
+                    rec.get("candidate_source_sha256") != src_sha
+                    or rec.get("candidate_binary_sha256") != bin_sha
+                ):
+                    raise JobError(f"Gate {gid!r} ({kind}) is not bound to the frozen candidate")
+                if rec.get("env_fingerprint") != env_fp or rec.get("gate_manifest_sha256") != manifest_sha:
+                    raise JobError(f"Gate {gid!r} ({kind}) does not match frozen gate manifest")
+                if spec.get("config_sha256") and rec.get("config_sha256") != spec["config_sha256"]:
+                    raise JobError(f"Gate {gid!r} ({kind}) config_sha256 does not match frozen manifest")
+                rep_path = rec.get("report_path")
+                rep_sha = rec.get("report_sha256")
+                if kind in ("offline_matrix", "latency", "custom"):
+                    if not isinstance(rep_path, str) or not rep_path or not isinstance(rep_sha, str) or not SHA256_RE.fullmatch(rep_sha):
+                        raise JobError(f"Gate {gid!r} ({kind}) lacks a digest-bound report file")
+                if rep_path:
+                    path = Path(rep_path)
+                    if not path.is_file() or digest(path.read_bytes()) != rep_sha:
+                        raise JobError(f"Gate {gid!r} ({kind}) report changed or is missing on disk")
+                gate_digests[gid] = _json_sha256(
+                    {
+                        "kind": kind,
+                        "source_sha256": src_sha,
+                        "binary_sha256": bin_sha,
+                        "env_fingerprint": env_fp,
+                        "config_sha256": rec.get("config_sha256"),
+                        "report_sha256": rep_sha,
+                    }
+                )
+            elif kind == "verify" and isinstance(art.get("strategy_check"), dict):
+                strat = art["strategy_check"]
+                if (
+                    strat.get("verdict") != "PASS"
+                    or strat.get("binary_sha256") != bin_sha
+                    or strat.get("source_sha256") != src_sha
+                ):
+                    raise JobError(f"Gate {gid!r} (verify) strategy verification has not passed")
+                gate_digests[gid] = _json_sha256(
+                    {
+                        "kind": "verify",
+                        "verify_id": strat.get("verify_id"),
+                        "source_sha256": src_sha,
+                        "binary_sha256": bin_sha,
+                        "count": strat.get("count"),
+                        "seed": strat.get("seed"),
+                        "holdout_sha256": strat.get("holdout_sha256"),
+                    }
+                )
+            elif kind == "sanitizer" and isinstance(art.get("sanitizer_check"), dict):
+                san = art["sanitizer_check"]
+                if san.get("verdict") != "PASS" or san.get("source_sha256") != src_sha:
+                    raise JobError(f"Gate {gid!r} (sanitizer) sanitizer verification has not passed")
+                gate_digests[gid] = _json_sha256(
+                    {
+                        "kind": "sanitizer",
+                        "verify_id": san.get("verify_id"),
+                        "source_sha256": src_sha,
+                        "binary_sha256": san.get("binary_sha256"),
+                        "count": san.get("count"),
+                        "seed": san.get("seed"),
+                    }
+                )
+            elif required:
+                raise JobError(f"Required gate {gid!r} ({kind}) has no passing result")
+        return env_fp, manifest_sha, gate_digests
+
     def _assert_release_ready(self, job, *, expected_src_sha=None, expected_rules=None):
         art = job["artifacts"]
         src_sha = art.get("candidate_source_sha256")
@@ -614,6 +872,38 @@ class JobStore:
             raise JobError("No frozen candidate artifacts to release")
         if expected_src_sha is not None and src_sha != expected_src_sha:
             raise JobError("Frozen candidate changed before release reservation")
+        if "gate_manifest" in art:
+            env_fp, manifest_sha, gate_digests = self._verify_gate_bundle(
+                job, expected_rules=expected_rules
+            )
+            rev = art.get("review") or {}
+            if (
+                rev.get("verdict") != "approved"
+                or rev.get("reviewer") in self._implementers(job)
+                or rev.get("candidate_source_sha256") != src_sha
+                or rev.get("candidate_binary_sha256") != bin_sha
+                or rev.get("gate_manifest_sha256") != manifest_sha
+                or rev.get("gate_result_digests") != gate_digests
+                or rev.get("rules") != env_fp
+            ):
+                raise JobError(
+                    "Frozen candidate lacks an independent approved review of its gate bundle"
+                )
+            has_live_paired = any(
+                g["kind"] == "live_paired" and g["gate_id"] in gate_digests
+                for g in art["gate_manifest"]["gates"]
+            )
+            if has_live_paired:
+                ev = art.get("paired_evaluation") or {}
+                preplay = art.get("preplay_plan") or {}
+                if (
+                    rev.get("paired_manifest_sha256") != ev.get("manifest_sha256")
+                    or rev.get("paired_cohort_sha256") != preplay.get("cohort_sha256")
+                ):
+                    raise JobError(
+                        "Frozen candidate lacks an independent approved review of its paired evidence"
+                    )
+            return src_sha, env_fp, rev
         strat = art.get("strategy_check") or {}
         if (
             strat.get("verdict") != "PASS"
@@ -707,6 +997,10 @@ class JobStore:
             if not (same_source and same_binary):
                 for stale in ("strategy_check", "paired_evaluation", "review", "release"):
                     art.pop(stale, None)
+                if "gate_manifest" in art:
+                    art["gate_results"] = {}
+                else:
+                    art.pop("gate_results", None)
             self._save(db, job, ts)
             self._log(
                 db,
@@ -714,6 +1008,149 @@ class JobStore:
                 actor,
                 "artifact",
                 {"stage": "freeze", "source_sha256": src_sha, "binary_sha256": bin_sha},
+                ts,
+            )
+            return job
+
+    def freeze_gate_manifest(self, job_id, actor, manifest_or_path, now=None):
+        actor = tickets.field(actor, "Actor", 60)
+        if isinstance(manifest_or_path, (str, Path, os.PathLike)):
+            path = Path(manifest_or_path).resolve()
+            if not path.is_file():
+                raise JobError(f"Gate manifest file not found: {path}")
+            try:
+                raw = json.loads(path.read_bytes())
+            except ValueError as exc:
+                raise JobError(f"Invalid gate manifest JSON: {exc}") from exc
+        else:
+            raw = manifest_or_path
+        normalized = _validate_gate_manifest(raw)
+        manifest_sha = _gate_manifest_digest(normalized)
+        ts = time.time() if now is None else now
+        with self.transaction() as db:
+            job = self._get(db, job_id)
+            self._check_admissible(job, ts, actor=actor)
+            art = job["artifacts"]
+            if art.get("gate_manifest_sha256") != manifest_sha:
+                art["gate_results"] = {}
+                art.pop("review", None)
+                art.pop("release", None)
+            art["gate_manifest"] = normalized
+            art["gate_manifest_sha256"] = manifest_sha
+            art.setdefault("gate_results", {})
+            self._save(db, job, ts)
+            self._log(
+                db,
+                job_id,
+                actor,
+                "artifact",
+                {
+                    "stage": "gate_manifest",
+                    "gate_manifest_sha256": manifest_sha,
+                    "env_fingerprint": normalized["env_fingerprint"],
+                    "gates": [g["gate_id"] for g in normalized["gates"]],
+                },
+                ts,
+            )
+            return job
+
+    def record_gate_result(
+        self,
+        job_id,
+        actor,
+        gate_id,
+        verdict,
+        *,
+        report_path=None,
+        config_sha256=None,
+        metadata=None,
+        now=None,
+    ):
+        actor = tickets.field(actor, "Actor", 60)
+        if verdict not in VALID_GATE_VERDICTS:
+            raise JobError(f"Gate verdict must be one of {sorted(VALID_GATE_VERDICTS)}")
+        if config_sha256 is not None and (
+            not isinstance(config_sha256, str) or not SHA256_RE.fullmatch(config_sha256)
+        ):
+            raise JobError("config_sha256 must be a 64-char lowercase hex SHA-256")
+        if metadata is not None:
+            if not isinstance(metadata, dict):
+                raise JobError("Gate metadata must be a JSON object")
+            try:
+                json.dumps(metadata, allow_nan=False)
+            except (TypeError, ValueError) as exc:
+                raise JobError(f"Gate metadata must be JSON-serializable: {exc}") from exc
+        report_file = None
+        report_sha = None
+        if report_path is not None:
+            report_file = Path(report_path).resolve()
+            if not report_file.is_file():
+                raise JobError(f"Gate report file not found: {report_file}")
+            report_sha = digest(report_file.read_bytes())
+        ts = time.time() if now is None else now
+        with self.transaction() as db:
+            job = self._get(db, job_id)
+            self._check_admissible(job, ts, actor=actor)
+            art = job["artifacts"]
+            if "gate_manifest" not in art or "gate_manifest_sha256" not in art:
+                raise JobError("Freeze a gate manifest before recording gate results")
+            manifest = _validate_gate_manifest(art["gate_manifest"])
+            manifest_sha = _gate_manifest_digest(manifest)
+            if art["gate_manifest_sha256"] != manifest_sha:
+                raise JobError("Frozen gate manifest digest mismatch")
+            src_sha = art.get("candidate_source_sha256")
+            bin_sha = art.get("candidate_binary_sha256")
+            if not src_sha or not bin_sha:
+                raise JobError("Freeze candidate source and binary before recording gate results")
+            src_path = Path(art["candidate_source"])
+            bin_path = Path(art["candidate_binary"])
+            if not src_path.is_file() or digest(src_path.read_bytes()) != src_sha:
+                raise JobError("Candidate source changed after freeze")
+            if not bin_path.is_file() or digest(bin_path.read_bytes()) != bin_sha:
+                raise JobError("Candidate binary changed after freeze")
+            spec = next((g for g in manifest["gates"] if g["gate_id"] == gate_id), None)
+            if spec is None:
+                raise JobError(f"Unknown gate_id {gate_id!r} in frozen gate manifest")
+            if spec["kind"] == "live_paired":
+                raise JobError("live_paired gates must be satisfied via run-plan / evaluate_paired")
+            if spec["kind"] in ("offline_matrix", "latency", "custom") and verdict == "PASS" and report_sha is None:
+                raise JobError(f"Gate {gate_id!r} ({spec['kind']}) requires a report file for PASS")
+            if spec.get("config_sha256"):
+                if config_sha256 != spec["config_sha256"]:
+                    raise JobError(f"Gate {gate_id!r} config_sha256 does not match frozen manifest")
+                resolved_cfg = spec["config_sha256"]
+            else:
+                resolved_cfg = config_sha256
+            record = {
+                "gate_id": gate_id,
+                "kind": spec["kind"],
+                "verdict": verdict,
+                "candidate_source_sha256": src_sha,
+                "candidate_binary_sha256": bin_sha,
+                "env_fingerprint": manifest["env_fingerprint"],
+                "gate_manifest_sha256": manifest_sha,
+                "config_sha256": resolved_cfg,
+                "report_path": str(report_file) if report_file is not None else None,
+                "report_sha256": report_sha,
+                "recorded_by": actor,
+                "recorded_at": ts,
+                "metadata": dict(metadata or {}),
+            }
+            art.setdefault("gate_results", {})[gate_id] = record
+            art.pop("review", None)
+            art.pop("release", None)
+            self._save(db, job, ts)
+            self._log(
+                db,
+                job_id,
+                actor,
+                "gate",
+                {
+                    "gate_id": gate_id,
+                    "kind": spec["kind"],
+                    "verdict": verdict,
+                    "report_sha256": report_sha,
+                },
                 ts,
             )
             return job
@@ -1131,9 +1568,48 @@ class JobStore:
         expected_sha256=None,
         expected_sources=None,
         send=replay.request,
+        connector=None,
+        scheduler=None,
         dry_run=False,
     ):
         """Run one bounded, idempotently-reserved online test game and save a paired-compatible report."""
+        if connector is not None and send is replay.request:
+            send = _connector_eval_send(connector, product.ID)
+        lock_ctx = path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
+        with lock_ctx:
+            return self._run_test_game_body(
+                job_id,
+                actor,
+                product,
+                target,
+                role,
+                source_path,
+                language=language,
+                cohort_sha256=cohort_sha256,
+                expected_rules=expected_rules,
+                expected_sha256=expected_sha256,
+                expected_sources=expected_sources,
+                send=send,
+                dry_run=dry_run,
+            )
+
+    def _run_test_game_body(
+        self,
+        job_id,
+        actor,
+        product,
+        target,
+        role,
+        source_path,
+        *,
+        language="C++",
+        cohort_sha256=None,
+        expected_rules=None,
+        expected_sha256=None,
+        expected_sources=None,
+        send=replay.request,
+        dry_run=False,
+    ):
         if role not in ("baseline", "candidate"):
             raise JobError("role must be 'baseline' or 'candidate'")
         code, src_sha = _read_source_utf8(source_path)
@@ -1299,9 +1775,42 @@ class JobStore:
         delay_seconds=1.5,
         check_limits=True,
         send=replay.request,
+        connector=None,
+        scheduler=None,
         dry_run=False,
     ):
         """Execute missing games in a predeclared paired plan in alternating order, then screen."""
+        if connector is not None and send is replay.request:
+            send = _connector_eval_send(connector, product.ID)
+        lock_ctx = path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
+        with lock_ctx:
+            return self._run_paired_plan_body(
+                job_id,
+                actor,
+                product,
+                plan_path,
+                baseline_source,
+                language=language,
+                delay_seconds=delay_seconds,
+                check_limits=check_limits,
+                send=send,
+                dry_run=dry_run,
+            )
+
+    def _run_paired_plan_body(
+        self,
+        job_id,
+        actor,
+        product,
+        plan_path,
+        baseline_source,
+        *,
+        language="C++",
+        delay_seconds=1.5,
+        check_limits=True,
+        send=replay.request,
+        dry_run=False,
+    ):
         plan_file = Path(plan_path).resolve()
         raw_plan = plan_file.read_bytes()
         raw_sha = digest(raw_plan)
@@ -1315,6 +1824,7 @@ class JobStore:
             cand_path = Path(job["artifacts"]["candidate_source"]).resolve()
             cand_sha = job["artifacts"]["candidate_source_sha256"]
             existing_preplay = job["artifacts"].get("preplay_plan")
+            gate_manifest = job["artifacts"].get("gate_manifest")
         if plan.get("baseline_sha256") != base_sha or plan.get("candidate_sha256") != cand_sha:
             raise JobError("Plan source hashes do not match baseline and frozen candidate")
         if digest(cand_path.read_bytes()) != cand_sha:
@@ -1338,6 +1848,8 @@ class JobStore:
         ):
             raise JobError("Cannot freeze pre-play plan with pre-populated report paths")
         if isinstance(plan.get("rules"), str) and plan["rules"].strip():
+            if isinstance(gate_manifest, dict) and plan["rules"] != gate_manifest.get("env_fingerprint"):
+                raise JobError("Paired plan rules do not match frozen gate manifest env_fingerprint")
             try:
                 paired._check_plan(plan)
             except ValueError as exc:
@@ -1357,6 +1869,8 @@ class JobStore:
             if rem < 2:
                 raise BudgetExceeded("Insufficient request quota to read rules fingerprint")
             live_rules = puzzle["league"] + ":" + digest(puzzle["statement"].encode())
+            if isinstance(gate_manifest, dict) and live_rules != gate_manifest.get("env_fingerprint"):
+                raise JobError("Paired plan rules do not match frozen gate manifest env_fingerprint")
             if isinstance(plan.get("rules"), str) and plan["rules"].strip():
                 if plan["rules"] != live_rules:
                     raise JobError(
@@ -1609,11 +2123,20 @@ class JobStore:
             )
         return result, report_path
 
-    def record_review(self, job_id, reviewer, verdict, note, now=None):
+    def record_review(self, job_id, reviewer, verdict, note, *, attestation=None, now=None):
         reviewer = tickets.field(reviewer, "Reviewer", 60)
         note = tickets.field(note, "Review note", 2000)
         if verdict not in ("approved", "changes_requested", "rejected"):
             raise JobError("Review verdict must be approved, changes_requested or rejected")
+        if attestation is not None:
+            if (
+                not isinstance(attestation, dict)
+                or attestation.get("role") != "reviewer"
+                or attestation.get("worker_id") != reviewer
+                or not isinstance(attestation.get("attestation_sha256"), str)
+                or not attestation["attestation_sha256"].strip()
+            ):
+                raise JobError("Invalid reviewer dispatcher attestation")
         ts = time.time() if now is None else now
         with self.transaction() as db:
             job = self._get(db, job_id)
@@ -1629,6 +2152,32 @@ class JobStore:
             san = art.get("sanitizer_check")
             preplay = art.get("preplay_plan")
             ev = art.get("paired_evaluation") or {}
+            if "gate_manifest" in art:
+                env_fp = None
+                manifest_sha = art.get("gate_manifest_sha256")
+                gate_digests = None
+                if verdict == "approved":
+                    env_fp, manifest_sha, gate_digests = self._verify_gate_bundle(job)
+                job["stage"] = "review"
+                review_entry = {
+                    "reviewer": reviewer,
+                    "verdict": verdict,
+                    "note": note,
+                    "time": ts,
+                    "candidate_source_sha256": src_sha,
+                    "candidate_binary_sha256": bin_sha,
+                    "gate_manifest_sha256": manifest_sha,
+                    "gate_result_digests": gate_digests,
+                    "paired_manifest_sha256": ev.get("manifest_sha256"),
+                    "paired_cohort_sha256": preplay.get("cohort_sha256") if isinstance(preplay, dict) else None,
+                    "rules": env_fp if env_fp is not None else ev.get("rules"),
+                }
+                if attestation is not None:
+                    review_entry["dispatcher_attestation"] = dict(attestation)
+                art["review"] = review_entry
+                self._save(db, job, ts)
+                self._log(db, job_id, reviewer, "review", {"verdict": verdict, "note": note}, ts)
+                return job
             if verdict == "approved":
                 if (
                     strat.get("verdict") != "PASS"
@@ -1665,6 +2214,8 @@ class JobStore:
                 "paired_cohort_sha256": preplay.get("cohort_sha256") if isinstance(preplay, dict) else None,
                 "rules": ev.get("rules"),
             }
+            if attestation is not None:
+                art["review"]["dispatcher_attestation"] = dict(attestation)
             self._save(db, job, ts)
             self._log(db, job_id, reviewer, "review", {"verdict": verdict, "note": note}, ts)
             return job
@@ -1678,9 +2229,36 @@ class JobStore:
         language="C++",
         authorized=False,
         send=submit_request,
+        connector=None,
+        scheduler=None,
         dry_run=False,
     ):
         """Reconcile and execute one ranked release with pre-submit intent and readback verification."""
+        if connector is not None and send is submit_request:
+            send = _connector_submit_send(connector, product.ID)
+        lock_ctx = path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
+        with lock_ctx:
+            return self._release_body(
+                job_id,
+                actor,
+                product,
+                language=language,
+                authorized=authorized,
+                send=send,
+                dry_run=dry_run,
+            )
+
+    def _release_body(
+        self,
+        job_id,
+        actor,
+        product,
+        *,
+        language="C++",
+        authorized=False,
+        send=submit_request,
+        dry_run=False,
+    ):
         if not authorized:
             raise JobError("Explicit release authorization flag is required")
         with self.transaction(write=False) as db:
@@ -1831,6 +2409,117 @@ class JobStore:
             )
             return job["artifacts"]["release"]
 
+    def reconcile_job(
+        self,
+        job_id,
+        actor,
+        product,
+        *,
+        connector=None,
+        send=submit_request,
+        scheduler=None,
+    ):
+        """Reconcile a pending submit operation for a blocked job before any retry."""
+        actor = tickets.field(actor, "Actor", 60)
+        if connector is not None and send is submit_request:
+            send = _connector_submit_send(connector, product.ID)
+        lock_ctx = path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
+        with lock_ctx:
+            with self.transaction(write=False) as db:
+                self._get(db, job_id)
+                row = db.execute(
+                    "SELECT op_id, op_key, payload FROM external_ops WHERE job_id=? AND kind='submit' AND state='pending' ORDER BY created_at ASC LIMIT 1",
+                    (job_id,),
+                ).fetchone()
+            if row is None:
+                raise JobError("No pending submit operation to reconcile")
+            op_id = row["op_id"]
+            payload = json.loads(row["payload"])
+            previous_id = payload.get("previous_submission_id")
+            src_sha = payload.get("source_sha256")
+            new_id = payload.get("submission_id")
+            if new_id is None:
+                subs = send(f"/puzzles/{product.ID}/submissions").get("submissions", [])
+                latest_id = subs[0]["submission_id"] if subs else None
+                if latest_id is None or latest_id == previous_id:
+                    self.complete_external(
+                        job_id, actor, op_id, "failed", {"reconciled_absent": True}
+                    )
+                    with self.transaction() as db:
+                        job = self._get(db, job_id)
+                        if job["state"] == "blocked":
+                            job["state"] = "running"
+                            job["stop_reason"] = ""
+                            self._save(db, job)
+                        self._log(
+                            db,
+                            job_id,
+                            actor,
+                            "reconcile",
+                            {"status": "not_submitted", "op_id": op_id},
+                        )
+                    return {"status": "not_submitted", "op_id": op_id}
+                new_id = int(latest_id)
+                self._update_external_payload(
+                    job_id, op_id, {"submission_id": new_id, "reconciled_after_error": True}
+                )
+            readback = send(f"/puzzles/{product.ID}/submissions/{int(new_id)}")
+            readback_sha = digest(readback["code"].encode("utf-8"))
+            if readback_sha != src_sha:
+                self.complete_external(
+                    job_id,
+                    actor,
+                    op_id,
+                    "failed",
+                    {
+                        "submission_id": int(new_id),
+                        "readback_sha256": readback_sha,
+                        "mismatch": True,
+                    },
+                    count_usage=True,
+                )
+                self.block(
+                    job_id,
+                    actor,
+                    f"Reconciled release readback SHA mismatch on submission {new_id}",
+                )
+                raise JobError("Reconciled release readback SHA mismatch")
+            self.complete_external(
+                job_id,
+                actor,
+                op_id,
+                "reconciled",
+                {
+                    "submission_id": int(new_id),
+                    "previous_submission_id": previous_id,
+                    "readback_sha256": readback_sha,
+                    "reconciled_after_error": True,
+                },
+            )
+            with self.transaction() as db:
+                job = self._get(db, job_id)
+                job["state"] = "running"
+                job["stop_reason"] = ""
+                job["stage"] = "release"
+                job["artifacts"]["release"] = {
+                    "submission_id": int(new_id),
+                    "previous_submission_id": previous_id,
+                    "source_sha256": src_sha,
+                    "readback_sha256": readback_sha,
+                    "verified": True,
+                    "reconciled_after_error": True,
+                    "rules": payload.get("rules"),
+                }
+                self._save(db, job)
+                self._log(
+                    db,
+                    job_id,
+                    actor,
+                    "reconcile",
+                    {"status": "reconciled", "submission_id": int(new_id), "op_id": op_id},
+                )
+                return {"status": "reconciled", "release": job["artifacts"]["release"]}
+
     def complete(self, job_id, actor, note, now=None):
         note = tickets.field(note, "Completion note", 2000)
         ts = time.time() if now is None else now
@@ -1866,6 +2555,10 @@ def main():
     st.add_argument("--max-games", type=int, default=DEFAULT_BUDGET["max_games"])
     st.add_argument("--max-submits", type=int, default=DEFAULT_BUDGET["max_submits"])
     st.add_argument("--unattended", action="store_true")
+    st.add_argument("--cost-meter-db", type=Path, default=meter_mod.DEFAULT_DB)
+    st.add_argument("--cost-meter-id")
+    st.add_argument("--cost-unit")
+    st.add_argument("--cost-cap", type=int)
 
     show = sub.add_parser("status")
     show.add_argument("job_id")
@@ -1874,6 +2567,18 @@ def main():
     frz.add_argument("job_id")
     frz.add_argument("source", type=Path)
     frz.add_argument("binary", type=Path)
+
+    fg = sub.add_parser("freeze-gates")
+    fg.add_argument("job_id")
+    fg.add_argument("manifest", type=Path)
+
+    rg = sub.add_parser("record-gate")
+    rg.add_argument("job_id")
+    rg.add_argument("gate_id")
+    rg.add_argument("--verdict", choices=sorted(VALID_GATE_VERDICTS), required=True)
+    rg.add_argument("--report", type=Path)
+    rg.add_argument("--config-sha256")
+    rg.add_argument("--meta")
 
     ver = sub.add_parser("verify")
     ver.add_argument("job_id")
@@ -1906,6 +2611,9 @@ def main():
     res = sub.add_parser("resume")
     res.add_argument("job_id")
 
+    rec = sub.add_parser("reconcile")
+    rec.add_argument("job_id")
+
     rel = sub.add_parser("release")
     rel.add_argument("job_id")
     rel.add_argument("--authorized", action="store_true")
@@ -1927,6 +2635,16 @@ def main():
                     f"submits={j['usage']['submits_used']}/{j['budget']['max_submits']}"
                 )
         elif args.command == "start":
+            attached_meter = None
+            if args.cost_meter_id is not None:
+                if not args.cost_unit or args.cost_cap is None:
+                    parser.error("--cost-unit and --cost-cap are required with --cost-meter-id")
+                attached_meter = meter_mod.LedgerCostMeter(
+                    args.cost_meter_id,
+                    unit=args.cost_unit,
+                    cap=args.cost_cap,
+                    db_path=args.cost_meter_db,
+                )
             job = store.start(
                 args.ticket,
                 args.actor,
@@ -1937,12 +2655,31 @@ def main():
                     "max_submits": args.max_submits,
                 },
                 unattended=args.unattended,
+                meter=attached_meter,
             )
             print(json.dumps(job, indent=2))
         elif args.command == "status":
             print(json.dumps(store.get(args.job_id), indent=2))
         elif args.command == "freeze":
             print(json.dumps(store.freeze_candidate(args.job_id, args.actor, args.source, args.binary), indent=2))
+        elif args.command == "freeze-gates":
+            print(json.dumps(store.freeze_gate_manifest(args.job_id, args.actor, args.manifest), indent=2))
+        elif args.command == "record-gate":
+            meta = json.loads(args.meta) if args.meta is not None else None
+            print(
+                json.dumps(
+                    store.record_gate_result(
+                        args.job_id,
+                        args.actor,
+                        args.gate_id,
+                        args.verdict,
+                        report_path=args.report,
+                        config_sha256=args.config_sha256,
+                        metadata=meta,
+                    ),
+                    indent=2,
+                )
+            )
         elif args.command == "verify":
             print(
                 json.dumps(
@@ -1985,6 +2722,10 @@ def main():
             print(json.dumps(store.request_stop(args.job_id, args.actor, args.reason), indent=2))
         elif args.command == "resume":
             print(json.dumps(store.resume(args.job_id, args.actor), indent=2))
+        elif args.command == "reconcile":
+            job = store.get(args.job_id)
+            out = store.reconcile_job(args.job_id, args.actor, load_product(job["product"]))
+            print(json.dumps(out, indent=2))
         elif args.command == "release":
             job = store.get(args.job_id)
             out = store.release(

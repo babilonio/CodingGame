@@ -279,7 +279,10 @@ def two_player_summary(log, original, max_turns, responses, check_result):
             "margin_change": margin - (previous[seat] - previous[1 - seat])}
 
 
-def rules(product):
+def rules(product, *, connector=None):
+    if connector is not None:
+        env = connector.get_env(product.ID)
+        return env["env_fingerprint"], _requests_remaining(env.get("limits"))
     puzzle = request(f"/puzzles/{product.ID}")
     tag = puzzle["league"] + ":" + digest(puzzle["statement"].encode())
     return tag, puzzle["limits"]["requests"]["remaining"]

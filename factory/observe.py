@@ -9,6 +9,7 @@ Run `python3 -m factory.observe --help`.
 import argparse
 from contextlib import closing, contextmanager
 import csv
+from datetime import datetime, timezone
 import importlib
 import json
 import os
@@ -33,6 +34,8 @@ _PROTECTED_RELEASE_FIELDS = (
     "boss_score",
     "in_progress",
     "percentage",
+    "interval_start_utc",
+    "interval_end_utc",
 )
 _IMMUTABLE_RELEASE_FIELDS = ("source_sha256", "rules", "league")
 
@@ -80,6 +83,69 @@ def _check_rules_league_match(rules, league):
             raise ValueError(f"Rules fingerprint {rules!r} does not match league {league!r}")
 
 
+def _resolve_context(rules=None, env_fingerprint=None):
+    if rules is not None and not isinstance(rules, str):
+        raise ValueError("rules must be a string")
+    if env_fingerprint is not None and not isinstance(env_fingerprint, str):
+        raise ValueError("env_fingerprint must be a string")
+    r = rules.strip() if rules and rules.strip() else None
+    e = env_fingerprint.strip() if env_fingerprint and env_fingerprint.strip() else None
+    if r is not None and e is not None and r != e:
+        raise ValueError(f"Conflicting rules and env_fingerprint values: {r!r} != {e!r}")
+    return r if r is not None else e
+
+
+def _context_key(rules):
+    return "" if rules is None else rules.strip()
+
+
+def _parse_utc(value, label="timestamp"):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"Invalid {label}: expected ISO-8601 UTC timestamp")
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError as exc:
+        raise ValueError(f"Invalid {label}: {value!r}") from exc
+    if dt.tzinfo is None or dt.utcoffset() is None:
+        raise ValueError(f"Invalid {label}: timezone offset or 'Z' required")
+    return dt.astimezone(timezone.utc)
+
+
+def _validate_interval(start_utc, end_utc):
+    start_dt = _parse_utc(start_utc, "interval_start_utc") if start_utc is not None else None
+    end_dt = _parse_utc(end_utc, "interval_end_utc") if end_utc is not None else None
+    if start_dt is not None and end_dt is not None and start_dt >= end_dt:
+        raise ValueError(
+            f"interval_start_utc ({start_utc}) must be before interval_end_utc ({end_utc})"
+        )
+    return start_dt, end_dt
+
+
+def _connector_request_fn(connector, product_id):
+    def _req(path):
+        if path == f"/puzzles/{product_id}":
+            return connector.get_env(product_id)["raw"]
+        if path == f"/puzzles/{product_id}/progress":
+            return connector.get_progress(product_id)["raw"]
+        if path.startswith(f"/puzzles/{product_id}/battles"):
+            limit = 100
+            cursor = None
+            if "limit=" in path:
+                limit = int(path.split("limit=", 1)[1].split("&", 1)[0])
+            if "before=" in path:
+                cursor = int(path.split("before=", 1)[1].split("&", 1)[0])
+            return connector.list_outcomes(product_id, cursor=cursor, limit=limit)
+        if path.startswith("/games/"):
+            gid = int(path.split("/", 2)[2].split("?", 1)[0])
+            return connector.fetch_outcome(gid)
+        raise ValueError(f"Unsupported connector observe path: {path}")
+
+    return _req
+
+
 def _parse_rate_limit(payload, fallback=None):
     limits = payload.get("limits") if isinstance(payload, dict) else None
     rem = replay._requests_remaining(limits)
@@ -90,47 +156,87 @@ class TelemetryStore:
     def __init__(self, path=DATABASE):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        releases_ddl = """CREATE TABLE {name}(
+            product TEXT NOT NULL,
+            submission_id INTEGER NOT NULL,
+            rules TEXT NOT NULL DEFAULT '',
+            ticket_id TEXT,
+            source_sha256 TEXT,
+            league TEXT,
+            league_rank INTEGER,
+            league_total INTEGER,
+            rank INTEGER,
+            total INTEGER,
+            score REAL,
+            boss_score REAL,
+            in_progress INTEGER,
+            percentage INTEGER,
+            interval_start_utc TEXT,
+            interval_end_utc TEXT,
+            recorded_at REAL NOT NULL,
+            PRIMARY KEY(product, submission_id, rules))"""
         with self.transaction() as db:
-            db.execute(
-                """CREATE TABLE IF NOT EXISTS releases(
-                product TEXT NOT NULL,
-                submission_id INTEGER NOT NULL,
-                ticket_id TEXT,
-                source_sha256 TEXT,
-                rules TEXT,
-                league TEXT,
-                league_rank INTEGER,
-                league_total INTEGER,
-                rank INTEGER,
-                total INTEGER,
-                score REAL,
-                boss_score REAL,
-                in_progress INTEGER,
-                percentage INTEGER,
-                recorded_at REAL NOT NULL,
-                PRIMARY KEY(product, submission_id))"""
-            )
-            db.execute(
-                """CREATE TABLE IF NOT EXISTS battles(
-                product TEXT NOT NULL,
-                submission_id INTEGER NOT NULL,
-                game_id INTEGER NOT NULL,
-                rules TEXT,
-                league TEXT,
-                result TEXT NOT NULL,
-                seat INTEGER NOT NULL,
-                own_score REAL NOT NULL,
-                enemy_score REAL NOT NULL,
-                turns INTEGER NOT NULL,
-                opponent_id INTEGER,
-                ended_utc TEXT,
-                metrics TEXT NOT NULL,
-                source TEXT NOT NULL,
-                ingested_at REAL NOT NULL,
-                PRIMARY KEY(product, submission_id, game_id))"""
-            )
+            rel_info = db.execute("PRAGMA table_info(releases)").fetchall()
+            if not rel_info:
+                db.execute(releases_ddl.format(name="releases"))
+            else:
+                pk_cols = [
+                    r["name"]
+                    for r in sorted((r for r in rel_info if r["pk"] > 0), key=lambda r: r["pk"])
+                ]
+                rel_cols = {r["name"] for r in rel_info}
+                if pk_cols != ["product", "submission_id", "rules"]:
+                    start_expr = "interval_start_utc" if "interval_start_utc" in rel_cols else "NULL"
+                    end_expr = "interval_end_utc" if "interval_end_utc" in rel_cols else "NULL"
+                    db.execute("DROP TABLE IF EXISTS releases_v2")
+                    db.execute(releases_ddl.format(name="releases_v2"))
+                    db.execute(
+                        f"""INSERT INTO releases_v2(
+                        product, submission_id, rules, ticket_id, source_sha256, league,
+                        league_rank, league_total, rank, total, score, boss_score,
+                        in_progress, percentage, interval_start_utc, interval_end_utc, recorded_at)
+                        SELECT product, submission_id, COALESCE(NULLIF(TRIM(rules), ''), ''),
+                               ticket_id, source_sha256, league, league_rank, league_total,
+                               rank, total, score, boss_score, in_progress, percentage,
+                               {start_expr}, {end_expr}, recorded_at
+                        FROM releases"""
+                    )
+                    db.execute("DROP TABLE releases")
+                    db.execute("ALTER TABLE releases_v2 RENAME TO releases")
+                else:
+                    if "interval_start_utc" not in rel_cols:
+                        db.execute("ALTER TABLE releases ADD COLUMN interval_start_utc TEXT")
+                    if "interval_end_utc" not in rel_cols:
+                        db.execute("ALTER TABLE releases ADD COLUMN interval_end_utc TEXT")
+
+            bat_info = db.execute("PRAGMA table_info(battles)").fetchall()
+            if not bat_info:
+                db.execute(
+                    """CREATE TABLE battles(
+                    product TEXT NOT NULL,
+                    submission_id INTEGER NOT NULL,
+                    game_id INTEGER NOT NULL,
+                    rules TEXT NOT NULL DEFAULT '',
+                    league TEXT,
+                    result TEXT NOT NULL,
+                    seat INTEGER NOT NULL,
+                    own_score REAL NOT NULL,
+                    enemy_score REAL NOT NULL,
+                    turns INTEGER NOT NULL,
+                    opponent_id INTEGER,
+                    ended_utc TEXT,
+                    metrics TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    ingested_at REAL NOT NULL,
+                    PRIMARY KEY(product, submission_id, game_id))"""
+                )
+            else:
+                db.execute("UPDATE battles SET rules='' WHERE rules IS NULL")
             db.execute(
                 "CREATE INDEX IF NOT EXISTS battles_prod_sub ON battles(product, submission_id)"
+            )
+            db.execute(
+                "CREATE INDEX IF NOT EXISTS battles_prod_sub_rules ON battles(product, submission_id, rules)"
             )
 
     @contextmanager
@@ -140,27 +246,33 @@ class TelemetryStore:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db
 
-    def _check_rules_consistent_tx(self, db, product, sid, rules):
-        if not rules:
+    def _check_source_sha_consistent_tx(self, db, product, sid, source_sha256):
+        if not source_sha256:
             return
-        rel = db.execute(
-            "SELECT rules FROM releases WHERE product=? AND submission_id=?",
+        rows = db.execute(
+            """SELECT DISTINCT source_sha256 FROM releases
+               WHERE product=? AND submission_id=? AND source_sha256 IS NOT NULL""",
             (product, sid),
+        ).fetchall()
+        for row in rows:
+            if row["source_sha256"] != source_sha256:
+                raise ValueError(
+                    f"Conflicting source_sha256 for {product} submission {sid}: "
+                    f"existing {row['source_sha256']!r} != {source_sha256!r}"
+                )
+
+    def _check_battle_rules_conflict_tx(self, db, product, sid, gid, rules_key):
+        row = db.execute(
+            "SELECT rules FROM battles WHERE product=? AND submission_id=? AND game_id=?",
+            (product, sid, gid),
         ).fetchone()
-        if rel is not None and rel["rules"] and rel["rules"] != rules:
+        if row is None:
+            return
+        existing_rules = (row["rules"] or "").strip()
+        if existing_rules != rules_key and (existing_rules or rules_key):
             raise ValueError(
-                f"Conflicting rules for {product} submission {sid}: existing {rel['rules']!r} != {rules!r}"
-            )
-        battle_rules = [
-            r["rules"]
-            for r in db.execute(
-                "SELECT DISTINCT rules FROM battles WHERE product=? AND submission_id=? AND rules IS NOT NULL",
-                (product, sid),
-            ).fetchall()
-        ]
-        if any(br != rules for br in battle_rules):
-            raise ValueError(
-                f"Conflicting battle rules for {product} submission {sid}: existing {battle_rules!r} != {rules!r}"
+                f"Conflicting rules for {product} submission {sid} game {gid}: "
+                f"existing {existing_rules!r} != {rules_key!r}"
             )
 
     def _upsert_release_tx(
@@ -172,6 +284,7 @@ class TelemetryStore:
         ticket_id=None,
         source_sha256=None,
         rules=None,
+        env_fingerprint=None,
         league=None,
         league_rank=None,
         league_total=None,
@@ -181,23 +294,32 @@ class TelemetryStore:
         boss_score=None,
         in_progress=None,
         percentage=None,
+        interval_start_utc=None,
+        interval_end_utc=None,
         recorded_at=None,
     ):
         sid = int(submission_id)
         ts = time.time() if recorded_at is None else recorded_at
         in_prog = None if in_progress is None else int(bool(in_progress))
+        ctx = _resolve_context(rules=rules, env_fingerprint=env_fingerprint)
+        rules_key = _context_key(ctx)
+        _validate_interval(interval_start_utc, interval_end_utc)
+        self._check_source_sha_consistent_tx(db, product, sid, source_sha256)
         existing = db.execute(
-            "SELECT * FROM releases WHERE product=? AND submission_id=?",
-            (product, sid),
+            "SELECT * FROM releases WHERE product=? AND submission_id=? AND rules=?",
+            (product, sid, rules_key),
         ).fetchone()
         if existing is not None:
-            for col, val in (("rules", rules), ("league", league), ("source_sha256", source_sha256)):
+            for col, val in (("league", league), ("source_sha256", source_sha256)):
                 if existing[col] and val and existing[col] != val:
                     raise ValueError(
                         f"Conflicting {col} for {product} submission {sid}: "
                         f"existing {existing[col]!r} != {val!r}"
                     )
-            _check_rules_league_match(rules or existing["rules"], league or existing["league"])
+            _check_rules_league_match(ctx or (existing["rules"] or None), league or existing["league"])
+            merged_start = existing["interval_start_utc"] or interval_start_utc
+            merged_end = interval_end_utc or existing["interval_end_utc"]
+            _validate_interval(merged_start, merged_end)
             if existing["in_progress"] == 0 and in_prog == 1:
                 in_prog = 0
                 league_rank = existing["league_rank"]
@@ -208,19 +330,16 @@ class TelemetryStore:
                 boss_score = existing["boss_score"]
                 percentage = existing["percentage"]
         else:
-            _check_rules_league_match(rules, league)
-        if rules:
-            self._check_rules_consistent_tx(db, product, sid, rules)
+            _check_rules_league_match(ctx, league)
         db.execute(
             """INSERT INTO releases(
-            product, submission_id, ticket_id, source_sha256, rules, league,
+            product, submission_id, rules, ticket_id, source_sha256, league,
             league_rank, league_total, rank, total, score, boss_score,
-            in_progress, percentage, recorded_at)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-            ON CONFLICT(product, submission_id) DO UPDATE SET
+            in_progress, percentage, interval_start_utc, interval_end_utc, recorded_at)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(product, submission_id, rules) DO UPDATE SET
                 ticket_id=COALESCE(releases.ticket_id, excluded.ticket_id),
                 source_sha256=COALESCE(releases.source_sha256, excluded.source_sha256),
-                rules=COALESCE(releases.rules, excluded.rules),
                 league=COALESCE(releases.league, excluded.league),
                 league_rank=CASE
                     WHEN releases.in_progress = 0 AND excluded.in_progress = 1 THEN releases.league_rank
@@ -254,13 +373,15 @@ class TelemetryStore:
                     WHEN releases.in_progress = 0 THEN releases.percentage
                     ELSE COALESCE(excluded.percentage, releases.percentage)
                 END,
+                interval_start_utc=COALESCE(releases.interval_start_utc, excluded.interval_start_utc),
+                interval_end_utc=COALESCE(excluded.interval_end_utc, releases.interval_end_utc),
                 recorded_at=excluded.recorded_at""",
             (
                 product,
                 sid,
+                rules_key,
                 ticket_id,
                 source_sha256,
-                rules,
                 league,
                 league_rank,
                 league_total,
@@ -270,6 +391,8 @@ class TelemetryStore:
                 boss_score,
                 in_prog,
                 percentage,
+                interval_start_utc,
+                interval_end_utc,
                 ts,
             ),
         )
@@ -282,6 +405,7 @@ class TelemetryStore:
         ticket_id=None,
         source_sha256=None,
         rules=None,
+        env_fingerprint=None,
         league=None,
         league_rank=None,
         league_total=None,
@@ -291,6 +415,8 @@ class TelemetryStore:
         boss_score=None,
         in_progress=None,
         percentage=None,
+        interval_start_utc=None,
+        interval_end_utc=None,
         recorded_at=None,
     ):
         with self.transaction() as db:
@@ -301,6 +427,7 @@ class TelemetryStore:
                 ticket_id=ticket_id,
                 source_sha256=source_sha256,
                 rules=rules,
+                env_fingerprint=env_fingerprint,
                 league=league,
                 league_rank=league_rank,
                 league_total=league_total,
@@ -310,15 +437,24 @@ class TelemetryStore:
                 boss_score=boss_score,
                 in_progress=in_progress,
                 percentage=percentage,
+                interval_start_utc=interval_start_utc,
+                interval_end_utc=interval_end_utc,
                 recorded_at=recorded_at,
             )
 
-    def existing_game_ids(self, product, submission_id):
+    def existing_game_ids(self, product, submission_id, *, rules=None, env_fingerprint=None):
+        ctx = _resolve_context(rules=rules, env_fingerprint=env_fingerprint)
         with self.transaction(write=False) as db:
-            rows = db.execute(
-                "SELECT game_id FROM battles WHERE product=? AND submission_id=?",
-                (product, int(submission_id)),
-            ).fetchall()
+            if ctx is None:
+                rows = db.execute(
+                    "SELECT game_id FROM battles WHERE product=? AND submission_id=?",
+                    (product, int(submission_id)),
+                ).fetchall()
+            else:
+                rows = db.execute(
+                    "SELECT game_id FROM battles WHERE product=? AND submission_id=? AND rules=?",
+                    (product, int(submission_id), _context_key(ctx)),
+                ).fetchall()
             return {int(r["game_id"]) for r in rows}
 
     def ingest_logs(
@@ -329,6 +465,7 @@ class TelemetryStore:
         logs,
         *,
         rules=None,
+        env_fingerprint=None,
         league=None,
         source="live",
         ended_map=None,
@@ -339,12 +476,14 @@ class TelemetryStore:
         ts = time.time() if now is None else now
         ended = ended_map or {}
         inserted = skipped = 0
-        _check_rules_league_match(rules, league)
+        ctx = _resolve_context(rules=rules, env_fingerprint=env_fingerprint)
+        rules_key = _context_key(ctx)
+        _check_rules_league_match(ctx, league)
         with self.transaction() as db:
-            self._check_rules_consistent_tx(db, product, sid, rules)
             for raw in logs:
                 log = raw["log"] if isinstance(raw, dict) and "log" in raw and isinstance(raw["log"], dict) else raw
                 gid = int(log["game_id"])
+                self._check_battle_rules_conflict_tx(db, product, sid, gid, rules_key)
                 agents = log.get("agents") or []
                 mine = [a for a in agents if a.get("me") is True]
                 others = [a for a in agents if not a.get("me")]
@@ -372,7 +511,7 @@ class TelemetryStore:
                         product,
                         sid,
                         gid,
-                        rules,
+                        rules_key,
                         league,
                         result,
                         seat,
@@ -399,13 +538,19 @@ class TelemetryStore:
         *,
         product_mod=None,
         rules=None,
+        env_fingerprint=None,
         league=None,
         submission_id=None,
+        interval_start_utc=None,
+        interval_end_utc=None,
         now=None,
     ):
         """Idempotently ingest historical battle rows from a product CSV archive."""
         mod = product_mod or _load_product(product)
         ts = time.time() if now is None else now
+        ctx = _resolve_context(rules=rules, env_fingerprint=env_fingerprint)
+        rules_key = _context_key(ctx)
+        _validate_interval(interval_start_utc, interval_end_utc)
         inserted = skipped = excluded = 0
         seen_subs = {}
         with Path(csv_path).open("r", encoding="utf-8", newline="") as handle:
@@ -429,14 +574,14 @@ class TelemetryStore:
                         f"CSV row submission_id {row_sid_raw} conflicts with requested submission_id {submission_id}"
                     )
                 sid = int(submission_id if submission_id is not None else row_sid_raw)
-                _check_rules_league_match(rules, row_league)
-                if sid in seen_subs and seen_subs[sid] and row_league and seen_subs[sid] != row_league:
+                _check_rules_league_match(ctx, row_league)
+                if not rules_key and sid in seen_subs and seen_subs[sid] and row_league and seen_subs[sid] != row_league:
                     raise ValueError(
                         f"Mixed leagues in CSV for {product} submission {sid}: "
                         f"{seen_subs[sid]!r} != {row_league!r}"
                     )
-                self._check_rules_consistent_tx(db, product, sid, rules)
                 gid = int(row["game_id"])
+                self._check_battle_rules_conflict_tx(db, product, sid, gid, rules_key)
                 result = row["result"].strip()
                 seat = int(row["seat"])
                 own_score = float(row["own_score"])
@@ -458,7 +603,7 @@ class TelemetryStore:
                         product,
                         sid,
                         gid,
-                        rules,
+                        rules_key,
                         row_league,
                         result,
                         seat,
@@ -478,7 +623,16 @@ class TelemetryStore:
                     skipped += 1
                 seen_subs[sid] = row_league
             for sid, row_league in seen_subs.items():
-                self._upsert_release_tx(db, product, sid, rules=rules, league=row_league, recorded_at=ts)
+                self._upsert_release_tx(
+                    db,
+                    product,
+                    sid,
+                    rules=ctx,
+                    league=row_league,
+                    interval_start_utc=interval_start_utc,
+                    interval_end_utc=interval_end_utc,
+                    recorded_at=ts,
+                )
         return {
             "inserted": inserted,
             "skipped": skipped,
@@ -495,13 +649,19 @@ class TelemetryStore:
         submission_id=None,
         game_ids=None,
         rules=None,
+        env_fingerprint=None,
+        interval_start_utc=None,
+        interval_end_utc=None,
         request_fn=replay.request,
+        connector=None,
         min_requests=4,
         max_games=None,
         before=None,
         max_pages=10,
     ):
         """Fetch and ingest live replay logs while skipping already-stored games and respecting quota."""
+        if connector is not None and request_fn is replay.request:
+            request_fn = _connector_request_fn(connector, product_mod.ID)
         if type(max_pages) is not int or max_pages < 1:
             raise ValueError("max_pages must be a positive integer")
         if type(min_requests) is not int or min_requests < 1:
@@ -510,12 +670,14 @@ class TelemetryStore:
             raise ValueError("max_games must be a positive integer")
         if game_ids is not None and submission_id is None:
             raise ValueError("Explicit game_ids requires explicit submission_id")
+        req_rules = _resolve_context(rules=rules, env_fingerprint=env_fingerprint)
+        start_dt, end_dt = _validate_interval(interval_start_utc, interval_end_utc)
         ended_map = {}
         partial = False
         stopped_reason = None
         remaining = None
         quota_checked = False
-        live_rules = rules
+        live_rules = req_rules
         league = None
         next_before = int(before) if before is not None else None
 
@@ -523,17 +685,51 @@ class TelemetryStore:
             sid = int(submission_id)
             clean_gids = list(dict.fromkeys(int(g) for g in game_ids))
             with self.transaction(write=False) as db:
-                rel_row = db.execute(
-                    "SELECT rules, league FROM releases WHERE product=? AND submission_id=?",
-                    (product, sid),
-                ).fetchone()
-                if rules:
-                    self._check_rules_consistent_tx(db, product, sid, rules)
-            existing_rules = rel_row["rules"] if rel_row is not None else None
-            existing_league = rel_row["league"] if rel_row is not None else None
-            live_rules = rules or existing_rules
-            league = existing_league
-            _check_rules_league_match(live_rules, league)
+                if req_rules is not None:
+                    live_rules = req_rules
+                    rk = _context_key(live_rules)
+                    rel_row = db.execute(
+                        "SELECT league FROM releases WHERE product=? AND submission_id=? AND rules=?",
+                        (product, sid, rk),
+                    ).fetchone()
+                    league = rel_row["league"] if rel_row is not None else None
+                    _check_rules_league_match(live_rules, league)
+                    for gid in clean_gids:
+                        self._check_battle_rules_conflict_tx(db, product, sid, gid, rk)
+                else:
+                    rel_ctx = [
+                        r["rules"]
+                        for r in db.execute(
+                            "SELECT DISTINCT rules FROM releases WHERE product=? AND submission_id=? AND rules != ''",
+                            (product, sid),
+                        ).fetchall()
+                    ]
+                    bat_ctx = [
+                        r["rules"]
+                        for r in db.execute(
+                            "SELECT DISTINCT rules FROM battles WHERE product=? AND submission_id=? AND rules != ''",
+                            (product, sid),
+                        ).fetchall()
+                    ]
+                    contexts = sorted(set(rel_ctx) | set(bat_ctx))
+                    if len(contexts) > 1:
+                        raise ValueError(
+                            f"Multiple contexts recorded for {product} submission {sid}: "
+                            f"{contexts}; pass explicit --rules"
+                        )
+                    if len(contexts) == 1:
+                        live_rules = contexts[0]
+                        rk = _context_key(live_rules)
+                        rel_row = db.execute(
+                            "SELECT league FROM releases WHERE product=? AND submission_id=? AND rules=?",
+                            (product, sid, rk),
+                        ).fetchone()
+                        league = rel_row["league"] if rel_row is not None else None
+                        _check_rules_league_match(live_rules, league)
+                        for gid in clean_gids:
+                            self._check_battle_rules_conflict_tx(db, product, sid, gid, rk)
+                    else:
+                        live_rules = None
             if not live_rules:
                 try:
                     puzzle = request_fn(f"/puzzles/{product_mod.ID}")
@@ -603,9 +799,18 @@ class TelemetryStore:
                     boss_score=(progress.get("league_boss") or {}).get("score"),
                     in_progress=progress.get("in_progress"),
                     percentage=progress.get("percentage"),
+                    interval_start_utc=interval_start_utc,
+                    interval_end_utc=interval_end_utc,
                 )
             else:
-                self.upsert_release(product, sid, rules=live_rules, league=league)
+                self.upsert_release(
+                    product,
+                    sid,
+                    rules=live_rules,
+                    league=league,
+                    interval_start_utc=interval_start_utc,
+                    interval_end_utc=interval_end_utc,
+                )
             game_ids = clean_gids
         else:
             try:
@@ -625,9 +830,9 @@ class TelemetryStore:
                     }
                 raise
             actual_live_rules = _rules_tag(puzzle)
-            if rules is not None and rules != actual_live_rules:
+            if req_rules is not None and req_rules != actual_live_rules:
                 raise ValueError(
-                    f"Supplied rules {rules!r} do not match live puzzle rules {actual_live_rules!r}"
+                    f"Supplied rules {req_rules!r} do not match live puzzle rules {actual_live_rules!r}"
                 )
             live_rules = actual_live_rules
             league = puzzle.get("league")
@@ -682,6 +887,8 @@ class TelemetryStore:
                     boss_score=(progress.get("league_boss") or {}).get("score"),
                     in_progress=progress.get("in_progress"),
                     percentage=progress.get("percentage"),
+                    interval_start_utc=interval_start_utc,
+                    interval_end_utc=interval_end_utc,
                 )
             elif int(submission_id) != live_sid and game_ids is None:
                 raise ValueError(
@@ -734,6 +941,18 @@ class TelemetryStore:
                             continue
                         if not any(a.get("me") for a in item.get("players", [])):
                             continue
+                        if start_dt is not None or end_dt is not None:
+                            ended_raw = item.get("ended_at")
+                            if not ended_raw:
+                                continue
+                            try:
+                                ended_dt = _parse_utc(ended_raw, "ended_at")
+                            except ValueError:
+                                continue
+                            if start_dt is not None and ended_dt < start_dt:
+                                continue
+                            if end_dt is not None and ended_dt >= end_dt:
+                                continue
                         gid = int(item["game_id"])
                         collected.append(gid)
                         if item.get("ended_at"):
@@ -823,32 +1042,71 @@ class TelemetryStore:
             "stopped_reason": stopped_reason,
         }
 
-    def attribution_report(self, product):
-        """Aggregate per-release metrics and rules-matched deltas without raw logs or nicknames."""
+    def attribution_report(self, product, *, rules=None, env_fingerprint=None, league=None):
+        """Aggregate per-release, per-context metrics and rules-matched deltas without raw logs or nicknames."""
+        filter_rules = _resolve_context(rules=rules, env_fingerprint=env_fingerprint)
+        filter_key = _context_key(filter_rules) if filter_rules is not None else None
         with self.transaction(write=False) as db:
-            rel_rows = {
-                int(r["submission_id"]): dict(r)
-                for r in db.execute(
-                    "SELECT * FROM releases WHERE product=? ORDER BY submission_id ASC",
-                    (product,),
-                )
-            }
-            battle_rows = [
-                dict(r)
-                for r in db.execute(
-                    "SELECT * FROM battles WHERE product=? ORDER BY submission_id ASC, game_id ASC",
-                    (product,),
-                )
-            ]
+            if filter_key is None:
+                rel_rows = {
+                    (int(r["submission_id"]), (r["rules"] or "").strip()): dict(r)
+                    for r in db.execute(
+                        "SELECT * FROM releases WHERE product=? ORDER BY submission_id ASC, rules ASC",
+                        (product,),
+                    )
+                }
+                battle_rows = [
+                    dict(r)
+                    for r in db.execute(
+                        "SELECT * FROM battles WHERE product=? ORDER BY submission_id ASC, rules ASC, game_id ASC",
+                        (product,),
+                    )
+                ]
+            else:
+                rel_rows = {
+                    (int(r["submission_id"]), (r["rules"] or "").strip()): dict(r)
+                    for r in db.execute(
+                        "SELECT * FROM releases WHERE product=? AND rules=? ORDER BY submission_id ASC, rules ASC",
+                        (product, filter_key),
+                    )
+                }
+                battle_rows = [
+                    dict(r)
+                    for r in db.execute(
+                        "SELECT * FROM battles WHERE product=? AND rules=? ORDER BY submission_id ASC, rules ASC, game_id ASC",
+                        (product, filter_key),
+                    )
+                ]
         grouped = {}
         for row in battle_rows:
-            grouped.setdefault(int(row["submission_id"]), []).append(row)
-        all_sids = sorted(set(rel_rows) | set(grouped))
+            key = (int(row["submission_id"]), (row["rules"] or "").strip())
+            grouped.setdefault(key, []).append(row)
+
+        def _slice_sort_key(key):
+            sid, rules_key = key
+            rel = rel_rows.get(key, {})
+            games = grouped.get(key, [])
+            min_ended = min((g["ended_utc"] for g in games if g.get("ended_utc")), default="")
+            order_ts = rel.get("interval_start_utc") or min_ended or ""
+            return (sid, 0 if order_ts else 1, order_ts, rules_key)
+
+        all_keys = sorted(set(rel_rows) | set(grouped), key=_slice_sort_key)
         entries = []
         last_by_rules = {}
-        for sid in all_sids:
-            rel = rel_rows.get(sid, {})
-            games = grouped.get(sid, [])
+        for key in all_keys:
+            sid, rules_key = key
+            rel = rel_rows.get(key, {})
+            games = grouped.get(key, [])
+            distinct_leagues = {lg for lg in [rel.get("league"), *(g["league"] for g in games)] if lg}
+            if len(distinct_leagues) > 1:
+                raise ValueError(
+                    f"Mixed leagues for {product} submission {sid}: {sorted(distinct_leagues)}"
+                )
+            rules_val = rules_key or None
+            league_val = next(iter(distinct_leagues), None)
+            _check_rules_league_match(rules_val, league_val)
+            if league is not None and league_val != league:
+                continue
             n = len(games)
             wins = sum(1 for g in games if g["result"] == "win")
             losses = sum(1 for g in games if g["result"] == "loss")
@@ -873,37 +1131,24 @@ class TelemetryStore:
             endings = {}
             for g in games:
                 m = json.loads(g["metrics"])
-                for key, val in m.items():
+                for mkey, val in m.items():
                     if isinstance(val, bool):
-                        numeric_buckets.setdefault(key, []).append(1.0 if val else 0.0)
+                        numeric_buckets.setdefault(mkey, []).append(1.0 if val else 0.0)
                     elif type(val) in (int, float):
-                        numeric_buckets.setdefault(key, []).append(float(val))
-                    elif key == "ending" and isinstance(val, str):
+                        numeric_buckets.setdefault(mkey, []).append(float(val))
+                    elif mkey == "ending" and isinstance(val, str):
                         endings[val] = endings.get(val, 0) + 1
             metrics_avg = {
-                key: round(sum(vals) / len(vals), 4)
-                for key, vals in sorted(numeric_buckets.items())
+                mkey: round(sum(vals) / len(vals), 4)
+                for mkey, vals in sorted(numeric_buckets.items())
             }
-            metric_samples = {key: len(vals) for key, vals in sorted(numeric_buckets.items())}
-            distinct_rules = {r for r in [rel.get("rules"), *(g["rules"] for g in games)] if r}
-            if len(distinct_rules) > 1:
-                raise ValueError(
-                    f"Mixed rules fingerprints for {product} submission {sid}: {sorted(distinct_rules)}"
-                )
-            distinct_leagues = {lg for lg in [rel.get("league"), *(g["league"] for g in games)] if lg}
-            if len(distinct_leagues) > 1:
-                raise ValueError(
-                    f"Mixed leagues for {product} submission {sid}: {sorted(distinct_leagues)}"
-                )
-            rules = next(iter(distinct_rules), None)
-            league = next(iter(distinct_leagues), None)
-            _check_rules_league_match(rules, league)
+            metric_samples = {mkey: len(vals) for mkey, vals in sorted(numeric_buckets.items())}
             entry = {
                 "submission_id": sid,
                 "ticket_id": rel.get("ticket_id"),
                 "source_sha256": rel.get("source_sha256"),
-                "rules": rules,
-                "league": league,
+                "rules": rules_val,
+                "league": league_val,
                 "league_rank": rel.get("league_rank"),
                 "league_total": rel.get("league_total"),
                 "rank": rel.get("rank"),
@@ -912,19 +1157,27 @@ class TelemetryStore:
                 "boss_score": rel.get("boss_score"),
                 "in_progress": bool(rel["in_progress"]) if rel.get("in_progress") is not None else None,
                 "percentage": rel.get("percentage"),
-                "battles": n,
-                "wins": wins,
-                "losses": losses,
-                "draws": draws,
-                "win_rate": win_rate,
-                "avg_turns": avg_turns,
-                "by_seat": by_seat,
-                "metrics": metrics_avg,
-                "metric_samples": metric_samples,
-                "endings": dict(sorted(endings.items())),
-                "delta_vs_previous": None,
             }
-            prev = last_by_rules.get(rules) if rules else None
+            if rel.get("interval_start_utc") is not None:
+                entry["interval_start_utc"] = rel["interval_start_utc"]
+            if rel.get("interval_end_utc") is not None:
+                entry["interval_end_utc"] = rel["interval_end_utc"]
+            entry.update(
+                {
+                    "battles": n,
+                    "wins": wins,
+                    "losses": losses,
+                    "draws": draws,
+                    "win_rate": win_rate,
+                    "avg_turns": avg_turns,
+                    "by_seat": by_seat,
+                    "metrics": metrics_avg,
+                    "metric_samples": metric_samples,
+                    "endings": dict(sorted(endings.items())),
+                    "delta_vs_previous": None,
+                }
+            )
+            prev = last_by_rules.get(rules_val) if rules_val else None
             if prev is not None:
                 delta = {"previous_submission_id": prev["submission_id"]}
                 if entry["score"] is not None and prev["score"] is not None:
@@ -936,24 +1189,39 @@ class TelemetryStore:
                 if avg_turns is not None and prev["avg_turns"] is not None:
                     delta["avg_turns"] = round(avg_turns - prev["avg_turns"], 2)
                 metric_deltas = {}
-                for key in sorted(set(metrics_avg) & set(prev["metrics"])):
-                    metric_deltas[key] = round(metrics_avg[key] - prev["metrics"][key], 4)
+                for mkey in sorted(set(metrics_avg) & set(prev["metrics"])):
+                    metric_deltas[mkey] = round(metrics_avg[mkey] - prev["metrics"][mkey], 4)
                 if metric_deltas:
                     delta["metrics"] = metric_deltas
                 entry["delta_vs_previous"] = delta
-            if rules:
-                last_by_rules[rules] = entry
+            if rules_val:
+                last_by_rules[rules_val] = entry
             entries.append(entry)
         return {"product": product, "releases": entries}
 
-    def export_attribution(self, product, *, out_path=None, repo_root=ROOT, allow_shrink=False):
+    def export_attribution(
+        self,
+        product,
+        *,
+        out_path=None,
+        repo_root=ROOT,
+        allow_shrink=False,
+        rules=None,
+        env_fingerprint=None,
+        league=None,
+    ):
         root = Path(repo_root).resolve()
         dest = (
             Path(out_path)
             if out_path is not None
             else root / "products" / product / "history" / "attribution.json"
         )
-        report = self.attribution_report(product)
+        if rules is None and env_fingerprint is None and league is None:
+            report = self.attribution_report(product)
+        else:
+            report = self.attribution_report(
+                product, rules=rules, env_fingerprint=env_fingerprint, league=league
+            )
         dest.parent.mkdir(parents=True, exist_ok=True)
         with path_lock(dest):
             if dest.is_file() and not allow_shrink:
@@ -965,23 +1233,47 @@ class TelemetryStore:
                         raise ValueError(
                             "Refusing to overwrite non-empty attribution snapshot with empty report"
                         )
-                    old_map = {int(r["submission_id"]): r for r in old_rels}
-                    new_map = {int(r["submission_id"]): r for r in new_rels}
+                    old_map = {
+                        (int(r["submission_id"]), (r.get("rules") or "").strip()): r
+                        for r in old_rels
+                    }
+                    new_map = {
+                        (int(r["submission_id"]), (r.get("rules") or "").strip()): r
+                        for r in new_rels
+                    }
                     if len(new_rels) < len(old_rels):
                         raise ValueError(
                             f"Refusing to shrink attribution snapshot from {len(old_rels)} to {len(new_rels)} releases"
                         )
-                    if max(new_map) < max(old_map):
+                    old_sids = {sid for sid, _ in old_map}
+                    new_sids = {sid for sid, _ in new_map}
+                    if max(new_sids) < max(old_sids):
                         raise ValueError(
-                            f"Refusing to overwrite attribution snapshot with older submission {max(new_map)} < {max(old_map)}"
+                            f"Refusing to overwrite attribution snapshot with older submission {max(new_sids)} < {max(old_sids)}"
                         )
-                    missing_sids = sorted(set(old_map) - set(new_map))
-                    if missing_sids:
+                    matched = {}
+                    missing_keys = []
+                    for old_key, old_r in old_map.items():
+                        sid, old_rules = old_key
+                        if old_key in new_map:
+                            matched[old_key] = new_map[old_key]
+                        elif old_rules == "":
+                            upgraded = [
+                                r for (nsid, nrules), r in new_map.items() if nsid == sid and nrules
+                            ]
+                            if len(upgraded) == 1:
+                                matched[old_key] = upgraded[0]
+                            else:
+                                missing_keys.append(old_key)
+                        else:
+                            missing_keys.append(old_key)
+                    if missing_keys:
                         raise ValueError(
-                            f"Refusing to drop existing release(s) {missing_sids} from attribution snapshot"
+                            f"Refusing to drop existing release(s) {sorted(missing_keys)} from attribution snapshot"
                         )
-                    for sid, old_r in old_map.items():
-                        new_r = new_map[sid]
+                    for old_key, old_r in old_map.items():
+                        sid, _ = old_key
+                        new_r = matched[old_key]
                         if new_r.get("battles", 0) < old_r.get("battles", 0):
                             raise ValueError(
                                 f"Refusing to shrink battle count for submission {sid} "
@@ -1042,6 +1334,9 @@ def main():
     ing.add_argument("--csv", type=Path)
     ing.add_argument("--game-ids-from", type=Path)
     ing.add_argument("--rules")
+    ing.add_argument("--env-fingerprint")
+    ing.add_argument("--since", dest="interval_start_utc")
+    ing.add_argument("--until", dest="interval_end_utc")
     ing.add_argument("--league")
     ing.add_argument("--max-games", type=int)
     ing.add_argument("--before", type=int)
@@ -1051,6 +1346,9 @@ def main():
     rep = sub.add_parser("report")
     rep.add_argument("product", choices=sorted(tickets.PRODUCTS))
     rep.add_argument("--db", type=Path, default=DATABASE)
+    rep.add_argument("--rules")
+    rep.add_argument("--env-fingerprint")
+    rep.add_argument("--league")
     rep.add_argument("--write", action="store_true")
     rep.add_argument("--out", type=Path)
     rep.add_argument("--allow-shrink", action="store_true")
@@ -1064,8 +1362,11 @@ def main():
                     args.product,
                     args.csv,
                     rules=args.rules,
+                    env_fingerprint=args.env_fingerprint,
                     league=args.league,
                     submission_id=args.submission_id,
+                    interval_start_utc=args.interval_start_utc,
+                    interval_end_utc=args.interval_end_utc,
                 )
             else:
                 game_ids = None
@@ -1078,6 +1379,9 @@ def main():
                     submission_id=args.submission_id,
                     game_ids=game_ids,
                     rules=args.rules,
+                    env_fingerprint=args.env_fingerprint,
+                    interval_start_utc=args.interval_start_utc,
+                    interval_end_utc=args.interval_end_utc,
                     min_requests=args.min_requests,
                     max_games=args.max_games,
                     before=args.before,
@@ -1085,9 +1389,21 @@ def main():
                 )
         else:
             if args.write or args.out is not None:
-                out = store.export_attribution(args.product, out_path=args.out, allow_shrink=args.allow_shrink)
+                out = store.export_attribution(
+                    args.product,
+                    out_path=args.out,
+                    allow_shrink=args.allow_shrink,
+                    rules=args.rules,
+                    env_fingerprint=args.env_fingerprint,
+                    league=args.league,
+                )
             else:
-                out = store.attribution_report(args.product)
+                out = store.attribution_report(
+                    args.product,
+                    rules=args.rules,
+                    env_fingerprint=args.env_fingerprint,
+                    league=args.league,
+                )
         print(json.dumps(out, indent=2))
     except (OSError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))

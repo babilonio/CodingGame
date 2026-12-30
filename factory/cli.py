@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 from factory.runner import digest, save_report
-from .checks import check
+from .checks import check, parse_batch
 from .batch import measure
 from .runner import command, execute
 from .paired import evaluate
@@ -72,18 +72,20 @@ def main(product):
         if not 0 <= args.index < 100000:
             parser.error("index must be between 0 and 99999")
         geometry, turns = deque(product.batches(args.index + 1, args.seed), maxlen=1).pop()
+        turns = list(turns)
         print(geometry + turns[-1], end="")
         # Feed the entire prefix so stateful candidates see the same history.
         for label, path in [("Python", REFERENCE), ("Candidate", args.candidate)]:
             output, _ = execute(command(path), geometry + "".join(turns))
-            print(label, product.responses(output, len(turns))[-1])
+            print(label, parse_batch(product, output, turns, geometry)[-1])
     elif args.action == "case":
         data, expected = cases[args.name]
+        geometry, turn = product.split_input(data)
         print(data, end="")
         print("Expected", expected)
         for label, path in [("Python", REFERENCE), ("Candidate", args.candidate)]:
             output, _ = execute(command(path), data)
-            print(label, product.responses(output, 1)[0])
+            print(label, parse_batch(product, output, [turn], geometry)[0])
     else:
         if not 1 <= args.count <= 100000:
             parser.error("--count must be between 1 and 100000")

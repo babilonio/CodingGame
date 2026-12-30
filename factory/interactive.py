@@ -17,16 +17,26 @@ class Reply:
     elapsed_ms: float
 
 
+def _positive_line_count(value, message="Expected positive line count and timeouts"):
+    if type(value) is not int or value < 1:
+        raise ValueError(message)
+    return value
+
+
 def interact(command, requests, *, lines, first_timeout, turn_timeout,
              shutdown_timeout=1.0, output_limit=4096, stderr_limit=1 << 20):
     """Send one UTF-8 request at a time. Return only complete, flushed replies.
 
+    ``lines`` may be a positive integer or a callable ``(turn_index, request) -> int``.
     Durations are seconds. The first clock includes process launch. Each exchange
     includes pipe writes and reads. Bound stdout per reply and stderr per session.
     Close stdin after the last reply and check for a clean exit with no extra data.
     """
-    if lines < 1 or min(first_timeout, turn_timeout, shutdown_timeout) <= 0:
+    if min(first_timeout, turn_timeout, shutdown_timeout) <= 0:
         raise ValueError("Expected positive line count and timeouts")
+    line_fn = lines if callable(lines) else None
+    if line_fn is None:
+        _positive_line_count(lines)
     launch = monotonic()
     with DefaultSelector() as selector, subprocess.Popen(
         command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -39,17 +49,25 @@ def interact(command, requests, *, lines, first_timeout, turn_timeout,
             selector.register(process.stderr, EVENT_READ)
             replies = []
             for index, request in enumerate(requests):
+                expected = (
+                    _positive_line_count(
+                        line_fn(index, request),
+                        f"turn {index}: expected positive line count",
+                    )
+                    if line_fn is not None
+                    else lines
+                )
+                payload = request.encode()
+                if not payload:
+                    raise ValueError("Empty request")
                 start = launch if index == 0 else monotonic()
                 timeout = first_timeout if index == 0 else turn_timeout
                 if process.stdout.closed:
                     raise InteractionError(f"turn {index}: program exited before request")
-                payload = request.encode()
-                if not payload:
-                    raise ValueError("Empty request")
                 selector.register(process.stdin, EVENT_WRITE)
                 try:
                     output, stderr_limit = _exchange(
-                        selector, process, payload, lines, start + timeout,
+                        selector, process, payload, expected, start + timeout,
                         output_limit, stderr_limit)
                     elapsed = (monotonic() - start) * 1000
                     decoded = [line.removesuffix(b'\r').decode() for line in output.split(b'\n')[:-1]]

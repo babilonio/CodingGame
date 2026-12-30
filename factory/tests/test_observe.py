@@ -231,7 +231,9 @@ class ObserveTests(unittest.TestCase):
         self.assertEqual(cr_adapter.analyze_battle(both_fault, 0)["ending"], "mutual fault")
 
     def test_conflicting_rules_and_archived_live_import_fail_closed(self):
-        self.store.upsert_release("code_royale", 200, rules="Bronze:r1", league="Bronze")
+        self.store.upsert_release(
+            "code_royale", 200, source_sha256="a" * 64, rules="Bronze:r1", league="Bronze"
+        )
         self.store.ingest_logs(
             cr_adapter,
             "code_royale",
@@ -240,9 +242,8 @@ class ObserveTests(unittest.TestCase):
             rules="Bronze:r1",
             league="Bronze",
         )
+        # Same game_id under conflicting rules must fail closed.
         with self.assertRaisesRegex(ValueError, "Conflicting rules"):
-            self.store.upsert_release("code_royale", 200, rules="Silver:r2", league="Silver")
-        with self.assertRaisesRegex(ValueError, "Conflicting"):
             self.store.ingest_logs(
                 cr_adapter,
                 "code_royale",
@@ -250,6 +251,11 @@ class ObserveTests(unittest.TestCase):
                 [_cr_log(50, 0, [10, 0], [("BUILD 1 TOWER", "TRAIN")])],
                 rules="Silver:r2",
                 league="Silver",
+            )
+        # Different source_sha256 for the same submission across contexts must fail closed.
+        with self.assertRaisesRegex(ValueError, "Conflicting source_sha256"):
+            self.store.upsert_release(
+                "code_royale", 200, source_sha256="b" * 64, rules="Silver:r2", league="Silver"
             )
         # Re-importing an archived release without prior rules must not inherit live Silver rules.
         def silver_api(path):
@@ -263,20 +269,36 @@ class ObserveTests(unittest.TestCase):
             self.store.ingest_live(
                 cr_adapter, "code_royale", submission_id=201, game_ids=[60], request_fn=silver_api
             )
-        # Existing Bronze rules remain intact after failed conflict.
-        rep = self.store.attribution_report("code_royale")
+        # Adding a second context with distinct game_id succeeds, then ambiguous explicit import fails closed.
+        self.store.upsert_release(
+            "code_royale", 200, source_sha256="a" * 64, rules="Silver:r2", league="Silver"
+        )
+        with self.assertRaisesRegex(ValueError, "Multiple contexts"):
+            self.store.ingest_live(
+                cr_adapter, "code_royale", submission_id=200, game_ids=[52], request_fn=silver_api
+            )
+        # Existing Bronze slice remains intact after failed conflicts.
+        rep = self.store.attribution_report("code_royale", rules="Bronze:r1")
         self.assertEqual(rep["releases"][0]["rules"], "Bronze:r1")
+        self.assertEqual(rep["releases"][0]["battles"], 1)
 
-        # Mixed rules stored directly in DB fail attribution loudly.
+        # Untagged mixed-league battles stored directly in DB fail attribution loudly.
         with self.store.transaction() as db:
             db.execute(
                 """INSERT INTO battles(
                 product, submission_id, game_id, rules, league, result, seat,
                 own_score, enemy_score, turns, opponent_id, ended_utc,
                 metrics, source, ingested_at)
-                VALUES('code_royale', 200, 51, 'Silver:r2', 'Silver', 'win', 0, 10, 0, 5, NULL, NULL, '{}', 'live', 1.0)"""
+                VALUES('code_royale', 202, 1, '', 'Bronze', 'win', 0, 10, 0, 5, NULL, NULL, '{}', 'live', 1.0)"""
             )
-        with self.assertRaisesRegex(ValueError, "Mixed rules fingerprints"):
+            db.execute(
+                """INSERT INTO battles(
+                product, submission_id, game_id, rules, league, result, seat,
+                own_score, enemy_score, turns, opponent_id, ended_utc,
+                metrics, source, ingested_at)
+                VALUES('code_royale', 202, 2, '', 'Silver', 'win', 0, 10, 0, 5, NULL, NULL, '{}', 'live', 1.0)"""
+            )
+        with self.assertRaisesRegex(ValueError, "Mixed leagues"):
             self.store.attribution_report("code_royale")
 
     def test_max_games_reports_partial_and_battles_429_stops_cleanly(self):
@@ -735,6 +757,353 @@ class ObserveTests(unittest.TestCase):
             self.assertEqual(res_pg["stopped_reason"], expected_reason)
             self.assertEqual(res_pg["next_before"], 55)
             self.assertEqual(res_pg["remaining_ids"], [3002])
+
+    def test_single_submission_spans_multiple_contexts_with_isolated_attribution(self):
+        # One submission plays across Bronze -> Gold -> Legend in one SQLite store.
+        self.store.upsert_release(
+            "code_royale",
+            4200,
+            source_sha256="c" * 64,
+            rules="Bronze:r1",
+            league="Bronze",
+            score=25.0,
+            in_progress=False,
+            percentage=100,
+            interval_start_utc="2026-12-01T00:00:00Z",
+            interval_end_utc="2026-12-02T00:00:00Z",
+        )
+        self.store.upsert_release(
+            "code_royale",
+            4200,
+            source_sha256="c" * 64,
+            env_fingerprint="Gold:r2",
+            league="Gold",
+            score=22.0,
+            in_progress=False,
+            percentage=100,
+            interval_start_utc="2026-12-02T00:00:00Z",
+            interval_end_utc="2026-12-03T00:00:00Z",
+        )
+        self.store.upsert_release(
+            "code_royale",
+            4200,
+            source_sha256="c" * 64,
+            rules="Legend:r3",
+            league="Legend",
+            score=19.5,
+            in_progress=True,
+            percentage=40,
+            interval_start_utc="2026-12-03T00:00:00Z",
+        )
+        self.store.ingest_logs(
+            cr_adapter,
+            "code_royale",
+            4200,
+            [_cr_log(1, 0, [20, 0], [("BUILD 1 TOWER", "TRAIN")])],
+            rules="Bronze:r1",
+            league="Bronze",
+        )
+        self.store.ingest_logs(
+            cr_adapter,
+            "code_royale",
+            4200,
+            [_cr_log(2, 0, [0, 20], [("BUILD 1 TOWER", "TRAIN")])],
+            env_fingerprint="Gold:r2",
+            league="Gold",
+        )
+        self.store.ingest_logs(
+            cr_adapter,
+            "code_royale",
+            4200,
+            [_cr_log(3, 0, [15, 15], [("BUILD 1 MINE", "TRAIN")])],
+            rules="Legend:r3",
+            league="Legend",
+        )
+        # Second submission in Gold:r2 compares strictly against 4200's Gold:r2 slice.
+        self.store.upsert_release(
+            "code_royale",
+            4201,
+            source_sha256="d" * 64,
+            rules="Gold:r2",
+            league="Gold",
+            score=26.0,
+            in_progress=False,
+            percentage=100,
+        )
+        self.store.ingest_logs(
+            cr_adapter,
+            "code_royale",
+            4201,
+            [_cr_log(4, 0, [30, 0], [("BUILD 1 TOWER", "TRAIN")])],
+            rules="Gold:r2",
+            league="Gold",
+        )
+
+        # Conflicting rules and env_fingerprint fail closed.
+        with self.assertRaisesRegex(ValueError, "Conflicting rules and env_fingerprint"):
+            self.store.attribution_report("code_royale", rules="Bronze:r1", env_fingerprint="Gold:r2")
+
+        # Full report keeps all three slices isolated and chronologically ordered.
+        rep = self.store.attribution_report("code_royale")
+        rels = rep["releases"]
+        self.assertEqual(
+            [(r["submission_id"], r["rules"]) for r in rels],
+            [(4200, "Bronze:r1"), (4200, "Gold:r2"), (4200, "Legend:r3"), (4201, "Gold:r2")],
+        )
+        self.assertEqual([r["battles"] for r in rels], [1, 1, 1, 1])
+        self.assertEqual([r["win_rate"] for r in rels], [1.0, 0.0, 0.0, 1.0])
+        self.assertIsNone(rels[0]["delta_vs_previous"])
+        self.assertIsNone(rels[1]["delta_vs_previous"])
+        self.assertIsNone(rels[2]["delta_vs_previous"])
+        self.assertEqual(rels[3]["delta_vs_previous"]["previous_submission_id"], 4200)
+        self.assertEqual(rels[3]["delta_vs_previous"]["score"], 4.0)
+        self.assertEqual(rels[3]["delta_vs_previous"]["win_rate"], 1.0)
+
+        # Filtered views return only matching slices.
+        gold_only = self.store.attribution_report("code_royale", rules="Gold:r2")
+        self.assertEqual([(r["submission_id"], r["rules"]) for r in gold_only["releases"]], [(4200, "Gold:r2"), (4201, "Gold:r2")])
+        env_only = self.store.attribution_report("code_royale", env_fingerprint="Gold:r2")
+        self.assertEqual(env_only, gold_only)
+        legend_only = self.store.attribution_report("code_royale", league="Legend")
+        self.assertEqual([(r["submission_id"], r["league"]) for r in legend_only["releases"]], [(4200, "Legend")])
+
+    def test_live_ingest_promotion_auto_skips_prior_context_and_supports_intervals(self):
+        from factory.runner import digest
+
+        bronze_rules = "Bronze:" + digest(b"bronze")
+        silver_rules = "Silver:" + digest(b"silver")
+        calls = []
+
+        def bronze_api(path):
+            calls.append(("bronze", path))
+            if path == "/puzzles/code-royale":
+                return {"league": "Bronze", "statement": "bronze", "limits": {"requests": {"remaining": 30}}}
+            if path == "/puzzles/code-royale/progress":
+                return {"submission_id": 5000, "league": "Bronze", "in_progress": False, "percentage": 100, "limits": {"requests": {"remaining": 29}}}
+            if path == "/puzzles/code-royale/battles?limit=100":
+                return {
+                    "submission_id": 5000,
+                    "battles": [
+                        {"game_id": 11, "done": True, "ended_at": "2026-12-10T10:00:00Z", "players": [{"me": True}, {"me": False}]},
+                    ],
+                    "limits": {"requests": {"remaining": 28}},
+                }
+            if path == "/games/11?format=json":
+                out = _cr_log(11, 0, [10, 0], [("BUILD 1 TOWER", "TRAIN")])
+                out["limits"] = {"requests": {"remaining": 27}}
+                return out
+            raise AssertionError(path)
+
+        res1 = self.store.ingest_live(
+            cr_adapter,
+            "code_royale",
+            request_fn=bronze_api,
+            interval_end_utc="2026-12-10T12:00:00Z",
+        )
+        self.assertEqual(res1["inserted"], 1)
+        self.assertEqual(res1["rules"], bronze_rules)
+
+        def silver_api(path):
+            calls.append(("silver", path))
+            if path == "/puzzles/code-royale":
+                return {"league": "Silver", "statement": "silver", "limits": {"requests": {"remaining": 30}}}
+            if path == "/puzzles/code-royale/progress":
+                return {"submission_id": 5000, "league": "Silver", "in_progress": True, "percentage": 20, "limits": {"requests": {"remaining": 29}}}
+            if path == "/puzzles/code-royale/battles?limit=100":
+                return {
+                    "submission_id": 5000,
+                    "battles": [
+                        {"game_id": 11, "done": True, "ended_at": "2026-12-10T10:00:00Z", "players": [{"me": True}, {"me": False}]},
+                        {"game_id": 12, "done": True, "ended_at": "2026-12-10T12:00:00Z", "players": [{"me": True}, {"me": False}]},
+                        {"game_id": 13, "done": True, "ended_at": "2026-12-10T14:00:00Z", "players": [{"me": True}, {"me": False}]},
+                    ],
+                    "limits": {"requests": {"remaining": 28}},
+                }
+            if path == "/games/12?format=json":
+                out = _cr_log(12, 0, [0, 10], [("BUILD 1 TOWER", "TRAIN")])
+                out["limits"] = {"requests": {"remaining": 27}}
+                return out
+            raise AssertionError(path)
+
+        # Half-open [start, end) includes 12:00:00Z and excludes 14:00:00Z; game 11 is skipped and stays in Bronze.
+        res2 = self.store.ingest_live(
+            cr_adapter,
+            "code_royale",
+            request_fn=silver_api,
+            interval_start_utc="2026-12-10T12:00:00Z",
+            interval_end_utc="2026-12-10T14:00:00Z",
+        )
+        self.assertEqual(res2["inserted"], 1)
+        self.assertEqual(res2["rules"], silver_rules)
+        self.assertNotIn(("silver", "/games/11?format=json"), calls)
+        self.assertNotIn(("silver", "/games/13?format=json"), calls)
+
+        rels = self.store.attribution_report("code_royale")["releases"]
+        self.assertEqual([(r["rules"], r["battles"], r["wins"]) for r in rels], [(bronze_rules, 1, 1), (silver_rules, 1, 0)])
+        self.assertEqual(rels[0]["interval_end_utc"], "2026-12-10T12:00:00Z")
+        self.assertEqual(rels[1]["interval_start_utc"], "2026-12-10T12:00:00Z")
+        self.assertEqual(rels[1]["interval_end_utc"], "2026-12-10T14:00:00Z")
+        self.assertEqual(self.store.existing_game_ids("code_royale", 5000), {11, 12})
+        self.assertEqual(self.store.existing_game_ids("code_royale", 5000, rules=bronze_rules), {11})
+        self.assertEqual(self.store.existing_game_ids("code_royale", 5000, env_fingerprint=silver_rules), {12})
+
+        # Invalid interval ordering or naive timestamps fail closed.
+        with self.assertRaisesRegex(ValueError, "timezone"):
+            self.store.upsert_release("code_royale", 5001, rules=bronze_rules, interval_start_utc="2026-12-10T12:00:00")
+        with self.assertRaisesRegex(ValueError, "must be before"):
+            self.store.upsert_release(
+                "code_royale",
+                5001,
+                rules=bronze_rules,
+                interval_start_utc="2026-12-10T12:00:00Z",
+                interval_end_utc="2026-12-10T12:00:00Z",
+            )
+
+    def test_legacy_v1_schema_migrates_in_place_without_data_loss(self):
+        import sqlite3
+        from contextlib import closing
+
+        legacy_path = self.root / "legacy_v1.sqlite3"
+        with closing(sqlite3.connect(legacy_path)) as db, db:
+            db.execute(
+                """CREATE TABLE releases(
+                product TEXT NOT NULL, submission_id INTEGER NOT NULL, ticket_id TEXT,
+                source_sha256 TEXT, rules TEXT, league TEXT, league_rank INTEGER,
+                league_total INTEGER, rank INTEGER, total INTEGER, score REAL,
+                boss_score REAL, in_progress INTEGER, percentage INTEGER,
+                recorded_at REAL NOT NULL, PRIMARY KEY(product, submission_id))"""
+            )
+            db.execute(
+                """CREATE TABLE battles(
+                product TEXT NOT NULL, submission_id INTEGER NOT NULL, game_id INTEGER NOT NULL,
+                rules TEXT, league TEXT, result TEXT NOT NULL, seat INTEGER NOT NULL,
+                own_score REAL NOT NULL, enemy_score REAL NOT NULL, turns INTEGER NOT NULL,
+                opponent_id INTEGER, ended_utc TEXT, metrics TEXT NOT NULL,
+                source TEXT NOT NULL, ingested_at REAL NOT NULL,
+                PRIMARY KEY(product, submission_id, game_id))"""
+            )
+            db.execute(
+                "INSERT INTO releases VALUES('code_royale', 600, 'CR-9', ?, 'Bronze:r1', 'Bronze', 10, 100, 100, 1000, 22.5, 25.0, 0, 100, 1.0)",
+                ("e" * 64,),
+            )
+            db.execute(
+                "INSERT INTO releases VALUES('code_royale', 601, NULL, NULL, NULL, 'Bronze', NULL, NULL, NULL, NULL, NULL, NULL, 1, 10, 2.0)"
+            )
+            db.execute(
+                "INSERT INTO battles VALUES('code_royale', 600, 1, 'Bronze:r1', 'Bronze', 'win', 0, 20, 0, 50, NULL, '2026-12-01T00:00:00Z', '{}', 'live', 1.0)"
+            )
+            db.execute(
+                "INSERT INTO battles VALUES('code_royale', 601, 2, NULL, 'Bronze', 'loss', 1, 0, 20, 40, NULL, NULL, '{}', 'live', 2.0)"
+            )
+
+        migrated = observe.TelemetryStore(legacy_path)
+        rep = migrated.attribution_report("code_royale")
+        self.assertEqual(
+            [(r["submission_id"], r["rules"], r["battles"], r["wins"]) for r in rep["releases"]],
+            [(600, "Bronze:r1", 1, 1), (601, None, 1, 0)],
+        )
+        # Migrated release 600 can now record a second context cleanly.
+        migrated.upsert_release(
+            "code_royale", 600, source_sha256="e" * 64, rules="Silver:r2", league="Silver", score=18.0
+        )
+        migrated.ingest_logs(
+            cr_adapter,
+            "code_royale",
+            600,
+            [_cr_log(3, 0, [0, 10], [("BUILD 1 TOWER", "TRAIN")])],
+            rules="Silver:r2",
+            league="Silver",
+        )
+        after = migrated.attribution_report("code_royale")
+        self.assertEqual(
+            [(r["submission_id"], r["rules"], r["battles"]) for r in after["releases"]],
+            [(600, "Bronze:r1", 1), (600, "Silver:r2", 1), (601, None, 1)],
+        )
+        # Re-opening is idempotent.
+        observe.TelemetryStore(legacy_path)
+
+    def test_export_attribution_shrink_guards_multi_context(self):
+        out_path = self.root / "multi_attr.json"
+        self.store.upsert_release(
+            "code_royale",
+            7000,
+            source_sha256="f" * 64,
+            rules="Gold:r1",
+            league="Gold",
+            score=25.0,
+            in_progress=False,
+            percentage=100,
+            interval_start_utc="2026-12-20T00:00:00Z",
+        )
+        self.store.upsert_release(
+            "code_royale",
+            7000,
+            source_sha256="f" * 64,
+            rules="Legend:r2",
+            league="Legend",
+            score=20.0,
+            in_progress=True,
+            percentage=50,
+            interval_start_utc="2026-12-21T00:00:00Z",
+        )
+        self.store.ingest_logs(
+            cr_adapter,
+            "code_royale",
+            7000,
+            [_cr_log(1, 0, [20, 0], [("BUILD 1 TOWER", "TRAIN")])],
+            rules="Gold:r1",
+            league="Gold",
+        )
+        self.store.ingest_logs(
+            cr_adapter,
+            "code_royale",
+            7000,
+            [_cr_log(2, 0, [0, 20], [("BUILD 1 TOWER", "TRAIN")])],
+            rules="Legend:r2",
+            league="Legend",
+        )
+        self.store.export_attribution("code_royale", out_path=out_path)
+        baseline = json.loads(out_path.read_text())
+
+        # Dropping one slice is rejected.
+        dropped = json.loads(json.dumps(baseline))
+        dropped["releases"] = [dropped["releases"][0]]
+        with patch.object(self.store, "attribution_report", return_value=dropped):
+            with self.assertRaisesRegex(ValueError, "shrink attribution snapshot"):
+                self.store.export_attribution("code_royale", out_path=out_path)
+
+        # Shrinking battles on one slice is rejected.
+        shrunk_b = json.loads(json.dumps(baseline))
+        shrunk_b["releases"][1]["battles"] = 0
+        with patch.object(self.store, "attribution_report", return_value=shrunk_b):
+            with self.assertRaisesRegex(ValueError, "shrink battle count"):
+                self.store.export_attribution("code_royale", out_path=out_path)
+
+        # Clearing interval_start_utc or regressing settled status is rejected.
+        cleared_iv = json.loads(json.dumps(baseline))
+        del cleared_iv["releases"][0]["interval_start_utc"]
+        with patch.object(self.store, "attribution_report", return_value=cleared_iv):
+            with self.assertRaisesRegex(ValueError, "Refusing to clear interval_start_utc"):
+                self.store.export_attribution("code_royale", out_path=out_path)
+
+        regressed = json.loads(json.dumps(baseline))
+        regressed["releases"][0]["in_progress"] = True
+        with patch.object(self.store, "attribution_report", return_value=regressed):
+            with self.assertRaisesRegex(ValueError, "regress settled status"):
+                self.store.export_attribution("code_royale", out_path=out_path)
+
+        # Adding a new context slice succeeds.
+        self.store.upsert_release(
+            "code_royale",
+            7000,
+            source_sha256="f" * 64,
+            rules="Grand:r3",
+            league="Grand",
+            score=15.0,
+            interval_start_utc="2026-12-22T00:00:00Z",
+        )
+        res = self.store.export_attribution("code_royale", out_path=out_path)
+        self.assertEqual(res["releases"], 3)
 
 
 if __name__ == "__main__":

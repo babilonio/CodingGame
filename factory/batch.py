@@ -2,14 +2,17 @@
 import sys
 from statistics import median
 
+from .checks import parse_batch
 from .runner import compare, digest, execute, save_report, command
 
 
 def measure(product, candidate, count, seed, repeats, directory=None):
-    batches = [(geometry + "".join(turns), len(turns))
-               for geometry, turns in product.batches(count, seed)]
+    batches = []
+    for geometry, raw_turns in product.batches(count, seed):
+        turns = list(raw_turns)
+        batches.append((geometry, turns, geometry + "".join(turns)))
     report = {"kind": "synthetic", "product": product.ID, "seed": seed, "count": count,
-              "input_sha256": digest("".join(data for data, _ in batches).encode()), "python": sys.version.split()[0]}
+              "input_sha256": digest("".join(data for _, _, data in batches).encode()), "python": sys.version.split()[0]}
     report["status"] = "incomplete"
     try:
         count_changes = _measure(product, candidate, count, repeats, batches, report)
@@ -32,9 +35,9 @@ def _measure(product, candidate, count, repeats, batches, report):
             report["last_attempt"] = {"program": label, "iteration": iteration}
             actions = []
             ms = 0
-            for data, length in batches:
+            for geometry, turns, data in batches:
                 output, elapsed = execute(command(players[label]), data)
-                actions.extend(product.responses(output, length))
+                actions.extend(parse_batch(product, output, turns, geometry))
                 ms += elapsed
             if label in outputs and actions != outputs[label]:
                 raise ValueError(f"{label} changed its decisions between identical runs")

@@ -575,57 +575,137 @@ def publish_job(
     allow_in_progress=False,
     fetch_arena=None,
 ):
-    """Publish redacted paired evaluation artifacts and verified ticket history for a job."""
+    """Publish redacted paired/gate-bundle evaluation artifacts and verified ticket history for a job."""
     root = Path(repo_root).resolve()
     store = job_mod.JobStore(db_path)
     record = store.get(job_id)
     product = record["product"]
     ticket_id = record["ticket_id"]
-    ev = record["artifacts"].get("paired_evaluation")
-    if not isinstance(ev, dict) or not ev.get("manifest") or not ev.get("report"):
-        raise HygieneError(f"Job {job_id} has no paired_evaluation artifacts to publish")
-    manifest_raw = Path(ev["manifest"]).read_bytes()
-    manifest_sha = digest(manifest_raw)
-    if ev.get("manifest_sha256") != manifest_sha:
-        raise HygieneError("Paired manifest digest does not match job evaluation record")
-    report_raw = Path(ev["report"]).read_bytes()
-    report_sha = digest(report_raw)
-    if not ev.get("report_sha256") or ev["report_sha256"] != report_sha:
-        raise HygieneError("Paired report digest does not match job evaluation record")
-    manifest_data = json.loads(manifest_raw)
-    report_data = json.loads(report_raw)
-    if report_data.get("manifest_sha256") != ev.get("manifest_sha256"):
-        raise HygieneError("Paired report manifest_sha256 does not match job evaluation record")
-    if report_data.get("verdict") != ev.get("verdict"):
-        raise HygieneError("Paired report verdict does not match job evaluation record")
-    if report_data.get("complete") != ev.get("complete"):
-        raise HygieneError("Paired report completeness does not match job evaluation record")
-    if report_data.get("mean_gain") != ev.get("mean_gain"):
-        raise HygieneError("Paired report mean_gain does not match job evaluation record")
-    if (report_data.get("policy") or {}).get("rules") != ev.get("rules"):
-        raise HygieneError("Paired report rules do not match job evaluation record")
-    if ev.get("candidate_sha256") != record["artifacts"].get("candidate_source_sha256"):
-        raise HygieneError("Paired evaluation candidate digest does not match frozen candidate")
-    preplay = record["artifacts"].get("preplay_plan")
-    if isinstance(preplay, dict):
-        if ev.get("preplay_cohort_sha256") != preplay.get("cohort_sha256"):
-            raise HygieneError("Paired evaluation preplay cohort does not match recorded freeze")
-        if job_mod._cohort_digest(manifest_data) != preplay.get("cohort_sha256"):
-            raise HygieneError("Paired manifest cohort does not match recorded pre-play freeze")
-    prod_mod = job_mod.load_product(product)
+    art = record["artifacts"]
+    ev = art.get("paired_evaluation")
+    has_paired = isinstance(ev, dict) and bool(ev.get("manifest")) and bool(ev.get("report"))
+    gate_manifest = art.get("gate_manifest")
+    has_gates = isinstance(gate_manifest, dict)
+    if not has_paired and not has_gates:
+        raise HygieneError(f"Job {job_id} has no paired_evaluation or gate_manifest artifacts to publish")
     exp_dir = root / "products" / product / "experiments"
-    paired_res = _sanitize_paired_objects(
-        prod_mod,
-        manifest_data,
-        report_data,
-        ticket_id=ticket_id,
-        out_paired=exp_dir / f"{ticket_id}.paired.json",
-        out_plan=exp_dir / f"{ticket_id}.plan.json",
-        product=product,
-        repo_root=root,
-    )
-    ticket_res = export_tickets(product, db_path=db_path, repo_root=root)
-    result = {"job_id": job_id, "ticket": ticket_id, "paired": paired_res, "tickets": ticket_res}
+    result = {"job_id": job_id, "ticket": ticket_id}
+
+    if has_paired:
+        manifest_raw = Path(ev["manifest"]).read_bytes()
+        manifest_sha = digest(manifest_raw)
+        if ev.get("manifest_sha256") != manifest_sha:
+            raise HygieneError("Paired manifest digest does not match job evaluation record")
+        report_raw = Path(ev["report"]).read_bytes()
+        report_sha = digest(report_raw)
+        if not ev.get("report_sha256") or ev["report_sha256"] != report_sha:
+            raise HygieneError("Paired report digest does not match job evaluation record")
+        manifest_data = json.loads(manifest_raw)
+        report_data = json.loads(report_raw)
+        if report_data.get("manifest_sha256") != ev.get("manifest_sha256"):
+            raise HygieneError("Paired report manifest_sha256 does not match job evaluation record")
+        if report_data.get("verdict") != ev.get("verdict"):
+            raise HygieneError("Paired report verdict does not match job evaluation record")
+        if report_data.get("complete") != ev.get("complete"):
+            raise HygieneError("Paired report completeness does not match job evaluation record")
+        if report_data.get("mean_gain") != ev.get("mean_gain"):
+            raise HygieneError("Paired report mean_gain does not match job evaluation record")
+        if (report_data.get("policy") or {}).get("rules") != ev.get("rules"):
+            raise HygieneError("Paired report rules do not match job evaluation record")
+        if ev.get("candidate_sha256") != art.get("candidate_source_sha256"):
+            raise HygieneError("Paired evaluation candidate digest does not match frozen candidate")
+        preplay = art.get("preplay_plan")
+        if isinstance(preplay, dict):
+            if ev.get("preplay_cohort_sha256") != preplay.get("cohort_sha256"):
+                raise HygieneError("Paired evaluation preplay cohort does not match recorded freeze")
+            if job_mod._cohort_digest(manifest_data) != preplay.get("cohort_sha256"):
+                raise HygieneError("Paired manifest cohort does not match recorded pre-play freeze")
+        prod_mod = job_mod.load_product(product)
+        result["paired"] = _sanitize_paired_objects(
+            prod_mod,
+            manifest_data,
+            report_data,
+            ticket_id=ticket_id,
+            out_paired=exp_dir / f"{ticket_id}.paired.json",
+            out_plan=exp_dir / f"{ticket_id}.plan.json",
+            product=product,
+            repo_root=root,
+        )
+
+    if has_gates:
+        try:
+            normalized_manifest = job_mod._validate_gate_manifest(gate_manifest)
+        except ValueError as exc:
+            raise HygieneError(f"Invalid gate manifest on job {job_id}: {exc}") from exc
+        expected_manifest_sha = job_mod._gate_manifest_digest(normalized_manifest)
+        if art.get("gate_manifest_sha256") != expected_manifest_sha:
+            raise HygieneError("Gate manifest digest does not match job record")
+        raw_results = art.get("gate_results") or {}
+        clean_results = {}
+        for gid, rec in sorted(raw_results.items()):
+            if not isinstance(rec, dict):
+                raise HygieneError(f"Malformed gate result record for {gid!r}")
+            rep_path = rec.get("report_path")
+            rep_sha = rec.get("report_sha256")
+            if rep_path:
+                rp = Path(rep_path)
+                if not rp.is_file() or digest(rp.read_bytes()) != rep_sha:
+                    raise HygieneError(f"Gate {gid!r} report missing or digest mismatch")
+            clean_results[gid] = {
+                "gate_id": rec.get("gate_id", gid),
+                "kind": rec.get("kind"),
+                "verdict": rec.get("verdict"),
+                "candidate_source_sha256": rec.get("candidate_source_sha256"),
+                "candidate_binary_sha256": rec.get("candidate_binary_sha256"),
+                "env_fingerprint": rec.get("env_fingerprint"),
+                "gate_manifest_sha256": rec.get("gate_manifest_sha256"),
+                "config_sha256": rec.get("config_sha256"),
+                "report_sha256": rep_sha,
+                "recorded_by": rec.get("recorded_by"),
+                "recorded_at": rec.get("recorded_at"),
+                "metadata": rec.get("metadata") or {},
+            }
+        raw_rev = art.get("review")
+        clean_review = None
+        if isinstance(raw_rev, dict):
+            clean_review = {
+                "reviewer": raw_rev.get("reviewer"),
+                "verdict": raw_rev.get("verdict"),
+                "note": raw_rev.get("note"),
+                "time": raw_rev.get("time"),
+                "candidate_source_sha256": raw_rev.get("candidate_source_sha256"),
+                "candidate_binary_sha256": raw_rev.get("candidate_binary_sha256"),
+                "gate_manifest_sha256": raw_rev.get("gate_manifest_sha256"),
+                "gate_result_digests": raw_rev.get("gate_result_digests"),
+                "paired_manifest_sha256": raw_rev.get("paired_manifest_sha256"),
+                "paired_cohort_sha256": raw_rev.get("paired_cohort_sha256"),
+                "rules": raw_rev.get("rules"),
+            }
+        clean_gates = {
+            "ticket_id": ticket_id,
+            "job_id": job_id,
+            "product": product,
+            "candidate_source_sha256": art.get("candidate_source_sha256"),
+            "candidate_binary_sha256": art.get("candidate_binary_sha256"),
+            "gate_manifest": normalized_manifest,
+            "gate_manifest_sha256": expected_manifest_sha,
+            "gate_results": clean_results,
+            "review": clean_review,
+        }
+        out_gates = exp_dir / f"{ticket_id}.gates.json"
+        rel = _rel_posix(out_gates, root)
+        text = json.dumps(clean_gates, indent=2, allow_nan=False) + "\n"
+        issues = _check_text_hygiene(rel, text, secrets=_load_live_secrets(), forbidden_names=())
+        if issues:
+            raise HygieneError("Sanitized gate bundle artifact failed hygiene:\n- " + "\n- ".join(issues))
+        _atomic_write_json(out_gates, clean_gates)
+        result["gates"] = {
+            "path": str(out_gates),
+            "gate_manifest_sha256": expected_manifest_sha,
+            "recorded_gates": len(clean_results),
+        }
+
+    result["tickets"] = export_tickets(product, db_path=db_path, repo_root=root)
     if include_arena:
         result["arena"] = snapshot_arena(
             product, fetch=fetch_arena, allow_in_progress=allow_in_progress, repo_root=root

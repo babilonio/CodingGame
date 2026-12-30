@@ -436,10 +436,11 @@ def check_source_size(source, limit=100_000):
 
 def measure_protocol_latency(binary, scenarios, *, lines, validate, first_ms=1000, turn_ms=50):
     """Each scenario is an iterable of requests including setup with turn zero.
+    ``lines`` may be a positive integer or a callable ``(turn_index, request) -> int``.
     validate(lines, request) must raise or return False for malformed responses.
     """
     first, later = [], []
-    _require(_positive(lines) and callable(validate), "missing protocol contract")
+    _require((_positive(lines) or callable(lines)) and callable(validate), "missing protocol contract")
     for session in scenarios:
         requests = list(session)
         _require(len(requests) >= 2, "need first and subsequent turns")

@@ -7,10 +7,67 @@ from .runner import command, digest, save_report
 from .holdout import load_cases
 
 
+def turn_lines(product, geometry, turns):
+    """Return fixed line count or a per-turn resolver for variable-arity adapters."""
+    expected_fn = getattr(product, "expected_lines", None)
+    if callable(expected_fn):
+        def _resolve(index, _request):
+            count = expected_fn(index, turns[index], geometry)
+            if type(count) is not int or count < 1:
+                raise ValueError(f"turn {index}: expected positive line count")
+            return count
+        return _resolve
+    if expected_fn is not None:
+        raise ValueError("expected_lines must be callable")
+    lines = getattr(product, "LINES", None)
+    if type(lines) is not int or lines < 1:
+        raise ValueError("Product must define positive integer LINES or callable expected_lines")
+    return lines
+
+
+def parse_batch(product, output, turns, geometry):
+    """Group batch output lines per turn for custom, variable-arity, or legacy adapters."""
+    turns = list(turns)
+    custom = getattr(product, "parse_batch", None)
+    if callable(custom):
+        parsed = custom(output, turns, geometry)
+        if len(parsed) != len(turns):
+            raise ValueError(f"Expected {len(turns)} responses, received {len(parsed)}")
+        return parsed
+    if custom is not None:
+        raise ValueError("parse_batch must be callable")
+    expected_fn = getattr(product, "expected_lines", None)
+    if callable(expected_fn):
+        counts = []
+        for index, turn in enumerate(turns):
+            count = expected_fn(index, turn, geometry)
+            if type(count) is not int or count < 1:
+                raise ValueError(f"turn {index}: expected positive line count")
+            counts.append(count)
+        expected_total = sum(counts)
+        if len(output) != expected_total:
+            raise ValueError(f"Expected {expected_total} output lines, received {len(output)}")
+        actions = []
+        offset = 0
+        for index, (turn, count) in enumerate(zip(turns, counts, strict=True)):
+            chunk = output[offset:offset + count]
+            offset += count
+            try:
+                actions.append(product.check_action(chunk, turn, geometry))
+            except ValueError as exc:
+                raise ValueError(f"turn {index}: {exc}") from exc
+        return actions
+    if expected_fn is not None:
+        raise ValueError("expected_lines must be callable")
+    return product.responses(output, len(turns))
+
+
 def _session(product, program, geometry, turns, record):
+    turns = list(turns)
     requests = [geometry + turns[0], *turns[1:]]
     record["input_sha256"] = digest("".join(requests).encode())
-    replies = interact(command(program), requests, lines=product.LINES, first_timeout=product.FIRST_MS / 1000,
+    replies = interact(command(program), requests, lines=turn_lines(product, geometry, turns),
+                       first_timeout=product.FIRST_MS / 1000,
                        turn_timeout=product.TURN_MS / 1000)
     record["first_ms"] = round(replies[0].elapsed_ms, 3)
     if len(replies) > 1:
@@ -91,7 +148,7 @@ def check(
     if mutation:
         report["mutation"] = mutation
     try:
-        batches = list(product.batches(count, seed))
+        batches = [(geometry, list(turns)) for geometry, turns in product.batches(count, seed)]
         if sum(len(turns) for _, turns in batches) != count:
             raise ValueError("Wrong number of probes")
         candidate = Path(candidate)
