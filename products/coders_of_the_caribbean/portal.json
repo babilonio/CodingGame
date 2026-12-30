@@ -1,0 +1,16 @@
+{
+  "name": "Coders of the Caribbean",
+  "id": "coders-of-the-caribbean",
+  "icon": "code",
+  "port": "Compare the nearest-barrel C++ baseline with the Python reference.",
+  "strategy": "Check ship order, legal commands and repeatability.",
+  "mutations": "Detect missing flush, invalid commands, extra orders and missed pickups.",
+  "protocol": "Read both counts and every entity, then flush one command per surviving friendly ship.",
+  "scenarios": "Exercise shrinking fleets, odd rows, boundaries, mines and incoming fire.",
+  "evidence": {
+    "title": "Silver baseline",
+    "note": "The existing release played 153 Silver battles. COTC-001 is undergoing offline review.",
+    "links": [["Guide", "README.md"], ["Silver history", "history/attribution.json"]],
+    "metrics": [["Ships per side", "1–3"], ["Turn budget", "50 ms"]]
+  }
+}

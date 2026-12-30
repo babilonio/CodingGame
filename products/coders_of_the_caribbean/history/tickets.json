@@ -1,0 +1,40 @@
+{
+  "COTC-001": [
+    {
+      "seq": 76,
+      "ticket": "COTC-001",
+      "time": 1798644440.096516,
+      "action": "create",
+      "state": "queued",
+      "actor": "planner",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 77,
+      "ticket": "COTC-001",
+      "time": 1798644440.1148522,
+      "action": "start",
+      "state": "active",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Started bounded job job-1798644440114246215-b269a167 at b4dd504",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 78,
+      "ticket": "COTC-001",
+      "time": 1798645051.3149123,
+      "action": "review",
+      "state": "review",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Independent qualification and engine review requested. Phase 2 baseline 04bb6ba2b1f2, frozen candidate 62f6740f31d3. 153 Silver replays matched. Strategy 5000 and sanitizer 1000 passed. Development 108/108, sealed split unspent. No live games or submissions. Run python3 -m products.coders_of_the_caribbean.experiments.cotc001.audit in this checkout.",
+      "run": null,
+      "sha": null
+    }
+  ]
+}

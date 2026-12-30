@@ -1,0 +1,129 @@
+{
+  "job_id": "job-1798644440114246215-b269a167",
+  "candidate_source_sha256": "62f6740f31d3a50336b87249414111b4369fed9db11c0c51f712621f898cbea4",
+  "candidate_binary_sha256": "8a674892d7511ce45117300a36a6516a4f8cd74392e980a1becce172840065a6",
+  "gate_manifest_sha256": "71c9db28778640700f6be5c81d7bed56ed2ddd2c8af9e5a821bf48baee7dfaf8",
+  "cohort_sha256": "40be2f0a522304c5c88117bd8f5296a0c72d6f3927fc1d69114e358af2a5d13b",
+  "strategy": {
+    "verdict": "PASS",
+    "verify_id": "ver-1798644933829062746-37e250c2",
+    "binary_sha256": "8a674892d7511ce45117300a36a6516a4f8cd74392e980a1becce172840065a6",
+    "source_sha256": "62f6740f31d3a50336b87249414111b4369fed9db11c0c51f712621f898cbea4",
+    "count": 5000,
+    "seed": 995,
+    "holdout_sha256": null
+  },
+  "sanitizer": {
+    "verdict": "PASS",
+    "verify_id": "ver-1798644933829062746-37e250c2",
+    "binary_sha256": "3bb532c73cb87fd93b4b450fd5aeefd2e5140a612d41ae2a54d8707655f830b5",
+    "source_sha256": "62f6740f31d3a50336b87249414111b4369fed9db11c0c51f712621f898cbea4",
+    "count": 1000,
+    "seed": 995,
+    "holdout_sha256": null
+  },
+  "parity": {
+    "ship_states": 13614,
+    "turns": 8029,
+    "matches": 153,
+    "ship_count_1": 46,
+    "timeouts": 1,
+    "ship_count_3": 55,
+    "ship_count_2": 52,
+    "referee_sha256": "00b026355d40f461ba436e62cb730d906000cd17884f7e8072e2e4d9ecd41567",
+    "bridge_sha256": "109ee798d15be2626e8da6ec431638e57de6fa586e40e73a38a6c05a809e619f",
+    "distinct_seeds": 153
+  },
+  "latency": {
+    "turn0_max_ms": 5.2689160002046265,
+    "turn_p99_ms": 0.3516590004437603,
+    "turn_max_ms": 0.4595800019160379,
+    "sessions": 20,
+    "requests": 2007,
+    "source_bytes": 10032,
+    "source_sha256": "62f6740f31d3a50336b87249414111b4369fed9db11c0c51f712621f898cbea4",
+    "binary_sha256": "8a674892d7511ce45117300a36a6516a4f8cd74392e980a1becce172840065a6"
+  },
+  "calibration_wdl": {
+    "battery vs convoy": [
+      14,
+      3,
+      19
+    ],
+    "battery vs pursuit": [
+      15,
+      4,
+      17
+    ],
+    "battery vs active": [
+      31,
+      0,
+      5
+    ],
+    "convoy vs pursuit": [
+      24,
+      0,
+      12
+    ],
+    "convoy vs active": [
+      33,
+      1,
+      2
+    ],
+    "pursuit vs active": [
+      9,
+      0,
+      27
+    ]
+  },
+  "development": {
+    "sealed": false,
+    "overall": {
+      "layouts": 18,
+      "baseline_score": "2/9",
+      "candidate_score": "1",
+      "gain": "7/9",
+      "lower": "77/108",
+      "upper": "91/108",
+      "pair_count": 108,
+      "baseline_wins": 24,
+      "baseline_losses": 84,
+      "retained_wins": 24,
+      "converted": 84,
+      "retention_rate": "1",
+      "conversion_rate": "1",
+      "baseline": {
+        "turns": 3886,
+        "own_score": 1648,
+        "opp_score": 8609,
+        "cand_warnings": 0,
+        "cand_faults": 0,
+        "opp_warnings": 0,
+        "opp_faults": 0,
+        "exposed_turns": 2902,
+        "survived_horizon": 71
+      },
+      "candidate": {
+        "turns": 2995,
+        "own_score": 17550,
+        "opp_score": 0,
+        "cand_warnings": 0,
+        "cand_faults": 0,
+        "opp_warnings": 0,
+        "opp_faults": 0,
+        "exposed_turns": 2635,
+        "survived_horizon": 36
+      }
+    },
+    "gates": "PASS",
+    "controls": "PASS"
+  },
+  "private_digests": {
+    "COTC-001.plan.json": "40b3a7067b8b2d6f9912b8482e2f0f00692bbb064ecbe8a87a1761e50bf14e24",
+    "calibration-01/calibration.json": "66648c7abb3035fb009a1ebe8113cd26d04bdfccbfd99865c309ed6521cfe326",
+    "parity.json": "d8a23ef5f7a58c30d3a18b1cb477285342306d84171a552fea99311fa03ac97f",
+    "latency.json": "546c08f443eec3b7694a0c92be7c9b3582cd5a53632f086d587297fabbfe2c4a",
+    "development-03/report.json": "3feffbbd124f500dddd90b540a64e272e76b1b443b35286fa7fe7c45763ac0b4",
+    "development-03/manifest.json": "990a51d4cc1fc9c21e1f847f22332fad8dcd55fc9886583004b1857cdedd7806"
+  }
+}

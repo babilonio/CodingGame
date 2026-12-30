@@ -1,0 +1,15 @@
+{
+  "campaign_id": "cotc-legend-01",
+  "product": "coders_of_the_caribbean",
+  "connector": "codingame",
+  "goal_predicate": {
+    "target_metric": "tier", "operator": "==", "target_value": "Legend",
+    "require_settled": true, "min_settled_samples": 1
+  },
+  "budgets": {
+    "cost_meter": "cotc-01", "max_cost_units": 12, "max_wall_seconds": 172800,
+    "max_tickets": 12, "max_external_evals": 160, "max_releases": 6,
+    "max_stagnant_cycles": 3
+  },
+  "authority": {"release_authorized": true, "rollback_authorized": false}
+}

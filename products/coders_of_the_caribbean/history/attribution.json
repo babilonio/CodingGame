@@ -1,0 +1,63 @@
+{
+  "product": "coders_of_the_caribbean",
+  "releases": [
+    {
+      "submission_id": 17169922,
+      "ticket_id": null,
+      "source_sha256": "c2a7527b83f2f4669665d66e762d768f57a76e721301c47693ae0fc1ca7ccc56",
+      "rules": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+      "league": "Silver",
+      "league_rank": 1111,
+      "league_total": 1417,
+      "rank": 1459,
+      "total": 5136,
+      "score": 12.43,
+      "boss_score": 30.19,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2026-11-27T07:07:34.017Z",
+      "battles": 153,
+      "wins": 80,
+      "losses": 72,
+      "draws": 1,
+      "win_rate": 0.5229,
+      "avg_turns": 52.48,
+      "by_seat": {
+        "0": {
+          "battles": 79,
+          "wins": 41,
+          "losses": 38,
+          "draws": 0,
+          "win_rate": 0.519
+        },
+        "1": {
+          "battles": 74,
+          "wins": 39,
+          "losses": 34,
+          "draws": 1,
+          "win_rate": 0.527
+        }
+      },
+      "metrics": {
+        "autopilot_orders": 68.5621,
+        "fault": 0.0,
+        "fire_orders": 20.4183,
+        "initial_ships": 2.0588,
+        "mine_orders": 0.0,
+        "ship_turns": 88.9804,
+        "turns": 52.4771
+      },
+      "metric_samples": {
+        "autopilot_orders": 153,
+        "fault": 153,
+        "fire_orders": 153,
+        "initial_ships": 153,
+        "mine_orders": 153,
+        "ship_turns": 153,
+        "turns": 153
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    }
+  ]
+}

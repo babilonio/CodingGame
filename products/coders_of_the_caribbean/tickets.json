@@ -1,0 +1,10 @@
+[
+  {
+    "id": "COTC-001",
+    "priority": 1,
+    "title": "Onboard Silver and qualify coordinated steering and predictive fire",
+    "evidence": "[finding:cotc-silver-01] Silver Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f. Active 17169922 rated 12.43 vs 30.19 boss. Source c2a7527b83f2f4669665d66e762d768f57a76e721301c47693ae0fc1ca7ccc56. Protocol v1 outputs 1\u20133 commands in ship order, 1000/50 ms.",
+    "criteria": "Phase 2, pinned replay parity, independent panel and engine review, sealed paired gain lower bound > 0, sanitizer and latency pass, 8 live pairs with gain >= 0.125 and no faults. Independent release review and exact readback. Target settled Legend.",
+    "replays": []
+  }
+]

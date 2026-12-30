@@ -1,0 +1,8 @@
+{
+  "seats": [0, 1],
+  "profiles": ["silver"],
+  "required_strata": ["1", "2", "3"],
+  "required_families": ["battery", "convoy", "pursuit"],
+  "opponents": {"battery": "battery", "convoy": "convoy", "pursuit": "pursuit"},
+  "metrics": {"exposed_turns": "count", "survived_horizon": "flag"}
+}
