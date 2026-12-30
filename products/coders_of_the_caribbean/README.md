@@ -1,10 +1,14 @@
 # Coders of the Caribbean
 
-The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the-caribbean) was already in Silver when onboarding began on 30 December 2026. The [existing release](history/attribution.json) is submission 17169922, settled at 100%, Silver 1111/1417, rated 12.43 against a 30.19 boss. Its 153 battles since promotion on 27 November were 80 wins, 72 losses and one draw.
+The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the-caribbean) was already in Silver when onboarding began on 30 December 2026. The [previous release](history/attribution.json) is submission 17169922, settled at 100%, Silver 1111/1417, rated 12.43 against a 30.19 boss. Its 153 battles since promotion on 27 November were 80 wins, 72 losses and one draw.
 
 ## COTC-001 qualification
 
-**All six gates passed and Kimi 3.1 Pro recorded independent final release approval (`APPROVE_RELEASE`; 0 CRITICAL / 0 HIGH / 0 MEDIUM findings).** Executing authorized live release for COTC-001.
+**Submission 42154895 settled first in Silver at 100% on 30 December 2026.** At 16:25 UTC it ranked 1/1,417 in Silver and 349/5,137 overall, rated 32.76 against the 30.66 boss. CodinGame confirmed eligibility for the next promotion run, expected around 18:55 UTC. Gold and Legend remain unverified.
+
+[Attribution](history/attribution.json) covers all 110 completed Silver games from the release at 16:21:48.605 UTC to this snapshot. The bot won 89, drew two and lost 19, with no attributed faults. The Silver interval remains open until the league history records an exit.
+
+All six gates passed. Kimi 3.1 Pro independently approved release with no critical, high or medium findings. The authorized dry run passed, followed by one ranked submission. The returned source matched all 10,032 bytes of the reviewed candidate with SHA-256 `62f6740f31d3a50336b87249414111b4369fed9db11c0c51f712621f898cbea4`.
 
 Kimi 3.1 Pro approved the sealed split with no critical or high findings. The [candidate](experiments/cotc001/candidate.cpp), [development evidence](experiments/cotc001/evidence.json) and [gate configuration](experiments/cotc001/gates.json) stayed frozen throughout qualification. The [review instructions](arena/README.md) describe the protocol. **Split 01 is spent.** Recompute the statistics from the saved matrices without rerunning qualification.
 
@@ -35,10 +39,10 @@ python3 -m products.coders_of_the_caribbean.arena.latency
 
 [bot.cpp](bot.cpp) and [reference.py](reference.py) are the nearest-barrel port pair. Each reads a complete turn and emits one order per surviving friendly ship in input order. The protected sequence exercises three, two and one ship. [contracts.py](contracts.py) checks count, geometry, syntax, speed and cannon range. Historical logs allow ignored out-of-bounds shots from the old submission. The current offline checks reject those shots.
 
-The experimental bot searches six turns ahead with a beam of 40 distinct poses per ship. It reserves friendly hulls and nearby rum, remembers mines beyond visibility, projects enemy motion and cannon impacts, and considers firing when coasting. It approximates collisions using occupancy penalties. It does not model every simultaneous movement or enemy decision and does not lay mines. The independent Java referee determines match outcomes.
+COTC-001 searches six turns ahead with a beam of 40 distinct poses per ship. It reserves friendly hulls and nearby rum, remembers mines beyond visibility, projects enemy motion and cannon impacts, and considers firing when coasting. It approximates collisions using occupancy penalties. It does not model every simultaneous movement or enemy decision and does not lay mines. The independent Java referee determines match outcomes.
 
 ## Campaign
 
-[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has reserved one of 12 metered attempts (0 committed), used 16 of 160 external evaluations and made zero releases. The ticket planner created [COTC-001](tickets.json) and the queue records the [final review request](history/tickets.json). Job `job-1798644440114246215-b269a167`, owned by `astra-implementation`, has used all 16 test games and still has one submission available. Its single 24-hour attempt ends on 31 December 2026 at 15:27:20 UTC. If the job expires, start a new bounded attempt through the factory and rebind evidence before spending anything.
+[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed one of 12 attempts, used 16 of 160 external evaluations and made one of six releases. [COTC-001](tickets.json) and its job are complete. The [queue history](history/tickets.json) records the reviews and release.
 
 Keep the prior source, logs, seeds, matrix CSVs and live plan private under the ignored product run directory. The factory stores context-keyed observations in one telemetry database. On promotion, read the live rules and league history again. Bound each slice by its actual UTC entry and exit times, use the matching rules fingerprint, and verify the current submission before ingesting. Use explicit battle IDs for an older context when the live fingerprint has changed. Check for 100% settlement and completed Legend battles on the verified submission before reporting success.

@@ -71,6 +71,18 @@
       "note": "Independent final release review (Kimi 3.1 Pro): APPROVE_RELEASE for COTC-001 Silver submission. Verified all 6 gates, sealed matrix (+0.6823), 8-pair Silver live screen (+0.375, 0 faults), frozen digests, hygiene, and zero pending external ops.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 82,
+      "ticket": "COTC-001",
+      "time": 1798647734.302965,
+      "action": "complete",
+      "state": "done",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Released 42154895 after independent approval. Exact source readback matched 62f6740f31d3. One submission and 16 evaluations used.",
+      "run": null,
+      "sha": null
     }
   ]
 }
