@@ -1,0 +1,10 @@
+[
+  {
+    "id": "MPR-001",
+    "priority": 1,
+    "title": "Gold two-pod joint search for settled Legend",
+    "evidence": "Gold:e4007dd4d2b5186344089e28ec73f749a242ae0ce0aa36bf4ff66bcdf7859d88 raw Gold v1, 1000/75 ms. Settled Python 8428179 fails on Gold initialization. Valid C++ baseline d2bae21b3a1b5e95debf4ab36a02622508451255ed1b6645837e870785eaac7b.",
+    "criteria": "One 86400 s attempt, up to 24 games and one release subject to authority. Require physics, protocol, sanitizer, latency and independent review before sealed evaluation, positive paired screen and independent release review.",
+    "replays": []
+  }
+]

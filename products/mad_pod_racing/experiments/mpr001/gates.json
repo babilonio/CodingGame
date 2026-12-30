@@ -1,0 +1,46 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Gold:e4007dd4d2b5186344089e28ec73f749a242ae0ce0aa36bf4ff66bcdf7859d88",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "runner": "factory.job",
+      "required": true
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "runner": "factory.job",
+      "required": true
+    },
+    {
+      "gate_id": "parity",
+      "kind": "custom",
+      "runner": "products.mad_pod_racing.experiments.mpr001.parity",
+      "required": true,
+      "config_sha256": "bc3238d5f180c23d4ae6f8e45da901b8965583f8e995b253d10ce8a023ef19d1"
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "runner": "products.mad_pod_racing.experiments.mpr001.latency",
+      "required": true,
+      "config_sha256": "fc78c30339877f0b9d2879b5afeca880aecfca68aa682fd2a95d87b427f78abf"
+    },
+    {
+      "gate_id": "matrix",
+      "kind": "offline_matrix",
+      "runner": "products.mad_pod_racing.experiments.mpr001.qualify",
+      "required": true,
+      "config_sha256": "1471a861caafd2fe0bedd98cb320596388ed61824c585539372e4fa6907f424a"
+    },
+    {
+      "gate_id": "paired",
+      "kind": "live_paired",
+      "runner": "factory.job",
+      "required": true,
+      "config_sha256": "bd2d79fd83ab2af47166c16cfeb69ef889402eb369d64b27a17b7d3fe87fbd5a"
+    }
+  ]
+}

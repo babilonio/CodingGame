@@ -1,0 +1,26 @@
+{
+  "name": "Mad Pod Racing",
+  "id": "mad-pod-racing",
+  "icon": "code",
+  "port": "Compare the two-pod C++ racer with frozen Python decisions.",
+  "strategy": "Check response syntax, boundary cases and repeated decisions.",
+  "mutations": "Drop a pod, overflow thrust, shift BOOST distance or reverse drift compensation.",
+  "protocol": "Read laps, checkpoints and four pods. Flush two target and power commands.",
+  "scenarios": "Long straights, dense packs, off-track recovery and changing velocities.",
+  "evidence": {
+    "title": "Gold onboarding",
+    "note": "Offline development, pending independent qualification review.",
+    "links": [
+      [
+        "Guide",
+        "README.md"
+      ]
+    ],
+    "metrics": [
+      [
+        "Lines per turn",
+        "2"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "MPR-001": [
+    {
+      "seq": 93,
+      "ticket": "MPR-001",
+      "time": 1798672426.294366,
+      "action": "create",
+      "state": "queued",
+      "actor": "astra-implementation",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 94,
+      "ticket": "MPR-001",
+      "time": 1798672426.3928235,
+      "action": "start",
+      "state": "active",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Started bounded job job-1798672426392464451-cdebb55e at 7879777",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 95,
+      "ticket": "MPR-001",
+      "time": 1798673036.9502375,
+      "action": "note",
+      "state": "active",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Frozen 1cfbe1b905ee with strategy, sanitizer, local parity and latency evidence. Awaiting independent qualification review. Public one-pod replay matched. Live Gold multi-turn parity pending. Calibration retired after contact loop, calibration-02 passed. No qualification, online play or release.",
+      "run": null,
+      "sha": null
+    }
+  ]
+}
