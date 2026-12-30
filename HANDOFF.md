@@ -1,9 +1,10 @@
 # Agent handoff · Game bot factory
 
-**Ranked bots as of 29 December 2026**
+**Ranked bots as of 30 December 2026**
 
 - [Troll Farm TF-004](products/troll_farm/experiments/TF-004.md) reached **Legend #138 / 344** (global #138 / 2,324, rating 17.98). Submission `42117105` played 121 Silver, 140 Gold and 160 Legend battles. It passed both promotion bosses without a code change.
 - [Code Royale CR-015](products/code_royale/experiments/cr015/README.md) reached **Legend #111 / 154** (global **#111 / 6,381**, Legend rating `20.45`, **`54W–54L–2D`** across 110 Legend battles). Submission `42147867` cleared 46/46 sealed qualification (`92,160` games), passed its live paired screen (`+0.143`, 0 faults), went **`58W–31L–1D`** (`0.0%` early deaths, `25.62` vs. Empress Boss `25.02`) in 90 Gold battles, and promoted to Legend. See [Code Royale Status & Playbook](products/code_royale/STATUS.md).
+- [Coders of the Caribbean COTC-002](products/coders_of_the_caribbean/README.md) reached **Legend #112 / 220** (global **#112 / 5,137**, Legend rating `25.48`, **`60W–51L–2D`**, `53.1%` WR across 113 Legend battles). Submission `42155157` cleared Silver #1 (`101W–7L–2D`, `36.55` vs. `30.88` boss), Gold #1 (`77W–31L–2D`, `22.39` vs. `21.17` boss), and promoted to Legend with **0.0% faults** across all 333 games (`2/12` attempts, `32/160` evals, `2/6` releases; `cotc-legend-01` = `GOAL_REACHED`).
 
 [Factory Atlas (interactive guide)](docs/factory-atlas/index.html) · [Factory specification](factory/SPEC.md) · [Plan and coverage](factory/IMPLEMENTATION_PLAN.md) · [Operating commands](factory/README.md) · [Project history](factory/portal/public/story.md)
 
@@ -40,6 +41,8 @@
 | [Troll Farm](products/troll_farm/README.md) | [42117105.cpp](products/troll_farm/releases/42117105.cpp) · **TF-004** (settled) | [Legend #138](products/troll_farm/history/tf004-legend.json), 85W–74L–1D. Paired vs. `42115749`: **`8W–0L` vs. `2W–6L` (`+0.750`)**, **`2–0` vs. Boss 4** in both seats, **`0` blocked**, **`0` faults**, **`4,209` vs. `1,676`** own pts; 1,536-fixture holdout **`91.15%`** vs. `30.92%` (`368–16` direct) · [TF-004.md](products/troll_farm/experiments/TF-004.md) | Default [bot.cpp](products/troll_farm/bot.cpp) (`e0d0402d2847`) and prior `42045743.cpp` (`0a8b83cb7c03`), `42115749.cpp` (`ef817df25110`) stay frozen. |
 | Troll Farm (prior) | [42115749.cpp](products/troll_farm/releases/42115749.cpp) · TF-003 (settled; subsumes `TF-002`) | **[Silver #1 / 724](products/troll_farm/history/attribution.json)** (Global `#798 / 2,323`), rating `20.92`, Boss 4 `21.88`, **`79W–41L`** (`4W–15L` vs. Boss 4, `75W–26L` vs. non-Boss), **`0.0` blocked** across 120 archived battles · [TF-003.md](products/troll_farm/experiments/TF-003.md) | Exact readback match (`ef817df25110`). |
 | Troll Farm (older) | [42045743.cpp](products/troll_farm/releases/42045743.cpp) · TF-001 (settled) | Silver #288 / 724 (Global `#1,085 / 2,323`), rating `12.16`, Boss 4 `19.79`, `68W–56L` across 124 archived battles · [TF-001.md](products/troll_farm/experiments/TF-001.md) | Exact readback match (`0a8b83cb7c03`). |
+| [Coders of the Caribbean](products/coders_of_the_caribbean/README.md) | [42155157.cpp](products/coders_of_the_caribbean/releases/42155157.cpp) · **COTC-002** (settled) | **Legend #112 / 220** (Global `#112 / 5,137`), rating `25.48`, **`60W–51L–2D`** in Legend (113 battles) after **Gold #1** (`77W–31L–2D`, `22.39` vs. `21.17` boss) and **Silver #1** (`101W–7L–2D`, `36.55` vs. `30.88` boss), `0.0%` faults · [Attribution](products/coders_of_the_caribbean/history/attribution.json) | Exact readback match (`a17180499cad`). |
+| Coders of the Caribbean (prior) | [42154895.cpp](products/coders_of_the_caribbean/releases/42154895.cpp) · **COTC-001** (settled) | Silver #1 / 1,417 (Global `#349 / 5,137`), rating `32.76`, Boss `30.66`, **`89W–19L–2D`** (`80.9%` WR), `0.0%` faults · [COTC-001.paired-summary.json](products/coders_of_the_caribbean/experiments/COTC-001.paired-summary.json) | Exact readback match (`62f6740f31d3`). |
 
 Verify exact released sources offline:
 
@@ -56,19 +59,24 @@ cmp products/troll_farm/experiments/tf004/candidate.cpp products/troll_farm/rele
 cmp products/troll_farm/experiments/tf003/candidate.cpp products/troll_farm/releases/42115749.cpp
 python3 -m products.troll_farm.experiments.tf001
 cmp build/troll_farm/tf001.cpp products/troll_farm/releases/42045743.cpp
-sha256sum products/code_royale/bot.cpp products/code_royale/releases/*.cpp products/troll_farm/bot.cpp products/troll_farm/releases/*.cpp legacy/code_royale.py
+cmp products/coders_of_the_caribbean/experiments/cotc001/candidate.cpp products/coders_of_the_caribbean/releases/42154895.cpp
+cmp products/coders_of_the_caribbean/experiments/cotc002/candidate.cpp products/coders_of_the_caribbean/releases/42155157.cpp
+sha256sum products/code_royale/bot.cpp products/code_royale/releases/*.cpp products/troll_farm/bot.cpp products/troll_farm/releases/*.cpp products/coders_of_the_caribbean/releases/*.cpp legacy/code_royale.py
 ```
 
-Expected SHA-256 prefixes: `c08e5e0bb52e` (`code_royale/bot.cpp`), `b3af6832ea1c` (`42047344.cpp`), `f922371ba8dc` (`42051591.cpp`), `57f0450c6c6b` (`42109100.cpp`), `35cd81c66f0b` (`42109365.cpp`), `e0d0402d2847` (`troll_farm/bot.cpp`), `0a8b83cb7c03` (`42045743.cpp`), `ef817df25110` (`42115749.cpp`), `772e0fedae5b` (`42117105.cpp`), and `8001828a4332` (`legacy/code_royale.py`).
+Expected SHA-256 prefixes: `c08e5e0bb52e` (`code_royale/bot.cpp`), `b3af6832ea1c` (`42047344.cpp`), `f922371ba8dc` (`42051591.cpp`), `57f0450c6c6b` (`42109100.cpp`), `35cd81c66f0b` (`42109365.cpp`), `e0d0402d2847` (`troll_farm/bot.cpp`), `0a8b83cb7c03` (`42045743.cpp`), `ef817df25110` (`42115749.cpp`), `772e0fedae5b` (`42117105.cpp`), `62f6740f31d3` (`42154895.cpp`), `a17180499cad` (`42155157.cpp`), and `8001828a4332` (`legacy/code_royale.py`).
 
 ## Continuing the work
 
-**Troll Farm.** The [arena snapshot](products/troll_farm/history/arena.json) spans all three leagues. The telemetry store binds each submission to a single league. The [Silver comparison](products/troll_farm/history/attribution.json), [Gold report](products/troll_farm/history/tf004-gold.json) and [Legend report](products/troll_farm/history/tf004-legend.json) use separate stores. To refresh, group the battle IDs by the [promotion times](products/troll_farm/experiments/TF-004.md#ranked-results), then use a separate observation database and explicit IDs per league. Unfiltered ingestion would label earlier battles with the current league.
+**Telemetry across leagues.** As of M2, `runs/factory/telemetry.sqlite3` keys releases by `PRIMARY KEY(product, submission_id, rules)` so a single store holds separate Silver, Gold and Legend slices for one submission (use `python3 -m factory.observe sync-submission <product> <submission_id> --write` or pass explicit `--rules` and `--since`/`--until`). Historical Troll Farm and Code Royale exports below retain their original per-league JSON reports.
+
+**Troll Farm.** The [arena snapshot](products/troll_farm/history/arena.json) spans all three leagues. The historical [Silver comparison](products/troll_farm/history/attribution.json), [Gold report](products/troll_farm/history/tf004-gold.json) and [Legend report](products/troll_farm/history/tf004-legend.json) were captured in separate pre-M2 stores.
 
 **Code Royale.** **CR-015** ([42147867.cpp](products/code_royale/releases/42147867.cpp)) is settled at **Legend #111 / 154** (Global #111 / 6,381, rating `20.45`, `54W–54L–2D` in Legend after `58W–31L–1D` and `0.0%` early deaths in Gold). The [arena snapshot](products/code_royale/history/arena.json) spans both Gold and Legend battles; use the separate [Gold report](products/code_royale/history/cr015-gold.json), [Legend report](products/code_royale/history/cr015-legend.json), and [Gold attribution](products/code_royale/history/attribution.json) (split at promotion timestamp `2026-12-29T22:01:46.220Z`). Keep [42109365.cpp](products/code_royale/releases/42109365.cpp) archived for rollback. Start every new Code Royale session with [products/code_royale/STATUS.md](products/code_royale/STATUS.md) — it tracks the full `CR-002`→`CR-017` lineage, spent split counts (`3,557`), and the factory-aligned Legend continuation roadmap (forensics on the 54 Legend losses → search + learning tracks).
 
 ## Operating agreement
 
 - Keep finished work on GitHub `master`; run `python3 -m factory.publish hygiene --staged` before every commit. Never commit tokens, `runs/`, `build/`, raw replay logs, opponent nicknames, or absolute home paths.
-- Keep implementer and reviewer distinct (e.g. `gpt-6.3-astra` ↔ `gemini-4-neon`). Always freeze candidates, run `verify --sanitize`, record pre-play plan SHA-256 before `run-plan`, and verify release readback SHA-256.
+- Keep implementer and reviewer distinct (e.g. `gpt-6.3-astra` ↔ `kimi-k3.1-pro` or `gemini-4-neon`). Always freeze candidates, run `verify --sanitize`, record pre-play plan SHA-256 before `run-plan --work-plan`, generate published paired summaries via `factory.publish paired-summary`, verify with `python3 -B -m factory.audit <job_id>`, and verify release readback SHA-256.
+- Reserve frontier coding agents for engineering, forensics, and adversarial review; run purely mechanical qualification, live screening, release, polling, and telemetry sync directly via the deterministic factory CLIs (see [AGENTS.md](AGENTS.md)).
 - `factory/job.py` refuses `--unattended` while `cost_meter` is `"unknown"`. Keep jobs bounded with explicit attempt/time/game/submit budgets.

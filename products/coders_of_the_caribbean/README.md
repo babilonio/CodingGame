@@ -2,13 +2,16 @@
 
 The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the-caribbean) was already in Silver when onboarding began on 30 December 2026. The [previous release](history/attribution.json) is submission 17169922, settled at 100%, Silver 1111/1417, rated 12.43 against a 30.19 boss. Its 153 battles since promotion on 27 November were 80 wins, 72 losses and one draw.
 
-## COTC-002 Gold promotion & settlement
+## Settled Legend — GOAL_REACHED
 
-**Submission 42155157 was promoted to Gold at `18:55:04.024Z` and settled first in Gold at 100% on 30 December 2026.** At 19:08 UTC it ranked **1/131 in Gold** and **220/5,137 overall**, rated **22.39** against the **21.17** boss. CodinGame confirmed eligibility for **Legend promotion** in ~83 minutes (expected around **20:31 UTC / 21:31 CET**). Legend remains unreached.
+**Submission [42155157](releases/42155157.cpp) (`COTC-002`) reached Legend at `2026-12-30T20:30:40.019Z` and settled at 100%, ranked 112/220 in Legend (112/5,137 overall), rating 25.48.** Campaign `cotc-legend-01` reached **`GOAL_REACHED`** using **2/12 attempts, 32/160 external evaluations, and 2/6 releases** with **0.0% faults** across every league.
 
-[Attribution](history/attribution.json) tracks Silver and Gold separately under their context-keyed rules fingerprints:
-- **Gold** (`Gold:a6cc576f...`, 110 battles since `18:55:04.024Z`): **77 wins, 2 draws, 31 losses** (**70.0% win rate**; seat 0 `70.6%`, seat 1 `69.5%`, 0.0% faults, 7.77 mines/game, avg 103.68 turns).
-- **Silver** (`Silver:a6cc576f...`, closed at `18:55:04.024Z`, 110 battles): **101 wins, 2 draws, 7 losses** (**91.8% win rate**, **+10.91%** vs. `COTC-001`), rated **36.55** against the **30.88** boss (**+3.79** score).
+[Attribution](history/attribution.json) tracks all three context-keyed slices separately in `runs/factory/telemetry.sqlite3`:
+- **Legend** (`Legend:a6cc576f...`, 113 battles since `20:30:40.019Z`): **60 wins, 2 draws, 51 losses** (**53.1% win rate**; seat 0 `56.5%`, seat 1 `50.8%`, 0.0% faults, 7.54 mines/game, avg 105.55 turns).
+- **Gold** (`Gold:a6cc576f...`, closed at `20:30:40.019Z`, 110 battles): **1/131** (`220/5,137` overall), rated **22.39** vs. **21.17** boss, **77 wins, 2 draws, 31 losses** (**70.0% win rate**; seat 0 `70.6%`, seat 1 `69.5%`, 0.0% faults, 7.77 mines/game, avg 103.68 turns).
+- **Silver** (`Silver:a6cc576f...`, closed at `18:55:04.024Z`, 110 battles): **1/1,418**, rated **36.55** vs. **30.88** boss (**+3.79** score vs. `COTC-001`), **101 wins, 2 draws, 7 losses** (**91.8% win rate**, **+10.91%** vs. `COTC-001`).
+
+Prior verified release: [42154895](releases/42154895.cpp) (`COTC-001`), Silver **1/1,417**, rated **32.76** vs. **30.66** boss, **89W–2D–19L** (`80.9%`).
 
 ## COTC-002 qualification
 
@@ -86,6 +89,6 @@ COTC-001 searches six turns ahead with a beam of 40 distinct poses per ship. It 
 
 ## Campaign
 
-[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed two of 12 attempts, used 32 of 160 external evaluations and made two of six releases. [COTC-001 and COTC-002](tickets.json) and their jobs are complete. The [queue history](history/tickets.json) records the reviews, releases and completions. Waiting for the Gold -> Legend promotion run (expected around 20:31 UTC / 21:31 CET) and checking settled Legend status before starting COTC-003 if needed.
+[The objective](objective.json) requires settled Legend. Campaign `cotc-legend-01` has committed two of 12 attempts, used 32 of 160 external evaluations and made two of six releases. [COTC-001 and COTC-002](tickets.json) and their jobs are complete. The [queue history](history/tickets.json) records the reviews, releases and completions. Campaign `cotc-legend-01` reached `GOAL_REACHED` in Legend (112/220, rating 25.48, 100% settled).
 
 Keep the prior source, logs, seeds, matrix CSVs and live plan private under the ignored product run directory. The factory stores context-keyed observations in one telemetry database. On promotion, read the live rules and league history again. Bound each slice by its actual UTC entry and exit times, use the matching rules fingerprint, and verify the current submission before ingesting. Use explicit battle IDs for an older context when the live fingerprint has changed. Check for 100% settlement and completed Legend battles on the verified submission before reporting success.
