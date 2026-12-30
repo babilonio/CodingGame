@@ -2,9 +2,13 @@
 
 The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the-caribbean) was already in Silver when onboarding began on 30 December 2026. The [previous release](history/attribution.json) is submission 17169922, settled at 100%, Silver 1111/1417, rated 12.43 against a 30.19 boss. Its 153 battles since promotion on 27 November were 80 wins, 72 losses and one draw.
 
-## COTC-002 sealed qualification
+## COTC-002 qualification
 
-**[Split 02 passed](experiments/COTC-002.gates.json) and is spent.** Kimi 3.1 Pro independently audited split 02 (0 CRITICAL / 0 HIGH findings) and authorized **only the predeclared 8-pair Silver live screen** (conditional on unchanged Silver fingerprint and baseline `42154895` immediately before play; not submission approval). The [candidate](experiments/cotc002/candidate.cpp) and [gates](experiments/cotc002/gates.json) remain frozen; see [pre-qualification notes](experiments/cotc002/README.md).
+**All six gates passed. Independent final release review is pending.** Submission `42154895` (`COTC-001`) remains active in Silver #1/1,417 (promotion-eligible).
+
+**[Split 02 passed](experiments/COTC-002.gates.json) and is spent.** The [candidate](experiments/cotc002/candidate.cpp) and [gates](experiments/cotc002/gates.json) remain frozen; see [pre-qualification notes](experiments/cotc002/README.md).
+
+The [Silver live screen](experiments/COTC-002.paired-summary.json) passed all eight predeclared pairs (16/16 games, zero faults on either side). COTC-002 went **6–0–2** and COTC-001 went **5–0–3** in wins, draws and losses: **3 improved, 3 unchanged, 2 worsened**, mean gain **`+0.125`** (exact minimum threshold `+0.125`). By fleet size: 3-ship **4–0** vs **2–2** (`+0.50`), 2-ship **1–1** vs **2–0** (`−0.50`), 1-ship **1–1** vs **1–1** (`0.00`: flipped the prior 95-turn rotation-block duel loss `76–0`, lost a 134-turn duel `0–2`). By seat: seat 0 `0.00`, seat 1 `+0.25`. No submissions have been spent on COTC-002.
 
 On 96 fresh layouts, 32 per fleet size, COTC-002 went **431–10–135** and COTC-001 went **238–202–136** in wins, draws and losses. Across 576 pairs (1,152 offline games) the gain was **+0.1684 points per game** with a 95% interval of **+0.1172 to +0.2170**. All 20 predicates and 20 negative controls passed. All eight warning and fault counts were zero.
 

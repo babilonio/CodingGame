@@ -157,6 +157,18 @@
       "note": "Independent sealed-matrix audit (Kimi 3.1 Pro): APPROVE_LIVE_SCREEN for ONLY the predeclared 8-pair Silver screen (16 games) on job-1798647991524075194-947c0cd5 (not submission approval). Zero CRITICAL/HIGH findings. Independently recomputed all rational statistics, bootstrap CIs, 20/20 gates/controls, 0/1152 warnings/faults, and 96 fresh disjoint seeds. Conditional on verifying Silver fingerprint Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f, active baseline 42154895 readback, and frozen digests immediately before play; Gold promotion invalidates authorization.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 89,
+      "ticket": "COTC-002",
+      "time": 1798650035.2256305,
+      "action": "note",
+      "state": "review",
+      "actor": "coordinator",
+      "owner": "astra-implementation",
+      "note": "Silver 8-pair live screen completed 16/16 games (PASS, mean_gain +0.125 == min_gain +0.125, 0 faults on either side). Candidate 6-0-2 vs COTC-001 5-0-3 (3 improved, 3 unchanged, 2 worsened). 3v3: 4-0 vs 2-2 (+0.50); 2v2: 1-1 vs 2-0 (-0.50); 1v1: 1-1 vs 1-1 (0.00; flipped 95-turn rotation-block loss 76-0, lost 134-turn duel 0-2). Note: Astra 6.3 delegate hit Codex usage limit until 8:58 PM after launching resume_cotc002.py, which finished all 16 games cleanly with 0 pending ops. Requesting Kimi 3.1 Pro independent final release review (APPROVE_RELEASE vs BLOCK_RELEASE).",
+      "run": null,
+      "sha": null
     }
   ]
 }

@@ -1,0 +1,43 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "complete": 8,
+  "improved": 3,
+  "unchanged": 3,
+  "worsened": 2,
+  "mean_gain": 0.125,
+  "policy": {
+    "rules": "Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f",
+    "baseline_sha256": "62f6740f31d3a50336b87249414111b4369fed9db11c0c51f712621f898cbea4",
+    "candidate_sha256": "a17180499cad6ccc3558583d8016c7d0530ab44d8c9e153bd00d3a3ba5fa056d",
+    "min_pairs": 8,
+    "min_gain": 0.125
+  },
+  "ticket_id": "COTC-002",
+  "job_id": "job-1798647991524075194-947c0cd5",
+  "cohort_sha256": "18990684fce5e8642a6d5e3ffb39d34c490ddb0820ef6c9f0892b2231ea3fbf2",
+  "original_plan_sha256": "fd13149690354c427f0fe9b5b95adc804c1c6e1dfaa095a4d11aacff1e9866bb",
+  "report_sha256": "7fc8e84fe913385af71fb16987053afc7689fef22cc3bd62c4ea5b6c9f37aaf5",
+  "games_used": 16,
+  "baseline": {
+    "wins": 5,
+    "draws": 0,
+    "losses": 3,
+    "faults": 0
+  },
+  "candidate": {
+    "wins": 6,
+    "draws": 0,
+    "losses": 2,
+    "faults": 0
+  },
+  "by_fleet": {
+    "1": { "pairs": 2, "baseline_wdl": [1, 0, 1], "candidate_wdl": [1, 0, 1], "mean_gain": 0.0 },
+    "2": { "pairs": 2, "baseline_wdl": [2, 0, 0], "candidate_wdl": [1, 0, 1], "mean_gain": -0.5 },
+    "3": { "pairs": 4, "baseline_wdl": [2, 0, 2], "candidate_wdl": [4, 0, 0], "mean_gain": 0.5 }
+  },
+  "by_seat": {
+    "0": { "pairs": 4, "baseline_wdl": [2, 0, 2], "candidate_wdl": [2, 0, 2], "mean_gain": 0.0 },
+    "1": { "pairs": 4, "baseline_wdl": [3, 0, 1], "candidate_wdl": [4, 0, 0], "mean_gain": 0.25 }
+  }
+}
