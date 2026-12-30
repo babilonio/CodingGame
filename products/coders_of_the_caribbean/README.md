@@ -4,7 +4,7 @@ The [puzzle](https://www.codingame.com/multiplayer/bot-programming/coders-of-the
 
 ## COTC-002 sealed qualification
 
-**[Split 02 passed](experiments/COTC-002.gates.json) and is spent.** Kimi 3.1 Pro approved this offline run only, with no critical or high findings. The [candidate](experiments/cotc002/candidate.cpp) and [gates](experiments/cotc002/gates.json) remain frozen. The [pre-qualification notes](experiments/cotc002/README.md) describe the original design. The eight-pair live screen awaits independent review. COTC-002 has used zero live games and zero submissions.
+**[Split 02 passed](experiments/COTC-002.gates.json) and is spent.** Kimi 3.1 Pro independently audited split 02 (0 CRITICAL / 0 HIGH findings) and authorized **only the predeclared 8-pair Silver live screen** (conditional on unchanged Silver fingerprint and baseline `42154895` immediately before play; not submission approval). The [candidate](experiments/cotc002/candidate.cpp) and [gates](experiments/cotc002/gates.json) remain frozen; see [pre-qualification notes](experiments/cotc002/README.md).
 
 On 96 fresh layouts, 32 per fleet size, COTC-002 went **431–10–135** and COTC-001 went **238–202–136** in wins, draws and losses. Across 576 pairs (1,152 offline games) the gain was **+0.1684 points per game** with a 95% interval of **+0.1172 to +0.2170**. All 20 predicates and 20 negative controls passed. All eight warning and fault counts were zero.
 

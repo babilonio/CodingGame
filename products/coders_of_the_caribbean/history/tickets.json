@@ -145,6 +145,18 @@
       "note": "Sealed split 02 spent once. Matrix PASS bound to report 91c93b069a7c. All 20 predicates and 20 controls passed, eight counters zero. On 96 layouts and 576 pairs COTC-002 went 431/10/135 against baseline 238/202/136, gain +0.1684 (95% CI +0.1172 to +0.2170). Duel gain +0.0781 (\u22120.0130 to +0.1719). Duel gains vs COTC-001 +0.03125, hunter +0.0078125 and trapper +0.1953125. Hunter CI \u22120.1172 to +0.1328 leaves regression possible. Silver fingerprint unchanged, 42154895 active at 16:45 UTC. Kimi 3.1 Pro to review before any eight-pair screen. Zero live games or submissions. Recheck context before spending. No release approval.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 88,
+      "ticket": "COTC-002",
+      "time": 1798649542.846354,
+      "action": "note",
+      "state": "review",
+      "actor": "kimi-3.1-pro-review",
+      "owner": "astra-implementation",
+      "note": "Independent sealed-matrix audit (Kimi 3.1 Pro): APPROVE_LIVE_SCREEN for ONLY the predeclared 8-pair Silver screen (16 games) on job-1798647991524075194-947c0cd5 (not submission approval). Zero CRITICAL/HIGH findings. Independently recomputed all rational statistics, bootstrap CIs, 20/20 gates/controls, 0/1152 warnings/faults, and 96 fresh disjoint seeds. Conditional on verifying Silver fingerprint Silver:a6cc576f0f31b28d7bc7efc37dd1d0f340b69302ec9fa1638eca709c5c14374f, active baseline 42154895 readback, and frozen digests immediately before play; Gold promotion invalidates authorization.",
+      "run": null,
+      "sha": null
     }
   ]
 }
