@@ -143,22 +143,24 @@ class SchedulerAndConnectorTests(unittest.TestCase):
                     op_key=f"{prod}:{idx}",
                     campaign_id=f"camp-{prod}",
                 )
-                return ("ok", res["product"])
+                return ("ok", res["product"], idx)
             except scheduler.QuotaWait as exc:
-                return ("wait", exc.wait_seconds)
+                return ("wait", exc.wait_seconds, idx)
 
         with ThreadPoolExecutor(max_workers=3) as pool:
             outcomes = list(pool.map(worker, [0, 1, 2]))
 
         self.assertEqual(max_in_flight, 1)
         self.assertEqual(eval_calls, 2)
-        self.assertEqual(sum(1 for kind, _ in outcomes if kind == "ok"), 2)
-        waits = [val for kind, val in outcomes if kind == "wait"]
+        ok_runs = [(prod, idx) for kind, prod, idx in outcomes if kind == "ok"]
+        self.assertEqual(len(ok_runs), 2)
+        waits = [val for kind, val, _ in outcomes if kind == "wait"]
         self.assertEqual(waits, [120])
 
-        # Idempotent replay on completed op_key does not consume quota or call run_eval.
+        # Idempotent replay on an actually-completed op_key does not consume quota or call run_eval.
+        ok_prod, ok_idx = ok_runs[0]
         replay_res = self.sched.execute_eval(
-            conn, "prod_a", {"idx": 0}, op_key="prod_a:0", check_quota=True
+            conn, ok_prod, {"idx": ok_idx}, op_key=f"{ok_prod}:{ok_idx}", check_quota=True
         )
         self.assertEqual(replay_res["status"], "done")
         self.assertEqual(eval_calls, 2)

@@ -625,7 +625,46 @@ class JobStore:
                 {**dict(r), "payload": json.loads(r["payload"])}
                 for r in db.execute("SELECT * FROM external_ops WHERE job_id=? ORDER BY created_at", (job_id,))
             ]
-            return job
+        pending = [o for o in job["external_ops"] if o["state"] == "pending"]
+        job["in_flight"] = {
+            "games": sum(1 for o in pending if o["kind"] == "test_game"),
+            "submits": sum(1 for o in pending if o["kind"] == "submit"),
+            "pending_ops": len(pending),
+        }
+        cm = job["artifacts"].get("cost_meter")
+        live_meter = None
+        if (
+            isinstance(cm, dict)
+            and cm.get("enforceable") is True
+            and cm.get("meter_id")
+            and cm.get("unit")
+            and type(cm.get("cap")) is int
+        ):
+            try:
+                live_meter = meter_mod.LedgerCostMeter(
+                    cm["meter_id"], unit=cm["unit"], cap=cm["cap"]
+                ).snapshot()
+            except (OSError, ValueError, sqlite3.Error):
+                live_meter = None
+        job["live_cost_meter"] = live_meter
+        return job
+
+    def pending_ops(self, *, product=None, include_stopped=False):
+        sql = """SELECT e.op_id, e.job_id, j.product, j.ticket_id, j.state AS job_state,
+                        e.kind, e.op_key, e.state, e.created_at, e.updated_at, e.payload
+                 FROM external_ops e
+                 JOIN jobs j ON j.job_id = e.job_id
+                 WHERE e.state='pending'"""
+        params = []
+        if product is not None:
+            sql += " AND j.product=?"
+            params.append(product)
+        if not include_stopped:
+            sql += " AND j.state!='stopped'"
+        sql += " ORDER BY e.created_at"
+        with self.transaction(write=False) as db:
+            rows = db.execute(sql, tuple(params)).fetchall()
+            return [{**dict(r), "payload": json.loads(r["payload"])} for r in rows]
 
     def list(self, ticket_id=None, product=None):
         with self.transaction(write=False) as db:
@@ -2548,6 +2587,10 @@ def main():
     ls.add_argument("--ticket")
     ls.add_argument("--product", choices=sorted(tickets.PRODUCTS))
 
+    pnd = sub.add_parser("pending")
+    pnd.add_argument("--product", choices=sorted(tickets.PRODUCTS))
+    pnd.add_argument("--include-stopped", action="store_true")
+
     st = sub.add_parser("start")
     st.add_argument("ticket")
     st.add_argument("--max-attempts", type=int, default=DEFAULT_BUDGET["max_attempts"])
@@ -2595,7 +2638,11 @@ def main():
     rp = sub.add_parser("run-plan")
     rp.add_argument("job_id")
     rp.add_argument("plan", type=Path)
+    rp.add_argument("--work-plan", type=Path)
     rp.add_argument("--baseline", type=Path)
+    rp.add_argument("--connector")
+    rp.add_argument("--scheduler", action="store_true")
+    rp.add_argument("--delay", type=float, default=1.5)
     rp.add_argument("--skip-limits-check", action="store_true")
     rp.add_argument("--dry-run", action="store_true")
 
@@ -2616,6 +2663,8 @@ def main():
 
     rel = sub.add_parser("release")
     rel.add_argument("job_id")
+    rel.add_argument("--connector")
+    rel.add_argument("--scheduler", action="store_true")
     rel.add_argument("--authorized", action="store_true")
     rel.add_argument("--dry-run", action="store_true")
 
@@ -2634,6 +2683,8 @@ def main():
                     f"games={j['usage']['games_used']}/{j['budget']['max_games']}  "
                     f"submits={j['usage']['submits_used']}/{j['budget']['max_submits']}"
                 )
+        elif args.command == "pending":
+            print(json.dumps(store.pending_ops(product=args.product, include_stopped=args.include_stopped), indent=2))
         elif args.command == "start":
             attached_meter = None
             if args.cost_meter_id is not None:
@@ -2700,15 +2751,31 @@ def main():
             result, path = store.evaluate_paired(args.job_id, args.actor, load_product(job["product"]), args.manifest)
             print(json.dumps({"report": str(path), "verdict": result["verdict"], "mean_gain": result.get("mean_gain"), "reasons": result.get("reasons")}, indent=2))
         elif args.command == "run-plan":
+            from factory import connector as connector_mod, scheduler as scheduler_mod
+
             job = store.get(args.job_id)
             prod = load_product(job["product"])
+            plan_to_use = args.plan
+            if args.work_plan is not None:
+                args.work_plan.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    with args.work_plan.open("xb") as dst:
+                        dst.write(args.plan.read_bytes())
+                except FileExistsError:
+                    pass
+                plan_to_use = args.work_plan
+            conn = connector_mod.make_connector(args.connector) if args.connector else None
+            sched = scheduler_mod.ResourceScheduler() if args.scheduler else None
             out = store.run_paired_plan(
                 args.job_id,
                 args.actor,
                 prod,
-                args.plan,
+                plan_to_use,
                 args.baseline or prod.SOURCE,
+                delay_seconds=args.delay,
                 check_limits=not args.skip_limits_check,
+                connector=conn,
+                scheduler=sched,
                 dry_run=args.dry_run,
             )
             if args.dry_run:
@@ -2727,12 +2794,18 @@ def main():
             out = store.reconcile_job(args.job_id, args.actor, load_product(job["product"]))
             print(json.dumps(out, indent=2))
         elif args.command == "release":
+            from factory import connector as connector_mod, scheduler as scheduler_mod
+
             job = store.get(args.job_id)
+            conn = connector_mod.make_connector(args.connector) if args.connector else None
+            sched = scheduler_mod.ResourceScheduler() if args.scheduler else None
             out = store.release(
                 args.job_id,
                 args.actor,
                 load_product(job["product"]),
                 authorized=args.authorized,
+                connector=conn,
+                scheduler=sched,
                 dry_run=args.dry_run,
             )
             print(json.dumps(out, indent=2))

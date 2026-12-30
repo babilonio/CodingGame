@@ -7,7 +7,7 @@ Run `python3 -m factory.observe --help`.
 """
 
 import argparse
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 import csv
 from datetime import datetime, timezone
 import importlib
@@ -1322,6 +1322,214 @@ class TelemetryStore:
             _atomic_write_json(dest, report)
         return {"path": str(dest), "releases": len(report["releases"])}
 
+    def sync_submission(
+        self,
+        product_mod,
+        product,
+        submission_id,
+        *,
+        archive_dir=None,
+        ticket_id=None,
+        source_sha256=None,
+        connector=None,
+        scheduler=None,
+        export=False,
+        out_path=None,
+        allow_shrink=False,
+        sleep_fn=time.sleep,
+    ):
+        """Archive a submission's battles and ingest context-keyed slices split by league_history."""
+        if connector is None:
+            from factory import connector as connector_mod
+
+            connector = connector_mod.make_connector("codingame")
+        def _lock():
+            return path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
+        sid = int(submission_id)
+        dest_dir = Path(archive_dir) if archive_dir is not None else (product_mod.RUNS / f"submission-{sid}")
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        parse_ts = lambda ts: datetime.fromisoformat(ts.replace("Z", "+00:00"))
+
+        def _call(fn):
+            with _lock():
+                res = fn()
+            if isinstance(res, dict):
+                q = (res.get("limits") or {}).get("requests")
+                if isinstance(q, dict) and q.get("remaining", 99) < 16:
+                    sleep_fn(max(1, int(q.get("resets_in_seconds", 5)) + 2))
+            return res
+
+        releases = _call(lambda: connector.list_releases(product_mod.ID))
+        sub = next((r for r in releases if r.get("submission_id") == sid), None)
+        if sub is None:
+            raise ValueError(f"Submission {sid} not found for {product_mod.ID}")
+        rb = _call(lambda: connector.readback_artifact(product_mod.ID, sid))
+        if source_sha256 is not None and rb.get("sha256") != source_sha256:
+            raise ValueError(
+                f"Readback SHA mismatch for submission {sid}: {rb.get('sha256')} != {source_sha256}"
+            )
+        prog = _call(lambda: connector.get_progress(product_mod.ID))
+        env = _call(lambda: connector.get_env(product_mod.ID))
+        statement_hash = env["env_fingerprint"].split(":", 1)[1] if ":" in env.get("env_fingerprint", "") else ""
+
+        (dest_dir / "submission.json").write_text(json.dumps(sub, indent=2) + "\n", encoding="utf-8")
+        (dest_dir / "progress.json").write_text(json.dumps(prog, indent=2) + "\n", encoding="utf-8")
+        (dest_dir / f"{env['tier']}.json").write_text(json.dumps(env, indent=2) + "\n", encoding="utf-8")
+
+        rows = {}
+        before = None
+        while True:
+            page = _call(
+                lambda b=before: connector.list_outcomes(product_mod.ID, submission_id=sid, before=b, limit=100)
+            )
+            for row in page.get("battles") or []:
+                if row.get("done"):
+                    rows[str(row["game_id"])] = row
+            before = page.get("next_before")
+            if not before:
+                break
+        (dest_dir / "battles.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+
+        logs_by_id = {}
+        for gid_str in rows:
+            cache = dest_dir / f"{gid_str}.json"
+            if cache.is_file():
+                payload = json.loads(cache.read_text(encoding="utf-8"))
+            else:
+                payload = _call(lambda g=int(gid_str): connector.fetch_outcome(g))
+                cache.write_text(json.dumps(payload), encoding="utf-8")
+            logs_by_id[int(gid_str)] = payload
+
+        start_ts = sub.get("submitted_at")
+        raw_hist = ((prog.get("raw") or {}).get("league_history")) or []
+        if start_ts and raw_hist:
+            start_dt = parse_ts(start_ts)
+            prior = [r["league"] for r in raw_hist if parse_ts(r["entered_at"]) <= start_dt]
+            initial_league = prior[-1] if prior else env["tier"]
+            history = [(initial_league, start_ts)] + [
+                (r["league"], r["entered_at"]) for r in raw_hist if parse_ts(r["entered_at"]) > start_dt
+            ]
+        else:
+            history = [(env["tier"], start_ts)]
+
+        slices = []
+        seen = set()
+        for idx, (league, since) in enumerate(history):
+            until = history[idx + 1][1] if idx + 1 < len(history) else None
+            fp = f"{league}:{statement_hash}" if statement_hash else league
+            gids = {}
+            for gid_str, row in rows.items():
+                ended = row.get("ended_at")
+                if not ended:
+                    continue
+                if since and parse_ts(ended) < parse_ts(since):
+                    continue
+                if until and parse_ts(ended) >= parse_ts(until):
+                    continue
+                gids[int(gid_str)] = ended
+            seen.update(gids)
+            is_current_league = prog.get("tier") == league and prog.get("release_id") == sid
+            meta = {"ticket_id": ticket_id, "source_sha256": rb.get("sha256"), "interval_start_utc": since, "interval_end_utc": until}
+            if is_current_league:
+                meta.update(
+                    league_rank=prog.get("tier_rank"),
+                    league_total=prog.get("tier_total"),
+                    score=prog.get("score"),
+                    boss_score=prog.get("boss_score"),
+                    rank=prog.get("rank"),
+                    total=prog.get("total"),
+                    in_progress=prog.get("in_progress"),
+                    percentage=prog.get("percentage"),
+                )
+            self.upsert_release(product, sid, rules=fp, league=league, **meta)
+            logs = [logs_by_id[gid] for gid in gids]
+            ing = self.ingest_logs(
+                product_mod, product, sid, logs, rules=fp, league=league, ended_map=gids
+            )
+            slices.append({"league": league, "rules": fp, "since": since, "until": until, **ing})
+
+        result = {
+            "submission_id": sid,
+            "product": product,
+            "source_sha256": rb.get("sha256"),
+            "archive_dir": str(dest_dir),
+            "completed_battles": len(rows),
+            "matched_battles": len(seen),
+            "slices": slices,
+        }
+        if export or out_path is not None:
+            result["export"] = self.export_attribution(product, out_path=out_path, allow_shrink=allow_shrink)
+        return result
+
+
+def poll_progress(
+    product_mod,
+    *,
+    submission_id=None,
+    connector=None,
+    scheduler=None,
+    trace_dir=None,
+    interval=24.0,
+    max_seconds=550.0,
+    stop_on_settled=True,
+    sleep_fn=time.sleep,
+    clock_fn=time.monotonic,
+):
+    """Poll submission progress politely until settled or max_seconds elapses."""
+    if connector is None:
+        from factory import connector as connector_mod
+
+        connector = connector_mod.make_connector("codingame")
+    def _lock():
+        return path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
+    dest = Path(trace_dir) if trace_dir is not None else (product_mod.RUNS / "live")
+    dest.mkdir(parents=True, exist_ok=True)
+    start = clock_fn()
+    seen_tier = None
+    last = None
+    polls = 0
+    while True:
+        with _lock():
+            prog = connector.get_progress(product_mod.ID)
+            if submission_id is not None and prog.get("release_id") != int(submission_id):
+                raise ValueError(
+                    f"Active release_id {prog.get('release_id')} != expected {submission_id}"
+                )
+            now = datetime.now(timezone.utc).isoformat()
+            (dest / "progress.json").write_text(json.dumps(prog), encoding="utf-8")
+            with (dest / "trace").open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps([now, prog]) + "\n")
+            if prog.get("tier") != seen_tier:
+                env = connector.get_env(product_mod.ID)
+                (dest / f"{env['tier']}.json").write_text(json.dumps(env), encoding="utf-8")
+                seen_tier = prog.get("tier")
+                releases = connector.list_releases(product_mod.ID)
+                if releases:
+                    (dest / "submission.json").write_text(
+                        json.dumps(releases[0], indent=2) + "\n", encoding="utf-8"
+                    )
+        last = prog
+        polls += 1
+        settled = prog.get("percentage") == 100 and prog.get("in_progress") is False
+        if stop_on_settled and settled:
+            break
+        if clock_fn() - start >= max_seconds:
+            break
+        q = (prog.get("limits") or {}).get("requests") or {}
+        wait_s = max(interval, float(q.get("resets_in_seconds", 0)) + 1.0 if q.get("remaining", 99) < 10 else 0.0)
+        sleep_fn(wait_s)
+    return {
+        "polls": polls,
+        "release_id": last.get("release_id") if last else None,
+        "tier": last.get("tier") if last else None,
+        "percentage": last.get("percentage") if last else None,
+        "in_progress": last.get("in_progress") if last else None,
+        "score": last.get("score") if last else None,
+        "tier_rank": last.get("tier_rank") if last else None,
+        "tier_total": last.get("tier_total") if last else None,
+        "trace_dir": str(dest),
+    }
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1353,10 +1561,64 @@ def main():
     rep.add_argument("--out", type=Path)
     rep.add_argument("--allow-shrink", action="store_true")
 
+    pl = sub.add_parser("poll")
+    pl.add_argument("product", choices=sorted(tickets.PRODUCTS))
+    pl.add_argument("--submission-id", type=int)
+    pl.add_argument("--trace-dir", type=Path)
+    pl.add_argument("--interval", type=float, default=24.0)
+    pl.add_argument("--max-seconds", type=float, default=550.0)
+    pl.add_argument("--connector", default="codingame")
+    pl.add_argument("--scheduler", action="store_true")
+
+    sy = sub.add_parser("sync-submission")
+    sy.add_argument("product", choices=sorted(tickets.PRODUCTS))
+    sy.add_argument("submission_id", type=int)
+    sy.add_argument("--db", type=Path, default=DATABASE)
+    sy.add_argument("--archive-dir", type=Path)
+    sy.add_argument("--ticket-id")
+    sy.add_argument("--source-sha256")
+    sy.add_argument("--connector", default="codingame")
+    sy.add_argument("--scheduler", action="store_true")
+    sy.add_argument("--write", action="store_true")
+    sy.add_argument("--out", type=Path)
+    sy.add_argument("--allow-shrink", action="store_true")
+
     args = parser.parse_args()
-    store = TelemetryStore(args.db)
+    store = TelemetryStore(getattr(args, "db", DATABASE))
     try:
-        if args.command == "ingest":
+        if args.command == "poll":
+            from factory import connector as connector_mod, scheduler as scheduler_mod
+
+            conn = connector_mod.make_connector(args.connector)
+            sched = scheduler_mod.ResourceScheduler() if args.scheduler else None
+            out = poll_progress(
+                _load_product(args.product),
+                submission_id=args.submission_id,
+                connector=conn,
+                scheduler=sched,
+                trace_dir=args.trace_dir,
+                interval=args.interval,
+                max_seconds=args.max_seconds,
+            )
+        elif args.command == "sync-submission":
+            from factory import connector as connector_mod, scheduler as scheduler_mod
+
+            conn = connector_mod.make_connector(args.connector)
+            sched = scheduler_mod.ResourceScheduler() if args.scheduler else None
+            out = store.sync_submission(
+                _load_product(args.product),
+                args.product,
+                args.submission_id,
+                archive_dir=args.archive_dir,
+                ticket_id=args.ticket_id,
+                source_sha256=args.source_sha256,
+                connector=conn,
+                scheduler=sched,
+                export=args.write,
+                out_path=args.out,
+                allow_shrink=args.allow_shrink,
+            )
+        elif args.command == "ingest":
             if args.csv is not None:
                 out = store.ingest_csv(
                     args.product,

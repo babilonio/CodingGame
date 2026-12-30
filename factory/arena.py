@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping
+from contextlib import contextmanager
 import csv
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -15,11 +16,15 @@ import os
 from pathlib import Path
 import random
 import re
+import select
+from selectors import DefaultSelector, EVENT_READ, EVENT_WRITE
 import shlex
 import subprocess
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
+from time import monotonic
 from types import MappingProxyType
 
+from . import interactive
 from .interactive import interact
 from .runner import command, digest, path_lock
 
@@ -670,6 +675,68 @@ def sanitized_json(report):
         public["cohorts"] = {k: summary(report["cohorts"][k]) for k in (
             "all_baseline_exposed", "common_surviving", "full_horizon_survivors")}
     return json.dumps(public, indent=2, allow_nan=False, default=str)
+
+
+@dataclass
+class ProcessMonitor:
+    replies: int = 0
+    warnings: int = 0
+    exited: bool = False
+
+    def counters(self, turns: int) -> tuple[int, int]:
+        return self.warnings, int(not self.exited or self.replies != turns)
+
+
+@contextmanager
+def strict_bot_session(
+    cmd,
+    *,
+    expected_lines=1,
+    validator=None,
+    first_turn_ms=1000,
+    turn_ms=50,
+    max_bytes=4096,
+):
+    """Run a bot subprocess with strict per-turn framing, EOF drain, exit status and stderr warnings."""
+    monitor = ProcessMonitor()
+    launch = monotonic()
+    with TemporaryFile() as err, DefaultSelector() as selector, subprocess.Popen(
+        list(cmd), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, bufsize=0
+    ) as proc:
+        for pipe in (proc.stdin, proc.stdout):
+            os.set_blocking(pipe.fileno(), False)
+        selector.register(proc.stdout, EVENT_READ)
+
+        def decide(turn, request):
+            if select.select([proc.stdout], [], [], 0)[0]:
+                raise interactive.InteractionError("Unsolicited output or premature EOF")
+            count = expected_lines(turn, request) if callable(expected_lines) else expected_lines
+            if type(count) is not int or count < 1:
+                raise interactive.InteractionError(f"Invalid expected line count: {count!r}")
+            deadline = (launch + first_turn_ms / 1000.0) if turn == 0 else (monotonic() + turn_ms / 1000.0)
+            selector.register(proc.stdin, EVENT_WRITE)
+            payload = request if isinstance(request, bytes) else request.encode("utf-8")
+            data, _ = interactive._exchange(selector, proc, payload, count, deadline, max_bytes, 0)
+            lines = data.decode("utf-8").splitlines()
+            if validator is not None:
+                validator(lines, request)
+            monitor.replies += 1
+            return lines
+
+        try:
+            yield decide, monitor
+            proc.stdin.close()
+            # Drain to EOF so trailing partial or delayed bytes fail the session.
+            interactive._exchange(selector, proc, b"", 0, monotonic() + 1.0, max_bytes, 0)
+            if proc.wait(timeout=1.0):
+                raise interactive.InteractionError("Nonzero exit")
+            monitor.exited = True
+            err.seek(0)
+            monitor.warnings = len(err.read().splitlines())
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+            proc.wait()
 
 
 def main(argv=None):

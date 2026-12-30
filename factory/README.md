@@ -133,6 +133,15 @@ Shortages or HTTP 429 raise `QuotaWait` with a retry delay; unresolved mutations
 - **[planner.py](planner.py)**: `TicketPlanner` and `LessonStore` convert structured domain findings (from optional product `diagnose(telemetry_slice, recent_tickets)`) into deduplicated, ranked, lesson-annotated tickets (Phases 4.2 & 5.1).
 - **[campaign.py](campaign.py)**: `CampaignStore` and `CampaignController` run the domain-agnostic outer objective state machine (`INIT → DISCOVER_ENV → BOOTSTRAP / OBSERVE / DIAGNOSE → PLAN_TICKET → EXECUTE_JOB → RELEASE`, plus `WAIT_SETTLEMENT`, `WAIT_QUOTA`, `ENV_CHANGED`/`MIGRATION`, `ROLLBACK`, `RECONCILE`) guaranteed to terminate in `{GOAL_REACHED, STOPPED_BUDGET, STOPPED_STAGNATION, BLOCKED_MANUAL}`.
 
+## Ergonomics, strict process runner and read-only auditing (M7)
+
+- **[job.py](job.py)**: `status` adds computed `in_flight` (`games`, `submits`, `pending_ops`) alongside cumulative `games_reserved`/`submits_reserved`, plus `live_cost_meter`. CLI adds `pending [--product <p>]` (excluding stopped jobs by default), and `run-plan --work-plan <copy> --connector <name> --scheduler --delay <s>` / `release --connector <name> --scheduler`.
+- **[publish.py](publish.py)**: `paired-summary <job_id> [--group-option <key>]` generates sanitized aggregate summaries (`baseline`, `candidate`, `by_seat`, optional `by_option`) programmatically from verified plan and report files.
+- **[campaign.py](campaign.py)**: CLI adds `set-active`, `record-release` and `checkpoint`.
+- **[observe.py](observe.py)**: CLI adds `poll <product>` and `sync-submission <product> <submission_id>` (splitting automatically by `league_history` UTC intervals into context-keyed slices).
+- **[arena.py](arena.py)**: `ProcessMonitor` and `strict_bot_session` run bot subprocesses with strict per-turn framing, EOF drain, exit-status checking and stderr warning counts.
+- **[audit.py](audit.py)**: `python3 -B -m factory.audit <job_id>` performs read-only (`mode=ro`) verification of frozen digests, gate bindings, paired provenance, pending ops and published summaries (refuses `-O`).
+
 ## Offline arena
 
 [arena.py](arena.py) validates local referee results. Products supply the referee, layouts, opponent implementations, causal checks and qualification policy. The scaffold includes an example `arena/arena_spec.json`.

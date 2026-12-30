@@ -86,6 +86,11 @@ reviewer can reproduce the evidence on the frozen revision.
   manifests and product row invariants. Require every planned key exactly once.
 - [ ] Inspect faults and warnings on both sides. Check each seat, profile, family
   and stratum, then omit each family in turn. No empty required groups.
+- [ ] Inspect per-stratum x family subgroups before authorizing live play so
+  aggregate passes do not hide targeted regressions (such as 1v1 duels vs. an aggressive family).
+- [ ] Generate all published aggregate summaries programmatically from verified
+  reports (for example `python3 -m factory.publish paired-summary <job_id>`) and
+  confirm with `python3 -B -m factory.audit <job_id>` — never hand-tally tables.
 - [ ] Resample whole layouts with equal family weight. A zero lower bound cannot
   satisfy a strict positive gate. Inspect paired win retention and loss conversion.
 - [ ] Include early candidate deaths in all baseline-exposed pairs. Show common

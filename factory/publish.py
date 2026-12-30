@@ -14,7 +14,7 @@ import re
 import subprocess
 import tempfile
 
-from factory import job as job_mod, tickets
+from factory import job as job_mod, replay, tickets
 from factory.portal import server as portal_server
 from factory.runner import digest, path_lock
 
@@ -713,6 +713,166 @@ def publish_job(
     return result
 
 
+def _parse_options_map(options_text):
+    out = {}
+    if not isinstance(options_text, str):
+        return out
+    for line in options_text.splitlines():
+        if "=" in line:
+            key, val = line.split("=", 1)
+            out[key.strip()] = val.strip()
+    return out
+
+
+def _pair_wdl(rows, role):
+    results = [(row.get(role) or {}).get("result") for row in rows]
+    return [results.count("won"), results.count("draw"), results.count("lost")]
+
+
+def _count_role_faults(plan_pairs, report_pairs, role):
+    faults = 0
+    for plan_pair, rep_pair in zip(plan_pairs, report_pairs, strict=True):
+        side = rep_pair.get(role) or {}
+        if side.get("result") == "fault" or side.get("fault") is True:
+            faults += 1
+            continue
+        rep_path = plan_pair.get(role)
+        seat = plan_pair.get("seat")
+        if isinstance(rep_path, str) and type(seat) is int and seat in (0, 1):
+            rp = Path(rep_path)
+            if rp.is_file():
+                raw = json.loads(rp.read_text(encoding="utf-8"))
+                log = (raw.get("response") or {}).get("log")
+                if isinstance(log, dict) and replay.is_candidate_fault(log, seat):
+                    faults += 1
+    return faults
+
+
+def summarize_paired_report(
+    plan_data,
+    report_data,
+    *,
+    job_record=None,
+    ticket_id=None,
+    original_plan_sha256=None,
+    report_sha256=None,
+    group_option=None,
+):
+    """Build a sanitized aggregate paired summary directly from verified plan and report data."""
+    plan_pairs = plan_data.get("pairs")
+    report_pairs = report_data.get("pairs")
+    if not isinstance(plan_pairs, list) or not isinstance(report_pairs, list):
+        raise HygieneError("Plan and paired report must contain pair lists")
+    if len(plan_pairs) != len(report_pairs) or not plan_pairs:
+        raise HygieneError("Plan and paired report pair counts must match and be non-empty")
+
+    by_seat_rows = {}
+    by_opt_rows = {}
+    for orig, row in zip(plan_pairs, report_pairs, strict=True):
+        if orig.get("game_id") != row.get("game_id") or orig.get("seat") != row.get("seat"):
+            raise HygieneError("Plan and paired report pair identity mismatch")
+        seat_key = str(orig["seat"])
+        by_seat_rows.setdefault(seat_key, []).append(row)
+        if group_option:
+            opts = _parse_options_map(orig.get("options"))
+            if group_option not in opts:
+                raise HygieneError(f"Pair {orig.get('game_id')} missing option {group_option!r}")
+            by_opt_rows.setdefault(opts[group_option], []).append(row)
+
+    base_wdl = _pair_wdl(report_pairs, "baseline")
+    cand_wdl = _pair_wdl(report_pairs, "candidate")
+    base_faults = _count_role_faults(plan_pairs, report_pairs, "baseline")
+    cand_faults = _count_role_faults(plan_pairs, report_pairs, "candidate")
+
+    def _group_stats(rows):
+        return {
+            "pairs": len(rows),
+            "baseline_wdl": _pair_wdl(rows, "baseline"),
+            "candidate_wdl": _pair_wdl(rows, "candidate"),
+            "mean_gain": sum(r["gain"] for r in rows) / len(rows),
+        }
+
+    art = (job_record or {}).get("artifacts") or {}
+    preplay = art.get("preplay_plan") or {}
+    ev = art.get("paired_evaluation") or {}
+    summary = {
+        "verdict": report_data.get("verdict"),
+        "reasons": report_data.get("reasons", []),
+        "complete": report_data.get("complete"),
+        "improved": report_data.get("improved"),
+        "unchanged": report_data.get("unchanged"),
+        "worsened": report_data.get("worsened"),
+        "mean_gain": report_data.get("mean_gain"),
+        "policy": report_data.get("policy"),
+        "ticket_id": ticket_id or (job_record or {}).get("ticket_id"),
+        "job_id": (job_record or {}).get("job_id"),
+        "cohort_sha256": ev.get("cohort_sha256") or job_mod._cohort_digest(plan_data),
+        "original_plan_sha256": original_plan_sha256 or preplay.get("raw_sha256"),
+        "report_sha256": report_sha256 or ev.get("report_sha256"),
+        "games_used": (
+            (job_record or {}).get("usage", {}).get("games_used")
+            if job_record is not None
+            else 2 * len(report_pairs)
+        ),
+        "baseline": {"wins": base_wdl[0], "draws": base_wdl[1], "losses": base_wdl[2], "faults": base_faults},
+        "candidate": {"wins": cand_wdl[0], "draws": cand_wdl[1], "losses": cand_wdl[2], "faults": cand_faults},
+        "by_seat": {k: _group_stats(v) for k, v in sorted(by_seat_rows.items())},
+    }
+    if group_option:
+        summary["by_option"] = {
+            "option": group_option,
+            "groups": {k: _group_stats(v) for k, v in sorted(by_opt_rows.items())},
+        }
+    return summary
+
+
+def publish_paired_summary(job_id, *, db_path=tickets.DATABASE, out_path=None, group_option=None, repo_root=ROOT):
+    """Verify a job's paired artifacts and write a sanitized aggregate paired summary."""
+    root = Path(repo_root).resolve()
+    store = job_mod.JobStore(db_path)
+    record = store.get(job_id)
+    art = record["artifacts"]
+    ev = art.get("paired_evaluation")
+    if not isinstance(ev, dict) or not ev.get("manifest") or not ev.get("report"):
+        raise HygieneError(f"Job {job_id} has no paired_evaluation artifacts to summarize")
+    manifest_raw = Path(ev["manifest"]).read_bytes()
+    if ev.get("manifest_sha256") != digest(manifest_raw):
+        raise HygieneError("Paired manifest digest does not match job evaluation record")
+    report_raw = Path(ev["report"]).read_bytes()
+    report_sha = digest(report_raw)
+    if ev.get("report_sha256") != report_sha:
+        raise HygieneError("Paired report digest does not match job evaluation record")
+    manifest_data = json.loads(manifest_raw)
+    report_data = json.loads(report_raw)
+    if report_data.get("manifest_sha256") != ev.get("manifest_sha256"):
+        raise HygieneError("Paired report manifest_sha256 does not match job evaluation record")
+    if report_data.get("verdict") != ev.get("verdict"):
+        raise HygieneError("Paired report verdict does not match job evaluation record")
+    preplay = art.get("preplay_plan")
+    if isinstance(preplay, dict):
+        if job_mod._cohort_digest(manifest_data) != preplay.get("cohort_sha256"):
+            raise HygieneError("Paired manifest cohort does not match recorded pre-play freeze")
+    summary = summarize_paired_report(
+        manifest_data,
+        report_data,
+        job_record=record,
+        ticket_id=record["ticket_id"],
+        original_plan_sha256=preplay.get("raw_sha256") if isinstance(preplay, dict) else None,
+        report_sha256=report_sha,
+        group_option=group_option,
+    )
+    dest = Path(out_path) if out_path is not None else (
+        root / "products" / record["product"] / "experiments" / f"{record['ticket_id']}.paired-summary.json"
+    )
+    rel = _rel_posix(dest, root)
+    text = json.dumps(summary, indent=2, allow_nan=False) + "\n"
+    issues = _check_text_hygiene(rel, text, secrets=_load_live_secrets(), forbidden_names=())
+    if issues:
+        raise HygieneError("Sanitized paired summary failed hygiene:\n- " + "\n- ".join(issues))
+    _atomic_write_json(dest, summary)
+    return {"path": str(dest), "verdict": summary["verdict"], "mean_gain": summary["mean_gain"]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -746,6 +906,12 @@ def main():
     jb.add_argument("--db", type=Path, default=tickets.DATABASE)
     jb.add_argument("--include-arena", action="store_true")
     jb.add_argument("--allow-in-progress", action="store_true")
+
+    ps = sub.add_parser("paired-summary")
+    ps.add_argument("job_id")
+    ps.add_argument("--db", type=Path, default=tickets.DATABASE)
+    ps.add_argument("--out", type=Path)
+    ps.add_argument("--group-option")
 
     args = parser.parse_args()
     try:
@@ -782,6 +948,13 @@ def main():
                 db_path=args.db,
                 include_arena=args.include_arena,
                 allow_in_progress=args.allow_in_progress,
+            )
+        elif args.command == "paired-summary":
+            out = publish_paired_summary(
+                args.job_id,
+                db_path=args.db,
+                out_path=args.out,
+                group_option=args.group_option,
             )
         print(json.dumps(out, indent=2))
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:

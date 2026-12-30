@@ -769,6 +769,26 @@ def main():
     ev = sub.add_parser("events")
     ev.add_argument("campaign_id")
 
+    sa = sub.add_parser("set-active")
+    sa.add_argument("campaign_id")
+    sa.add_argument("--ticket-id", required=True)
+    sa.add_argument("--state", default="EXECUTE_JOB")
+    sa.add_argument("--increment-tickets", action="store_true")
+
+    rr = sub.add_parser("record-release")
+    rr.add_argument("campaign_id")
+    rr.add_argument("--release-id", type=int, required=True)
+    rr.add_argument("--source-sha256", required=True)
+    rr.add_argument("--archive-path", required=True)
+    rr.add_argument("--evals-used", type=int)
+
+    cp = sub.add_parser("checkpoint")
+    cp.add_argument("campaign_id")
+    cp.add_argument("--tier", required=True)
+    cp.add_argument("--env-fingerprint", required=True)
+    cp.add_argument("--snapshot-json", type=Path, required=True)
+    cp.add_argument("--settlement-waits", type=int)
+
     args = parser.parse_args()
     store = CampaignStore(args.db)
     try:
@@ -780,6 +800,75 @@ def main():
             out = store.get(args.campaign_id)
         elif args.command == "events":
             out = store.events(args.campaign_id)
+        elif args.command == "set-active":
+            camp = store.get(args.campaign_id)
+            if args.state not in VALID_STATES:
+                raise CampaignError(f"Invalid campaign state: {args.state!r}")
+            camp["active_ticket_id"] = args.ticket_id
+            camp["state"] = args.state
+            if args.increment_tickets:
+                camp["usage"]["tickets_used"] += 1
+            store.save(camp)
+            store.record_event(
+                args.campaign_id,
+                args.state,
+                "set_active_ticket",
+                {"ticket_id": args.ticket_id, "increment_tickets": args.increment_tickets},
+            )
+            out = store.get(args.campaign_id)
+        elif args.command == "record-release":
+            camp = store.get(args.campaign_id)
+            prev_active = camp.get("active_artifact")
+            if isinstance(prev_active, dict) and prev_active.get("release_id"):
+                camp["archived_releases"].append(dict(prev_active))
+            camp["active_artifact"] = {
+                "release_id": args.release_id,
+                "source_sha256": args.source_sha256,
+                "archive_path": args.archive_path,
+            }
+            camp["active_ticket_id"] = None
+            camp["pending_release"] = None
+            camp["state"] = "OBSERVE"
+            camp["usage"]["releases_used"] += 1
+            if args.evals_used is not None:
+                camp["usage"]["external_evals_used"] = args.evals_used
+            store.save(camp)
+            store.record_event(
+                args.campaign_id,
+                "OBSERVE",
+                "job_release_verified",
+                {
+                    "release_id": args.release_id,
+                    "source_sha256": args.source_sha256,
+                    "archive_path": args.archive_path,
+                },
+            )
+            out = store.get(args.campaign_id)
+        elif args.command == "checkpoint":
+            camp = store.get(args.campaign_id)
+            snapshot = json.loads(args.snapshot_json.read_text(encoding="utf-8"))
+            if not isinstance(snapshot, dict):
+                raise CampaignError("Snapshot JSON must be an object")
+            goal = (
+                evaluate_goal_predicate(camp["objective"]["goal_predicate"], snapshot)
+                and snapshot.get("percentage") == 100
+                and snapshot.get("in_progress") is False
+                and (snapshot.get("samples") or 0) > 0
+            )
+            nxt = (
+                "GOAL_REACHED"
+                if goal
+                else ("WAIT_SETTLEMENT" if snapshot.get("in_progress") else "DIAGNOSE")
+            )
+            camp["tier"] = args.tier
+            camp["env_fingerprint"] = args.env_fingerprint
+            camp["last_snapshot"] = snapshot
+            camp["state"] = nxt
+            if args.settlement_waits is not None:
+                camp["usage"]["settlement_waits"] = args.settlement_waits
+            store.save(camp)
+            store.record_event(args.campaign_id, nxt, "observation_checkpoint", snapshot)
+            out = store.get(args.campaign_id)
         print(json.dumps(out, indent=2))
     except (OSError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))
