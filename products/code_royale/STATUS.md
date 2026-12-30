@@ -73,20 +73,21 @@ Any continuation—heuristic, search, or learning-based—must respect these fac
 
 Work strictly in phase order. Do not skip Phase 1 to start new candidate development unless CR-015 fails or is explicitly held.
 
-### Phase 1 · Legend loss forensics (Immediate next step before `cr018`)
+### Phase 1 · Legend loss forensics (**COMPLETE** — 30 December 2026)
 
-`CR-015` (`42147867`) is settled at **Legend #111 / 154** (`54W–54L–2D`, rating `20.45`), with Gold (`58W–31L–1D`, `0.0%` early deaths) and Legend telemetry archived cleanly ([cr015-gold.json](history/cr015-gold.json), [cr015-legend.json](history/cr015-legend.json), [arena.json](history/arena.json), [attribution.json](history/attribution.json)).
+Completed across all 110 settled Legend battles and 70 cached full replay logs (`54/54` losses + `16` contrasting T250 wins; `15,664` turns): [cr018/forensics.md](experiments/cr018/forensics.md) · [cr018/forensics.json](experiments/cr018/forensics.json) · [cr018/PLAN.md](experiments/cr018/PLAN.md).
 
-Before starting `cr018` implementation, run a focused offline forensics pass on the **54 settled Legend losses** (`runs/factory/cr015-Legend.sqlite3` + archived Legend battle logs):
-1. **Diagnose the Seat-1 gap:** Seat 0 won `55.4%` (`31W–25L`) while Seat 1 won `42.6%` (`23W–29L–2D`). Check whether Seat-1 losses stem from opening site ordering, collision tie-breaking, or opponent timing.
-2. **Diagnose the 61 turn-limit endings (`55.5%` of Legend games):** Separate games lost on HP at turn 250 from the 5 early deaths and 16 late queen deaths to see whether Legend opponents out-scale our macro economy, out-defend our Knights, or exploit our raid-search value tradeoffs.
-3. **Select the first Phase 2 track (`cr018`):** Use the Legend loss taxonomy (carrying forward the verified CR-017 nearest-Knight tie fix) to choose between Track A (learned leaf evaluator), Track B (CMA-ES exploiters), and Track C (macro/opening adaptation).
+Empirical findings that set the `CR-018` execution order:
+1. **Close T250 losses (`16 / 33` within `≤ 10 HP`, median gap `4 HP`):** Opponents trained first in `15/16` close losses (`4.3–6.2` Knight hits behind by T40), and `10/29` of our Giants lacked a Knight follow-up within 15 turns against `~5.8`-tower walls.
+2. **Queen deaths (`21` total, `5` early ≤ T100):** Knight production matched through T40 (`59/60`), then collapsed (`83/271`) with T80 income dropping to `3.35/6.47`.
+3. **Seat-1 gap (`42.6%` vs. `55.4%`):** Inconclusive on the 17 shared opponents (`p = 0.161` wins, `p = 0.490` deaths), but code audit found a real directional heading asymmetry at `releases/42147867.cpp:596` (absolute 5-heading set breaks 180° rotation symmetry → isolated as `Arm M`).
+4. **Empirical track reorder:** Nominal physics matched only 1/280 exact endings across profiles (`17.7–19.9` summed HP error on 4-HP-median defeats) while the 7-script panel is saturated at `93.6%` and missing Legend archetypes (**Fast Fortress**, **Staggered Economy**, **Repeated Late Siege**). Therefore `CR-018` runs **Track B + D audit → Track C (`M`, `O`, `S`, `OS` on `B0 = CR-017`)** first, and defers **Track A** (learned residual leaf) until those foundations are in place.
 
 ---
 
-### Phase 2 · Search + learning research roadmap (Post-CR-015 / Legend push)
+### Phase 2 · CR-018 execution & search + learning roadmap
 
-If CR-015 plateaus below Legend (or fails Phase 1), shift from hand-tuned heuristic iteration to structured **search + learning** research. Carry forward the verified CR-017 nearest-Knight tie fix as a baseline patch for the next experiment line (`cr018+`).
+Active plan: [cr018/PLAN.md](experiments/cr018/PLAN.md) (baseline `B0 = CR-017`, carrying forward the verified nearest-Knight tie fix). Execute in this evidence-updated order: **Step 1 (Track B challengers + D diagnostic audit) → Step 2 (Track C isolated arms `M`/`O`/`S`/`OS`) → Step 3 (Track A compact learned residual leaf if C plateaus on the stronger panel)**.
 
 #### Explicit non-goal: Pure end-to-end Deep RL
 

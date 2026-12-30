@@ -1,0 +1,2520 @@
+{
+  "recorded_turns": 15664,
+  "submission": 42147867,
+  "source": "9a37d06fb6eb04c02dc18abdf3358df2430097747426624b8a194853dee5754b",
+  "rules": "Legend:f6e907bb97d774da936065518b390ab12ca00d5ffd45410b4ac7ecec32f7df37",
+  "settled": {
+    "n": 110,
+    "seats": {
+      "0": {
+        "loss": 25,
+        "win": 31,
+        "deaths": 8,
+        "early": 2,
+        "hp_losses": 17,
+        "close": 9
+      },
+      "1": {
+        "loss": 29,
+        "win": 23,
+        "draw": 2,
+        "deaths": 13,
+        "early": 3,
+        "hp_losses": 16,
+        "close": 7
+      }
+    },
+    "results": {
+      "loss": 54,
+      "win": 54,
+      "draw": 2
+    },
+    "endings": {
+      "queen destroyed": 21,
+      "enemy queen destroyed": 27,
+      "HP at turn limit": 61,
+      "opponent fault": 1
+    },
+    "hp_loss_margins": {
+      "2": 4,
+      "22": 1,
+      "1": 1,
+      "33": 1,
+      "5": 3,
+      "4": 3,
+      "15": 1,
+      "8": 2,
+      "35": 1,
+      "12": 2,
+      "32": 1,
+      "11": 1,
+      "3": 2,
+      "16": 1,
+      "6": 1,
+      "13": 1,
+      "14": 2,
+      "17": 1,
+      "28": 1,
+      "29": 1,
+      "45": 1,
+      "18": 1
+    },
+    "comparison": {
+      "opponents": 41,
+      "shared": 17,
+      "shared_games": [42, 39],
+      "wins": {
+        "equal_opponent_means": [0.639, 0.396],
+        "seat1_observed": 15,
+        "seat1_expected": 18.067,
+        "conditional_p": 0.1607
+      },
+      "deaths": {
+        "equal_opponent_means": [0.108, 0.23],
+        "seat1_observed": 8,
+        "seat1_expected": 6.833,
+        "conditional_p": 0.4901
+      }
+    }
+  },
+  "cached": 70,
+  "effective_layouts": 1,
+  "diagnostics": {
+    "matching_prefix_turns": 1535,
+    "turns": 14594,
+    "median_matching_prefix": 21.5,
+    "matched_through_20": 54,
+    "rotation_action_changes": 1804,
+    "rotation_changes_t1_25": 86,
+    "rotation_train_changes": 0,
+    "nearest_omissions": 0,
+    "rotation_changes_shifted_fan": 1562,
+    "rotation_changes_reversed_directions": 1546,
+    "rotation_changes_t1_15": 0,
+    "rotated_move_goal_changes_t1_15": 0,
+    "rotation_changes_matching_prefix": 16
+  },
+  "parity": {
+    "gold": {
+      "exact": 0,
+      "stopped_short": 22,
+      "mean_abs_hp_pair_error": 15.757,
+      "sign_match": 57,
+      "first_barracks_median_n": [
+        [11.0, 70],
+        [10.0, 70]
+      ],
+      "t40_n": 70,
+      "knight_hits_t1_40": [6.614, 9.471],
+      "behind_t40": 44
+    },
+    "converged": {
+      "exact": 1,
+      "stopped_short": 20,
+      "mean_abs_hp_pair_error": 16.086,
+      "sign_match": 59,
+      "first_barracks_median_n": [
+        [11.0, 70],
+        [10.0, 70]
+      ],
+      "t40_n": 70,
+      "knight_hits_t1_40": [6.643, 9.086],
+      "behind_t40": 44
+    },
+    "drift_a": {
+      "exact": 0,
+      "stopped_short": 30,
+      "mean_abs_hp_pair_error": 19.171,
+      "sign_match": 58,
+      "first_barracks_median_n": [
+        [11.0, 70],
+        [10.0, 70]
+      ],
+      "t40_n": 70,
+      "knight_hits_t1_40": [6.643, 10.814],
+      "behind_t40": 44
+    },
+    "drift_b": {
+      "exact": 0,
+      "stopped_short": 26,
+      "mean_abs_hp_pair_error": 17.486,
+      "sign_match": 60,
+      "first_barracks_median_n": [
+        [11.0, 70],
+        [10.0, 70]
+      ],
+      "t40_n": 70,
+      "knight_hits_t1_40": [5.929, 9.557],
+      "behind_t40": 43
+    }
+  },
+  "groups": {
+    "losses": {
+      "n": 54,
+      "opponents": 25,
+      "seat1": 29,
+      "start_hp_mean": 59.722,
+      "final_hp": [24.963, 48.222],
+      "median_gap": 18.0,
+      "enemy_untouched": 6,
+      "enemy_damage_le5": 22,
+      "own_damage_le10": 10,
+      "first_train_earlier_enemy": 38,
+      "giant_against_le5_damage": 15,
+      "fast_opponents": 7,
+      "max_opponent_repeats": 8,
+      "excluding_most_frequent": {
+        "n": 46,
+        "fast_enemy": 12,
+        "enemy_first": 30
+      },
+      "fast_into_wall": 10,
+      "enemy_k_after40": 581,
+      "own_k_after40": 375,
+      "no_follow_games": 12,
+      "early_k_vs_later_t40_gap": {
+        "fast": {
+          "gold": -1.4,
+          "converged": -0.8,
+          "drift_a": 0.55,
+          "drift_b": 0.3
+        },
+        "later": {
+          "gold": 7,
+          "converged": 5.912,
+          "drift_a": 8.382,
+          "drift_b": 7.559
+        }
+      },
+      "commands": {
+        "own": {
+          "totals": {
+            "knights": 521,
+            "archers": 0,
+            "giants": 46,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 0,
+            "late": 101,
+            "late_knights": 92,
+            "late_giants": 9,
+            "late_archers": 0,
+            "early_k": 146,
+            "no_follow": 16
+          },
+          "timing_median": {
+            "first_k_build": [11.0, 54],
+            "first_tower": [16.0, 54],
+            "first_train": [14.5, 54],
+            "last_train": [207.0, 54]
+          },
+          "games": {
+            "compact": 8,
+            "burst": 12,
+            "early_burst": 0,
+            "double": 39,
+            "giant_chain": 24,
+            "late_giant": 9,
+            "mine_open": 3,
+            "fast_k": 0,
+            "wall_orders": 7,
+            "move_heavy": 26,
+            "archers": 0,
+            "giants": 29,
+            "late": 31,
+            "late_knights": 31,
+            "knights": 54,
+            "three_giants": 4,
+            "multi_site_knights": 17
+          },
+          "means": {
+            "paid_proxy": 891.111,
+            "mines": 14.148,
+            "towers": 58.852,
+            "mine_sites20": 1.852,
+            "k_sites": 1.315,
+            "moves": 125,
+            "longest": 14.87
+          }
+        },
+        "enemy": {
+          "totals": {
+            "knights": 722,
+            "archers": 3,
+            "giants": 36,
+            "unknown": 0,
+            "ambiguous": 11,
+            "ambiguous_giants": 10,
+            "ambiguous_archers": 1,
+            "rejected": 56,
+            "late": 136,
+            "late_knights": 128,
+            "late_giants": 6,
+            "late_archers": 2,
+            "early_k": 141,
+            "no_follow": 23
+          },
+          "timing_median": {
+            "first_k_build": [8.0, 54],
+            "first_tower": [14.0, 54],
+            "first_train": [11.5, 54],
+            "last_train": [199.5, 54]
+          },
+          "games": {
+            "compact": 23,
+            "burst": 2,
+            "early_burst": 0,
+            "double": 20,
+            "giant_chain": 10,
+            "late_giant": 6,
+            "mine_open": 18,
+            "fast_k": 20,
+            "wall_orders": 14,
+            "move_heavy": 13,
+            "archers": 3,
+            "giants": 16,
+            "late": 37,
+            "late_knights": 37,
+            "knights": 54,
+            "three_giants": 6,
+            "multi_site_knights": 14
+          },
+          "means": {
+            "paid_proxy": 1168.519,
+            "mines": 30.852,
+            "towers": 75.796,
+            "mine_sites20": 2.648,
+            "k_sites": 1.333,
+            "moves": 99.981,
+            "longest": 11.056
+          }
+        }
+      },
+      "more_or_equal": {
+        "knights": 19,
+        "late_knights": 31,
+        "paid_proxy": 21,
+        "longest": 40,
+        "towers": 21
+      },
+      "diagnostics": {
+        "matching_prefix_turns": 1150,
+        "turns": 10731,
+        "median_matching_prefix": 21.0,
+        "matched_through_20": 40,
+        "rotation_action_changes": 1518,
+        "rotation_changes_t1_25": 71,
+        "rotation_train_changes": 0,
+        "nearest_omissions": 0,
+        "rotation_changes_shifted_fan": 1317,
+        "rotation_changes_reversed_directions": 1309,
+        "rotation_changes_t1_15": 0,
+        "rotated_move_goal_changes_t1_15": 0,
+        "rotation_changes_matching_prefix": 12
+      },
+      "models": {
+        "gold": {
+          "exact": 0,
+          "stopped_short": 20,
+          "mean_abs_hp_pair_error": 14.796,
+          "sign_match": 41,
+          "first_barracks_median_n": [
+            [11.0, 54],
+            [10.5, 54]
+          ],
+          "t40_n": 54,
+          "knight_hits_t1_40": [6.815, 10.704],
+          "behind_t40": 37
+        },
+        "converged": {
+          "exact": 1,
+          "stopped_short": 18,
+          "mean_abs_hp_pair_error": 14.926,
+          "sign_match": 43,
+          "first_barracks_median_n": [
+            [11.0, 54],
+            [10.5, 54]
+          ],
+          "t40_n": 54,
+          "knight_hits_t1_40": [6.833, 10.259],
+          "behind_t40": 37
+        },
+        "drift_a": {
+          "exact": 0,
+          "stopped_short": 26,
+          "mean_abs_hp_pair_error": 15.778,
+          "sign_match": 46,
+          "first_barracks_median_n": [
+            [11.0, 54],
+            [10.5, 54]
+          ],
+          "t40_n": 54,
+          "knight_hits_t1_40": [6.685, 12.167],
+          "behind_t40": 39
+        },
+        "drift_b": {
+          "exact": 0,
+          "stopped_short": 23,
+          "mean_abs_hp_pair_error": 15.185,
+          "sign_match": 46,
+          "first_barracks_median_n": [
+            [11.0, 54],
+            [10.5, 54]
+          ],
+          "t40_n": 54,
+          "knight_hits_t1_40": [5.907, 10.778],
+          "behind_t40": 38
+        }
+      }
+    },
+    "hp": {
+      "n": 33,
+      "opponents": 14,
+      "seat1": 16,
+      "start_hp_mean": 61.061,
+      "final_hp": [40.848, 53.879],
+      "median_gap": 11,
+      "enemy_untouched": 6,
+      "enemy_damage_le5": 18,
+      "own_damage_le10": 10,
+      "first_train_earlier_enemy": 26,
+      "giant_against_le5_damage": 13,
+      "fast_opponents": 5,
+      "max_opponent_repeats": 8,
+      "excluding_most_frequent": {
+        "n": 25,
+        "fast_enemy": 8,
+        "enemy_first": 18
+      },
+      "fast_into_wall": 10,
+      "enemy_k_after40": 310,
+      "own_k_after40": 292,
+      "no_follow_games": 12,
+      "early_k_vs_later_t40_gap": {
+        "fast": {
+          "gold": 2,
+          "converged": 2.125,
+          "drift_a": 2.875,
+          "drift_b": 2.5
+        },
+        "later": {
+          "gold": 10.882,
+          "converged": 10.118,
+          "drift_a": 12.412,
+          "drift_b": 11.353
+        }
+      },
+      "commands": {
+        "own": {
+          "totals": {
+            "knights": 379,
+            "archers": 0,
+            "giants": 43,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 0,
+            "late": 98,
+            "late_knights": 89,
+            "late_giants": 9,
+            "late_archers": 0,
+            "early_k": 87,
+            "no_follow": 16
+          },
+          "timing_median": {
+            "first_k_build": [11, 33],
+            "first_tower": [16, 33],
+            "first_train": [15, 33],
+            "last_train": [228, 33]
+          },
+          "games": {
+            "compact": 6,
+            "burst": 12,
+            "early_burst": 0,
+            "double": 21,
+            "giant_chain": 21,
+            "late_giant": 9,
+            "mine_open": 1,
+            "fast_k": 0,
+            "wall_orders": 7,
+            "move_heavy": 7,
+            "archers": 0,
+            "giants": 26,
+            "late": 28,
+            "late_knights": 28,
+            "knights": 33,
+            "three_giants": 4,
+            "multi_site_knights": 17
+          },
+          "means": {
+            "paid_proxy": 1101.212,
+            "mines": 17.152,
+            "towers": 71.636,
+            "mine_sites20": 1.788,
+            "k_sites": 1.515,
+            "moves": 135.727,
+            "longest": 12.727
+          }
+        },
+        "enemy": {
+          "totals": {
+            "knights": 391,
+            "archers": 3,
+            "giants": 28,
+            "unknown": 0,
+            "ambiguous": 11,
+            "ambiguous_giants": 10,
+            "ambiguous_archers": 1,
+            "rejected": 33,
+            "late": 101,
+            "late_knights": 94,
+            "late_giants": 5,
+            "late_archers": 2,
+            "early_k": 81,
+            "no_follow": 20
+          },
+          "timing_median": {
+            "first_k_build": [6, 33],
+            "first_tower": [14, 33],
+            "first_train": [10, 33],
+            "last_train": [223, 33]
+          },
+          "games": {
+            "compact": 14,
+            "burst": 0,
+            "early_burst": 0,
+            "double": 10,
+            "giant_chain": 5,
+            "late_giant": 5,
+            "mine_open": 12,
+            "fast_k": 16,
+            "wall_orders": 13,
+            "move_heavy": 7,
+            "archers": 3,
+            "giants": 11,
+            "late": 27,
+            "late_knights": 27,
+            "knights": 33,
+            "three_giants": 5,
+            "multi_site_knights": 3
+          },
+          "means": {
+            "paid_proxy": 1075.758,
+            "mines": 28.939,
+            "towers": 97.242,
+            "mine_sites20": 2.818,
+            "k_sites": 1.121,
+            "moves": 112.515,
+            "longest": 10.667
+          }
+        }
+      },
+      "more_or_equal": {
+        "knights": 16,
+        "late_knights": 20,
+        "paid_proxy": 18,
+        "longest": 23,
+        "towers": 12
+      },
+      "diagnostics": {
+        "matching_prefix_turns": 684,
+        "turns": 7693,
+        "median_matching_prefix": 21,
+        "matched_through_20": 23,
+        "rotation_action_changes": 763,
+        "rotation_changes_t1_25": 50,
+        "rotation_train_changes": 0,
+        "nearest_omissions": 0,
+        "rotation_changes_shifted_fan": 632,
+        "rotation_changes_reversed_directions": 629,
+        "rotation_changes_t1_15": 0,
+        "rotated_move_goal_changes_t1_15": 0,
+        "rotation_changes_matching_prefix": 9
+      },
+      "models": {
+        "gold": {
+          "exact": 0,
+          "stopped_short": 4,
+          "mean_abs_hp_pair_error": 17.182,
+          "sign_match": 22,
+          "snapshots": {
+            "20": {
+              "n": 33,
+              "hp": [61.03, 61.061],
+              "income": [4.091, 4.515],
+              "mines": [1.788, 2.03],
+              "towers": [0.97, 1.303],
+              "wall": [552.242, 547.03],
+              "bars": [1, 0.97]
+            },
+            "40": {
+              "n": 33,
+              "hp": [50.909, 57.485],
+              "income": [4.121, 3.758],
+              "mines": [1.879, 1.788],
+              "towers": [1.576, 2.424],
+              "wall": [885.212, 1195.273],
+              "bars": [1, 1.03]
+            },
+            "80": {
+              "n": 31,
+              "hp": [50.806, 58],
+              "income": [4.484, 4.484],
+              "mines": [2.161, 2.323],
+              "towers": [2.355, 3.742],
+              "wall": [1452.387, 2066.71],
+              "bars": [1.548, 1.194]
+            },
+            "150": {
+              "n": 31,
+              "hp": [47.258, 52],
+              "income": [4.903, 4.484],
+              "mines": [2.419, 2.161],
+              "towers": [2.613, 4.387],
+              "wall": [1525.806, 2115.226],
+              "bars": [2.194, 1.258]
+            },
+            "180": {
+              "n": 29,
+              "hp": [45.276, 53.448],
+              "income": [4.345, 4.345],
+              "mines": [2.379, 2.172],
+              "towers": [2.724, 4.759],
+              "wall": [1565.793, 2436],
+              "bars": [2.31, 1.345]
+            },
+            "220": {
+              "n": 29,
+              "hp": [42.034, 51.862],
+              "income": [4, 3.414],
+              "mines": [2.207, 1.655],
+              "towers": [2.793, 5.207],
+              "wall": [1513.241, 2479.172],
+              "bars": [2.379, 1.448]
+            },
+            "250": {
+              "n": 29,
+              "hp": [37.241, 50.862],
+              "income": [2.966, 2.31],
+              "mines": [1.69, 1.172],
+              "towers": [3.31, 5.379],
+              "wall": [1868.138, 2576.552],
+              "bars": [2.414, 1.448]
+            }
+          },
+          "events_per_game": {
+            "demolished": [2.424, 1.364],
+            "exhausted": [2.848, 2.939],
+            "converted": [0.242, 1],
+            "repairs": [58.303, 64.697],
+            "paid": [1024.939, 943.788],
+            "warnings": [0.212, 1.606]
+          },
+          "first_barracks_median_n": [
+            [11, 33],
+            [9, 33]
+          ],
+          "t40_n": 33,
+          "knight_hits_t1_40": [3.576, 10.152],
+          "behind_t40": 25
+        },
+        "converged": {
+          "exact": 1,
+          "stopped_short": 4,
+          "mean_abs_hp_pair_error": 17.333,
+          "sign_match": 23,
+          "snapshots": {
+            "40": {
+              "n": 33,
+              "hp": [51.182, 57.424],
+              "income": [4.121, 3.879],
+              "mines": [1.879, 1.818],
+              "towers": [1.576, 2.424],
+              "wall": [879.152, 1186.182],
+              "bars": [1, 1.03]
+            },
+            "220": {
+              "n": 29,
+              "hp": [42.759, 52.276],
+              "income": [3.862, 3.517],
+              "mines": [2.172, 1.69],
+              "towers": [2.793, 5.207],
+              "wall": [1516.552, 2470.897],
+              "bars": [2.379, 1.414]
+            }
+          },
+          "events_per_game": {
+            "demolished": [2.515, 1.303],
+            "exhausted": [2.788, 2.939],
+            "converted": [0.242, 1],
+            "repairs": [58.03, 64.758],
+            "paid": [1012.394, 957.212],
+            "warnings": [0.364, 1.545]
+          },
+          "first_barracks_median_n": [
+            [11, 33],
+            [9, 33]
+          ],
+          "t40_n": 33,
+          "knight_hits_t1_40": [3.636, 9.879],
+          "behind_t40": 25
+        },
+        "drift_a": {
+          "exact": 0,
+          "stopped_short": 6,
+          "mean_abs_hp_pair_error": 20.758,
+          "sign_match": 26,
+          "snapshots": {
+            "40": {
+              "n": 33,
+              "hp": [49.424, 57.212],
+              "income": [4.242, 4.061],
+              "mines": [1.939, 1.879],
+              "towers": [1.576, 2.424],
+              "wall": [876.485, 1180.121],
+              "bars": [1, 1.03]
+            },
+            "220": {
+              "n": 30,
+              "hp": [37.4, 49.267],
+              "income": [3.4, 3.6],
+              "mines": [1.967, 1.667],
+              "towers": [2.767, 5.033],
+              "wall": [1494, 2347.333],
+              "bars": [2.333, 1.467]
+            }
+          },
+          "events_per_game": {
+            "demolished": [2.576, 1.242],
+            "exhausted": [2.758, 2.939],
+            "converted": [0.273, 0.97],
+            "repairs": [58.667, 63.061],
+            "paid": [989.636, 966.212],
+            "warnings": [0.364, 1.697]
+          },
+          "first_barracks_median_n": [
+            [11, 33],
+            [9, 33]
+          ],
+          "t40_n": 33,
+          "knight_hits_t1_40": [3.848, 11.636],
+          "behind_t40": 26
+        },
+        "drift_b": {
+          "exact": 0,
+          "stopped_short": 6,
+          "mean_abs_hp_pair_error": 18.515,
+          "sign_match": 26,
+          "snapshots": {
+            "40": {
+              "n": 33,
+              "hp": [50.879, 57.939],
+              "income": [4.152, 4.03],
+              "mines": [1.909, 1.879],
+              "towers": [1.576, 2.424],
+              "wall": [879.152, 1189.333],
+              "bars": [1, 1.03]
+            },
+            "220": {
+              "n": 29,
+              "hp": [40.241, 52.897],
+              "income": [3.828, 3.379],
+              "mines": [2.138, 1.621],
+              "towers": [2.793, 5.207],
+              "wall": [1510.621, 2478.897],
+              "bars": [2.379, 1.414]
+            }
+          },
+          "events_per_game": {
+            "demolished": [2.606, 1.303],
+            "exhausted": [2.879, 2.909],
+            "converted": [0.242, 1.091],
+            "repairs": [57.848, 64.727],
+            "paid": [1012.939, 951.576],
+            "warnings": [0.303, 1.545]
+          },
+          "first_barracks_median_n": [
+            [11, 33],
+            [9, 33]
+          ],
+          "t40_n": 33,
+          "knight_hits_t1_40": [3.121, 10.182],
+          "behind_t40": 25
+        }
+      }
+    },
+    "close": {
+      "n": 16,
+      "opponents": 7,
+      "seat1": 7,
+      "start_hp_mean": 61.25,
+      "final_hp": [49.375, 53.375],
+      "median_gap": 4.0,
+      "enemy_untouched": 3,
+      "enemy_damage_le5": 10,
+      "own_damage_le10": 10,
+      "first_train_earlier_enemy": 15,
+      "giant_against_le5_damage": 8,
+      "fast_opponents": 4,
+      "max_opponent_repeats": 7,
+      "excluding_most_frequent": {
+        "n": 9,
+        "fast_enemy": 4,
+        "enemy_first": 8
+      },
+      "fast_into_wall": 8,
+      "enemy_k_after40": 144,
+      "own_k_after40": 142,
+      "no_follow_games": 6,
+      "early_k_vs_later_t40_gap": {
+        "fast": {
+          "gold": 1.636,
+          "converged": 1.818,
+          "drift_a": 3.091,
+          "drift_b": 2.727
+        },
+        "later": {
+          "gold": 10.2,
+          "converged": 10,
+          "drift_a": 13,
+          "drift_b": 10.8
+        }
+      },
+      "commands": {
+        "own": {
+          "totals": {
+            "knights": 183,
+            "archers": 0,
+            "giants": 29,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 0,
+            "late": 51,
+            "late_knights": 44,
+            "late_giants": 7,
+            "late_archers": 0,
+            "early_k": 41,
+            "no_follow": 10
+          },
+          "timing_median": {
+            "first_k_build": [11.5, 16],
+            "first_tower": [15.0, 16],
+            "first_train": [15.0, 16],
+            "last_train": [227.0, 16]
+          },
+          "games": {
+            "compact": 4,
+            "burst": 7,
+            "early_burst": 0,
+            "double": 9,
+            "giant_chain": 13,
+            "late_giant": 7,
+            "mine_open": 1,
+            "fast_k": 0,
+            "wall_orders": 3,
+            "move_heavy": 0,
+            "archers": 0,
+            "giants": 14,
+            "late": 15,
+            "late_knights": 15,
+            "knights": 16,
+            "three_giants": 4,
+            "multi_site_knights": 9
+          },
+          "means": {
+            "paid_proxy": 1168.75,
+            "mines": 16.375,
+            "towers": 72.938,
+            "mine_sites20": 1.875,
+            "k_sites": 1.562,
+            "moves": 132.062,
+            "longest": 13.125
+          }
+        },
+        "enemy": {
+          "totals": {
+            "knights": 181,
+            "archers": 3,
+            "giants": 12,
+            "unknown": 0,
+            "ambiguous": 4,
+            "ambiguous_giants": 3,
+            "ambiguous_archers": 1,
+            "rejected": 30,
+            "late": 51,
+            "late_knights": 46,
+            "late_giants": 3,
+            "late_archers": 2,
+            "early_k": 37,
+            "no_follow": 6
+          },
+          "timing_median": {
+            "first_k_build": [4.5, 16],
+            "first_tower": [13.5, 16],
+            "first_train": [5.5, 16],
+            "last_train": [221.5, 16]
+          },
+          "games": {
+            "compact": 7,
+            "burst": 0,
+            "early_burst": 0,
+            "double": 3,
+            "giant_chain": 4,
+            "late_giant": 3,
+            "mine_open": 8,
+            "fast_k": 11,
+            "wall_orders": 9,
+            "move_heavy": 0,
+            "archers": 3,
+            "giants": 6,
+            "late": 12,
+            "late_knights": 12,
+            "knights": 16,
+            "three_giants": 2,
+            "multi_site_knights": 1
+          },
+          "means": {
+            "paid_proxy": 1028.75,
+            "mines": 31.312,
+            "towers": 116,
+            "mine_sites20": 3.188,
+            "k_sites": 1.125,
+            "moves": 90.312,
+            "longest": 8.688
+          }
+        }
+      },
+      "more_or_equal": {
+        "knights": 8,
+        "late_knights": 10,
+        "paid_proxy": 11,
+        "longest": 13,
+        "towers": 4
+      },
+      "diagnostics": {
+        "matching_prefix_turns": 330,
+        "turns": 3735,
+        "median_matching_prefix": 20.0,
+        "matched_through_20": 10,
+        "rotation_action_changes": 314,
+        "rotation_changes_t1_25": 25,
+        "rotation_train_changes": 0,
+        "nearest_omissions": 0,
+        "rotation_changes_shifted_fan": 269,
+        "rotation_changes_reversed_directions": 272,
+        "rotation_changes_t1_15": 0,
+        "rotated_move_goal_changes_t1_15": 0,
+        "rotation_changes_matching_prefix": 5
+      },
+      "models": {
+        "gold": {
+          "exact": 0,
+          "stopped_short": 2,
+          "mean_abs_hp_pair_error": 18.062,
+          "sign_match": 7,
+          "snapshots": {
+            "20": {
+              "n": 16,
+              "hp": [61.25, 61.25],
+              "income": [3.75, 4.062],
+              "mines": [1.875, 2],
+              "towers": [1, 1.438],
+              "wall": [581, 590],
+              "bars": [1, 0.938]
+            },
+            "40": {
+              "n": 16,
+              "hp": [54.062, 58.375],
+              "income": [3.875, 3.125],
+              "mines": [2.062, 1.625],
+              "towers": [1.75, 2.5],
+              "wall": [985.5, 1309],
+              "bars": [1, 1.062]
+            },
+            "80": {
+              "n": 15,
+              "hp": [56.133, 58.8],
+              "income": [4.933, 4.933],
+              "mines": [2.533, 2.533],
+              "towers": [2.533, 4.2],
+              "wall": [1547.733, 2232.267],
+              "bars": [1.6, 1.2]
+            },
+            "150": {
+              "n": 15,
+              "hp": [53.4, 50.933],
+              "income": [5.067, 4],
+              "mines": [2.667, 2],
+              "towers": [2.4, 4.667],
+              "wall": [1460.267, 2241.067],
+              "bars": [2.2, 1.2]
+            },
+            "180": {
+              "n": 14,
+              "hp": [51.857, 52.357],
+              "income": [4.929, 4.071],
+              "mines": [2.714, 2.143],
+              "towers": [2.643, 5.143],
+              "wall": [1578.571, 2681.429],
+              "bars": [2.357, 1.357]
+            },
+            "220": {
+              "n": 14,
+              "hp": [50.5, 50.429],
+              "income": [3.857, 3.857],
+              "mines": [2.143, 1.714],
+              "towers": [2.857, 5.786],
+              "wall": [1632.571, 2752.286],
+              "bars": [2.357, 1.429]
+            },
+            "250": {
+              "n": 14,
+              "hp": [45.286, 49.5],
+              "income": [2.286, 2.5],
+              "mines": [1.429, 1.286],
+              "towers": [3.571, 6],
+              "wall": [2044, 2788.571],
+              "bars": [2.357, 1.429]
+            }
+          },
+          "events_per_game": {
+            "demolished": [2.25, 1.062],
+            "exhausted": [3.125, 2.5],
+            "converted": [0.25, 1.062],
+            "repairs": [61.25, 74],
+            "paid": [1053.75, 905],
+            "warnings": [0.25, 2.375]
+          },
+          "first_barracks_median_n": [
+            [11.5, 16],
+            [4.5, 16]
+          ],
+          "t40_n": 16,
+          "knight_hits_t1_40": [2.875, 7.188],
+          "behind_t40": 11
+        },
+        "converged": {
+          "exact": 0,
+          "stopped_short": 2,
+          "mean_abs_hp_pair_error": 17.688,
+          "sign_match": 8,
+          "snapshots": {
+            "40": {
+              "n": 16,
+              "hp": [54, 58.375],
+              "income": [3.875, 3.125],
+              "mines": [2.062, 1.625],
+              "towers": [1.75, 2.5],
+              "wall": [979.25, 1296.5],
+              "bars": [1, 1.062]
+            },
+            "220": {
+              "n": 14,
+              "hp": [51, 51.214],
+              "income": [3.857, 4.071],
+              "mines": [2.143, 1.786],
+              "towers": [2.929, 5.786],
+              "wall": [1672.286, 2744],
+              "bars": [2.357, 1.357]
+            }
+          },
+          "events_per_game": {
+            "demolished": [2.25, 1],
+            "exhausted": [3.062, 2.438],
+            "converted": [0.25, 1.062],
+            "repairs": [60.75, 73.875],
+            "paid": [1052.188, 914.562],
+            "warnings": [0.375, 2.438]
+          },
+          "first_barracks_median_n": [
+            [11.5, 16],
+            [4.5, 16]
+          ],
+          "t40_n": 16,
+          "knight_hits_t1_40": [2.875, 7.25],
+          "behind_t40": 11
+        },
+        "drift_a": {
+          "exact": 0,
+          "stopped_short": 2,
+          "mean_abs_hp_pair_error": 19.938,
+          "sign_match": 10,
+          "snapshots": {
+            "40": {
+              "n": 16,
+              "hp": [52.625, 58.812],
+              "income": [3.938, 3.25],
+              "mines": [2.125, 1.688],
+              "towers": [1.75, 2.5],
+              "wall": [967.5, 1284],
+              "bars": [1, 1.062]
+            },
+            "220": {
+              "n": 15,
+              "hp": [46.867, 49.067],
+              "income": [3.467, 3.867],
+              "mines": [2, 1.667],
+              "towers": [3, 5.533],
+              "wall": [1683.733, 2641.867],
+              "bars": [2.333, 1.467]
+            }
+          },
+          "events_per_game": {
+            "demolished": [2.062, 0.938],
+            "exhausted": [3.125, 2.438],
+            "converted": [0.312, 1.188],
+            "repairs": [62.188, 74.188],
+            "paid": [1045.438, 912.5],
+            "warnings": [0.5, 2.688]
+          },
+          "first_barracks_median_n": [
+            [11.5, 16],
+            [4.5, 16]
+          ],
+          "t40_n": 16,
+          "knight_hits_t1_40": [2.438, 8.625],
+          "behind_t40": 12
+        },
+        "drift_b": {
+          "exact": 0,
+          "stopped_short": 3,
+          "mean_abs_hp_pair_error": 17.75,
+          "sign_match": 11,
+          "snapshots": {
+            "40": {
+              "n": 16,
+              "hp": [53.625, 58.875],
+              "income": [3.938, 3.062],
+              "mines": [2.125, 1.625],
+              "towers": [1.75, 2.5],
+              "wall": [979.25, 1296.75],
+              "bars": [1, 1.062]
+            },
+            "220": {
+              "n": 14,
+              "hp": [47.786, 51.929],
+              "income": [3.714, 3.857],
+              "mines": [2.071, 1.714],
+              "towers": [2.929, 5.786],
+              "wall": [1656.571, 2751.143],
+              "bars": [2.357, 1.357]
+            }
+          },
+          "events_per_game": {
+            "demolished": [2.312, 1],
+            "exhausted": [3.188, 2.312],
+            "converted": [0.25, 1.188],
+            "repairs": [60.625, 74.25],
+            "paid": [1050.688, 895.062],
+            "warnings": [0.312, 2.5]
+          },
+          "first_barracks_median_n": [
+            [11.5, 16],
+            [4.5, 16]
+          ],
+          "t40_n": 16,
+          "knight_hits_t1_40": [2.375, 7.625],
+          "behind_t40": 11
+        }
+      }
+    },
+    "deaths": {
+      "n": 21,
+      "opponents": 16,
+      "seat1": 13,
+      "start_hp_mean": 57.619,
+      "final_hp": [0.0, 39.333],
+      "median_gap": 31,
+      "enemy_untouched": 0,
+      "enemy_damage_le5": 4,
+      "own_damage_le10": 0,
+      "first_train_earlier_enemy": 12,
+      "giant_against_le5_damage": 2,
+      "fast_opponents": 3,
+      "max_opponent_repeats": 3,
+      "excluding_most_frequent": {
+        "n": 18,
+        "fast_enemy": 4,
+        "enemy_first": 9
+      },
+      "fast_into_wall": 0,
+      "enemy_k_after40": 271,
+      "own_k_after40": 83,
+      "no_follow_games": 0,
+      "early_k_vs_later_t40_gap": {
+        "fast": {
+          "gold": -15,
+          "converged": -12.5,
+          "drift_a": -8.75,
+          "drift_b": -8.5
+        },
+        "later": {
+          "gold": 3.118,
+          "converged": 1.706,
+          "drift_a": 4.353,
+          "drift_b": 3.765
+        }
+      },
+      "commands": {
+        "own": {
+          "totals": {
+            "knights": 142,
+            "archers": 0,
+            "giants": 3,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 0,
+            "late": 3,
+            "late_knights": 3,
+            "late_giants": 0,
+            "late_archers": 0,
+            "early_k": 59,
+            "no_follow": 0
+          },
+          "timing_median": {
+            "first_k_build": [11, 21],
+            "first_tower": [16, 21],
+            "first_train": [14, 21],
+            "last_train": [108, 21]
+          },
+          "games": {
+            "compact": 2,
+            "burst": 0,
+            "early_burst": 0,
+            "double": 18,
+            "giant_chain": 3,
+            "late_giant": 0,
+            "mine_open": 2,
+            "fast_k": 0,
+            "wall_orders": 0,
+            "move_heavy": 19,
+            "archers": 0,
+            "giants": 3,
+            "late": 3,
+            "late_knights": 3,
+            "knights": 21,
+            "three_giants": 0,
+            "multi_site_knights": 0
+          },
+          "means": {
+            "paid_proxy": 560.952,
+            "mines": 9.429,
+            "towers": 38.762,
+            "mine_sites20": 1.952,
+            "k_sites": 1,
+            "moves": 108.143,
+            "longest": 18.238
+          }
+        },
+        "enemy": {
+          "totals": {
+            "knights": 331,
+            "archers": 0,
+            "giants": 8,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 23,
+            "late": 35,
+            "late_knights": 34,
+            "late_giants": 1,
+            "late_archers": 0,
+            "early_k": 60,
+            "no_follow": 3
+          },
+          "timing_median": {
+            "first_k_build": [10, 21],
+            "first_tower": [17, 21],
+            "first_train": [14, 21],
+            "last_train": [180, 21]
+          },
+          "games": {
+            "compact": 9,
+            "burst": 2,
+            "early_burst": 0,
+            "double": 10,
+            "giant_chain": 5,
+            "late_giant": 1,
+            "mine_open": 6,
+            "fast_k": 4,
+            "wall_orders": 1,
+            "move_heavy": 6,
+            "archers": 0,
+            "giants": 5,
+            "late": 10,
+            "late_knights": 10,
+            "knights": 21,
+            "three_giants": 1,
+            "multi_site_knights": 11
+          },
+          "means": {
+            "paid_proxy": 1314.286,
+            "mines": 33.857,
+            "towers": 42.095,
+            "mine_sites20": 2.381,
+            "k_sites": 1.667,
+            "moves": 80.286,
+            "longest": 11.667
+          }
+        }
+      },
+      "more_or_equal": {
+        "knights": 3,
+        "late_knights": 11,
+        "paid_proxy": 3,
+        "longest": 17,
+        "towers": 9
+      },
+      "diagnostics": {
+        "matching_prefix_turns": 466,
+        "turns": 3038,
+        "median_matching_prefix": 22,
+        "matched_through_20": 17,
+        "rotation_action_changes": 755,
+        "rotation_changes_t1_25": 21,
+        "rotation_train_changes": 0,
+        "nearest_omissions": 0,
+        "rotation_changes_shifted_fan": 685,
+        "rotation_changes_reversed_directions": 680,
+        "rotation_changes_t1_15": 0,
+        "rotated_move_goal_changes_t1_15": 0,
+        "rotation_changes_matching_prefix": 3
+      },
+      "models": {
+        "gold": {
+          "exact": 0,
+          "stopped_short": 16,
+          "mean_abs_hp_pair_error": 11.048,
+          "sign_match": 19,
+          "snapshots": {
+            "20": {
+              "n": 21,
+              "hp": [57.476, 57.619],
+              "income": [4.476, 5.19],
+              "mines": [1.905, 2.286],
+              "towers": [1.048, 0.714],
+              "wall": [577.333, 360.762],
+              "bars": [0.952, 0.952]
+            },
+            "40": {
+              "n": 21,
+              "hp": [46.048, 45.714],
+              "income": [4.095, 5.381],
+              "mines": [1.905, 2.429],
+              "towers": [1.476, 2.667],
+              "wall": [820.952, 948.19],
+              "bars": [1, 1.048]
+            },
+            "80": {
+              "n": 17,
+              "hp": [42.647, 44.059],
+              "income": [3.353, 6.471],
+              "mines": [1.588, 3.412],
+              "towers": [2.118, 2.647],
+              "wall": [1212.471, 1119.294],
+              "bars": [1.294, 1.176]
+            },
+            "150": {
+              "n": 13,
+              "hp": [31.462, 46.385],
+              "income": [1.385, 12],
+              "mines": [0.846, 5.308],
+              "towers": [2, 2.077],
+              "wall": [1044.923, 981.231],
+              "bars": [1.231, 1.615]
+            },
+            "180": {
+              "n": 8,
+              "hp": [20.125, 46.5],
+              "income": [0.625, 15.125],
+              "mines": [0.5, 6.375],
+              "towers": [2.125, 2.5],
+              "wall": [1166, 1296],
+              "bars": [1.25, 1.75]
+            },
+            "220": {
+              "n": 1,
+              "hp": [4, 37],
+              "income": [2, 17],
+              "mines": [2, 8],
+              "towers": [2, 4],
+              "wall": [1072, 2452],
+              "bars": [0, 2]
+            }
+          },
+          "events_per_game": {
+            "demolished": [1.429, 1.238],
+            "exhausted": [1.238, 2],
+            "converted": [0.095, 1.048],
+            "repairs": [29.81, 22.286],
+            "paid": [432.714, 1077.524],
+            "warnings": [0.476, 1.762]
+          },
+          "first_barracks_median_n": [
+            [11, 21],
+            [13, 21]
+          ],
+          "t40_n": 21,
+          "knight_hits_t1_40": [11.905, 11.571],
+          "behind_t40": 12
+        },
+        "converged": {
+          "exact": 0,
+          "stopped_short": 14,
+          "mean_abs_hp_pair_error": 11.143,
+          "sign_match": 20,
+          "first_barracks_median_n": [
+            [11, 21],
+            [13, 21]
+          ],
+          "t40_n": 21,
+          "knight_hits_t1_40": [11.857, 10.857],
+          "behind_t40": 12
+        },
+        "drift_a": {
+          "exact": 0,
+          "stopped_short": 20,
+          "mean_abs_hp_pair_error": 7.952,
+          "sign_match": 20,
+          "first_barracks_median_n": [
+            [11, 21],
+            [13, 21]
+          ],
+          "t40_n": 21,
+          "knight_hits_t1_40": [11.143, 13],
+          "behind_t40": 13
+        },
+        "drift_b": {
+          "exact": 0,
+          "stopped_short": 17,
+          "mean_abs_hp_pair_error": 9.952,
+          "sign_match": 20,
+          "first_barracks_median_n": [
+            [11, 21],
+            [13, 21]
+          ],
+          "t40_n": 21,
+          "knight_hits_t1_40": [10.286, 11.714],
+          "behind_t40": 13
+        }
+      }
+    },
+    "early": {
+      "n": 5,
+      "opponents": 4,
+      "seat1": 3,
+      "start_hp_mean": 34,
+      "final_hp": [0.0, 23.2],
+      "median_gap": 23,
+      "enemy_untouched": 0,
+      "enemy_damage_le5": 2,
+      "own_damage_le10": 0,
+      "first_train_earlier_enemy": 2,
+      "giant_against_le5_damage": 1,
+      "fast_opponents": 0,
+      "max_opponent_repeats": 2,
+      "excluding_most_frequent": {
+        "n": 3,
+        "fast_enemy": 0,
+        "enemy_first": 1
+      },
+      "fast_into_wall": 0,
+      "enemy_k_after40": 14,
+      "own_k_after40": 8,
+      "no_follow_games": 0,
+      "early_k_vs_later_t40_gap": {
+        "fast": {
+          "gold": null,
+          "converged": null,
+          "drift_a": null,
+          "drift_b": null
+        },
+        "later": {
+          "gold": 8,
+          "converged": 7,
+          "drift_a": 8.8,
+          "drift_b": 8
+        }
+      },
+      "commands": {
+        "own": {
+          "totals": {
+            "knights": 22,
+            "archers": 0,
+            "giants": 1,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 0,
+            "late": 0,
+            "late_knights": 0,
+            "late_giants": 0,
+            "late_archers": 0,
+            "early_k": 14,
+            "no_follow": 0
+          },
+          "timing_median": {
+            "first_k_build": [11, 5],
+            "first_tower": [15, 5],
+            "first_train": [13, 5],
+            "last_train": [74, 5]
+          },
+          "games": {
+            "compact": 1,
+            "burst": 0,
+            "early_burst": 0,
+            "double": 5,
+            "giant_chain": 1,
+            "late_giant": 0,
+            "mine_open": 1,
+            "fast_k": 0,
+            "wall_orders": 0,
+            "move_heavy": 5,
+            "archers": 0,
+            "giants": 1,
+            "late": 0,
+            "late_knights": 0,
+            "knights": 5,
+            "three_giants": 0,
+            "multi_site_knights": 0
+          },
+          "means": {
+            "paid_proxy": 380,
+            "mines": 8.4,
+            "towers": 13,
+            "mine_sites20": 2.2,
+            "k_sites": 1,
+            "moves": 59.6,
+            "longest": 15.4
+          }
+        },
+        "enemy": {
+          "totals": {
+            "knights": 27,
+            "archers": 0,
+            "giants": 0,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 1,
+            "late": 0,
+            "late_knights": 0,
+            "late_giants": 0,
+            "late_archers": 0,
+            "early_k": 13,
+            "no_follow": 0
+          },
+          "timing_median": {
+            "first_k_build": [13, 5],
+            "first_tower": [17, 5],
+            "first_train": [14, 5],
+            "last_train": [73, 5]
+          },
+          "games": {
+            "compact": 1,
+            "burst": 0,
+            "early_burst": 0,
+            "double": 2,
+            "giant_chain": 0,
+            "late_giant": 0,
+            "mine_open": 0,
+            "fast_k": 0,
+            "wall_orders": 0,
+            "move_heavy": 1,
+            "archers": 0,
+            "giants": 0,
+            "late": 0,
+            "late_knights": 0,
+            "knights": 5,
+            "three_giants": 0,
+            "multi_site_knights": 1
+          },
+          "means": {
+            "paid_proxy": 432,
+            "mines": 11.8,
+            "towers": 24,
+            "mine_sites20": 2,
+            "k_sites": 1.2,
+            "moves": 45,
+            "longest": 15
+          }
+        }
+      },
+      "more_or_equal": {
+        "knights": 2,
+        "late_knights": 5,
+        "paid_proxy": 2,
+        "longest": 3,
+        "towers": 0
+      },
+      "diagnostics": {
+        "matching_prefix_turns": 111,
+        "turns": 335,
+        "median_matching_prefix": 22,
+        "matched_through_20": 4,
+        "rotation_action_changes": 86,
+        "rotation_changes_t1_25": 5,
+        "rotation_train_changes": 0,
+        "nearest_omissions": 0,
+        "rotation_changes_shifted_fan": 82,
+        "rotation_changes_reversed_directions": 81,
+        "rotation_changes_t1_15": 0,
+        "rotated_move_goal_changes_t1_15": 0,
+        "rotation_changes_matching_prefix": 2
+      },
+      "models": {
+        "gold": {
+          "exact": 0,
+          "stopped_short": 5,
+          "mean_abs_hp_pair_error": 5.0,
+          "sign_match": 5,
+          "snapshots": {
+            "20": {
+              "n": 5,
+              "hp": [33.4, 34],
+              "income": [4.2, 4.4],
+              "mines": [2, 2],
+              "towers": [1, 1],
+              "wall": [539.2, 441.6],
+              "bars": [0.8, 1]
+            },
+            "40": {
+              "n": 5,
+              "hp": [16.4, 24.4],
+              "income": [3.8, 5.2],
+              "mines": [2, 2.6],
+              "towers": [1.4, 2.8],
+              "wall": [725.6, 996.8],
+              "bars": [1, 1]
+            },
+            "80": {
+              "n": 2,
+              "hp": [3.5, 23.5],
+              "income": [2.5, 4.5],
+              "mines": [1.5, 3],
+              "towers": [1.5, 2.5],
+              "wall": [788, 1094],
+              "bars": [1, 1]
+            }
+          },
+          "events_per_game": {
+            "demolished": [1, 0.4],
+            "exhausted": [0.2, 0.4],
+            "converted": [0, 0],
+            "repairs": [9.4, 11],
+            "paid": [267.4, 308.2],
+            "warnings": [0, 0.2]
+          },
+          "first_barracks_median_n": [
+            [11, 5],
+            [13, 5]
+          ],
+          "t40_n": 5,
+          "knight_hits_t1_40": [9.6, 17.6],
+          "behind_t40": 4
+        },
+        "converged": {
+          "exact": 0,
+          "stopped_short": 4,
+          "mean_abs_hp_pair_error": 5.8,
+          "sign_match": 5,
+          "first_barracks_median_n": [
+            [11, 5],
+            [13, 5]
+          ],
+          "t40_n": 5,
+          "knight_hits_t1_40": [9.6, 16.6],
+          "behind_t40": 4
+        },
+        "drift_a": {
+          "exact": 0,
+          "stopped_short": 5,
+          "mean_abs_hp_pair_error": 6.4,
+          "sign_match": 5,
+          "first_barracks_median_n": [
+            [11, 5],
+            [13, 5]
+          ],
+          "t40_n": 5,
+          "knight_hits_t1_40": [10, 18.8],
+          "behind_t40": 4
+        },
+        "drift_b": {
+          "exact": 0,
+          "stopped_short": 3,
+          "mean_abs_hp_pair_error": 7.6,
+          "sign_match": 5,
+          "first_barracks_median_n": [
+            [11, 5],
+            [13, 5]
+          ],
+          "t40_n": 5,
+          "knight_hits_t1_40": [9.4, 17.4],
+          "behind_t40": 4
+        }
+      }
+    },
+    "wins": {
+      "n": 16,
+      "opponents": 14,
+      "seat1": 8,
+      "start_hp_mean": 76.562,
+      "final_hp": [62.688, 38.375],
+      "median_gap": -22.0,
+      "enemy_untouched": 0,
+      "enemy_damage_le5": 2,
+      "own_damage_le10": 8,
+      "first_train_earlier_enemy": 11,
+      "giant_against_le5_damage": 2,
+      "fast_opponents": 6,
+      "max_opponent_repeats": 2,
+      "excluding_most_frequent": {
+        "n": 12,
+        "fast_enemy": 5,
+        "enemy_first": 7
+      },
+      "fast_into_wall": 6,
+      "enemy_k_after40": 143,
+      "own_k_after40": 166,
+      "no_follow_games": 4,
+      "early_k_vs_later_t40_gap": {
+        "fast": {
+          "gold": -2,
+          "converged": -1.571,
+          "drift_a": -3,
+          "drift_b": -2
+        },
+        "later": {
+          "gold": 0.444,
+          "converged": -0.333,
+          "drift_a": 1.889,
+          "drift_b": 0.556
+        }
+      },
+      "commands": {
+        "own": {
+          "totals": {
+            "knights": 206,
+            "archers": 0,
+            "giants": 24,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 0,
+            "late": 56,
+            "late_knights": 52,
+            "late_giants": 4,
+            "late_archers": 0,
+            "early_k": 40,
+            "no_follow": 7
+          },
+          "timing_median": {
+            "first_k_build": [11.0, 16],
+            "first_tower": [15.0, 16],
+            "first_train": [15.0, 16],
+            "last_train": [225.5, 16]
+          },
+          "games": {
+            "compact": 3,
+            "burst": 10,
+            "early_burst": 0,
+            "double": 9,
+            "giant_chain": 13,
+            "late_giant": 4,
+            "mine_open": 2,
+            "fast_k": 0,
+            "wall_orders": 4,
+            "move_heavy": 3,
+            "archers": 0,
+            "giants": 13,
+            "late": 15,
+            "late_knights": 14,
+            "knights": 16,
+            "three_giants": 1,
+            "multi_site_knights": 11
+          },
+          "means": {
+            "paid_proxy": 1240,
+            "mines": 20.25,
+            "towers": 77.25,
+            "mine_sites20": 1.812,
+            "k_sites": 1.688,
+            "moves": 130.938,
+            "longest": 14.188
+          }
+        },
+        "enemy": {
+          "totals": {
+            "knights": 184,
+            "archers": 0,
+            "giants": 13,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 293,
+            "late": 48,
+            "late_knights": 47,
+            "late_giants": 1,
+            "late_archers": 0,
+            "early_k": 41,
+            "no_follow": 9
+          },
+          "timing_median": {
+            "first_k_build": [7.5, 16],
+            "first_tower": [13.5, 16],
+            "first_train": [10.0, 16],
+            "last_train": [228.5, 16]
+          },
+          "games": {
+            "compact": 9,
+            "burst": 2,
+            "early_burst": 0,
+            "double": 5,
+            "giant_chain": 4,
+            "late_giant": 1,
+            "mine_open": 5,
+            "fast_k": 7,
+            "wall_orders": 5,
+            "move_heavy": 6,
+            "archers": 0,
+            "giants": 6,
+            "late": 14,
+            "late_knights": 14,
+            "knights": 16,
+            "three_giants": 2,
+            "multi_site_knights": 2
+          },
+          "means": {
+            "paid_proxy": 1033.75,
+            "mines": 31.812,
+            "towers": 86,
+            "mine_sites20": 2.625,
+            "k_sites": 1.125,
+            "moves": 127,
+            "longest": 14.75
+          }
+        }
+      },
+      "more_or_equal": {
+        "knights": 13,
+        "late_knights": 10,
+        "paid_proxy": 12,
+        "longest": 7,
+        "towers": 7
+      },
+      "diagnostics": {
+        "matching_prefix_turns": 385,
+        "turns": 3863,
+        "median_matching_prefix": 23.0,
+        "matched_through_20": 14,
+        "rotation_action_changes": 286,
+        "rotation_changes_t1_25": 15,
+        "rotation_train_changes": 0,
+        "nearest_omissions": 0,
+        "rotation_changes_shifted_fan": 245,
+        "rotation_changes_reversed_directions": 237,
+        "rotation_changes_t1_15": 0,
+        "rotated_move_goal_changes_t1_15": 0,
+        "rotation_changes_matching_prefix": 4
+      },
+      "models": {
+        "gold": {
+          "exact": 0,
+          "stopped_short": 2,
+          "mean_abs_hp_pair_error": 19.0,
+          "sign_match": 16,
+          "snapshots": {
+            "20": {
+              "n": 16,
+              "hp": [76.562, 76.562],
+              "income": [3.938, 3.938],
+              "mines": [1.812, 2.062],
+              "towers": [1.125, 1.312],
+              "wall": [620.75, 553.5],
+              "bars": [1, 0.938]
+            },
+            "40": {
+              "n": 16,
+              "hp": [71.25, 70.625],
+              "income": [5.062, 3.938],
+              "mines": [2.062, 2],
+              "towers": [1.688, 2.75],
+              "wall": [932, 1245.75],
+              "bars": [1.062, 1.062]
+            },
+            "80": {
+              "n": 16,
+              "hp": [69.188, 67],
+              "income": [4.438, 4.438],
+              "mines": [2.062, 2.312],
+              "towers": [2.562, 3.688],
+              "wall": [1502.75, 1742],
+              "bars": [1.5, 1.188]
+            },
+            "150": {
+              "n": 15,
+              "hp": [66.267, 58.8],
+              "income": [6.533, 4.067],
+              "mines": [2.933, 2.133],
+              "towers": [2.8, 4.4],
+              "wall": [1522.133, 1957.333],
+              "bars": [2.2, 1.467]
+            },
+            "180": {
+              "n": 15,
+              "hp": [64.067, 53.867],
+              "income": [5.067, 3.067],
+              "mines": [2.467, 1.667],
+              "towers": [2.867, 4],
+              "wall": [1559.733, 1813.6],
+              "bars": [2.467, 1.533]
+            },
+            "220": {
+              "n": 15,
+              "hp": [62.467, 47.067],
+              "income": [4.933, 3.333],
+              "mines": [2.333, 1.733],
+              "towers": [2.933, 3.467],
+              "wall": [1622.933, 1580.533],
+              "bars": [2.6, 1.467]
+            },
+            "250": {
+              "n": 14,
+              "hp": [61.429, 41.571],
+              "income": [4.571, 3.857],
+              "mines": [2, 1.5],
+              "towers": [3.357, 3.5],
+              "wall": [1905.429, 1642.286],
+              "bars": [2.357, 1.429]
+            }
+          },
+          "events_per_game": {
+            "demolished": [2.312, 2.75],
+            "exhausted": [3.438, 2.688],
+            "converted": [0.125, 0.938],
+            "repairs": [64, 56.812],
+            "paid": [1240.125, 968.938],
+            "warnings": [0.312, 13.25]
+          },
+          "first_barracks_median_n": [
+            [11.0, 16],
+            [9.0, 16]
+          ],
+          "t40_n": 16,
+          "knight_hits_t1_40": [5.938, 5.312],
+          "behind_t40": 7
+        },
+        "converged": {
+          "exact": 0,
+          "stopped_short": 2,
+          "mean_abs_hp_pair_error": 20.0,
+          "sign_match": 16,
+          "first_barracks_median_n": [
+            [11.0, 16],
+            [9.0, 16]
+          ],
+          "t40_n": 16,
+          "knight_hits_t1_40": [6, 5.125],
+          "behind_t40": 7
+        },
+        "drift_a": {
+          "exact": 0,
+          "stopped_short": 4,
+          "mean_abs_hp_pair_error": 30.625,
+          "sign_match": 12,
+          "first_barracks_median_n": [
+            [11.0, 16],
+            [9.0, 16]
+          ],
+          "t40_n": 16,
+          "knight_hits_t1_40": [6.5, 6.25],
+          "behind_t40": 5
+        },
+        "drift_b": {
+          "exact": 0,
+          "stopped_short": 3,
+          "mean_abs_hp_pair_error": 25.25,
+          "sign_match": 14,
+          "first_barracks_median_n": [
+            [11.0, 16],
+            [9.0, 16]
+          ],
+          "t40_n": 16,
+          "knight_hits_t1_40": [6, 5.438],
+          "behind_t40": 5
+        }
+      }
+    },
+    "death_seat0": {
+      "n": 8,
+      "opponents": 8,
+      "seat1": 0,
+      "start_hp_mean": 55,
+      "final_hp": [0.0, 40.375],
+      "median_gap": 37.0,
+      "enemy_untouched": 0,
+      "enemy_damage_le5": 2,
+      "own_damage_le10": 0,
+      "first_train_earlier_enemy": 5,
+      "giant_against_le5_damage": 2,
+      "fast_opponents": 1,
+      "max_opponent_repeats": 1,
+      "excluding_most_frequent": {
+        "n": 0,
+        "fast_enemy": 0,
+        "enemy_first": 0
+      },
+      "fast_into_wall": 0,
+      "enemy_k_after40": 89,
+      "own_k_after40": 25,
+      "no_follow_games": 0,
+      "early_k_vs_later_t40_gap": {
+        "fast": {
+          "gold": -12,
+          "converged": -9,
+          "drift_a": -4,
+          "drift_b": -5
+        },
+        "later": {
+          "gold": 8,
+          "converged": 6.714,
+          "drift_a": 9.857,
+          "drift_b": 8.714
+        }
+      },
+      "commands": {
+        "own": {
+          "totals": {
+            "knights": 48,
+            "archers": 0,
+            "giants": 2,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 0,
+            "late": 0,
+            "late_knights": 0,
+            "late_giants": 0,
+            "late_archers": 0,
+            "early_k": 23,
+            "no_follow": 0
+          },
+          "timing_median": {
+            "first_k_build": [13.0, 8],
+            "first_tower": [17.0, 8],
+            "first_train": [14.0, 8],
+            "last_train": [84.0, 8]
+          },
+          "games": {
+            "compact": 1,
+            "burst": 0,
+            "early_burst": 0,
+            "double": 8,
+            "giant_chain": 2,
+            "late_giant": 0,
+            "mine_open": 1,
+            "fast_k": 0,
+            "wall_orders": 0,
+            "move_heavy": 8,
+            "archers": 0,
+            "giants": 2,
+            "late": 0,
+            "late_knights": 0,
+            "knights": 8,
+            "three_giants": 0,
+            "multi_site_knights": 0
+          },
+          "means": {
+            "paid_proxy": 515,
+            "mines": 9.875,
+            "towers": 32.625,
+            "mine_sites20": 2.125,
+            "k_sites": 1,
+            "moves": 104,
+            "longest": 18.75
+          }
+        },
+        "enemy": {
+          "totals": {
+            "knights": 112,
+            "archers": 0,
+            "giants": 2,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 0,
+            "late": 7,
+            "late_knights": 7,
+            "late_giants": 0,
+            "late_archers": 0,
+            "early_k": 23,
+            "no_follow": 0
+          },
+          "timing_median": {
+            "first_k_build": [10.0, 8],
+            "first_tower": [17.5, 8],
+            "first_train": [14.0, 8],
+            "last_train": [158.5, 8]
+          },
+          "games": {
+            "compact": 4,
+            "burst": 0,
+            "early_burst": 0,
+            "double": 5,
+            "giant_chain": 2,
+            "late_giant": 0,
+            "mine_open": 1,
+            "fast_k": 1,
+            "wall_orders": 0,
+            "move_heavy": 4,
+            "archers": 0,
+            "giants": 2,
+            "late": 2,
+            "late_knights": 2,
+            "knights": 8,
+            "three_giants": 0,
+            "multi_site_knights": 2
+          },
+          "means": {
+            "paid_proxy": 1155,
+            "mines": 31.5,
+            "towers": 37.75,
+            "mine_sites20": 2.125,
+            "k_sites": 1.5,
+            "moves": 75.625,
+            "longest": 13
+          }
+        }
+      },
+      "more_or_equal": {
+        "knights": 2,
+        "late_knights": 6,
+        "paid_proxy": 2,
+        "longest": 6,
+        "towers": 3
+      },
+      "diagnostics": {
+        "matching_prefix_turns": 177,
+        "turns": 1039,
+        "median_matching_prefix": 22.0,
+        "matched_through_20": 7,
+        "rotation_action_changes": 286,
+        "rotation_changes_t1_25": 5,
+        "rotation_train_changes": 0,
+        "nearest_omissions": 0,
+        "rotation_changes_shifted_fan": 253,
+        "rotation_changes_reversed_directions": 250,
+        "rotation_changes_t1_15": 0,
+        "rotated_move_goal_changes_t1_15": 0,
+        "rotation_changes_matching_prefix": 2
+      },
+      "models": {
+        "gold": {
+          "exact": 0,
+          "stopped_short": 7,
+          "mean_abs_hp_pair_error": 3.5,
+          "sign_match": 8,
+          "snapshots": {
+            "20": {
+              "n": 8,
+              "hp": [54.625, 55],
+              "income": [4.625, 4.5],
+              "mines": [2, 2.125],
+              "towers": [1, 0.875],
+              "wall": [471, 397],
+              "bars": [0.875, 0.875]
+            },
+            "40": {
+              "n": 8,
+              "hp": [40.625, 46.125],
+              "income": [4.375, 4.5],
+              "mines": [2, 2.25],
+              "towers": [1.5, 2.875],
+              "wall": [711.5, 1020],
+              "bars": [1, 1]
+            },
+            "80": {
+              "n": 6,
+              "hp": [37.833, 46.833],
+              "income": [2.833, 7.333],
+              "mines": [1.333, 4],
+              "towers": [1.833, 2.5],
+              "wall": [1123.333, 986.667],
+              "bars": [1.5, 1]
+            },
+            "150": {
+              "n": 4,
+              "hp": [38.75, 58.5],
+              "income": [0.75, 14],
+              "mines": [0.25, 6],
+              "towers": [2, 2],
+              "wall": [852, 897],
+              "bars": [1.5, 2]
+            },
+            "180": {
+              "n": 2,
+              "hp": [32.5, 67.5],
+              "income": [0, 21],
+              "mines": [0, 8],
+              "towers": [2, 1],
+              "wall": [1094, 444],
+              "bars": [1.5, 2]
+            }
+          },
+          "events_per_game": {
+            "demolished": [1.375, 0.5],
+            "exhausted": [1, 1.625],
+            "converted": [0.125, 0.625],
+            "repairs": [25.125, 18.25],
+            "paid": [380.25, 967],
+            "warnings": [0.625, 0.25]
+          },
+          "first_barracks_median_n": [
+            [13.0, 8],
+            [13.0, 8]
+          ],
+          "t40_n": 8,
+          "knight_hits_t1_40": [8.875, 14.375],
+          "behind_t40": 6
+        },
+        "converged": {
+          "exact": 0,
+          "stopped_short": 6,
+          "mean_abs_hp_pair_error": 4.125,
+          "sign_match": 8,
+          "first_barracks_median_n": [
+            [13.0, 8],
+            [13.0, 8]
+          ],
+          "t40_n": 8,
+          "knight_hits_t1_40": [9.625, 14.375],
+          "behind_t40": 6
+        },
+        "drift_a": {
+          "exact": 0,
+          "stopped_short": 8,
+          "mean_abs_hp_pair_error": 6.125,
+          "sign_match": 8,
+          "first_barracks_median_n": [
+            [13.0, 8],
+            [13.0, 8]
+          ],
+          "t40_n": 8,
+          "knight_hits_t1_40": [8.5, 16.625],
+          "behind_t40": 6
+        },
+        "drift_b": {
+          "exact": 0,
+          "stopped_short": 8,
+          "mean_abs_hp_pair_error": 6.0,
+          "sign_match": 8,
+          "first_barracks_median_n": [
+            [13.0, 8],
+            [13.0, 8]
+          ],
+          "t40_n": 8,
+          "knight_hits_t1_40": [8.75, 15.75],
+          "behind_t40": 6
+        }
+      }
+    },
+    "death_seat1": {
+      "n": 13,
+      "opponents": 10,
+      "seat1": 13,
+      "start_hp_mean": 59.231,
+      "final_hp": [0.0, 38.692],
+      "median_gap": 31,
+      "enemy_untouched": 0,
+      "enemy_damage_le5": 2,
+      "own_damage_le10": 0,
+      "first_train_earlier_enemy": 7,
+      "giant_against_le5_damage": 0,
+      "fast_opponents": 2,
+      "max_opponent_repeats": 2,
+      "excluding_most_frequent": {
+        "n": 7,
+        "fast_enemy": 1,
+        "enemy_first": 3
+      },
+      "fast_into_wall": 0,
+      "enemy_k_after40": 182,
+      "own_k_after40": 58,
+      "no_follow_games": 0,
+      "early_k_vs_later_t40_gap": {
+        "fast": {
+          "gold": -16,
+          "converged": -13.667,
+          "drift_a": -10.333,
+          "drift_b": -9.667
+        },
+        "later": {
+          "gold": -0.3,
+          "converged": -1.8,
+          "drift_a": 0.5,
+          "drift_b": 0.3
+        }
+      },
+      "commands": {
+        "own": {
+          "totals": {
+            "knights": 94,
+            "archers": 0,
+            "giants": 1,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 0,
+            "late": 3,
+            "late_knights": 3,
+            "late_giants": 0,
+            "late_archers": 0,
+            "early_k": 36,
+            "no_follow": 0
+          },
+          "timing_median": {
+            "first_k_build": [11, 13],
+            "first_tower": [15, 13],
+            "first_train": [14, 13],
+            "last_train": [160, 13]
+          },
+          "games": {
+            "compact": 1,
+            "burst": 0,
+            "early_burst": 0,
+            "double": 10,
+            "giant_chain": 1,
+            "late_giant": 0,
+            "mine_open": 1,
+            "fast_k": 0,
+            "wall_orders": 0,
+            "move_heavy": 11,
+            "archers": 0,
+            "giants": 1,
+            "late": 3,
+            "late_knights": 3,
+            "knights": 13,
+            "three_giants": 0,
+            "multi_site_knights": 0
+          },
+          "means": {
+            "paid_proxy": 589.231,
+            "mines": 9.154,
+            "towers": 42.538,
+            "mine_sites20": 1.846,
+            "k_sites": 1,
+            "moves": 110.692,
+            "longest": 17.923
+          }
+        },
+        "enemy": {
+          "totals": {
+            "knights": 219,
+            "archers": 0,
+            "giants": 6,
+            "unknown": 0,
+            "ambiguous": 0,
+            "ambiguous_giants": 0,
+            "ambiguous_archers": 0,
+            "rejected": 23,
+            "late": 28,
+            "late_knights": 27,
+            "late_giants": 1,
+            "late_archers": 0,
+            "early_k": 37,
+            "no_follow": 3
+          },
+          "timing_median": {
+            "first_k_build": [10, 13],
+            "first_tower": [17, 13],
+            "first_train": [12, 13],
+            "last_train": [183, 13]
+          },
+          "games": {
+            "compact": 5,
+            "burst": 2,
+            "early_burst": 0,
+            "double": 5,
+            "giant_chain": 3,
+            "late_giant": 1,
+            "mine_open": 5,
+            "fast_k": 3,
+            "wall_orders": 1,
+            "move_heavy": 2,
+            "archers": 0,
+            "giants": 3,
+            "late": 8,
+            "late_knights": 8,
+            "knights": 13,
+            "three_giants": 1,
+            "multi_site_knights": 9
+          },
+          "means": {
+            "paid_proxy": 1412.308,
+            "mines": 35.308,
+            "towers": 44.769,
+            "mine_sites20": 2.538,
+            "k_sites": 1.769,
+            "moves": 83.154,
+            "longest": 10.846
+          }
+        }
+      },
+      "more_or_equal": {
+        "knights": 1,
+        "late_knights": 5,
+        "paid_proxy": 1,
+        "longest": 11,
+        "towers": 6
+      },
+      "diagnostics": {
+        "matching_prefix_turns": 289,
+        "turns": 1999,
+        "median_matching_prefix": 22,
+        "matched_through_20": 10,
+        "rotation_action_changes": 469,
+        "rotation_changes_t1_25": 16,
+        "rotation_train_changes": 0,
+        "nearest_omissions": 0,
+        "rotation_changes_shifted_fan": 432,
+        "rotation_changes_reversed_directions": 430,
+        "rotation_changes_t1_15": 0,
+        "rotated_move_goal_changes_t1_15": 0,
+        "rotation_changes_matching_prefix": 1
+      },
+      "models": {
+        "gold": {
+          "exact": 0,
+          "stopped_short": 9,
+          "mean_abs_hp_pair_error": 15.692,
+          "sign_match": 11,
+          "snapshots": {
+            "20": {
+              "n": 13,
+              "hp": [59.231, 59.231],
+              "income": [4.385, 5.615],
+              "mines": [1.846, 2.385],
+              "towers": [1.077, 0.615],
+              "wall": [642.769, 338.462],
+              "bars": [1, 1]
+            },
+            "40": {
+              "n": 13,
+              "hp": [49.385, 45.462],
+              "income": [3.923, 5.923],
+              "mines": [1.846, 2.538],
+              "towers": [1.462, 2.538],
+              "wall": [888.308, 904],
+              "bars": [1, 1.077]
+            },
+            "80": {
+              "n": 11,
+              "hp": [45.273, 42.545],
+              "income": [3.636, 6],
+              "mines": [1.727, 3.091],
+              "towers": [2.273, 2.727],
+              "wall": [1261.091, 1191.636],
+              "bars": [1.182, 1.273]
+            },
+            "150": {
+              "n": 9,
+              "hp": [28.222, 41],
+              "income": [1.667, 11.111],
+              "mines": [1.111, 5],
+              "towers": [2, 2.111],
+              "wall": [1130.667, 1018.667],
+              "bars": [1.111, 1.444]
+            },
+            "180": {
+              "n": 6,
+              "hp": [16, 39.5],
+              "income": [0.833, 13.167],
+              "mines": [0.667, 5.833],
+              "towers": [2.167, 3],
+              "wall": [1190, 1580],
+              "bars": [1.167, 1.667]
+            },
+            "220": {
+              "n": 1,
+              "hp": [4, 37],
+              "income": [2, 17],
+              "mines": [2, 8],
+              "towers": [2, 4],
+              "wall": [1072, 2452],
+              "bars": [0, 2]
+            }
+          },
+          "events_per_game": {
+            "demolished": [1.462, 1.692],
+            "exhausted": [1.385, 2.231],
+            "converted": [0.077, 1.308],
+            "repairs": [32.692, 24.769],
+            "paid": [465, 1145.538],
+            "warnings": [0.385, 2.692]
+          },
+          "first_barracks_median_n": [
+            [11, 13],
+            [11, 13]
+          ],
+          "t40_n": 13,
+          "knight_hits_t1_40": [13.769, 9.846],
+          "behind_t40": 6
+        },
+        "converged": {
+          "exact": 0,
+          "stopped_short": 8,
+          "mean_abs_hp_pair_error": 15.462,
+          "sign_match": 12,
+          "first_barracks_median_n": [
+            [11, 13],
+            [11, 13]
+          ],
+          "t40_n": 13,
+          "knight_hits_t1_40": [13.231, 8.692],
+          "behind_t40": 6
+        },
+        "drift_a": {
+          "exact": 0,
+          "stopped_short": 12,
+          "mean_abs_hp_pair_error": 9.077,
+          "sign_match": 12,
+          "first_barracks_median_n": [
+            [11, 13],
+            [11, 13]
+          ],
+          "t40_n": 13,
+          "knight_hits_t1_40": [12.769, 10.769],
+          "behind_t40": 7
+        },
+        "drift_b": {
+          "exact": 0,
+          "stopped_short": 9,
+          "mean_abs_hp_pair_error": 12.385,
+          "sign_match": 12,
+          "first_barracks_median_n": [
+            [11, 13],
+            [11, 13]
+          ],
+          "t40_n": 13,
+          "knight_hits_t1_40": [11.231, 9.231],
+          "behind_t40": 7
+        }
+      }
+    }
+  }
+}
