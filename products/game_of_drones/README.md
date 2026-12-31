@@ -3,22 +3,24 @@
 [Puzzle](https://www.codingame.com/multiplayer/bot-programming/game-of-drones) ·
 [Local arena](arena/README.md) · [GOD-001 evidence](experiments/god001/README.md) · [GOD-002 review](experiments/god002/README.md)
 
-**Gold, settled #1 / 1,116 (`33.22` vs boss `30.37`, global `#223 / 4,747`) — `eligible_for_promotion: true` for Legend after `GOD-003` (`42165249`).** Active campaign `god-legend-01` targets **settled Legend** (`tier == Legend`, settled, at least one sample). Prior campaign `god-gold-01` targeted settled Gold and achieved `GOAL_REACHED` on its first submission (`42161909`, `GOD-001`, source `580ea1e2…`, DeepSeek V4.1 Flash / GLM-5.3). `GOD-002` (`42164948`, source `f07de62a…`, Astra 6.3 / Kimi 3.1 Pro `APPROVE_RELEASE`) climbed from `#71 / 1,116` (`26.09`, `52-0-58`) to `#1 / 1,116` (`30.44`, `60-0-50`). `GOD-003` (`42165249`, source `13094a8e…`, Astra 6.3 / Kimi 3.1 Pro `APPROVE_RELEASE`) surged to **`33.22` (`+2.85` above the Gold Boss, `81-0-29`, `73.64%` 1st-place WR, `0` faults)** with `eligible_for_promotion: true` awaiting the Legend promotion tick.
+**Legend, settled #52 / 223 (`25.19`, global `#52 / 4,747`) — `god-legend-01` `GOAL_REACHED` on `GOD-003` (`42165249`).** Active campaign `god-legend-01` targeted **settled Legend** (`tier == Legend`, settled, at least one sample) and reached `GOAL_REACHED`. Prior campaign `god-gold-01` targeted settled Gold and achieved `GOAL_REACHED` on its first submission (`42161909`, `GOD-001`, source `580ea1e2…`, DeepSeek V4.1 Flash / GLM-5.3). `GOD-002` (`42164948`, source `f07de62a…`, Astra 6.3 / Kimi 3.1 Pro `APPROVE_RELEASE`) climbed from `#71 / 1,116` (`26.09`, `52-0-58`) to `#1 / 1,116` (`30.44`, `60-0-50`). `GOD-003` (`42165249`, source `13094a8e…`, Astra 6.3 / Kimi 3.1 Pro `APPROVE_RELEASE`) surged to Gold `#1 / 1,116` (`33.22`, `+2.85` above the Gold Boss, `81-0-29`, `73.64%` 1st-place WR, `0` faults), promoted to **Legend**, and settled at **`#52 / 223` (`25.19`, `53-0-57`, `48.18%` 1st-place WR, `0` faults)**.
 
 - **Wood 2 rules** (completed): `Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2`
 - **Wood 1 rules** (completed): `Wood 1:76f1e5ac1db246ef6c8d6cf6b3d85cc54fe8c9ad4d1ffc9f88656f18d8baeab9`
 - **Bronze rules** (completed): `Bronze:fc337258e775d438782c0bc870e52c64dd65b1ce38b4244b48fec5e8e458e200`
 - **Silver rules** (completed): `Silver:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10`
-- **Gold rules** (active): `Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10`
+- **Gold rules** (completed): `Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10`
+- **Legend rules** (active): `Legend:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10`
 
 ## Live release summary
 
-Computed programmatically from the private submission archives and `telemetry.sqlite3` (`0` candidate faults across all `610` archived battles):
+Computed programmatically from the private submission archives and `telemetry.sqlite3` (`0` candidate faults across all `720` archived battles):
 
-### `42165249` (`GOD-003`, active settled incumbent — `eligible_for_promotion: true`)
+### `42165249` (`GOD-003`, settled Legend incumbent — `GOAL_REACHED`)
 
 | League | Rank | Score / Boss | Battles | W-T-L (1st-place WR) | Player counts | vs Gold Boss (`1444671`) | Faults |
 | --- | --- | --- | ---: | --- | --- | --- | ---: |
+| **Legend** | **`52 / 223`** (`52 / 4747` global) | **`25.19 / —`** | `110` | **`53-0-57` (`48.18%`)** | `2p: 18-0-19 (37)`, `3p: 18-0-20 (38)`, `4p: 17-0-18 (35)` | `—` | **`0`** |
 | **Gold** | **`1 / 1116`** (`223 / 4747` global) | **`33.22 / 30.37`** | `110` | **`81-0-29` (`73.64%`)** | `2p: 29-0-7 (36)`, `3p: 28-0-16 (44)`, `4p: 24-0-6 (30)` | `27-0-16 (43)` (`2p: 4-0-1`, `3p: 8-0-15`, `4p: 15-0-0`) | **`0`** |
 
 ### `42164948` (`GOD-002`, prior archived release)

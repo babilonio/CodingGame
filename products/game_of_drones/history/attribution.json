@@ -400,6 +400,7 @@
       "in_progress": false,
       "percentage": 100,
       "interval_start_utc": "2026-12-31T19:33:25.573Z",
+      "interval_end_utc": "2026-12-31T21:02:50.222Z",
       "battles": 110,
       "wins": 81,
       "losses": 29,
@@ -462,6 +463,72 @@
           "turns": 0.0
         }
       }
+    },
+    {
+      "submission_id": 42165249,
+      "ticket_id": "GOD-003",
+      "source_sha256": "13094a8e387ae455bfb9759cbaacd4dda80e34ce7cf76c472b18b77862ea1950",
+      "rules": "Legend:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10",
+      "league": "Legend",
+      "league_rank": 52,
+      "league_total": 223,
+      "rank": 52,
+      "total": 4747,
+      "score": 25.19,
+      "boss_score": null,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2026-12-31T21:02:50.222Z",
+      "battles": 110,
+      "wins": 53,
+      "losses": 57,
+      "draws": 0,
+      "win_rate": 0.4818,
+      "avg_turns": 200.0,
+      "by_seat": {
+        "0": {
+          "battles": 45,
+          "wins": 20,
+          "losses": 25,
+          "draws": 0,
+          "win_rate": 0.4444
+        },
+        "1": {
+          "battles": 40,
+          "wins": 22,
+          "losses": 18,
+          "draws": 0,
+          "win_rate": 0.55
+        },
+        "2": {
+          "battles": 19,
+          "wins": 10,
+          "losses": 9,
+          "draws": 0,
+          "win_rate": 0.5263
+        },
+        "3": {
+          "battles": 6,
+          "wins": 1,
+          "losses": 5,
+          "draws": 0,
+          "win_rate": 0.1667
+        }
+      },
+      "metrics": {
+        "faults": 0.0,
+        "initial_drones": 7.0545,
+        "orders": 1410.9091,
+        "turns": 200.0
+      },
+      "metric_samples": {
+        "faults": 110,
+        "initial_drones": 110,
+        "orders": 110,
+        "turns": 110
+      },
+      "endings": {},
+      "delta_vs_previous": null
     }
   ]
 }
