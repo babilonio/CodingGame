@@ -134,6 +134,99 @@ class SummarizeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapter.summarize(log, original)
 
+    def _dq_log(self, scores, counts, ranking=None, missing_stdout=()):
+        log = self._log()
+        log["scores"] = scores
+        log["ranking"] = [0, 1, 2, 3] if ranking is None else ranking
+        turns = max(scores) + 1
+        frames = [{"frame": 0}]
+        for turn in range(turns):
+            for agent in range(4):
+                if turn < counts[agent]:
+                    frame = {"frame": len(frames), "agent": agent}
+                    if (agent, turn) not in missing_stdout:
+                        frame["stdout"] = "WAIT"
+                    frames.append(frame)
+        log["frames"] = frames
+        return log
+
+    def test_opponent_dq_midgame_with_missing_stdout_passes(self):
+        log = self._dq_log([2, 2, 2, -1], [3, 3, 3, 2], ranking=[0, 1, 2, 3],
+                           missing_stdout={(3, 1)})
+        summary = adapter.summarize(log, self._original())
+        self.assertEqual(summary["scores"], [2, 2, 2, -1])
+        self.assertEqual(summary["turns"], 3)
+        self.assertEqual(summary["result"], "draw")
+        metrics = adapter.analyze_battle(log, 0)
+        self.assertEqual((metrics["turns"], metrics["moves"], metrics["waits"]), (3, 0, 3))
+        self.assertEqual(metrics["scores"], [2, 2, 2, -1])
+        self.assertEqual(metrics["best_opponent"], 2)
+
+    def test_opponent_dq_turn_zero_passes(self):
+        for counts, missing in (([2, 1, 1, 0], ()), ([2, 1, 1, 1], {(3, 0)})):
+            log = self._dq_log([1, 0, 0, -1], counts, missing_stdout=missing)
+            summary = adapter.summarize(log, self._original())
+            self.assertEqual(summary["scores"], [1, 0, 0, -1])
+            self.assertEqual(summary["turns"], 2)
+            self.assertEqual(summary["result"], "won")
+            metrics = adapter.analyze_battle(log, 0)
+            self.assertEqual(metrics["turns"], 2)
+            self.assertEqual(metrics["own_score"], 1)
+            self.assertEqual(metrics["best_opponent"], 0)
+
+    def test_own_seat_negative_score_fails_closed(self):
+        log = self._log()
+        log["scores"] = [-1.0, 0.0, 0.0, 0.0]
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, self._original())
+        with self.assertRaises(ValueError):
+            adapter.analyze_battle(log, 0)
+
+    def test_opponent_score_below_minus_one_fails_closed(self):
+        log = self._log()
+        log["scores"] = [1.0, 0.0, 0.0, -2.0]
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, self._original())
+        with self.assertRaises(ValueError):
+            adapter.analyze_battle(log, 0)
+
+    def test_opponent_dq_frames_must_follow_round_robin_schedule(self):
+        log = self._log()
+        log["scores"] = [1.0, 0.0, 0.0, -1.0]
+        log["frames"] = [
+            {"frame": 0},
+            {"frame": 1, "agent": 0, "stdout": "WAIT"},
+            {"frame": 2, "agent": 1, "stdout": "WAIT"},
+            {"frame": 3, "agent": 2, "stdout": "WAIT"},
+            {"frame": 4, "agent": 0, "stdout": "WAIT"},
+            {"frame": 5, "agent": 3, "stdout": "WAIT"},
+        ]
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, self._original())
+
+    def test_opponent_dq_frame_count_cannot_exceed_turns(self):
+        log = self._log()
+        log["scores"] = [1.0, -1.0, -1.0, -1.0]
+        frames = [{"frame": 0}]
+        for index, agent in enumerate([0, 1, 2, 3, 0, 1, 2, 3, 3], start=1):
+            frame = {"frame": index, "agent": agent}
+            if agent == 0:
+                frame["stdout"] = "WAIT"
+            frames.append(frame)
+        log["frames"] = frames
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, self._original())
+
+    def test_widened_own_fault_summary_keywords_fail_closed(self):
+        for summary in ("Illegal move from $0", "Disqualified $0"):
+            log = self._log()
+            log["frames"][3]["summary"] = summary
+            with self.assertRaises(ValueError):
+                adapter.summarize(log, self._original())
+        log = self._log()
+        log["frames"][3]["summary"] = "Illegal move from $1"
+        self.assertEqual(adapter.summarize(log, self._original())["result"], "won")
+
     def test_reject_bad_frame_and_identity(self):
         log = self._log()
         log["frames"][1]["stdout"] = "JUMP"

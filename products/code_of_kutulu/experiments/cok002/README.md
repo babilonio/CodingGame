@@ -26,8 +26,8 @@ remain bit-for-bit unchanged.
 | `build/cok002/baseline` (frozen baseline binary) | `17d416e1f3bba460fa517f549a6ba806a20416b4022602e48efc9f44a73d2ecd` |
 | `experiments/cok001/candidate.cpp` (unchanged ref source) | `4639e842cd363927a5e1b71609efbac6a23cd2a599da617b3d0ab4adf262e04f` |
 | `build/cok002/cok001_candidate` (frozen ref binary) | `674c9f6d118090184e8a2f2b011023c831fde9a5b8e04ece8bd9aeafabd00573` |
-| `adapter.py` (own-seat frame validation hotfix; original `6182f2e39c0bbe76b943c2c31e4ab98aff51eda44e94c3553ece7d75a0ad8e24`) | `d5f2b9cea8f07b3afd1ba988731d920d7fdc117dcc202f86f03ca6b92af10b86` |
-| `experiments/cok002/rebind.json` | `b9d9648a0369d7e743dcb56ed482e6bc528d51e907c2c910d4bc3a52dd4cc469` |
+| `adapter.py` (own-seat frame validation hotfix; original `6182f2e39c0bbe76b943c2c31e4ab98aff51eda44e94c3553ece7d75a0ad8e24`) | `e59cd51008b9814f5131b8794cc9b40f6e06c707e7b43238d1a9a1847149dcb3` |
+| `experiments/cok002/rebind.json` | `e0fefab09a1e5d9cbceef54a79409c966a121bf0a03793a0a2373111d035f681` |
 | `contracts.py` | `dff3105dbae74d0f8e7498d94b5d01a52455363b1c753970b6e132944927cac7` |
 | `arena/replay_parity.py` (unchanged) | `466e6c321095d09e344a03e0971a49702c30b63a446f6b94f878502ad9c4db65` |
 | `arena/referee.py` (unchanged) | `f147da0a2d33fafdbd7717e9b4c91187292717c36ff8225ab182df82b5e420e6` |
@@ -58,7 +58,7 @@ remain bit-for-bit unchanged.
 | `products/code_of_kutulu/history/tickets.json` | `9117586421deacc811b9e137b5f9a128a9ece7de86fc79c45b2fb78aabef43fc` |
 
 Complete pin map: [pins.json](pins.json) (SHA-256
-`0fce326bd9db62dbc59081f7d502456a03e2a0f7a40c5cb41996885e86beedb2`).
+`a690d42849bc75b342b5d6dd7864b53411755fba603b7f1837debba9bb4e997c`).
 Frozen gate-manifest digest: `e3fe89eeb15e32d0d46007b85c9777cd3b721b3f8c488434a7df7668297f6502`.
 
 ## Candidate and panel

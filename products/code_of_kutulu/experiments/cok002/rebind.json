@@ -1,7 +1,7 @@
 {
   "path": "products/code_of_kutulu/adapter.py",
   "original_sha256": "6182f2e39c0bbe76b943c2c31e4ab98aff51eda44e94c3553ece7d75a0ad8e24",
-  "current_sha256": "d5f2b9cea8f07b3afd1ba988731d920d7fdc117dcc202f86f03ca6b92af10b86",
+  "current_sha256": "e59cd51008b9814f5131b8794cc9b40f6e06c707e7b43238d1a9a1847149dcb3",
   "reason": "Post-qualification live-screen hotfix: strict own-seat frame validation accepts opponent-only higher-league stdout and timeout/error frames while failing closed on candidate seat faults using verified 0-indexed $seat summaries.",
   "preserved": {
     "candidate_source": "0d8db800a54a65ad9029023211167262dfe2470dca2a3656efb53c605f413074",

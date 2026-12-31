@@ -26,23 +26,34 @@ MUTATIONS = [
 ]
 
 
-def _scores(log):
+def _scores(log, seat):
+    if not isinstance(log, dict):
+        raise ValueError("Invalid replay log")
+    if type(seat) is not int or not 0 <= seat < 4:
+        raise ValueError("Invalid replay seat")
     scores = log.get("scores")
     if not isinstance(scores, list) or len(scores) != 4:
         raise ValueError("Expected four 4-player scores")
     normalized = []
-    for value in scores:
-        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+    for index, value in enumerate(scores):
+        if type(value) not in (int, float) or not math.isfinite(value):
             raise ValueError("Invalid 4-player score")
         if int(value) != value:
             raise ValueError("Non-integral survival score")
-        normalized.append(int(value))
+        score = int(value)
+        if index == seat:
+            if score < 0:
+                raise ValueError("Invalid 4-player score")
+        elif score < -1:
+            raise ValueError("Invalid 4-player score")
+        normalized.append(score)
     return normalized
 
 
 _SEAT_REF_RE = re.compile(r"\$([0-9]+)(?![0-9])")
 _OWN_FAULT_SUMMARY_RE = re.compile(
-    r"invalid move|timeout|timed out|error|eliminat", re.IGNORECASE)
+    r"invalid|illegal|timeout|timed out|error|eliminat|disqual|crash|forfeit|exception|bad move|fail",
+    re.IGNORECASE)
 
 
 def _validate_summary(frame, seat):
@@ -71,29 +82,38 @@ def _validate_frames(log, scores, seat):
     turns = max(scores) + 1
     if not 1 <= turns <= 250:
         raise ValueError("Replay turn count outside Wood 3 bounds")
-    expected = [agent for turn in range(turns) for agent in range(4)
-                if scores[agent] >= turn]
-    if len(frames) != len(expected) + 1:
-        raise ValueError("Replay frame count contradicts final scores")
-    own_frames = 0
+    obs_counts = [0, 0, 0, 0]
     for index, frame in enumerate(frames[1:], start=1):
         if not isinstance(frame, dict):
             raise ValueError(f"Invalid or misplaced frame {index}")
         _validate_summary(frame, seat)
         agent = frame.get("agent")
         if (type(frame.get("frame")) is not int or frame["frame"] != index
-                or type(agent) is not int or not 0 <= agent < 4
-                or agent != expected[index - 1]):
+                or type(agent) is not int or not 0 <= agent < 4):
             raise ValueError(f"Invalid or misplaced frame {index}")
+        obs_counts[agent] += 1
         if agent == seat:
-            own_frames += 1
             if "error" in frame or frame.get("timeout"):
                 raise ValueError(f"Invalid candidate frame {index}")
             output = frame.get("stdout")
             if not isinstance(output, str) or not output.strip():
                 raise ValueError("Missing player stdout")
             responses(output.splitlines(), 1)
-    if own_frames != scores[seat] + 1:
+    for player in range(4):
+        if scores[player] >= 0:
+            if obs_counts[player] != scores[player] + 1:
+                raise ValueError("Replay frame count contradicts final scores")
+        else:
+            if player == seat:
+                raise ValueError("Invalid candidate score")
+            if not 0 <= obs_counts[player] <= turns:
+                raise ValueError("Invalid disqualified opponent frame count")
+    expected = [player for turn in range(turns) for player in range(4)
+                if turn < obs_counts[player]]
+    actual = [frame["agent"] for frame in frames[1:]]
+    if len(frames) != len(expected) + 1 or actual != expected:
+        raise ValueError("Replay frame sequence contradicts round-robin schedule")
+    if obs_counts[seat] != scores[seat] + 1:
         raise ValueError("Candidate frame count contradicts candidate score")
     return turns
 
@@ -116,10 +136,10 @@ def summarize(log, original):
         raise ValueError("Invalid replay log")
     if log.get("fail_cause"):
         raise ValueError("Replay recorded a referee failure")
-    scores = _scores(log)
     seat = original["seat"]
     if type(seat) is not int or not 0 <= seat < 4:
         raise ValueError("Invalid replay seat")
+    scores = _scores(log, seat)
     turns = _validate_frames(log, scores, seat)
     ranking = _validate_ranking(log, scores)
     own = scores[seat]
@@ -150,7 +170,7 @@ def analyze_battle(log, seat):
     agents = log.get("agents")
     if not isinstance(agents, list) or len(agents) != 4:
         raise ValueError("Expected a 4-player log")
-    scores = _scores(log)
+    scores = _scores(log, seat)
     turns_played = moves = waits = 0
     for frame in log.get("frames") or []:
         if isinstance(frame, dict) and frame.get("agent") == seat:
