@@ -1,0 +1,34 @@
+{
+  "name": "Code of Kutulu",
+  "id": "code-of-kutulu",
+  "icon": "code",
+  "port": "Compare the deterministic C++17 Wood 3 baseline with frozen Python decisions.",
+  "strategy": "Check 4-player entity parsing, grouping, wanderer escape, header parameters and unknown-cell tolerance.",
+  "mutations": "Omit flushing, corrupt action syntax, shift the wanderer distance boundary or retain stale flee state.",
+  "protocol": "Read map, four header parameters and entity lines; flush one WAIT or MOVE x y line per turn.",
+  "scenarios": "Grouping, approach, corridor boundary escape, unknown map/entity tolerance and seeded 4-player turns.",
+  "evidence": {
+    "title": "Wood 3 onboarding, pending independent review",
+    "note": "Live-confirmed Wood 3 referee and parity PASS on the single approved optionless discovery probe; candidate frozen; qualification-01 reserved unspent; zero additional live games or submissions.",
+    "links": [
+      [
+        "Guide",
+        "README.md"
+      ],
+      [
+        "Review packet",
+        "experiments/cok001/README.md"
+      ]
+    ],
+    "metrics": [
+      [
+        "Lines per turn",
+        "1"
+      ],
+      [
+        "First / turn budget",
+        "1000 / 50 ms"
+      ]
+    ]
+  }
+}

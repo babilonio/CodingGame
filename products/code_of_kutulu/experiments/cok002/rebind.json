@@ -1,0 +1,15 @@
+{
+  "path": "products/code_of_kutulu/adapter.py",
+  "original_sha256": "6182f2e39c0bbe76b943c2c31e4ab98aff51eda44e94c3553ece7d75a0ad8e24",
+  "current_sha256": "e59cd51008b9814f5131b8794cc9b40f6e06c707e7b43238d1a9a1847149dcb3",
+  "reason": "Post-qualification live-screen hotfix: strict own-seat frame validation accepts opponent-only higher-league stdout and timeout/error frames while failing closed on candidate seat faults using verified 0-indexed $seat summaries.",
+  "preserved": {
+    "candidate_source": "0d8db800a54a65ad9029023211167262dfe2470dca2a3656efb53c605f413074",
+    "candidate_binary": "b9e527c3a4615633ac72244e66961807c41902e2176e1b58ba2fd5c27bb65aa9",
+    "baseline_source": "21f5b55074b1d588be27d041feacf197bda13e2a9332868358581af5bddb9c2a",
+    "baseline_binary": "17d416e1f3bba460fa517f549a6ba806a20416b4022602e48efc9f44a73d2ecd",
+    "qualification_spec": "94bccf8b9e4b8a025cee4676879dce5fccd034ad87f06241e479a38ec0f78048",
+    "live_plan": "43da52a82f662c4aca52dbd90ee4df7a73ca1ea65d29111fb084b472c500b3fa",
+    "splits": "f2d86dda730585760447f359c72d76eabfb1ca76b2b4e9885467324b1a23823d"
+  }
+}

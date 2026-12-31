@@ -1,0 +1,46 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "runner": "factory.job verify --count 5000",
+      "required": true
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000",
+      "required": true
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "runner": "products.code_of_kutulu.experiments.cok001.latency",
+      "required": true,
+      "config_sha256": "7b2aa130b1710e97a8764771ff4edcb650150a56630690ceac9322c83b240163"
+    },
+    {
+      "gate_id": "live-parity",
+      "kind": "custom",
+      "runner": "products.code_of_kutulu.arena.replay_parity",
+      "required": true,
+      "config_sha256": "a7a7ffb45ace16fad4e27e179f77dc8f052458cbea1a4f5123e2aa25b14b5547"
+    },
+    {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "runner": "products.code_of_kutulu.experiments.cok001.qualify (explicit per-seat/per-family 95% lower gates; qualification-01 unspent)",
+      "required": true,
+      "config_sha256": "9e869d566def5760db76951436d7bafccf933cf21742ecc46a5fabeef0992ec9"
+    },
+    {
+      "gate_id": "live-paired",
+      "kind": "live_paired",
+      "runner": "factory.job run-plan --work-plan <copy> against runs/code_of_kutulu/COK-001.plan.json",
+      "required": true,
+      "config_sha256": "240fabb75c8ab3f6196682af7954ecfbd594504d1967a0113f1a22f8645f97f6"
+    }
+  ]
+}

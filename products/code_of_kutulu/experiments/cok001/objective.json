@@ -1,0 +1,25 @@
+{
+  "campaign_id": "cok-gold-01",
+  "product": "code_of_kutulu",
+  "connector": "codingame",
+  "goal_predicate": {
+    "target_metric": "tier",
+    "operator": "==",
+    "target_value": "Gold",
+    "require_settled": true,
+    "min_settled_samples": 1
+  },
+  "budgets": {
+    "cost_meter": "cok001-meter",
+    "max_cost_units": 12,
+    "max_wall_seconds": 172800,
+    "max_tickets": 12,
+    "max_external_evals": 160,
+    "max_releases": 6,
+    "max_stagnant_cycles": 3
+  },
+  "authority": {
+    "release_authorized": false,
+    "rollback_authorized": false
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "rules": "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e",
+  "baseline_sha256": "21f5b55074b1d588be27d041feacf197bda13e2a9332868358581af5bddb9c2a",
+  "candidate_sha256": "0d8db800a54a65ad9029023211167262dfe2470dca2a3656efb53c605f413074",
+  "min_pairs": 12,
+  "min_gain": 0.125,
+  "pairs": [
+    {
+      "game_id": 957700001,
+      "options": "seed=3462018480551422948",
+      "seat": 0,
+      "opponents": [
+        1947734,
+        2077414,
+        5141744
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700001-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700001-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957700002,
+      "options": "seed=-1968171045994487889",
+      "seat": 0,
+      "opponents": [
+        1947734,
+        2591351,
+        5317808
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700002-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700002-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957700003,
+      "options": "seed=3756164579166930153",
+      "seat": 0,
+      "opponents": [
+        1947734,
+        4083095,
+        5688937
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700003-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700003-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957700004,
+      "options": "seed=8976513386584591639",
+      "seat": 0,
+      "opponents": [
+        1947734,
+        3777771,
+        4420985
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700004-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700004-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957700005,
+      "options": "seed=4450951343830373773",
+      "seat": 0,
+      "opponents": [
+        1947734,
+        3095511,
+        4833191
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700005-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700005-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957700006,
+      "options": "seed=1489786453556659096",
+      "seat": 0,
+      "opponents": [
+        1947734,
+        3536053,
+        5305491
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700006-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700006-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957700007,
+      "options": "seed=6395104022109451158",
+      "seat": 0,
+      "opponents": [
+        2591351,
+        4083095,
+        5141744
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700007-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700007-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957700008,
+      "options": "seed=-798699406654886493",
+      "seat": 0,
+      "opponents": [
+        2077414,
+        5317808,
+        5688937
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700008-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700008-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957700009,
+      "options": "seed=7708336447882821076",
+      "seat": 0,
+      "opponents": [
+        3095511,
+        3777771,
+        4833191
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700009-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700009-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957700010,
+      "options": "seed=-9064282256892086330",
+      "seat": 0,
+      "opponents": [
+        3536053,
+        4420985,
+        5305491
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700010-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700010-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957700011,
+      "options": "seed=-6539987933233592224",
+      "seat": 0,
+      "opponents": [
+        2571823,
+        3095684,
+        5383660
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700011-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700011-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957700012,
+      "options": "seed=-4522482503335468697",
+      "seat": 0,
+      "opponents": [
+        3414447,
+        5514758,
+        6777445
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "match",
+      "baseline": "runs/code_of_kutulu/COK-002/957700012-baseline.json",
+      "candidate": "runs/code_of_kutulu/COK-002/957700012-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    }
+  ]
+}

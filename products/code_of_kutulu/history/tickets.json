@@ -1,0 +1,90 @@
+{
+  "COK-001": [
+    {
+      "seq": 2003,
+      "ticket": "COK-001",
+      "time": 1798738089.3928049,
+      "action": "create",
+      "state": "queued",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2004,
+      "ticket": "COK-001",
+      "time": 1798738089.4898036,
+      "action": "start",
+      "state": "active",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "Started bounded job job-1798738089489385065-f2702a94 at 59bca97",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2005,
+      "ticket": "COK-001",
+      "time": 1798741722.015881,
+      "action": "block",
+      "state": "blocked",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "Retired after qualification-01 honest FAIL (41/46 gates passed; +65/512 = +0.1270, CI [+0.0488, +0.2109]; 5 failed gates: cross-dense-turtle-gain=-1/64 (-0.0156), family-baseline-lower=-1/128 (-0.0078), family-turtle-lower=-5/128 (-0.0391), seat-0-lower=-13/128 (-0.1016), stratum-open-lower=0; report runs/code_of_kutulu/qualification-01/report.json; 0 live screen games spent, 0 submissions).",
+      "run": null,
+      "sha": null
+    }
+  ],
+  "COK-002": [
+    {
+      "seq": 2006,
+      "ticket": "COK-002",
+      "time": 1798743470.9786158,
+      "action": "create",
+      "state": "queued",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2007,
+      "ticket": "COK-002",
+      "time": 1798743471.1232805,
+      "action": "start",
+      "state": "active",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "Started bounded job job-1798743471122828014-d44c62df at 428ccb7",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2008,
+      "ticket": "COK-002",
+      "time": 1798750415.2852833,
+      "action": "requeue",
+      "state": "queued",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": null,
+      "note": "Prior job job-1798743471122828014-d44c62df stopped cleanly (pending=0, games_used=8, max_attempts=2) after audited adapter.py hotfixes c314047d and 5200402a; starting clean continuation job with unchanged frozen candidate/gates/qualification-02.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2009,
+      "ticket": "COK-002",
+      "time": 1798750415.3584948,
+      "action": "start",
+      "state": "active",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "Started bounded job job-1798750415358198693-b6f011c0 at 5200402",
+      "run": null,
+      "sha": null
+    }
+  ]
+}
