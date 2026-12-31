@@ -62,6 +62,78 @@ class SummarizeTests(unittest.TestCase):
         metrics = adapter.analyze_battle(log, 0)
         self.assertEqual((metrics["turns"], metrics["moves"], metrics["waits"]), (2, 0, 2))
 
+    def _original(self):
+        return {"game_id": 123, "options": "seed=7", "seat": 0,
+                "opponents": [11, 22, 33], "scores": [0.0, 0.0, 0.0, 0.0]}
+
+    def test_opponent_plan_stdout_and_invalid_move_summary_pass(self):
+        log = self._log()
+        log["frames"][2]["stdout"] = "PLAN"
+        log["frames"][3]["summary"] = "Invalid move from $1\nInvalid move from $3"
+        summary = adapter.summarize(log, self._original())
+        self.assertEqual(summary["result"], "won")
+        self.assertEqual(summary["scores"], [1, 0, 0, 0])
+
+    def test_opponent_timeout_and_error_frames_pass(self):
+        log = self._log()
+        log["frames"][2]["timeout"] = True
+        log["frames"][3]["error"] = "opponent crashed"
+        summary = adapter.summarize(log, self._original())
+        self.assertEqual(summary["result"], "won")
+
+    def test_own_seat_plan_stdout_fails_closed(self):
+        log = self._log()
+        log["frames"][1]["stdout"] = "PLAN"
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, self._original())
+
+    def test_own_seat_missing_stdout_fails_closed(self):
+        for value in (None, "", "   "):
+            log = self._log()
+            if value is None:
+                del log["frames"][1]["stdout"]
+            else:
+                log["frames"][1]["stdout"] = value
+            with self.assertRaises(ValueError):
+                adapter.summarize(log, self._original())
+
+    def test_own_seat_timeout_fails_closed(self):
+        log = self._log()
+        log["frames"][1]["timeout"] = True
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, self._original())
+
+    def test_own_seat_error_fails_closed(self):
+        log = self._log()
+        log["frames"][1]["error"] = "candidate crashed"
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, self._original())
+
+    def test_own_seat_invalid_move_summary_fails_closed(self):
+        log = self._log()
+        log["frames"][3]["summary"] = "Invalid move from $0"
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, self._original())
+
+    def test_summary_seat_references_are_zero_indexed(self):
+        log = self._log()
+        log["agents"] = [
+            {"index": 0, "me": False, "agent_id": 11},
+            {"index": 1, "me": True, "agent_id": -1},
+            {"index": 2, "me": False, "agent_id": 22},
+            {"index": 3, "me": False, "agent_id": 33},
+        ]
+        log["scores"] = [1.0, 1.0, 0.0, 0.0]
+        log["ranking"] = [0, 1, 2, 3]
+        log["frames"].append({"frame": 6, "agent": 1, "stdout": "WAIT"})
+        original = {"game_id": 123, "options": "seed=7", "seat": 1,
+                    "opponents": [11, 22, 33], "scores": [0.0, 0.0, 0.0, 0.0]}
+        log["frames"][3]["summary"] = "Invalid move from $0"
+        self.assertEqual(adapter.summarize(log, original)["scores"], [1, 1, 0, 0])
+        log["frames"][3]["summary"] = "Invalid move from $1"
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, original)
+
     def test_reject_bad_frame_and_identity(self):
         log = self._log()
         log["frames"][1]["stdout"] = "JUMP"

@@ -10,8 +10,11 @@ zero self-reviews/approvals, and never pushed. Campaign `cok-gold-01` keeps
 `job-1798743471122828014-d44c62df` (`--actor deepseek-v4.1-flash-impl`,
 `max_games=24`, `max_submits=1`, `max_seconds=86400`, `max_attempts=2`).
 No `factory/` file, `docs/factory-atlas/` file, other product, frozen
-`arena/referee.py`, `arena/replay_parity.py`, `adapter.py`, or `cok001`
-historical artifact was modified.
+`arena/referee.py`, `arena/replay_parity.py`, or `cok001` historical artifact
+was modified. After `qualification-02` and the live screen, `adapter.py`
+received only the own-seat frame-validation hotfix recorded in
+[rebind.json](rebind.json); all candidate/binary/qualification/plan digests
+remain bit-for-bit unchanged.
 
 ## Frozen artifacts and SHA-256
 
@@ -23,7 +26,8 @@ historical artifact was modified.
 | `build/cok002/baseline` (frozen baseline binary) | `17d416e1f3bba460fa517f549a6ba806a20416b4022602e48efc9f44a73d2ecd` |
 | `experiments/cok001/candidate.cpp` (unchanged ref source) | `4639e842cd363927a5e1b71609efbac6a23cd2a599da617b3d0ab4adf262e04f` |
 | `build/cok002/cok001_candidate` (frozen ref binary) | `674c9f6d118090184e8a2f2b011023c831fde9a5b8e04ece8bd9aeafabd00573` |
-| `adapter.py` (unchanged strict 4-player summarize/analyze) | `6182f2e39c0bbe76b943c2c31e4ab98aff51eda44e94c3553ece7d75a0ad8e24` |
+| `adapter.py` (own-seat frame validation hotfix; original `6182f2e39c0bbe76b943c2c31e4ab98aff51eda44e94c3553ece7d75a0ad8e24`) | `d5f2b9cea8f07b3afd1ba988731d920d7fdc117dcc202f86f03ca6b92af10b86` |
+| `experiments/cok002/rebind.json` | `b9d9648a0369d7e743dcb56ed482e6bc528d51e907c2c910d4bc3a52dd4cc469` |
 | `contracts.py` | `dff3105dbae74d0f8e7498d94b5d01a52455363b1c753970b6e132944927cac7` |
 | `arena/replay_parity.py` (unchanged) | `466e6c321095d09e344a03e0971a49702c30b63a446f6b94f878502ad9c4db65` |
 | `arena/referee.py` (unchanged) | `f147da0a2d33fafdbd7717e9b4c91187292717c36ff8225ab182df82b5e420e6` |
@@ -54,7 +58,7 @@ historical artifact was modified.
 | `products/code_of_kutulu/history/tickets.json` | `9117586421deacc811b9e137b5f9a128a9ece7de86fc79c45b2fb78aabef43fc` |
 
 Complete pin map: [pins.json](pins.json) (SHA-256
-`7a24adf93d43b5f1daf93d1f04f2c5968480df5a9ce6d7ee42dc3e31ce00cb74`).
+`0fce326bd9db62dbc59081f7d502456a03e2a0f7a40c5cb41996885e86beedb2`).
 Frozen gate-manifest digest: `e3fe89eeb15e32d0d46007b85c9777cd3b721b3f8c488434a7df7668297f6502`.
 
 ## Candidate and panel

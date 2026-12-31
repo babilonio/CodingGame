@@ -23,6 +23,7 @@ EXPECTED_FILES = {
     "cok001_reference_source": "products/code_of_kutulu/experiments/cok001/candidate.cpp",
     "cok001_reference_binary": "build/cok002/cok001_candidate",
     "adapter_source": "products/code_of_kutulu/adapter.py",
+    "adapter_rebind": "products/code_of_kutulu/experiments/cok002/rebind.json",
     "contracts_source": "products/code_of_kutulu/contracts.py",
     "reference_source": "products/code_of_kutulu/reference.py",
     "replay_parity_source": "products/code_of_kutulu/arena/replay_parity.py",
@@ -69,6 +70,34 @@ def read(path):
 
 def bind(paths):
     return digest("".join(digest(Path(p).read_bytes()) for p in paths).encode())
+
+
+def bind_legacy_adapter(paths, adapter_path, legacy_sha):
+    adapter = Path(adapter_path).resolve()
+    parts = []
+    for path in paths:
+        item = Path(path)
+        parts.append(legacy_sha if item.resolve() == adapter else digest(item.read_bytes()))
+    return digest("".join(parts).encode())
+
+
+def verify_rebind(pins, hashes):
+    rebind = read(ROOT / pins["files"]["adapter_rebind"])
+    require(set(rebind) == {"path", "original_sha256", "current_sha256", "reason", "preserved"},
+            "rebind schema")
+    require(rebind["path"] == pins["files"]["adapter_source"], "rebind path")
+    require(rebind["original_sha256"] == "6182f2e39c0bbe76b943c2c31e4ab98aff51eda44e94c3553ece7d75a0ad8e24",
+            "rebind original adapter")
+    require(rebind["current_sha256"] == hashes["adapter_source"]
+            == pins["sha256"]["adapter_source"], "rebind current adapter")
+    require(isinstance(rebind["reason"], str) and rebind["reason"].strip(), "rebind reason")
+    preserved = rebind["preserved"]
+    require(isinstance(preserved, dict) and set(preserved) == {
+        "candidate_source", "candidate_binary", "baseline_source", "baseline_binary",
+        "qualification_spec", "live_plan", "splits"}, "rebind preserved schema")
+    for key, expected in preserved.items():
+        require(hashes[key] == expected == pins["sha256"][key], f"rebind frozen artifact {key}")
+    return rebind
 
 
 def read_job(job_id):
@@ -258,6 +287,7 @@ def audit():
         require(hashes[key] == pins["sha256"][key], f"digest drift {key}")
     candidate = (ROOT / pins["files"]["candidate_source"]).read_bytes()
     require(0 < len(candidate) < 100000, "candidate source size")
+    rebind = verify_rebind(pins, hashes)
     job, gates, by_id = check_job(pins, pins["files"], hashes)
     require({g["gate_id"] for g in gates["gates"]} ==
             {"strategy", "sanitizer", "latency", "live-parity", "development-02",
@@ -271,12 +301,14 @@ def audit():
         ROOT / pins["files"]["contracts_source"], ROOT / pins["files"]["probe"],
         ROOT / pins["files"]["probe_diag_1"], ROOT / pins["files"]["probe_diag_2"]]),
         "live-parity config")
-    require(by_id["development-02"]["config_sha256"] == bind([
+    require(by_id["development-02"]["config_sha256"] == bind_legacy_adapter([
         ROOT / pins["files"]["development_source"], ROOT / pins["files"]["panel_source"],
         ROOT / pins["files"]["splits_source"], ROOT / pins["files"]["candidate_source"],
         ROOT / pins["files"]["baseline_source"], ROOT / pins["files"]["cok001_reference_source"],
         ROOT / pins["files"]["referee_source"], ROOT / pins["files"]["adapter_source"],
-        ROOT / pins["files"]["contracts_source"]]), "development config")
+        ROOT / pins["files"]["contracts_source"]],
+        ROOT / pins["files"]["adapter_source"], rebind["original_sha256"]),
+        "development config")
     require(by_id["qualification"]["config_sha256"] == bind([
         ROOT / pins["files"]["qualify_source"], ROOT / pins["files"]["qualification_spec"],
         ROOT / pins["files"]["splits"]]), "qualification config")
@@ -366,7 +398,13 @@ def audit():
     }, "development binaries")
     for rel, expected in frozen["files"].items():
         path = ROOT / rel
-        require(path.is_file() and digest(path.read_bytes()) == expected, f"development input {rel}")
+        require(path.is_file(), f"development input {rel}")
+        if rel == pins["files"]["adapter_source"]:
+            require(expected == rebind["original_sha256"]
+                    and hashes["adapter_source"] == rebind["current_sha256"],
+                    "development adapter rebind")
+        else:
+            require(digest(path.read_bytes()) == expected, f"development input {rel}")
     for rel in ("products/code_of_kutulu/experiments/cok002/candidate.cpp",
                 "products/code_of_kutulu/bot.cpp",
                 "products/code_of_kutulu/experiments/cok001/candidate.cpp",
@@ -406,6 +444,7 @@ def audit():
         "development_layouts": len(data["development-02"]),
         "development_pairs": development["overall"]["pair_count"],
         "recorded_gates": ["strategy", "sanitizer", "latency", "live-parity", "development-02"],
+        "adapter_rebind": "PASS",
         "live_games_during_followup": 0,
         "submissions": 0,
     }
