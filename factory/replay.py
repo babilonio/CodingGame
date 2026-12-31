@@ -311,3 +311,124 @@ def replay(product, game_id, version):
     finally:
         print("Report", save_report(product.RUNS, "replay", report))
     print(json.dumps(report["summary"], indent=2))
+
+
+def inspect_log(path, *, max_bytes=50_000_000):
+    """Read-only summary of a local replay JSON without emitting raw frames, stderr, or nicknames."""
+    src = Path(path)
+    if not src.is_file():
+        raise ValueError(f"Replay file not found: {src}")
+    size = src.stat().st_size
+    if size > max_bytes:
+        raise ValueError(f"Replay file exceeds {max_bytes} bytes: {size}")
+    raw = json.loads(src.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("Replay payload must be a JSON object")
+    if isinstance(raw.get("response"), dict) and isinstance(raw["response"].get("log"), dict):
+        log = raw["response"]["log"]
+    elif isinstance(raw.get("log"), dict):
+        log = raw["log"]
+    else:
+        log = raw
+    if not isinstance(log.get("frames"), list) or not isinstance(log.get("agents"), list):
+        raise ValueError("Replay log must contain 'agents' and 'frames' lists")
+
+    if "game_options" not in log:
+        opt_state, opt_val = "missing", None
+    elif log["game_options"] is None:
+        opt_state, opt_val = "null", None
+    elif log["game_options"] == "":
+        opt_state, opt_val = "empty", ""
+    elif isinstance(log["game_options"], str):
+        opt_state, opt_val = "present", log["game_options"]
+    else:
+        opt_state, opt_val = "non_string", repr(log["game_options"])
+
+    agents = log["agents"]
+    agent_indices = [a.get("index") for a in agents if isinstance(a, dict)]
+    own_seats = [a["index"] for a in agents if isinstance(a, dict) and a.get("me") is True]
+
+    frames = log["frames"]
+    frames_by_agent = {}
+    ref_counts = {}
+    error_frames = []
+    timeout_frames = []
+    stderr_by_agent = {}
+    for idx, frame in enumerate(frames):
+        if not isinstance(frame, dict):
+            continue
+        agent = frame.get("agent")
+        akey = "display" if agent is None else str(agent)
+        frames_by_agent[akey] = frames_by_agent.get(akey, 0) + 1
+        ref = frame.get("referee")
+        if isinstance(ref, str):
+            ref_key = (akey, ref)
+            ref_counts[ref_key] = ref_counts.get(ref_key, 0) + 1
+            if "timeout" in ref.lower():
+                timeout_frames.append(idx)
+        if "error" in frame or frame.get("timeout"):
+            error_frames.append(idx)
+        err = frame.get("stderr")
+        if isinstance(err, str) and err:
+            nbytes = len(err.encode("utf-8"))
+            st = stderr_by_agent.setdefault(
+                akey,
+                {
+                    "nonempty_frames": 0,
+                    "total_utf8_bytes": 0,
+                    "without_trailing_newline": 0,
+                    "last_nonempty_frame": None,
+                    "last_frame_bytes": 0,
+                },
+            )
+            st["nonempty_frames"] += 1
+            st["total_utf8_bytes"] += nbytes
+            if not err.endswith("\n"):
+                st["without_trailing_newline"] += 1
+            st["last_nonempty_frame"] = idx
+            st["last_frame_bytes"] = nbytes
+
+    for st in stderr_by_agent.values():
+        st["suspected_truncation"] = st["total_utf8_bytes"] >= 8000 and st["without_trailing_newline"] > 0
+
+    referee_messages = [
+        {"agent": akey, "referee": ref, "count": cnt}
+        for (akey, ref), cnt in sorted(ref_counts.items())
+    ]
+    return {
+        "game_id": log.get("game_id"),
+        "game_options_state": opt_state,
+        "game_options": opt_val,
+        "agent_count": len(agents),
+        "agent_indices": agent_indices,
+        "own_seats": own_seats,
+        "scores": log.get("scores"),
+        "ranking": log.get("ranking"),
+        "fail_cause": log.get("fail_cause"),
+        "frame_count": len(frames),
+        "frames_by_agent": dict(sorted(frames_by_agent.items())),
+        "referee_messages": referee_messages,
+        "error_frames": error_frames,
+        "timeout_frames": timeout_frames,
+        "stderr_summary": dict(sorted(stderr_by_agent.items())),
+    }
+
+
+def main(argv=None):
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Read-only replay log inspection.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    ins = sub.add_parser("inspect", help="Summarize a local replay JSON without raw text or nicknames")
+    ins.add_argument("log_file", type=Path)
+    ins.add_argument("--max-bytes", type=int, default=50_000_000)
+    args = parser.parse_args(argv)
+    try:
+        out = inspect_log(args.log_file, max_bytes=args.max_bytes)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(out, indent=2))
+
+
+if __name__ == "__main__":
+    main()

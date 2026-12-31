@@ -12,6 +12,7 @@ import csv
 from datetime import datetime, timezone
 import importlib
 import json
+import math
 import os
 from pathlib import Path
 import sqlite3
@@ -484,21 +485,46 @@ class TelemetryStore:
                 log = raw["log"] if isinstance(raw, dict) and "log" in raw and isinstance(raw["log"], dict) else raw
                 gid = int(log["game_id"])
                 self._check_battle_rules_conflict_tx(db, product, sid, gid, rules_key)
-                agents = log.get("agents") or []
+                agents = log.get("agents")
+                if not isinstance(agents, list) or len(agents) < 2:
+                    raise ValueError(f"Game {gid}: expected at least 2 agents")
+                num_players = len(agents)
+                indices = []
+                for a in agents:
+                    if not isinstance(a, dict) or type(a.get("index")) is not int:
+                        raise ValueError(f"Game {gid}: invalid agent index")
+                    indices.append(a["index"])
+                if len(set(indices)) != num_players or set(indices) != set(range(num_players)):
+                    raise ValueError(f"Game {gid}: agent indices must be unique 0..{num_players - 1}")
                 mine = [a for a in agents if a.get("me") is True]
-                others = [a for a in agents if not a.get("me")]
-                if len(mine) != 1 or len(others) != 1:
-                    raise ValueError(f"Game {gid}: expected exactly one own and one opposing agent")
-                seat = int(mine[0]["index"])
-                if seat not in (0, 1):
-                    raise ValueError(f"Game {gid}: invalid seat {seat}")
-                opp_raw = others[0].get("agent_id")
-                opp_id = int(opp_raw) if type(opp_raw) is int else None
-                scores = log["scores"]
-                own_score, enemy_score = float(scores[seat]), float(scores[1 - seat])
+                others = [a for a in agents if a.get("me") is not True]
+                if len(mine) != 1 or len(others) != num_players - 1:
+                    raise ValueError(f"Game {gid}: expected exactly one own agent")
+                seat = mine[0]["index"]
+                if num_players == 2:
+                    opp_raw = others[0].get("agent_id")
+                    opp_id = opp_raw if type(opp_raw) is int else None
+                else:
+                    opp_id = None
+                scores = log.get("scores")
+                if (
+                    not isinstance(scores, list)
+                    or len(scores) != num_players
+                    or any(type(s) not in (int, float) or not math.isfinite(s) for s in scores)
+                ):
+                    raise ValueError(f"Game {gid}: invalid scores for {num_players} players")
+                own_score = float(scores[seat])
+                enemy_score = max(float(scores[i]) for i in range(num_players) if i != seat)
                 result = "win" if own_score > enemy_score else ("loss" if own_score < enemy_score else "draw")
                 frames = log["frames"]
-                turns = (len(frames) - 1) // 2
+                if isinstance(frames, list) and any(
+                    isinstance(f, dict) and type(f.get("agent")) is int for f in frames
+                ):
+                    turns = sum(
+                        1 for f in frames if isinstance(f, dict) and type(f.get("agent")) is int and f["agent"] == seat
+                    )
+                else:
+                    turns = (len(frames) - 1) // 2
                 metrics = product_mod.analyze_battle(log, seat)
                 ended_utc = log.get("ended_at") or ended.get(gid)
                 cur = db.execute(
@@ -1114,7 +1140,8 @@ class TelemetryStore:
             win_rate = round(wins / n, 4) if n else None
             avg_turns = round(sum(g["turns"] for g in games) / n, 2) if n else None
             by_seat = {}
-            for seat in (0, 1):
+            seat_ids = sorted({0, 1} | {int(g["seat"]) for g in games})
+            for seat in seat_ids:
                 sg = [g for g in games if g["seat"] == seat]
                 sn = len(sg)
                 sw = sum(1 for g in sg if g["result"] == "win")
@@ -1388,27 +1415,41 @@ class TelemetryStore:
 
         rows = {}
         before = None
+        seen_cursors = set()
         while True:
             page = _call(
                 lambda b=before: connector.list_outcomes(product_mod.ID, cursor=b, submission_id=sid, limit=100)
             )
+            page_sid = page.get("submission_id") if isinstance(page, dict) else None
+            if page_sid is not None and int(page_sid) != sid:
+                raise ValueError(f"Battle page submission mismatch: {page_sid} != {sid}")
             for row in page.get("battles") or []:
                 if row.get("done"):
                     rows[str(row["game_id"])] = row
             before = page.get("next_before")
             if not before:
                 break
+            if before in seen_cursors:
+                raise ValueError(f"Battle pagination cursor cycle detected at {before!r}")
+            seen_cursors.add(before)
         (dest_dir / "battles.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
 
         logs_by_id = {}
         for gid_str in rows:
+            gid_int = int(gid_str)
             cache = dest_dir / f"{gid_str}.json"
             if cache.is_file():
                 payload = json.loads(cache.read_text(encoding="utf-8"))
+                log_obj = payload["log"] if isinstance(payload, dict) and isinstance(payload.get("log"), dict) else payload
+                if not isinstance(log_obj, dict) or log_obj.get("game_id") is None or int(log_obj["game_id"]) != gid_int:
+                    raise ValueError(f"Cached replay game_id mismatch for {gid_int}: got {log_obj.get('game_id') if isinstance(log_obj, dict) else None!r}")
             else:
-                payload = _call(lambda g=int(gid_str): connector.fetch_outcome(g))
+                payload = _call(lambda g=gid_int: connector.fetch_outcome(g))
+                log_obj = payload["log"] if isinstance(payload, dict) and isinstance(payload.get("log"), dict) else payload
+                if not isinstance(log_obj, dict) or log_obj.get("game_id") is None or int(log_obj["game_id"]) != gid_int:
+                    raise ValueError(f"Fetched replay game_id mismatch for {gid_int}: got {log_obj.get('game_id') if isinstance(log_obj, dict) else None!r}")
                 cache.write_text(json.dumps(payload), encoding="utf-8")
-            logs_by_id[int(gid_str)] = payload
+            logs_by_id[gid_int] = payload
 
         start_ts = sub.get("submitted_at")
         raw_hist = ((prog.get("raw") or {}).get("league_history")) or []
@@ -1527,6 +1568,7 @@ class TelemetryStore:
             "archive_dir": str(dest_dir),
             "completed_battles": len(rows),
             "matched_battles": len(seen),
+            "unmatched_battles": len(rows) - len(seen),
             "slices": slices,
         }
         if export or out_path is not None:
@@ -1743,6 +1785,7 @@ def main():
     sy.add_argument("product", choices=sorted(tickets.PRODUCTS))
     sy.add_argument("submission_id", type=int)
     sy.add_argument("--db", type=Path, default=DATABASE)
+    sy.add_argument("--jobs-db", type=Path, default=tickets.DATABASE)
     sy.add_argument("--archive-dir", type=Path)
     sy.add_argument("--ticket-id")
     sy.add_argument("--source-sha256")
@@ -1802,6 +1845,7 @@ def main():
                 ticket_id=args.ticket_id,
                 source_sha256=args.source_sha256,
                 league_rules=lr_map or None,
+                jobs_db=args.jobs_db,
                 connector=conn,
                 scheduler=sched,
                 export=args.write,

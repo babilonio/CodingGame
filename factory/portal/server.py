@@ -254,18 +254,26 @@ def arena_snapshot(product, reader=None):
             if not any(a.get("me") for a in game["players"]):
                 unmarked.add(gid)
                 continue
-            (other,) = [a for a in game["players"] if not a.get("me")]
+            others = [a for a in game["players"] if not a.get("me")]
+            if not others:
+                raise ValueError("Missing opposing player")
             outcome = "pending"
             if game["done"]:
-                outcome = (
-                    "draw"
-                    if other["position"] == game["my_position"]
-                    else ("win" if game["my_position"] == 0 else "loss")
-                )
+                my_pos = game["my_position"]
+                min_pos = min(p["position"] for p in game["players"])
+                if my_pos > min_pos:
+                    outcome = "loss"
+                elif any(o["position"] == my_pos for o in others):
+                    outcome = "draw"
+                else:
+                    outcome = "win"
+            opponent_label = (
+                others[0].get("nickname", "Opponent")[:64] if len(others) == 1 else "Opponent"
+            )
             games[gid] = dict(
                 id=gid,
                 result=outcome,
-                opponent=other.get("nickname", "Opponent")[:64],
+                opponent=opponent_label,
                 time=game.get("ended_at"),
             )
         if "next_before" not in result:

@@ -630,6 +630,59 @@ def verify_negative_controls(controls):
     return {"verdict": _verdict(results), "controls": results}
 
 
+def check_policy_distinctness(policies, probes, *, validate=None, normalize=None):
+    """Verify deterministic, legal, pairwise-distinct policy signatures across sample probes.
+
+    Each entry in ``policies`` is a callable taking ``probe_input`` and returning a response.
+    Each policy is evaluated twice per probe from fresh input calls. A pair passes if at least
+    one probe produces a different normalized response.
+    """
+    _require(isinstance(policies, Mapping) and len(policies) >= 2, "need at least two policies")
+    probe_list = list(probes)
+    _require(probe_list, "empty probe set")
+    names = sorted(policies)
+    for name in names:
+        _require(_label(name) and callable(policies[name]), f"invalid policy {name!r}")
+
+    norm = normalize if normalize is not None else (lambda value: value)
+    signatures = {}
+    for name in names:
+        fn = policies[name]
+        sig = []
+        for probe_id, probe_input in probe_list:
+            _require(_label(str(probe_id)), "invalid probe id")
+            first = fn(probe_input)
+            second = fn(probe_input)
+            if validate is not None:
+                _require(validate(probe_input, first) is not False, f"{name} illegal on {probe_id}")
+                _require(validate(probe_input, second) is not False, f"{name} illegal on {probe_id}")
+            n1, n2 = norm(first), norm(second)
+            _require(n1 == n2, f"{name} nondeterministic on {probe_id}")
+            sig.append((str(probe_id), n1))
+        signatures[name] = sig
+
+    collisions = []
+    distinguishing = {}
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            diff_probe = next(
+                (pid for (pid, va), (_, vb) in zip(signatures[a], signatures[b], strict=True) if va != vb),
+                None,
+            )
+            key = f"{a}|{b}"
+            if diff_probe is None:
+                collisions.append(key)
+            else:
+                distinguishing[key] = diff_probe
+    return {
+        "verdict": "FAIL" if collisions else "PASS",
+        "families": names,
+        "probe_count": len(probe_list),
+        "collisions": collisions,
+        "distinguishing_probes": distinguishing,
+    }
+
+
 def sanitized_json(report):
     """Export aggregate evidence only. Private group, gate and metric names stay local."""
     public = {}

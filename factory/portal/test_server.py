@@ -227,3 +227,82 @@ class TicketPortalTests(unittest.TestCase):
         with patch.object(server, "REPO", self.root):
             state = server.state("one")
         self.assertEqual(state["attribution"], payload)
+
+    def test_arena_snapshot_handles_multiplayer_and_masks_opponents(self):
+        def fake_fetch(_product, path):
+            if path == "/progress":
+                return {
+                    "league": "Gold",
+                    "league_rank": 71,
+                    "league_total": 1116,
+                    "percentage": 100,
+                    "in_progress": False,
+                    "rank": 293,
+                    "total": 4746,
+                    "score": 26.09,
+                    "language": "C++",
+                    "submission_id": 42161909,
+                    "limits": {"requests": {"remaining": 20}},
+                }
+            if path.startswith("/battles"):
+                return {
+                    "submission_id": 42161909,
+                    "limits": {"requests": {"remaining": 19}},
+                    "battles": [
+                        {
+                            "game_id": 1,
+                            "done": True,
+                            "my_position": 0,
+                            "ended_at": "2026-12-31T12:00:00Z",
+                            "players": [
+                                {"me": True, "position": 0, "nickname": "Me"},
+                                {"me": False, "position": 1, "nickname": "Alpha"},
+                                {"me": False, "position": 2, "nickname": "Beta"},
+                            ],
+                        },
+                        {
+                            "game_id": 2,
+                            "done": True,
+                            "my_position": 0,
+                            "ended_at": "2026-12-31T12:01:00Z",
+                            "players": [
+                                {"me": True, "position": 0, "nickname": "Me"},
+                                {"me": False, "position": 0, "nickname": "Gamma"},
+                                {"me": False, "position": 2, "nickname": "Delta"},
+                            ],
+                        },
+                        {
+                            "game_id": 3,
+                            "done": True,
+                            "my_position": 1,
+                            "ended_at": "2026-12-31T12:02:00Z",
+                            "players": [
+                                {"me": True, "position": 1, "nickname": "Me"},
+                                {"me": False, "position": 1, "nickname": "Epsilon"},
+                                {"me": False, "position": 0, "nickname": "Zeta"},
+                            ],
+                        },
+                        {
+                            "game_id": 4,
+                            "done": False,
+                            "players": [
+                                {"me": True, "nickname": "Me"},
+                                {"me": False, "nickname": "Eta"},
+                                {"me": False, "nickname": "Theta"},
+                                {"me": False, "nickname": "Iota"},
+                            ],
+                        },
+                    ],
+                }
+            raise AssertionError(path)
+
+        snap = server.arena_snapshot("game_of_drones", reader=fake_fetch)
+        by_id = {g["id"]: g for g in snap["games"]}
+        self.assertEqual(by_id[1]["result"], "win")
+        self.assertEqual(by_id[2]["result"], "draw")
+        self.assertEqual(by_id[3]["result"], "loss")
+        self.assertEqual(by_id[4]["result"], "pending")
+        for g in snap["games"]:
+            self.assertEqual(g["opponent"], "Opponent")
+        for nick in ("Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota"):
+            self.assertNotIn(nick, json.dumps(snap))

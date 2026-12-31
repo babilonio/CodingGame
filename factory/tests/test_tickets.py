@@ -126,3 +126,25 @@ class TicketTests(unittest.TestCase):
         clone.update("one", "A-1", "complete", "Chris", "Tested")
         self.assertEqual(self.open().snapshot(key="A-1")[0]["state"], "done")
         self.assertEqual(len(self.open().snapshot(key="A-1")[0]["events"]), 4)
+
+    def test_cli_db_flag_before_and_after_subcommand(self):
+        import subprocess, sys
+
+        db_path = self.root / "isolated" / "tickets.sqlite3"
+        tfile = self.root / "new_ticket.json"
+        tfile.write_text(json.dumps(spec("Z-1")))
+        subprocess.run(
+            [sys.executable, "-B", "-m", "factory.tickets", "--db", str(db_path), "--product", "game_of_drones", "create", str(tfile)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        out = subprocess.run(
+            [sys.executable, "-B", "-m", "factory.tickets", "show", "Z-1", "--db", str(db_path), "--product", "game_of_drones"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        self.assertEqual(json.loads(out)["id"], "Z-1")
+        self.assertTrue(db_path.is_file())
+        self.assertEqual(self.queue.snapshot(key="Z-1"), [])

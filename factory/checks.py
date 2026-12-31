@@ -138,6 +138,7 @@ def check(
     holdout=None,
     holdout_candidate_sha=None,
     mutation=None,
+    candidate_metadata=None,
 ):
     """Port checks compare both programs. Strategy checks repeat the same candidate."""
     if mode not in ("port", "strategy") or not 1 <= count <= 100000:
@@ -156,6 +157,8 @@ def check(
         programs = {"candidate": candidate, other: product.REFERENCE if mode == "port" else candidate}
         for label, path in programs.items():
             report[label] = dict(file=path.name, sha256=digest(path.read_bytes()), cases={})
+        if candidate_metadata is not None:
+            report["candidate"]["build"] = dict(candidate_metadata)
         if mode == "strategy" and report["candidate"]["sha256"] != report[other]["sha256"]:
             raise OSError("Candidate changed between runs")
         if holdout is not None:

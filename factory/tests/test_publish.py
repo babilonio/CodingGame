@@ -717,6 +717,32 @@ class PublishTests(unittest.TestCase):
             with self.assertRaisesRegex(publish.HygieneError, "manifest digest"):
                 publish.publish_job(jid, db_path=db_path, repo_root=pub_root)
 
+    def test_combined_ticket_histories_restore_without_seq_collisions(self):
+        from factory import tickets as tickets_mod
+
+        histories = sorted((publish.ROOT / "products").glob("*/history/tickets.json"))
+        self.assertGreaterEqual(len(histories), 1)
+        seen_seq = {}
+        for path in histories:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for tid, events in data.items():
+                for ev in events:
+                    seq = ev["seq"]
+                    self.assertNotIn(
+                        seq,
+                        seen_seq,
+                        f"Global ticket seq collision {seq}: {seen_seq.get(seq)} vs {path.name}:{tid}",
+                    )
+                    seen_seq[seq] = f"{path.parent.parent.name}:{tid}"
+
+        with tempfile.TemporaryDirectory(prefix="cg-all-restore-") as tmpdir:
+            q = tickets_mod.Queue(Path(tmpdir) / "all.sqlite3")
+            snap = q.snapshot()
+            restored_ids = {item["id"] for item in snap}
+            for path in histories:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self.assertTrue(set(data).issubset(restored_ids))
+
 
 if __name__ == "__main__":
     unittest.main()

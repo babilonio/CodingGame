@@ -9,7 +9,7 @@ endif
 BOT := build/$(PRODUCT)/bot
 CLI := $(PYTHON) -m products.$(PRODUCT)
 
-.PHONY: all build test verify verify-port strategy mutations benchmark history phase2 check-all
+.PHONY: all build test test-product verify verify-port strategy mutations benchmark history phase2 check-all
 all: verify
 build: $(BOT)
 
@@ -18,7 +18,10 @@ build/%/bot: products/%/bot.cpp Makefile
 	$(CXX) $(CXXFLAGS) $< -o $@
 
 test: build
-	$(PYTHON) -m unittest discover -s factory/tests -v
+	$(PYTHON) -m unittest discover -s factory/tests -b -v
+	$(PYTHON) -m unittest discover -s products/$(PRODUCT)/tests -v
+
+test-product: build
 	$(PYTHON) -m unittest discover -s products/$(PRODUCT)/tests -v
 
 verify verify-port: test

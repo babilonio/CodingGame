@@ -5,7 +5,7 @@ ticket workflow in runs/factory/tickets.sqlite3. Run `python3 -m factory.job --h
 """
 
 import argparse
-from contextlib import closing, contextmanager, nullcontext
+from contextlib import closing, contextmanager, nullcontext, redirect_stdout
 import importlib
 import json
 import math
@@ -16,6 +16,7 @@ import secrets
 import signal
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -574,7 +575,9 @@ class JobStore:
             ),
         )
 
-    def _check_admissible(self, job, now, *, actor=None, check_lease=True, unattended=False):
+    def _check_admissible(
+        self, job, now, *, actor=None, check_lease=True, check_elapsed=True, unattended=False
+    ):
         if job["stop_requested"] or job["state"] == "stopped":
             reason = job["stop_reason"] or "Stop requested"
             raise BudgetExceeded(f"Job stopped: {reason}")
@@ -590,7 +593,7 @@ class JobStore:
             raise BudgetExceeded("Cost meter is unknown; unattended execution is disabled")
         if job["attempt"] > job["budget"]["max_attempts"]:
             raise BudgetExceeded("Attempt budget exhausted")
-        if now - job["created_at"] > job["budget"]["max_seconds"]:
+        if check_elapsed and now - job["created_at"] > job["budget"]["max_seconds"]:
             raise BudgetExceeded("Elapsed time budget exhausted")
 
     def start(
@@ -1425,8 +1428,7 @@ class JobStore:
             try:
                 with tempfile.TemporaryDirectory(prefix="cg-san-") as tmpdir:
                     san_bin = Path(tmpdir) / "candidate_san"
-                    cmd = [
-                        "g++",
+                    san_flags = [
                         "-std=c++17",
                         "-O1",
                         "-g",
@@ -1436,13 +1438,32 @@ class JobStore:
                         "-fsanitize=address,undefined",
                         "-fno-sanitize-recover=all",
                         "-fno-omit-frame-pointer",
-                        str(source),
-                        "-o",
-                        str(san_bin),
                     ]
+                    cmd = ["g++", *san_flags, str(source), "-o", str(san_bin)]
                     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
                     if proc.returncode != 0:
                         raise JobError(f"Sanitizer build failed (exit {proc.returncode})")
+                    try:
+                        ver_proc = subprocess.run(
+                            ["g++", "--version"], capture_output=True, text=True, timeout=10
+                        )
+                        compiler_version = (
+                            ver_proc.stdout.splitlines()[0].strip()
+                            if ver_proc.returncode == 0 and ver_proc.stdout.strip()
+                            else "g++"
+                        )
+                    except (OSError, subprocess.SubprocessError):
+                        compiler_version = "g++"
+                    try:
+                        rel_source = str(Path(source).resolve().relative_to(ROOT))
+                    except ValueError:
+                        rel_source = Path(source).name
+                    build_metadata = {
+                        "compiler": compiler_version,
+                        "flags": list(san_flags),
+                        "output_name": "candidate_san",
+                        "relative_source": rel_source,
+                    }
                     san_bin_sha = digest(san_bin.read_bytes())
                     san_report = checks.check(
                         prod,
@@ -1452,6 +1473,7 @@ class JobStore:
                         seed,
                         holdout=holdout,
                         holdout_candidate_sha=bin_sha if holdout is not None else None,
+                        candidate_metadata=build_metadata,
                     )
                     san_meta = {
                         "verdict": san_report["verdict"],
@@ -1644,42 +1666,48 @@ class JobStore:
                 (ts, json.dumps(payload), op_id),
             )
 
-    def _finalize_external(self, job_id, actor, op_id, state, detail, *, count_usage=None, now=None):
+    def _finalize_external_tx(self, db, job_id, actor, op_id, state, detail, *, count_usage=None, ts=None):
         if state not in ("completed", "failed", "reconciled"):
             raise JobError(f"Invalid external op completion state: {state}")
         if not isinstance(detail, dict):
             raise JobError("Completion detail must be a dict")
         detail = dict(detail)
+        ts = time.time() if ts is None else ts
+        job = self._get(db, job_id)
+        row = db.execute(
+            "SELECT * FROM external_ops WHERE op_id=? AND job_id=?", (op_id, job_id)
+        ).fetchone()
+        if row is None:
+            raise JobError(f"Unknown external op {op_id}")
+        if row["state"] != "pending":
+            raise Conflict(f"External op {op_id} is already finalized in state {row['state']!r}")
+        payload = json.loads(row["payload"])
+        payload.update(detail)
+        db.execute(
+            "UPDATE external_ops SET state=?, updated_at=?, payload=? WHERE op_id=?",
+            (state, ts, json.dumps(payload), op_id),
+        )
+        should_count = (state in ("completed", "reconciled")) if count_usage is None else bool(count_usage)
+        if should_count:
+            used_key = "games_used" if row["kind"] == "test_game" else "submits_used"
+            job["usage"][used_key] += 1
+        self._save(db, job, ts)
+        self._log(
+            db,
+            job_id,
+            actor,
+            "resolve_external",
+            {"op_id": op_id, "kind": row["kind"], "state": state, "detail": detail},
+            ts,
+        )
+        return job
+
+    def _finalize_external(self, job_id, actor, op_id, state, detail, *, count_usage=None, now=None):
         ts = time.time() if now is None else now
         with self.transaction() as db:
-            job = self._get(db, job_id)
-            row = db.execute(
-                "SELECT * FROM external_ops WHERE op_id=? AND job_id=?", (op_id, job_id)
-            ).fetchone()
-            if row is None:
-                raise JobError(f"Unknown external op {op_id}")
-            if row["state"] != "pending":
-                raise Conflict(f"External op {op_id} is already finalized in state {row['state']!r}")
-            payload = json.loads(row["payload"])
-            payload.update(detail)
-            db.execute(
-                "UPDATE external_ops SET state=?, updated_at=?, payload=? WHERE op_id=?",
-                (state, ts, json.dumps(payload), op_id),
+            return self._finalize_external_tx(
+                db, job_id, actor, op_id, state, detail, count_usage=count_usage, ts=ts
             )
-            should_count = (state in ("completed", "reconciled")) if count_usage is None else bool(count_usage)
-            if should_count:
-                used_key = "games_used" if row["kind"] == "test_game" else "submits_used"
-                job["usage"][used_key] += 1
-            self._save(db, job, ts)
-            self._log(
-                db,
-                job_id,
-                actor,
-                "resolve_external",
-                {"op_id": op_id, "kind": row["kind"], "state": state, "detail": detail},
-                ts,
-            )
-            return job
 
     def complete_external(self, job_id, actor, op_id, state, detail, *, count_usage=None, now=None):
         if not isinstance(detail, dict):
@@ -2657,20 +2685,22 @@ class JobStore:
             )
             raise JobError("Release readback SHA mismatch")
 
-        self.complete_external(
-            job_id,
-            actor,
-            op_id,
-            "reconciled" if reconciled else "completed",
-            {
-                "submission_id": new_id,
-                "previous_submission_id": previous_id,
-                "readback_sha256": readback_sha,
-                "reconciled_after_error": reconciled,
-            },
-        )
+        ts = time.time()
         with self.transaction() as db:
-            job = self._get(db, job_id)
+            job = self._finalize_external_tx(
+                db,
+                job_id,
+                actor,
+                op_id,
+                "reconciled" if reconciled else "completed",
+                {
+                    "submission_id": new_id,
+                    "previous_submission_id": previous_id,
+                    "readback_sha256": readback_sha,
+                    "reconciled_after_error": reconciled,
+                },
+                ts=ts,
+            )
             job["stage"] = "release"
             job["artifacts"]["release"] = {
                 "submission_id": new_id,
@@ -2681,13 +2711,14 @@ class JobStore:
                 "reconciled_after_error": reconciled,
                 "rules": live_rules,
             }
-            self._save(db, job)
+            self._save(db, job, ts)
             self._log(
                 db,
                 job_id,
                 actor,
                 "stage",
                 {"stage": "release", "submission_id": new_id, "reconciled": reconciled},
+                ts,
             )
             return job["artifacts"]["release"]
 
@@ -2766,20 +2797,22 @@ class JobStore:
                     f"Reconciled release readback SHA mismatch on submission {new_id}",
                 )
                 raise JobError("Reconciled release readback SHA mismatch")
-            self.complete_external(
-                job_id,
-                actor,
-                op_id,
-                "reconciled",
-                {
-                    "submission_id": int(new_id),
-                    "previous_submission_id": previous_id,
-                    "readback_sha256": readback_sha,
-                    "reconciled_after_error": True,
-                },
-            )
+            ts = time.time()
             with self.transaction() as db:
-                job = self._get(db, job_id)
+                job = self._finalize_external_tx(
+                    db,
+                    job_id,
+                    actor,
+                    op_id,
+                    "reconciled",
+                    {
+                        "submission_id": int(new_id),
+                        "previous_submission_id": previous_id,
+                        "readback_sha256": readback_sha,
+                        "reconciled_after_error": True,
+                    },
+                    ts=ts,
+                )
                 job["state"] = "running"
                 job["stop_reason"] = ""
                 job["stage"] = "release"
@@ -2792,13 +2825,14 @@ class JobStore:
                     "reconciled_after_error": True,
                     "rules": payload.get("rules"),
                 }
-                self._save(db, job)
+                self._save(db, job, ts)
                 self._log(
                     db,
                     job_id,
                     actor,
                     "reconcile",
                     {"status": "reconciled", "submission_id": int(new_id), "op_id": op_id},
+                    ts,
                 )
                 return {"status": "reconciled", "release": job["artifacts"]["release"]}
 
@@ -2807,16 +2841,51 @@ class JobStore:
         ts = time.time() if now is None else now
         with self.transaction() as db:
             job = self._get(db, job_id)
-            self._check_admissible(job, ts, actor=actor, check_lease=False)
             pending = db.execute(
                 "SELECT op_key FROM external_ops WHERE job_id=? AND state='pending' LIMIT 1", (job_id,)
             ).fetchone()
+            rel = job["artifacts"].get("release")
+            src = job["artifacts"].get("candidate_source_sha256")
+            verified_release = (
+                job["state"] == "running"
+                and job["actor"] == actor
+                and not job["stop_requested"]
+                and job["stage"] == "release"
+                and pending is None
+                and isinstance(rel, dict)
+                and rel.get("verified") is True
+                and type(rel.get("submission_id")) is int
+                and rel["submission_id"] > 0
+                and isinstance(src, str)
+                and bool(src)
+                and src == rel.get("source_sha256") == rel.get("readback_sha256")
+            )
+            self._check_admissible(
+                job,
+                ts,
+                actor=actor,
+                check_lease=False,
+                check_elapsed=not verified_release,
+            )
             if pending:
                 raise Conflict(f"Cannot complete job with pending external op {pending['op_key']}")
+            elapsed = round(max(0.0, ts - job["created_at"]), 3)
+            exempt = verified_release and (ts - job["created_at"] > job["budget"]["max_seconds"])
             job["state"] = "completed"
             job["stage"] = "done"
             self._save(db, job, ts)
-            self._log(db, job_id, actor, "complete", {"note": note}, ts)
+            self._log(
+                db,
+                job_id,
+                actor,
+                "complete",
+                {
+                    "note": note,
+                    "elapsed_seconds": elapsed,
+                    "post_release_elapsed_exemption": exempt,
+                },
+                ts,
+            )
             return job
 
 
@@ -2992,20 +3061,17 @@ def main():
                 )
             )
         elif args.command == "verify":
-            print(
-                json.dumps(
-                    store.verify_candidate(
-                        args.job_id,
-                        args.actor,
-                        count=args.count,
-                        seed=args.seed,
-                        holdout=args.holdout,
-                        sanitize=args.sanitize,
-                        sanitize_count=args.sanitize_count,
-                    ),
-                    indent=2,
+            with redirect_stdout(sys.stderr):
+                report = store.verify_candidate(
+                    args.job_id,
+                    args.actor,
+                    count=args.count,
+                    seed=args.seed,
+                    holdout=args.holdout,
+                    sanitize=args.sanitize,
+                    sanitize_count=args.sanitize_count,
                 )
-            )
+            print(json.dumps(report, indent=2))
         elif args.command == "paired":
             job = store.get(args.job_id)
             result, path = store.evaluate_paired(args.job_id, args.actor, load_product(job["product"]), args.manifest)

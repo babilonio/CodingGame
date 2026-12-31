@@ -250,11 +250,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--product", choices=sorted(PRODUCTS))
     parser.add_argument("--actor")
+    parser.add_argument("--db", type=Path, default=None)
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add_common(cmd):
         cmd.add_argument("--product", dest="sub_product", choices=sorted(PRODUCTS), default=argparse.SUPPRESS)
         cmd.add_argument("--actor", dest="sub_actor", default=argparse.SUPPRESS)
+        cmd.add_argument("--db", dest="sub_db", type=Path, default=argparse.SUPPRESS)
         return cmd
 
     add_common(sub.add_parser("list"))
@@ -271,7 +273,8 @@ def main():
     args = parser.parse_args()
     product = _merge_flag(parser, args.product, getattr(args, "sub_product", None), "--product")
     actor = _merge_flag(parser, args.actor, getattr(args, "sub_actor", None), "--actor") or "cli"
-    queue = Queue()
+    db_path = _merge_flag(parser, args.db, getattr(args, "sub_db", None), "--db") or DATABASE
+    queue = Queue(db_path)
     try:
         if args.command == "list":
             for t in queue.snapshot(product):

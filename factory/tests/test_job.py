@@ -2503,6 +2503,215 @@ class JobTests(unittest.TestCase):
                     1,
                 )
 
+    def test_post_release_complete_elapsed_exemption_and_guards(self):
+        j = self.store.start("T-001", "impl", base_sha="a" * 40, budget={"max_seconds": 10, "max_attempts": 1})
+        jid = j["job_id"]
+        src_sha = digest(self.src.read_bytes())
+        # Unreleased job after max_seconds must still fail.
+        with self.assertRaisesRegex(job.BudgetExceeded, "Elapsed time budget exhausted"):
+            self.store.complete(jid, "impl", "too late", now=j["created_at"] + 60)
+
+        # Unverified release or mismatched readback must still fail.
+        with self.store.transaction() as db:
+            row = self.store._get(db, jid)
+            row["stage"] = "release"
+            row["artifacts"]["candidate_source_sha256"] = src_sha
+            row["artifacts"]["release"] = {
+                "submission_id": 123,
+                "source_sha256": src_sha,
+                "readback_sha256": "0" * 64,
+                "verified": True,
+            }
+            self.store._save(db, row)
+        with self.assertRaisesRegex(job.BudgetExceeded, "Elapsed time budget exhausted"):
+            self.store.complete(jid, "impl", "mismatch", now=j["created_at"] + 60)
+
+        # Correct verified release with pending op must fail (not exempt).
+        with self.store.transaction() as db:
+            row = self.store._get(db, jid)
+            row["artifacts"]["release"]["readback_sha256"] = src_sha
+            self.store._save(db, row)
+            db.execute(
+                "INSERT INTO external_ops VALUES(?,?,?,?,?,?,?,?)",
+                ("op-pend", jid, "test_game", "k-pend", "pending", j["created_at"], j["created_at"], "{}"),
+            )
+        with self.assertRaisesRegex(job.BudgetExceeded, "Elapsed time budget exhausted"):
+            self.store.complete(jid, "impl", "pending op", now=j["created_at"] + 60)
+
+        # Clear pending op, verify wrong actor and max_attempts remain enforced.
+        with self.store.transaction() as db:
+            db.execute("UPDATE external_ops SET state='completed' WHERE op_id='op-pend'")
+            row = self.store._get(db, jid)
+            row["attempt"] = 2
+            self.store._save(db, row)
+        with self.assertRaisesRegex(job.Conflict, "owned by"):
+            self.store.complete(jid, "other", "wrong actor", now=j["created_at"] + 60)
+        with self.assertRaisesRegex(job.BudgetExceeded, "Attempt budget exhausted"):
+            self.store.complete(jid, "impl", "over attempts", now=j["created_at"] + 60)
+
+        # Valid verified release completes cleanly past max_seconds with audit flag.
+        with self.store.transaction() as db:
+            row = self.store._get(db, jid)
+            row["attempt"] = 1
+            self.store._save(db, row)
+        from contextlib import closing
+        import sqlite3
+        done = self.store.complete(jid, "impl", "settled", now=j["created_at"] + 60)
+        self.assertEqual(done["state"], "completed")
+        self.assertEqual(done["stage"], "done")
+        from contextlib import closing
+        import sqlite3
+        with closing(sqlite3.connect(self.store.path)) as db:
+            db.row_factory = sqlite3.Row
+            ev_rows = [
+                dict(r)
+                for r in db.execute(
+                    "SELECT kind, detail FROM job_events WHERE job_id=? AND kind='complete'", (jid,)
+                )
+            ]
+        self.assertEqual(len(ev_rows), 1)
+        detail = json.loads(ev_rows[0]["detail"])
+        self.assertTrue(detail["post_release_elapsed_exemption"])
+        self.assertGreaterEqual(detail["elapsed_seconds"], 60.0)
+
+    def test_release_atomic_rollback_on_persistence_failure(self):
+        j = self.store.start("T-001", "impl", base_sha="a" * 40, budget={"max_submits": 1})
+        jid = j["job_id"]
+        self.store.freeze_candidate(jid, "impl", self.src, self.bin)
+        with self.store.transaction() as db:
+            row = self.store._get(db, jid)
+            row["stage"] = "review"
+            row["artifacts"]["strategy_check"] = {
+                "verdict": "PASS",
+                "binary_sha256": row["artifacts"]["candidate_binary_sha256"],
+                "source_sha256": row["artifacts"]["candidate_source_sha256"],
+                "count": 5000,
+            }
+            row["artifacts"]["review"] = {
+                "reviewer": "rev",
+                "verdict": "approved",
+                "candidate_source_sha256": row["artifacts"]["candidate_source_sha256"],
+                "candidate_binary_sha256": row["artifacts"]["candidate_binary_sha256"],
+                "paired_manifest_sha256": "m" * 64,
+                "paired_cohort_sha256": "c" * 64,
+                "rules": "Silver:" + digest(b"r"),
+            }
+            row["artifacts"]["paired_evaluation"] = {
+                "verdict": "PASS",
+                "candidate_sha256": row["artifacts"]["candidate_source_sha256"],
+                "preplay_cohort_sha256": "c" * 64,
+                "manifest_sha256": "m" * 64,
+                "rules": "Silver:" + digest(b"r"),
+                "complete": 1,
+                "mean_gain": 1.0,
+            }
+            row["artifacts"]["preplay_plan"] = {
+                "rules": "Silver:" + digest(b"r"),
+                "cohort_sha256": "c" * 64,
+                "candidate_sha256": row["artifacts"]["candidate_source_sha256"],
+            }
+            self.store._save(db, row)
+
+        src_code = self.src.read_text(encoding="utf-8")
+        prod = SimpleNamespace(ID="demo-game", RUNS=self.root / "runs" / "demo")
+
+        def api(path, payload=None):
+            if path == "/me":
+                return {"user": "tester"}
+            if path == "/puzzles/demo-game":
+                return {"league": "Silver", "statement": "r", "limits": {"requests": {"remaining": 50}}}
+            if path == "/limits?puzzle=demo-game":
+                return {"submits": [{"name": "submits_5m", "remaining": 5, "window_seconds": 300}], "limits": {"requests": {"remaining": 50}}}
+            if path == "/puzzles/demo-game/submissions" and payload is None:
+                return {"submissions": [{"submission_id": 10}]}
+            if path == "/puzzles/demo-game/submissions" and payload is not None:
+                return {"submission_id": 11}
+            if path == "/puzzles/demo-game/submissions/11":
+                return {"code": src_code}
+            raise AssertionError(path)
+
+        orig_save = self.store._save
+        calls = {"n": 0}
+
+        def flaky_save(db, rec, now=None):
+            calls["n"] += 1
+            if rec.get("stage") == "release" and rec["artifacts"].get("release"):
+                raise RuntimeError("simulated crash")
+            return orig_save(db, rec, now=now)
+
+        with patch.object(self.store, "_save", side_effect=flaky_save):
+            with self.assertRaisesRegex(RuntimeError, "simulated crash"):
+                self.store.release(jid, "impl", prod, authorized=True, send=api)
+        after = self.store.get(jid)
+        self.assertEqual(after["usage"]["submits_used"], 0)
+        self.assertNotIn("release", after["artifacts"])
+        from contextlib import closing
+        import sqlite3
+        with closing(sqlite3.connect(self.store.path)) as db:
+            db.row_factory = sqlite3.Row
+            op_state = db.execute("SELECT state FROM external_ops WHERE job_id=?", (jid,)).fetchone()["state"]
+        self.assertEqual(op_state, "pending")
+
+    def test_verify_cli_stdout_is_strict_json_and_persists_sanitizer_metadata(self):
+        import subprocess, sys
+
+        cpp_src = self.root / "echo_ok.cpp"
+        cpp_src.write_text(
+            "#include <iostream>\n#include <string>\n"
+            "int main(){ std::string s; while (std::getline(std::cin, s)) { "
+            "std::cout << \"0\\n\" << std::flush; } }\n"
+        )
+        bin_path = self.root / "echo_ok"
+        subprocess.run(["g++", "-std=c++17", "-O2", str(cpp_src), "-o", str(bin_path)], check=True)
+        # Re-point demo product source/binary onto the real runnable bot inside a temp DB.
+        db_path = self.root / "verify_cli.sqlite3"
+        tfile = self.root / "t_ver.json"
+        tfile.write_text(json.dumps({"id": "CR-900", "priority": 1, "title": "CLI JSON", "evidence": "e", "criteria": "c", "replays": []}))
+        # Use scaffolded-like real product: mad_pod_racing or game_of_drones baseline!
+        src = job.ROOT / "products" / "game_of_drones" / "bot.cpp"
+        real_bin = self.root / "god_bot"
+        subprocess.run(["g++", "-std=c++17", "-O2", str(src), "-o", str(real_bin)], check=True)
+        subprocess.run(
+            [sys.executable, "-B", "-m", "factory.tickets", "--db", str(db_path), "list"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        tstore = job.JobStore(db_path)
+        created = tstore.start("GOD-001", "impl", base_sha="a" * 40)
+        jid = created["job_id"]
+        tstore.freeze_candidate(jid, "impl", src, real_bin)
+
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "factory.job",
+                "--db",
+                str(db_path),
+                "--actor",
+                "impl",
+                "verify",
+                jid,
+                "--count",
+                "10",
+                "--sanitize",
+                "--sanitize-count",
+                "5",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        parsed = json.loads(proc.stdout)
+        self.assertEqual(parsed["verdict"], "PASS")
+        self.assertIn("PASS strategy:", proc.stderr)
+        build_meta = parsed["sanitizer"]["candidate"]["build"]
+        self.assertIn("-fsanitize=address,undefined", build_meta["flags"])
+        self.assertEqual(build_meta["output_name"], "candidate_san")
+        self.assertNotIn(str(Path.home()), json.dumps(build_meta))
+
 
 if __name__ == "__main__":
     unittest.main()

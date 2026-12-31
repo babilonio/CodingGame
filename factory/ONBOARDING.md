@@ -16,8 +16,12 @@ credentials, online launchers or access to the qualification holdout.
    ```sh
    python3 -m factory.scaffold new demo --puzzle-id demo --lines 2 --dry-run
    python3 -m factory.scaffold new demo --puzzle-id demo --lines 2
+   python3 -m factory.scaffold experiment demo DEMO-001 --env-fingerprint "$FINGERPRINT" --target-tier Gold --dry-run
+   make PRODUCT=demo test-product
    make PRODUCT=demo phase2
    ```
+
+   `scaffold experiment` creates four starter templates (`objective.template.json`, `ticket.template.json`, `gates.template.json`, and an unimplemented `audit.py`); it does not enroll a ticket, run qualification, or construct a paired plan. See [Product implementation contracts](PRODUCT_CONTRACTS.md) when wiring `gates.json`, `plan.json`, latency budgets, publication hygiene, or product-local `--db` paths.
 
 2. **Replace the example.** Implement parsing, legal actions, a deterministic Python
    baseline and its standalone C++17 port. Freeze the reference after checking it.
@@ -62,17 +66,23 @@ reviewer can reproduce the evidence on the frozen revision.
    gate predicates, independent controls and stopping rule. Inject known faults
    and verify each expected rejection with [the arena](README.md#offline-arena).
 
-   **Zero-history live parity.** When starting in a higher league with no valid
-   multi-turn history (for example, a stale lower-league submission crashing on
-   turn 0), capture the authoritative current-league statement and stub first,
-   build a valid current-league baseline (`bot.cpp` + `reference.py`), and record
-   local parity and live parity separately so a local `PASS` never hides unresolved
-   live parity. Include a compile-time-gated trace hook (compiled out of the
-   frozen build) and a product-owned replay-parity checker. Request independent
-   review before running a separate bounded diagnostic probe (for example, 2 games
-   on disjoint maps excluded by effective RNG identity, with recorded source
-   digest and counted against campaign and service limits). Hold on missing
-   observations or divergence.
+   **Zero-history live parity.** When starting in a league with no valid
+   multi-turn history (for example, a brand-new puzzle or a stale lower-league
+   submission crashing on turn 0):
+   1. Capture the authoritative current-league statement, stub, and fingerprint,
+      then build a valid current-league baseline (`bot.cpp` + `reference.py`) and
+      a compile-time-gated trace hook (compiled out of the frozen build).
+   2. Confirm whether any usable current-league replay exists. If none exists,
+      request independent approval for **one bounded optionless discovery game**
+      (omitting `game_options` completely, outside `plan.json` since paired plans
+      strictly require non-empty options).
+   3. Inspect the returned log read-only with `python3 -B -m factory.replay inspect <log.json>`
+      to capture exact `game_options`, benign `frame["referee"]` strings, agent
+      frame counts, and stderr newline/truncation behavior before writing
+      `adapter.summarize`, `replay_parity.py`, or the 12-pair plan.
+   4. Run separately reviewed identity/parity diagnostics on excluded layouts
+      and hold on missing observations or divergence. Record local parity and
+      live parity separately so a local `PASS` never hides unresolved live parity.
 2. **Engine barrier.** Design the Legend search or planner around measured costs.
    Bound expansions, reserve a legal fallback and test worst-case branching under
    the actual line protocol. Iterate on development splits only. Require strict
@@ -98,7 +108,17 @@ reviewer can reproduce the evidence on the frozen revision.
    across all games. Reconcile ambiguous requests before retrying. Require
    independent review and explicit release authority. Dry-run the release,
    submit once and verify byte-for-byte readback. Halt on mismatch. Monitor
-   outcomes by submission ID.
+   outcomes by submission ID. See [Product implementation contracts](PRODUCT_CONTRACTS.md)
+   for exact `gates.json`, `plan.json`, and `--db` rules.
+
+   **Zero-incumbent ceiling saturation.** For an independently confirmed
+   zero-incumbent bootstrap, predeclare a separate acceptance criterion when the
+   synthetic baseline may saturate the available league. Require complete live
+   evidence, boss coverage, no candidate faults or regressions, independently
+   approved sealed qualification, and explicit release authority. Preserve the
+   original paired verdict. If saturation is discovered after play, stop for
+   independent reassessment and record the alternative decision in a separately
+   frozen job with explicit authorization.
 
 ## Anti-mirage checklist
 

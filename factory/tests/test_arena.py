@@ -424,3 +424,35 @@ int main() {
                 arena.measure_protocol_latency(
                     path, [["1\n", "2\n"]], lines=bad, validate=lambda lines, _: True
                 )
+
+    def test_check_policy_distinctness(self):
+        probes = [("opening", 0), ("midgame", 1)]
+        policies = {
+            "a": lambda x: "WAIT" if x == 0 else "MOVE 1",
+            "b": lambda x: "WAIT" if x == 0 else "MOVE 2",
+            "c": lambda x: "HOLD",
+        }
+        res = arena.check_policy_distinctness(
+            policies, probes, validate=lambda _x, r: r in ("WAIT", "MOVE 1", "MOVE 2", "HOLD")
+        )
+        self.assertEqual(res["verdict"], "PASS")
+        self.assertEqual(res["collisions"], [])
+        self.assertEqual(res["distinguishing_probes"]["a|b"], "midgame")
+
+        dup = dict(policies, d=lambda x: "WAIT" if x == 0 else "MOVE 1")
+        coll = arena.check_policy_distinctness(dup, probes)
+        self.assertEqual(coll["verdict"], "FAIL")
+        self.assertEqual(coll["collisions"], ["a|d"])
+
+        toggle = {"n": 0}
+        with self.assertRaisesRegex(ValueError, "nondeterministic"):
+            arena.check_policy_distinctness(
+                {"flaky": lambda _x: toggle.__setitem__("n", toggle["n"] + 1) or toggle["n"], "ok": lambda _x: 1},
+                probes,
+            )
+        with self.assertRaisesRegex(ValueError, "illegal"):
+            arena.check_policy_distinctness(
+                {"bad": lambda _x: "NOPE", "ok": lambda _x: "WAIT"},
+                probes,
+                validate=lambda _x, r: r == "WAIT",
+            )

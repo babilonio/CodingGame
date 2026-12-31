@@ -1,8 +1,11 @@
 """Offline tests for factory.observe ingestion, idempotency, attribution and adapter hooks."""
 
 import json
+from contextlib import closing
 from pathlib import Path
+import sqlite3
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -1104,6 +1107,149 @@ class ObserveTests(unittest.TestCase):
         )
         res = self.store.export_attribution("code_royale", out_path=out_path)
         self.assertEqual(res["releases"], 3)
+
+    def test_multiplayer_ingest_outcomes_turn_count_and_seat_buckets(self):
+        mp_adapter = SimpleNamespace(
+            ID="game-of-drones",
+            analyze_battle=lambda log, seat: {"turns": sum(1 for f in log["frames"] if f.get("agent") == seat)},
+        )
+
+        def make_mp_log(gid, seat, scores, frame_agents):
+            agents = [
+                {"index": i, "me": i == seat, "agent_id": -1 if i == seat else 100 + i, "nickname": f"Rival{i}"}
+                for i in range(len(scores))
+            ]
+            return {
+                "game_id": gid,
+                "agents": agents,
+                "scores": scores,
+                "frames": [{"frame": idx, **({"agent": a} if a is not None else {})} for idx, a in enumerate(frame_agents)],
+            }
+
+        logs = [
+            # 3p win with opponent elimination (seat 2 plays 10 turns, own seat 1 plays 20 turns)
+            make_mp_log(701, 1, [100, 300, 50], [None] + [0, 1, 2] * 10 + [0, 1] * 10),
+            # 4p tie for first -> draw
+            make_mp_log(702, 3, [250, 100, 250, 250], [None, 0, 1, 2, 3]),
+            # 4p tie below first -> loss
+            make_mp_log(703, 2, [400, 100, 100, 50], [None, 0, 1, 2, 3]),
+        ]
+        self.store.upsert_release("game_of_drones", 900, rules="Gold:mp1", league="Gold", score=26.0, league_rank=71)
+        out = self.store.ingest_logs(mp_adapter, "game_of_drones", 900, logs, rules="Gold:mp1", league="Gold")
+        self.assertEqual((out["inserted"], out["skipped"], out["total"]), (3, 0, 3))
+
+        with closing(sqlite3.connect(self.store.path)) as db:
+            db.row_factory = sqlite3.Row
+            rows = {r["game_id"]: dict(r) for r in db.execute("SELECT * FROM battles WHERE product='game_of_drones'")}
+        self.assertEqual(rows[701]["result"], "win")
+        self.assertEqual(rows[701]["enemy_score"], 100.0)
+        self.assertEqual(rows[701]["turns"], 20)
+        self.assertIsNone(rows[701]["opponent_id"])
+        self.assertEqual(rows[702]["result"], "draw")
+        self.assertEqual(rows[703]["result"], "loss")
+        self.assertEqual(rows[703]["enemy_score"], 400.0)
+
+        rep = self.store.attribution_report("game_of_drones")
+        entry = rep["releases"][0]
+        self.assertEqual((entry["wins"], entry["draws"], entry["losses"]), (1, 1, 1))
+        self.assertEqual(set(entry["by_seat"].keys()), {"0", "1", "2", "3"})
+        self.assertEqual(entry["by_seat"]["1"]["wins"], 1)
+        self.assertEqual(entry["by_seat"]["2"]["losses"], 1)
+        self.assertEqual(entry["by_seat"]["3"]["draws"], 1)
+        self.assertNotIn("Rival", json.dumps(rep))
+
+        # Reject duplicate indices, multiple own agents, and mismatched score lengths.
+        bad_logs = [
+            {
+                "game_id": 704,
+                "agents": [{"index": 0, "me": True}, {"index": 0, "me": False}],
+                "scores": [1, 2],
+                "frames": [],
+            },
+            {
+                "game_id": 705,
+                "agents": [{"index": 0, "me": True}, {"index": 1, "me": True}],
+                "scores": [1, 2],
+                "frames": [],
+            },
+            {
+                "game_id": 706,
+                "agents": [{"index": 0, "me": True}, {"index": 1, "me": False}, {"index": 2, "me": False}],
+                "scores": [1, 2],
+                "frames": [],
+            },
+        ]
+        for bad in bad_logs:
+            with self.assertRaises(ValueError):
+                self.store.ingest_logs(mp_adapter, "game_of_drones", 900, [bad], rules="Gold:mp1", league="Gold")
+
+    def test_sync_submission_guards_cursor_cycle_cache_id_and_jobs_db_cli(self):
+        from factory.runner import digest
+
+        env_fp = "Gold:" + digest(b"rules")
+        archive = self.root / "sub_999"
+        archive.mkdir()
+        (archive / "5001.json").write_text(json.dumps({"game_id": 9999, "agents": [], "scores": [], "frames": []}))
+
+        class FakeConn:
+            def __init__(self, cycle=False, bad_page_sid=False, bad_fetch_gid=False):
+                self.cycle = cycle
+                self.bad_page_sid = bad_page_sid
+                self.bad_fetch_gid = bad_fetch_gid
+                self.calls = 0
+
+            def list_releases(self, _pid):
+                return [{"submission_id": 999, "submitted_at": "2026-12-31T00:00:00Z"}]
+
+            def readback_artifact(self, _pid, _sid):
+                return {"sha256": "a" * 64}
+
+            def get_progress(self, _pid):
+                return {"tier": "Gold", "release_id": 999, "raw": {"league_history": []}}
+
+            def get_env(self, _pid):
+                return {"tier": "Gold", "env_fingerprint": env_fp, "statement": "rules"}
+
+            def list_outcomes(self, _pid, cursor=None, submission_id=None, limit=100):
+                self.calls += 1
+                if self.bad_page_sid:
+                    return {"submission_id": 888, "battles": [], "next_before": None}
+                if self.cycle:
+                    return {"submission_id": 999, "battles": [{"game_id": 5001, "done": True, "ended_at": "2026-12-31T01:00:00Z"}], "next_before": 42}
+                return {"submission_id": 999, "battles": [{"game_id": 5001, "done": True, "ended_at": "2026-12-31T01:00:00Z"}]}
+
+            def fetch_outcome(self, gid):
+                return {"game_id": 1111 if self.bad_fetch_gid else gid, "agents": [{"index": 0, "me": True}, {"index": 1, "me": False}], "scores": [1, 0], "frames": []}
+
+        prod = SimpleNamespace(ID="code-royale", RUNS=self.root / "runs", analyze_battle=lambda log, seat: {})
+        with self.assertRaisesRegex(ValueError, "Cached replay game_id mismatch"):
+            self.store.sync_submission(prod, "code_royale", 999, archive_dir=archive, connector=FakeConn())
+        with self.assertRaisesRegex(ValueError, "pagination cursor cycle"):
+            self.store.sync_submission(prod, "code_royale", 999, archive_dir=self.root / "cyc", connector=FakeConn(cycle=True))
+        with self.assertRaisesRegex(ValueError, "submission mismatch"):
+            self.store.sync_submission(prod, "code_royale", 999, archive_dir=self.root / "sid", connector=FakeConn(bad_page_sid=True))
+        bad_dir = self.root / "bad_fetch"
+        with self.assertRaisesRegex(ValueError, "Fetched replay game_id mismatch"):
+            self.store.sync_submission(prod, "code_royale", 999, archive_dir=bad_dir, connector=FakeConn(bad_fetch_gid=True))
+        self.assertFalse((bad_dir / "5001.json").exists())
+
+        # Unmatched battle count is reported explicitly when ended_at is absent.
+        class UnmatchedConn(FakeConn):
+            def list_outcomes(self, _pid, cursor=None, submission_id=None, limit=100):
+                return {"submission_id": 999, "battles": [{"game_id": 5002, "done": True}]}
+
+        ok_res = self.store.sync_submission(prod, "code_royale", 999, archive_dir=self.root / "ok", connector=UnmatchedConn())
+        self.assertEqual((ok_res["completed_battles"], ok_res["matched_battles"], ok_res["unmatched_battles"]), (1, 0, 1))
+
+        # CLI accepts --jobs-db and forwards it to sync_submission.
+        import subprocess, sys
+        help_out = subprocess.run(
+            [sys.executable, "-B", "-m", "factory.observe", "sync-submission", "--help"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        self.assertIn("--jobs-db", help_out)
 
 
 if __name__ == "__main__":
