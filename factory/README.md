@@ -1,5 +1,7 @@
 # Shared factory
 
+[Onboarding](ONBOARDING.md) · [Product contracts](PRODUCT_CONTRACTS.md) · [CLI gotchas](CLI_GOTCHAS.md) · [Reviewer checklist](../CODING_STANDARDS.md)
+
 [Agent handoff](../HANDOFF.md) · [Specification](SPEC.md) · [Factory-only architecture & campaign plan](ARCHITECTURE.md) · [Implementation plan and coverage](IMPLEMENTATION_PLAN.md)
 
 This directory contains no game rules. Each product passes its own adapter to [the command line](cli.py). The factory calls that adapter to generate inputs and interpret decisions. A game can change its rules without changing the runner.
@@ -41,7 +43,9 @@ Create `products/<name>/` with a self-contained `bot.cpp`, an adapter, an entry 
 | `split_input`, `responses`, `check_action`, `parse_case` | Parse input, validate syntax and state, and check private fixtures (optional `parse_batch(output, turns, geometry)` overrides batch grouping) |
 | `MUTATIONS`, `summarize`, `analyze_battle` | Define deliberate defects, validate replay results and extract compact per-battle telemetry metrics |
 
-Run `make PRODUCT=<name> phase2` and then `make check-all`. The current paired evaluator handles two-player games. Extend only the parts that a new protocol actually needs.
+Run `make PRODUCT=<name> phase2` and then `make check-all`. The paired evaluator accepts two-player and ordered multiplayer targets.
+The `test` and `test-product` targets also run explicitly declared offline experiment
+modules through [experiment_tests.py](experiment_tests.py).
 
 ## Phase 3.1 · Ticket queue
 
@@ -60,7 +64,9 @@ python3 -m factory.tickets --actor Alex update CR-002 note "Compare early losses
 - **Verify.** Run checks from a ticket to record the local master revision. Test experimental candidates separately with the CLI. The event records a run ID and the Git SHA. Inspect the five results in the portal or read `runs/portal/<product>/<run-id>.json`. A pass leaves the ticket state unchanged. Record the review and the verified submission ID separately.
 - **Resume.** State and owner come from the newest event. Restarting keeps unfinished work visible. Use the evidence and notes to continue or requeue it. No worker starts automatically. Interrupted checks appear as inconclusive and can be rerun.
 
-The service imports new IDs from each product’s optional `tickets.json` array when it starts. An empty database also restores the reviewed events from each product’s `history/tickets.json`. Events retain their global sequence numbers so linked checks, timestamps and ownership survive a fresh clone. An existing queue keeps its own history when you pull.
+The service imports new IDs from each product’s optional `tickets.json` array when it starts. An empty database also restores the reviewed events from each product’s `history/tickets.json`. Fresh restores remap cross-product event number collisions deterministically and reject
+duplicates within a product. Use `create FILE --sync-catalog` for an explicit, idempotent
+catalog update. Publication and audit check that all product specs agree with the database. An existing queue keeps its own history when you pull.
 
 Git contains a snapshot. Later local edits stay in `runs/factory/tickets.sqlite3` and local check files stay in `runs/portal/`. Back up both together while services are stopped to move unpublished work to another workspace. Review notes and report summaries for sensitive data before publishing a new snapshot.
 
@@ -68,17 +74,23 @@ Git contains a snapshot. Later local edits stay in `runs/factory/tickets.sqlite3
 
 [job.py](job.py) keeps bounded execution state (`jobs`, `job_events`, `external_ops`) separate from ticket workflow state inside `runs/factory/tickets.sqlite3`. It enforces exclusive per-ticket claims (blocking new jobs while an earlier job is live or blocked awaiting reconciliation), actor/lease fencing, explicit budgets (`max_attempts`, `max_seconds`, `max_games`, `max_submits`), frozen artifact digest binding, independent reviewer separation (`reviewer != actor` and `reviewer != frozen_by`), and crash-safe release reconciliation with byte-for-byte SHA-256 readback.
 
+Set `JOB` to the ID returned by `start`. The commands illustrate separate steps.
+Obtain independent approval before qualification and live screening. Only the
+independent reviewer records the review. Run the release commands only with explicit
+per-release authority. For a product-specific database, insert `--db "$DB"` before
+each job subcommand.
+
 ```sh
 python3 -m factory.job --actor coordinator start CR-003 --max-games 16 --max-submits 1
-python3 -m factory.job --actor coordinator freeze <job_id> build/code_royale/cr003.cpp build/code_royale/cr003
-python3 -m factory.job --actor coordinator freeze-gates <job_id> runs/code_royale/cr003/gates.json
-python3 -m factory.job --actor coordinator record-gate <job_id> matrix --verdict PASS --report runs/code_royale/cr003/matrix.json
-python3 -m factory.job --actor coordinator verify <job_id> --count 5000 --seed 995 --sanitize
-python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json --baseline products/code_royale/releases/42047344.cpp --dry-run
-python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json --work-plan runs/code_royale/cr003/CR-003.work.plan.json --baseline products/code_royale/releases/42047344.cpp --connector codingame --scheduler --delay 6.5 --auto-pace
-python3 -m factory.job --actor Reviewer review <job_id> --verdict approved "Verified diff and paired reports."
-python3 -m factory.job --actor coordinator release <job_id> --authorized --dry-run
-python3 -m factory.job --actor coordinator release <job_id> --authorized
+python3 -m factory.job --actor coordinator freeze "$JOB" build/code_royale/cr003.cpp build/code_royale/cr003
+python3 -m factory.job --actor coordinator freeze-gates "$JOB" runs/code_royale/cr003/gates.json
+python3 -m factory.job --actor coordinator record-gate "$JOB" matrix --verdict PASS --report runs/code_royale/cr003/matrix.json
+python3 -m factory.job --actor coordinator verify "$JOB" --count 5000 --seed 995 --sanitize
+python3 -m factory.job --actor coordinator run-plan "$JOB" runs/code_royale/cr003/CR-003.plan.json --baseline products/code_royale/releases/42047344.cpp --dry-run
+python3 -m factory.job --actor coordinator run-plan "$JOB" runs/code_royale/cr003/CR-003.plan.json --work-plan runs/code_royale/cr003/CR-003.work.plan.json --baseline products/code_royale/releases/42047344.cpp --connector codingame --scheduler --delay 6.5 --auto-pace
+python3 -m factory.job --actor Reviewer review "$JOB" --verdict approved --note "Verified diff and paired reports."
+python3 -m factory.job --actor coordinator release "$JOB" --connector codingame --scheduler --authorized --dry-run
+python3 -m factory.job --actor coordinator release "$JOB" --connector codingame --scheduler --authorized
 ```
 
 `verify --sanitize` builds the frozen source with ASan+UBSan (`-fsanitize=address,undefined -fno-sanitize-recover=all`), runs strategy checks (default `min(count, 1000)` or `--sanitize-count N`), and blocks review approval or release on any compile or runtime failure. Optional `freeze-gates` and `record-gate` bind a versioned `GateManifest` (`verify`, `sanitizer`, `offline_matrix`, `latency`, `live_paired`, `custom`) so `review` and `release` verify every required gate digest generically (falling back to the legacy strategy + paired path when no manifest is frozen). `run-plan` freezes an immutable pre-play cohort digest before the first game reservation, enforces it on resume/evaluate/review/release, and checks `/limits` before starting (opt out with `--skip-limits-check`).
@@ -92,8 +104,10 @@ Unattended execution (`--unattended`) is rejected while `cost_meter` is `"unknow
 ```sh
 python3 -m factory.publish tickets code_royale
 python3 -m factory.publish arena code_royale
-python3 -m factory.publish paired code_royale CR-004 <plan.json> <paired_report.json>
-python3 -m factory.publish job <job_id>
+python3 -m factory.publish paired code_royale CR-004 "$PLAN" "$REPORT"
+python3 -m factory.publish job "$JOB"
+python3 -m factory.publish paired-summary "$JOB"
+python3 -B -m factory.audit "$JOB" --strict-publication
 python3 -m factory.publish hygiene --staged
 ```
 
@@ -104,6 +118,8 @@ python3 -m factory.publish hygiene --staged
 [observe.py](observe.py) stores compact per-battle metrics keyed by `(product, submission_id, rules)` inside one `runs/factory/telemetry.sqlite3` (never raw frames or nicknames) via each product's `analyze_battle(log, seat)` hook and exports rules-matched cross-release attribution to `products/<product>/history/attribution.json`.
 
 ```sh
+python3 -m factory.observe status code_royale --save-rules runs/code_royale/rules
+python3 -m factory.observe report code_royale --brief --submission-id 42047344
 python3 -m factory.observe ingest code_royale
 python3 -m factory.observe ingest code_royale --csv products/code_royale/history/42038298.csv --rules "$RULES" --league Bronze
 python3 -m factory.observe ingest code_royale --submission-id 42047344 --env-fingerprint "$RULES" --since 2026-12-29T22:01:46.220Z --game-ids-from /path/to/gids.json
@@ -121,7 +137,7 @@ Live ingestion skips already-stored `game_id`s across contexts before requesting
 ```sh
 python3 -m factory.scheduler list
 python3 -m factory.scheduler reconcile --max-attempts 3
-python3 -m factory.scheduler rollback <product_id> <archive_path> --sha256 <sha256> --env-fingerprint <env_fp> --authorized
+python3 -m factory.scheduler rollback "$PRODUCT_ID" "$ARCHIVE" --sha256 "$SHA" --env-fingerprint "$FINGERPRINT" --authorized
 ```
 
 Shortages or HTTP 429 raise `QuotaWait` with a retry delay; unresolved mutations block subsequent external calls with `ReconciliationRequired` until `reconcile_pending()` resolves them (or marks them `blocked_manual` after `max_attempts`).
@@ -129,22 +145,32 @@ Shortages or HTTP 429 raise `QuotaWait` with a retry delay; unresolved mutations
 ## Cost metering, role isolation, planner and campaign controller (M5–M6)
 
 - **[meter.py](meter.py)**: defines `CostMeter`, the fail-closed `UnknownMeter`, and the SQLite-backed `LedgerCostMeter` (`reserve`, `commit`, `release`). Passing an enforceable meter to `factory.job start --unattended` (`--cost-meter-db`, `--cost-meter-id`, `--cost-unit`, `--cost-cap`) enables bounded unattended jobs while keeping `"unknown"` meters rejected.
-- **[dispatch.py](dispatch.py)**: `WorkerDispatcher` enforces role boundaries (`investigator`, `implementer`, `reviewer`, `release_operator`) over workspaces, credentials, sensitive env vars and holdouts, records metered cost, and stamps dispatcher-verified reviewer identity into `JobStore.record_review`.
+- **[dispatch.py](dispatch.py)**: `WorkerDispatcher` enforces role boundaries (`investigator`, `implementer`, `reviewer`, `release_operator`) over workspaces, credentials, sensitive env vars and holdouts, records metered cost, and stamps dispatcher-verified reviewer identity into `JobStore.record_review`. That transaction rejects drift from the initial candidate, gate and paired evidence snapshot.
 - **[planner.py](planner.py)**: `TicketPlanner` and `LessonStore` convert structured domain findings (from optional product `diagnose(telemetry_slice, recent_tickets)`) into deduplicated, ranked, lesson-annotated tickets (Phases 4.2 & 5.1).
 - **[campaign.py](campaign.py)**: `CampaignStore` and `CampaignController` run the domain-agnostic outer objective state machine (`INIT → DISCOVER_ENV → BOOTSTRAP / OBSERVE / DIAGNOSE → PLAN_TICKET → EXECUTE_JOB → RELEASE`, plus `WAIT_SETTLEMENT`, `WAIT_QUOTA`, `ENV_CHANGED`/`MIGRATION`, `ROLLBACK`, `RECONCILE`) guaranteed to terminate in `{GOAL_REACHED, STOPPED_BUDGET, STOPPED_STAGNATION, BLOCKED_MANUAL}`.
 
-## Ergonomics, strict process runner and read-only auditing (M7)
+## Inspection, recovery and publication
 
-- **[job.py](job.py)**: `status` adds computed `in_flight` (`games`, `submits`, `pending_ops`) alongside cumulative `games_reserved`/`submits_reserved`, plus `live_cost_meter`. CLI adds `pending [--product <p>]` (excluding stopped jobs by default), and `run-plan --work-plan <copy> --connector <name> --scheduler --delay <s>` / `release --connector <name> --scheduler`.
-- **[publish.py](publish.py)**: `paired-summary <job_id> [--group-option <key>]` generates sanitized aggregate summaries (`baseline`, `candidate`, `by_seat`, optional `by_option`) programmatically from verified plan and report files.
-- **[campaign.py](campaign.py)**: CLI adds `set-active`, `record-release` and `checkpoint`.
-- **[observe.py](observe.py)**: CLI adds `poll <product>` and `sync-submission <product> <submission_id>` (splitting automatically by `league_history` UTC intervals into context-keyed slices).
-- **[arena.py](arena.py)**: `ProcessMonitor` and `strict_bot_session` run bot subprocesses with strict per-turn framing, EOF drain, exit-status checking and stderr warning counts.
-- **[audit.py](audit.py)**: `python3 -B -m factory.audit <job_id>` performs read-only (`mode=ro`) verification of frozen digests, gate bindings, paired provenance, pending ops and published summaries (refuses `-O`).
+- [Job status](job.py) and `run-plan --dry-run` use read-only SQLite access. Preview
+  validates the plan without creating a work copy or acquiring a lease. Execution checks
+  ownership. Use `status "$JOB" --brief` for current in-flight counts and live cost balance.
+- For an ambiguous game, inspect pending work. The blocked owner can use offline
+  `reconcile-replay JOB_ID OP_ID` on a completed response with a reservation-bound
+  digest. Recovery preserves the failed report, reruns identity and adapter checks,
+  and records a canonical result. See [pause and recovery](CLI_GOTCHAS.md#pausing-and-recovery).
+- [Observation](observe.py) provides live status, settlement polling, per-league
+  synchronization and local attribution. Use [campaign checkpoints](campaign.py)
+  with an explicit snapshot.
+- [Publication](publish.py) generates paired tables by seat, option or opponent membership
+  and updates marked README sections. The [auditor](audit.py) regenerates the evidence
+  from private artifacts. Add `--strict-publication` to require all applicable exports.
+  A consistent job can pass audit before it is ready for release. Check `release_ready`
+  and obtain independent authorization. Run without `-O`.
 
 ## Offline arena
 
-[arena.py](arena.py) validates local referee results. Products supply the referee, layouts, opponent implementations, causal checks and qualification policy. The scaffold includes an example `arena/arena_spec.json`.
+[arena.py](arena.py) validates local referee results. Its `strict_bot_session` and
+`ProcessMonitor` enforce per-turn framing, drain EOF, check exit status and count stderr warnings. Products supply the referee, layouts, opponent implementations, causal checks and qualification policy. The scaffold includes an example `arena/arena_spec.json`.
 
 ```sh
 python3 -m factory.arena verify-splits proposal.json --ledger spent_splits.json

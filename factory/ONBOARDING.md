@@ -4,7 +4,10 @@ Keep one product per puzzle. Record the league, rules fingerprint, protocol vers
 budgets, baseline digest and objective on the ticket. Hand off at each review with
 a reproducible command, revision, result and unresolved risks.
 
-## Tier 1 · DeepSeek Flash and other low-cost workers
+Use [CLI gotchas](CLI_GOTCHAS.md) for database paths and interruption recovery.
+The [independent review checklist](../CODING_STANDARDS.md) covers verification and handoff.
+
+## Tier 1 · Offline implementation and testing
 
 Work entirely offline from approved rules and sanitized fixtures. Give workers no
 credentials, online launchers or access to the qualification holdout.
@@ -21,7 +24,7 @@ credentials, online launchers or access to the qualification holdout.
    make PRODUCT=demo phase2
    ```
 
-   `scaffold experiment` creates four starter templates (`objective.template.json`, `ticket.template.json`, `gates.template.json`, and an unimplemented `audit.py`); it does not enroll a ticket, run qualification, or construct a paired plan. See [Product implementation contracts](PRODUCT_CONTRACTS.md) when wiring `gates.json`, `plan.json`, latency budgets, publication hygiene, or product-local `--db` paths.
+   `scaffold experiment` creates objective, ticket and gate templates, a marked README and an unimplemented `audit.py`. Enroll tickets, build the paired plan and run approved qualification separately. See [Product implementation contracts](PRODUCT_CONTRACTS.md) when wiring `gates.json`, `plan.json`, latency budgets, publication hygiene, or product-local `--db` paths.
 
 2. **Replace the example.** Implement parsing, legal actions, a deterministic Python
    baseline and its standalone C++17 port. Freeze the reference after checking it.
@@ -42,24 +45,37 @@ credentials, online launchers or access to the qualification holdout.
    Hand each promotion candidate to Tier 3. After promotion, refresh the rules,
    fixtures, referee parity and panel before resuming.
 
-## Tier 2 · Strategy development with Kimi K3.1 Pro
+## Tier 2 · Offline strategy and integration
 
-Use Kimi between DeepSeek Flash and Astra when a task involves competing strategy
-choices or integrating several components. In OpenCode Go select
-`opencode-go/kimi-k3.1-pro`. Keep the same offline access limits as Tier 1.
+Compare competing strategies and integrate the engine, referee and panel.
+Keep the same offline access limits as Tier 1.
 
 1. Turn the lead's design into a playable prototype. Keep a working baseline
    and isolate the decision under test.
 2. Compare alternatives on matched development games. Inspect lost wins,
-   latency and failure cases. Give DeepSeek Flash specific regression cases to add.
+   latency and failure cases. Turn repeatable failures into regression cases.
 3. Send the prototype, reproducible comparison and unresolved trade-offs to
    Tier 3. Leave changes to the evaluation criteria and release decisions
    with the independent review process.
 
-## Tier 3 · Frontier review by Neon and Astra
+### Engineering checkpoints
+
+Checkpoint after a reproducible build, parity milestone, development comparison or
+gate result. Save private reports immediately and commit coherent, tested changes
+after staged hygiene. On a long run, leave a short ticket note before switching tasks
+or handing off. Include the revision, owner, job, lease, database, frozen digests,
+commands run, results, unresolved risks and next safe command. Record any pending
+operation and whether the launcher has acknowledged a drained pause.
+
+The next engineer should inspect status, pending work and the current diff before
+resuming. Reuse verified artifacts. Preserve spent splits and existing reservations.
+Keep unfinished work separate from an approved checkpoint.
+
+## Tier 3 · Independent evidence review and authorized operations
 
 Assign one implementer and a separate reviewer. Stop at each barrier until the
-reviewer can reproduce the evidence on the frozen revision.
+reviewer can reproduce the evidence on the frozen revision. Keep reviewer access
+read-only and give credentials only to the authorized operator.
 
 1. **Qualification barrier.** Audit referee parity and the exclusion ledger. Freeze
    the matrix, family labels, required groups, exposure definitions, resampling plan,
@@ -88,14 +104,14 @@ reviewer can reproduce the evidence on the frozen revision.
    the actual line protocol. Iterate on development splits only. Require strict
    builds, ASan+UBSan runs, standalone size below 100,000 bytes, and turn-zero,
    later p99 and maximum latency inside the frozen budgets.
-3. **Evidence barrier.** Spend the untouched qualification split before launch.
+3. **Evidence barrier.** Obtain independent approval before spending the untouched qualification split.
    Run the frozen baseline and candidate over identical keys. Inspect the checklist
    below. Only PASS advances. Record HOLD or FAIL and retire the split even if
    the experiment stops early. A revised candidate needs fresh qualification.
 4. **Live barrier.** Confirm authority, account, rules, quota and prior submission.
    Use [factory.job](README.md#phase-33--bounded-single-ticket-job-runner) to start
    a bounded job, freeze the exact source and binary, and verify with `--sanitize`.
-   Dry-run the paired plan, then run it serially. For `mode: "match"` plans,
+   Dry-run the paired plan, obtain independent approval and run it serially with a separate `--work-plan`. For `mode: "match"` plans,
    inspect a live current-league battle's exact multiline `game_options` string
    first, preserve exact whitespace, newlines, key order, and formatting without
    factory normalization, and verify `verify_identity` (options, seat, opponent)
@@ -107,7 +123,7 @@ reviewer can reproduce the evidence on the frozen revision.
    byte-for-byte without normalizing logs. Use one live launcher
    across all games. Reconcile ambiguous requests before retrying. Require
    independent review and explicit release authority. Dry-run the release,
-   submit once and verify byte-for-byte readback. Halt on mismatch. Monitor
+   submit once with the shared scheduler and verify byte-for-byte readback. Halt on mismatch. Monitor
    outcomes by submission ID. See [Product implementation contracts](PRODUCT_CONTRACTS.md)
    for exact `gates.json`, `plan.json`, and `--db` rules.
 
@@ -132,7 +148,7 @@ reviewer can reproduce the evidence on the frozen revision.
   aggregate passes do not hide targeted regressions (such as 1v1 duels vs. an aggressive family).
 - [ ] Generate all published aggregate summaries programmatically from verified
   reports (for example `python3 -m factory.publish paired-summary <job_id>`) and
-  confirm with `python3 -B -m factory.audit <job_id>` — never hand-tally tables.
+  confirm the complete publication with `python3 -B -m factory.audit <job_id> --strict-publication`. Never hand-tally tables.
 - [ ] Resample whole layouts with equal family weight. A zero lower bound cannot
   satisfy a strict positive gate. Inspect paired win retention and loss conversion.
 - [ ] Include early candidate deaths in all baseline-exposed pairs. Show common
