@@ -14,5 +14,13 @@
     "evidence": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b. Release 42161193 lost 9 of 40 ranked battles. All losses include illegal commands. Replace the Wood 3 combat model and draft.",
     "criteria": "Two attempts, 24 test games and one submission maximum. Require 40 archive checks, Java differential, strategy, sanitizer, clean candidate latency and positive paired development. Independent approval before fresh qualification and live screening. Require 12 matched live pairs and gain >= 0.125 plus independent release review before any release.",
     "replays": [957324983, 957324985, 957325057, 957325123, 957325188, 957325224, 957325246, 957325250, 957325313]
+  },
+  {
+    "id": "LOCM-003",
+    "priority": 1,
+    "title": "Qualify Legend-caliber LOCM-003 full-rules engine on Gold",
+    "evidence": "Gold:6adb864b86ad76caedfa5a8e3c56338d3e552605ebd0c0ed7cc102a26df611cd. Release 42161339 (LOCM-002, ef153ea0) settled Gold #2/309 at 23.79 vs boss 24.02 (136W-84L, 61.82%) and Silver #1/435 at 152W-28L (Seat 0 83-7, Seat 1 69-21). LOCM-003 offline engine (f7425da3) won 2229/3072 vs 1260/3072 (+31.54 pp, Seat 0 +33.53 pp, Seat 1 +29.56 pp, incumbent 598/768 = 77.86%).",
+    "criteria": "Two attempts, 24 test games and one submission maximum. Require 320 ranked archive checks, 252 full-rules 160-card Java differential, strategy 5000, sanitizer 1000, latency p99 < 45 ms / max < 75 ms, independent approval before fresh qualification-03 (512 layouts) and balanced 12-pair Gold live screen (gain >= 0.125, exact expected_options), then independent release review before any release.",
+    "replays": [957371773, 957372630, 957372719, 957373195, 957373243, 957373737]
   }
 ]

@@ -1,0 +1,50 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Gold:6adb864b86ad76caedfa5a8e3c56338d3e552605ebd0c0ed7cc102a26df611cd",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "required": true,
+      "runner": "factory.job verify --count 5000"
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "required": true,
+      "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000"
+    },
+    {
+      "gate_id": "ranked-parity",
+      "kind": "custom",
+      "required": true,
+      "runner": "locm003.parity 320 ranked Bronze+Silver archive replays"
+    },
+    {
+      "gate_id": "full-rules-oracle",
+      "kind": "custom",
+      "required": true,
+      "runner": "locm003.parity 252 full-rules 160-card Java differential"
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "required": true,
+      "runner": "locm003.panel development-03 latency and locm003.checks stress"
+    },
+    {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "required": true,
+      "runner": "Independent review then locm003.qualify once",
+      "config_sha256": "62174d091f448d3bd46398142ec82d9861d9d5f3826dce2c517694c4d838076d"
+    },
+    {
+      "gate_id": "live-paired",
+      "kind": "live_paired",
+      "required": true,
+      "runner": "factory.job run-plan with private work copy after independent approval",
+      "config_sha256": "272f940af665acc41de5992d11ac9690a9baba33038a849a887c40e38e2ecea2"
+    }
+  ]
+}

@@ -1,14 +1,23 @@
 # LOCM-003 · Silver-Loss Forensics & Offline Full-Rules Upgrade
 
-Status: **Offline package frozen, awaiting Gold promotion binding and independent Kimi 3.1 Pro review.** No live CodinGame API calls were made, no Silver/Gold job or live plan was created, no shared databases were modified, and sealed split `qualification-03` (512 balanced layouts) remains strictly unspent.
+Status: **Bound to Gold (`Gold:6adb864b…`), awaiting Kimi 3.1 Pro delta review for `qualification-03` and 12-pair Gold live screen.** Kimi 3.1 Pro already issued `APPROVE_OFFLINE_ENGINE` (0 findings) at commit `99ee45a`. Job: `job-1798715674623949705-588cecb6` (`runs/legends_of_code_magic/tickets.sqlite3`). Sealed split `qualification-03` (512 balanced layouts) remains strictly unspent, zero live games or submissions have been used, and `release_ready` is `false`.
 
 | Artifact | Value |
 | --- | --- |
 | Candidate | [candidate.cpp](candidate.cpp) (`18,206` bytes) |
 | Candidate SHA-256 | `f7425da3c6089a63eee74ad62bba2abe87c4b86cef616a5fbebdf47dd8ba5cc9` |
 | Incumbent baseline (`LOCM-002`, `42161339`) | `ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b` |
+| Gold gate manifest | [gates.json](gates.json) (`b775dc92c7796f1fe830b4e92b671db68c5be57f7e9c5df2470acc0f26035af6`) |
+| Qualification runner | [qualify.py](qualify.py) (`12ff22363e6a350b3431daf958c9e1f2dcc0c6ad6dfb0f27ab028c50662ba289`) |
+| Private Gold live plan | `runs/legends_of_code_magic/LOCM-003.plan.json` (`272f940af665acc41de5992d11ac9690a9baba33038a849a887c40e38e2ecea2`) |
+| Live plan cohort digest | `9c4cdaccffa530784a292c195aaf3aaf7599d31b98b361871d59ef1fade8f080` (`12` pairs / `24` unplayed games) |
+| Development report digest | `9f572f7a9d2063bcdbc9a95ec59787115b9f60e96fe17606105d4bdd5ada85f1` |
 | Splits digest (`splits.json`) | `62174d091f448d3bd46398142ec82d9861d9d5f3826dce2c517694c4d838076d` |
 | Reserved unspent split | `qualification-03` (`512` layouts, `256` dense / `256` sparse) |
+
+## Gold live screen binding
+
+`LOCM-002` (`42161339`) settled Gold `#2 / 309` at `23.79` vs boss `2086046` (`24.02`, `136W–84L`, `61.82%`). The predeclared unplayed plan binds `12` distinct Gold opponents (`3` Seat-0 losses, `3` Seat-1 losses, `3` Seat-0 wins, `3` Seat-1 wins; exact `expected_options` Java 8 order; `min_pairs: 12`, `min_gain: 0.125`; replay IDs `957371773`, `957372630`, `957372719`, `957373195`, `957373243`, `957373737`, `957370974`, `957370976`, `957370979`, `957370980`, `957370983`, `957370984`). Offline gates `strategy`, `sanitizer`, `ranked-parity`, `full-rules-oracle`, and `latency` are all `PASS` on `job-1798715674623949705-588cecb6`; `qualification` and `live-paired` remain open pending Kimi 3.1 Pro approval.
 
 ## Silver & Bronze loss forensics (`42161339`)
 
@@ -70,9 +79,11 @@ Leave-family-out minimum 95% lower bound: **`+24.31 pp`** (omitting `artifacts`)
 ## Read-only audit commands for Kimi 3.1 Pro
 
 ```sh
+python3 -B -m factory.audit --db runs/legends_of_code_magic/tickets.sqlite3 job-1798715674623949705-588cecb6
 python3 -B -m products.legends_of_code_magic.experiments.locm003.audit
+python3 -B -m factory.job --db runs/legends_of_code_magic/tickets.sqlite3 --actor astra-implementation run-plan job-1798715674623949705-588cecb6 runs/legends_of_code_magic/LOCM-003.plan.json --baseline products/legends_of_code_magic/experiments/locm002/candidate.cpp --dry-run
 python3 -B -m factory.audit --db runs/legends_of_code_magic/tickets.sqlite3 job-1798706309997978170-2e86b58a
 python3 -B -m factory.audit --db runs/legends_of_code_magic/tickets.sqlite3 job-1798707250331648870-788a1ff9
-sha256sum -c runs/legends_of_code_magic/locm003/start.sha
 make PRODUCT=legends_of_code_magic phase2
+python3 -B -m factory.publish hygiene
 ```
