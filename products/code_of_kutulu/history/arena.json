@@ -1,0 +1,1283 @@
+{
+  "league": "Bronze",
+  "league_rank": 2,
+  "league_total": 680,
+  "percentage": 100,
+  "in_progress": false,
+  "rank": 952,
+  "total": 2481,
+  "score": 17.24,
+  "language": "C++",
+  "submission_id": 42165847,
+  "time": 1798752788.7871034,
+  "excluded": 0,
+  "games": [
+    {
+      "id": 957705980,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:28:16.909Z"
+    },
+    {
+      "id": 957705974,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:28:17.625Z"
+    },
+    {
+      "id": 957705894,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:28:09.477Z"
+    },
+    {
+      "id": 957705891,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:28:08.112Z"
+    },
+    {
+      "id": 957705885,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:28:08.564Z"
+    },
+    {
+      "id": 957705853,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:28:01.488Z"
+    },
+    {
+      "id": 957705832,
+      "result": "draw",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:28:00.360Z"
+    },
+    {
+      "id": 957705829,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:59.091Z"
+    },
+    {
+      "id": 957705805,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:55.090Z"
+    },
+    {
+      "id": 957705785,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:50.353Z"
+    },
+    {
+      "id": 957705779,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:49.765Z"
+    },
+    {
+      "id": 957705765,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:47.259Z"
+    },
+    {
+      "id": 957705743,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:41.739Z"
+    },
+    {
+      "id": 957705738,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:41.744Z"
+    },
+    {
+      "id": 957705730,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:38.914Z"
+    },
+    {
+      "id": 957705711,
+      "result": "draw",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:33.780Z"
+    },
+    {
+      "id": 957705703,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:35.629Z"
+    },
+    {
+      "id": 957705699,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:30.898Z"
+    },
+    {
+      "id": 957705659,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:25.235Z"
+    },
+    {
+      "id": 957705655,
+      "result": "draw",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:26.262Z"
+    },
+    {
+      "id": 957705653,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:24.694Z"
+    },
+    {
+      "id": 957705607,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:19.511Z"
+    },
+    {
+      "id": 957705606,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:17.230Z"
+    },
+    {
+      "id": 957705602,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:17.282Z"
+    },
+    {
+      "id": 957705526,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:10.602Z"
+    },
+    {
+      "id": 957705522,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:09.820Z"
+    },
+    {
+      "id": 957705515,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:09.128Z"
+    },
+    {
+      "id": 957705483,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:59.926Z"
+    },
+    {
+      "id": 957705478,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:01.291Z"
+    },
+    {
+      "id": 957705472,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:27:01.376Z"
+    },
+    {
+      "id": 957705453,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:54.234Z"
+    },
+    {
+      "id": 957705411,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:52.939Z"
+    },
+    {
+      "id": 957705405,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:51.493Z"
+    },
+    {
+      "id": 957705388,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:48.049Z"
+    },
+    {
+      "id": 957705369,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:41.776Z"
+    },
+    {
+      "id": 957705350,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:40.815Z"
+    },
+    {
+      "id": 957705334,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:37.698Z"
+    },
+    {
+      "id": 957705332,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:34.708Z"
+    },
+    {
+      "id": 957705276,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:32.145Z"
+    },
+    {
+      "id": 957705264,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:28.207Z"
+    },
+    {
+      "id": 957705253,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:27.265Z"
+    },
+    {
+      "id": 957705212,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:15.445Z"
+    },
+    {
+      "id": 957705207,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:18.502Z"
+    },
+    {
+      "id": 957705191,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:12.462Z"
+    },
+    {
+      "id": 957705147,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:05.692Z"
+    },
+    {
+      "id": 957705137,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:05.753Z"
+    },
+    {
+      "id": 957705129,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:26:01.076Z"
+    },
+    {
+      "id": 957705080,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:51.158Z"
+    },
+    {
+      "id": 957705062,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:49.250Z"
+    },
+    {
+      "id": 957705029,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:52.860Z"
+    },
+    {
+      "id": 957705010,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:40.233Z"
+    },
+    {
+      "id": 957705005,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:36.400Z"
+    },
+    {
+      "id": 957704961,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:30.527Z"
+    },
+    {
+      "id": 957704917,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:25.647Z"
+    },
+    {
+      "id": 957704913,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:25.886Z"
+    },
+    {
+      "id": 957704811,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:19.969Z"
+    },
+    {
+      "id": 957704773,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:10.124Z"
+    },
+    {
+      "id": 957704765,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:09.209Z"
+    },
+    {
+      "id": 957704730,
+      "result": "draw",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:01.064Z"
+    },
+    {
+      "id": 957704726,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:25:08.488Z"
+    },
+    {
+      "id": 957704712,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:57.903Z"
+    },
+    {
+      "id": 957704680,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:51.533Z"
+    },
+    {
+      "id": 957704675,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:51.144Z"
+    },
+    {
+      "id": 957704662,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:48.539Z"
+    },
+    {
+      "id": 957704646,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:43.067Z"
+    },
+    {
+      "id": 957704617,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:39.013Z"
+    },
+    {
+      "id": 957704610,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:42.041Z"
+    },
+    {
+      "id": 957704577,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:35.327Z"
+    },
+    {
+      "id": 957704567,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:29.604Z"
+    },
+    {
+      "id": 957704561,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:28.697Z"
+    },
+    {
+      "id": 957704514,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:16.066Z"
+    },
+    {
+      "id": 957704513,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:18.466Z"
+    },
+    {
+      "id": 957704512,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:23.260Z"
+    },
+    {
+      "id": 957704511,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:18.492Z"
+    },
+    {
+      "id": 957704510,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:18.596Z"
+    },
+    {
+      "id": 957704508,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:17.845Z"
+    },
+    {
+      "id": 957704507,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:21.515Z"
+    },
+    {
+      "id": 957704505,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:21.713Z"
+    },
+    {
+      "id": 957704503,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:20.472Z"
+    },
+    {
+      "id": 957704501,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:24:18.748Z"
+    },
+    {
+      "id": 957703852,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:43.035Z"
+    },
+    {
+      "id": 957703843,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:38.523Z"
+    },
+    {
+      "id": 957703829,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:33.016Z"
+    },
+    {
+      "id": 957703817,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:33.050Z"
+    },
+    {
+      "id": 957703808,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:31.801Z"
+    },
+    {
+      "id": 957703785,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:27.624Z"
+    },
+    {
+      "id": 957703772,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:25.074Z"
+    },
+    {
+      "id": 957703769,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:24.091Z"
+    },
+    {
+      "id": 957703720,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:17.887Z"
+    },
+    {
+      "id": 957703717,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:17.673Z"
+    },
+    {
+      "id": 957703716,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:17.802Z"
+    },
+    {
+      "id": 957703692,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:10.716Z"
+    },
+    {
+      "id": 957703675,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:10.439Z"
+    },
+    {
+      "id": 957703667,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:10.944Z"
+    },
+    {
+      "id": 957703642,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:04.212Z"
+    },
+    {
+      "id": 957703634,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:02.338Z"
+    },
+    {
+      "id": 957703626,
+      "result": "draw",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:22:01.531Z"
+    },
+    {
+      "id": 957703599,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:56.107Z"
+    },
+    {
+      "id": 957703587,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:54.184Z"
+    },
+    {
+      "id": 957703575,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:52.822Z"
+    },
+    {
+      "id": 957703568,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:49.191Z"
+    },
+    {
+      "id": 957703540,
+      "result": "draw",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:45.808Z"
+    },
+    {
+      "id": 957703532,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:44.057Z"
+    },
+    {
+      "id": 957703523,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:43.427Z"
+    },
+    {
+      "id": 957703508,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:38.329Z"
+    },
+    {
+      "id": 957703492,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:36.990Z"
+    },
+    {
+      "id": 957703372,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:35.072Z"
+    },
+    {
+      "id": 957703367,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:31.871Z"
+    },
+    {
+      "id": 957703350,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:29.459Z"
+    },
+    {
+      "id": 957703323,
+      "result": "draw",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:24.955Z"
+    },
+    {
+      "id": 957703316,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:25.196Z"
+    },
+    {
+      "id": 957703308,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:22.829Z"
+    },
+    {
+      "id": 957703277,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:17.348Z"
+    },
+    {
+      "id": 957703273,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:16.370Z"
+    },
+    {
+      "id": 957703271,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:15.238Z"
+    },
+    {
+      "id": 957703220,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:08.233Z"
+    },
+    {
+      "id": 957703215,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:08.971Z"
+    },
+    {
+      "id": 957703214,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:08.482Z"
+    },
+    {
+      "id": 957703186,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:01.812Z"
+    },
+    {
+      "id": 957703172,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:00.194Z"
+    },
+    {
+      "id": 957703165,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:21:00.695Z"
+    },
+    {
+      "id": 957703147,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:55.566Z"
+    },
+    {
+      "id": 957703131,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:53.236Z"
+    },
+    {
+      "id": 957703118,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:52.195Z"
+    },
+    {
+      "id": 957703092,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:48.643Z"
+    },
+    {
+      "id": 957703087,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:46.736Z"
+    },
+    {
+      "id": 957703074,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:44.776Z"
+    },
+    {
+      "id": 957703019,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:36.563Z"
+    },
+    {
+      "id": 957703013,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:39.156Z"
+    },
+    {
+      "id": 957703000,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:40.060Z"
+    },
+    {
+      "id": 957702830,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:16.823Z"
+    },
+    {
+      "id": 957702829,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:14.651Z"
+    },
+    {
+      "id": 957702828,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:15.305Z"
+    },
+    {
+      "id": 957702827,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:14.795Z"
+    },
+    {
+      "id": 957702826,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:18.567Z"
+    },
+    {
+      "id": 957702825,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:20:18.968Z"
+    },
+    {
+      "id": 957702109,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:56.184Z"
+    },
+    {
+      "id": 957702035,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:43.715Z"
+    },
+    {
+      "id": 957701989,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:42.430Z"
+    },
+    {
+      "id": 957701948,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:43.449Z"
+    },
+    {
+      "id": 957701873,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:29.988Z"
+    },
+    {
+      "id": 957701825,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:25.056Z"
+    },
+    {
+      "id": 957701820,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:20.559Z"
+    },
+    {
+      "id": 957701813,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:23.127Z"
+    },
+    {
+      "id": 957701754,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:13.829Z"
+    },
+    {
+      "id": 957701739,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:16.173Z"
+    },
+    {
+      "id": 957701727,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:15.364Z"
+    },
+    {
+      "id": 957701628,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:06.240Z"
+    },
+    {
+      "id": 957701614,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:05.278Z"
+    },
+    {
+      "id": 957701558,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:18:02.554Z"
+    },
+    {
+      "id": 957701544,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:56.229Z"
+    },
+    {
+      "id": 957701541,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:58.118Z"
+    },
+    {
+      "id": 957701503,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:48.097Z"
+    },
+    {
+      "id": 957701482,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:45.029Z"
+    },
+    {
+      "id": 957701462,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:44.753Z"
+    },
+    {
+      "id": 957701409,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:39.332Z"
+    },
+    {
+      "id": 957701397,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:37.627Z"
+    },
+    {
+      "id": 957701369,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:35.575Z"
+    },
+    {
+      "id": 957701327,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:27.118Z"
+    },
+    {
+      "id": 957701304,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:25.300Z"
+    },
+    {
+      "id": 957701264,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:22.095Z"
+    },
+    {
+      "id": 957701242,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:17.139Z"
+    },
+    {
+      "id": 957701230,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:14.703Z"
+    },
+    {
+      "id": 957701174,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:09.928Z"
+    },
+    {
+      "id": 957701145,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:06.519Z"
+    },
+    {
+      "id": 957701131,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:17:04.646Z"
+    },
+    {
+      "id": 957701052,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:58.111Z"
+    },
+    {
+      "id": 957701042,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:56.589Z"
+    },
+    {
+      "id": 957701021,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:54.605Z"
+    },
+    {
+      "id": 957700947,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:46.124Z"
+    },
+    {
+      "id": 957700934,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:44.599Z"
+    },
+    {
+      "id": 957700801,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:23.947Z"
+    },
+    {
+      "id": 957700799,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:22.166Z"
+    },
+    {
+      "id": 957700789,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:23.483Z"
+    },
+    {
+      "id": 957700781,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:21.254Z"
+    },
+    {
+      "id": 957700770,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:28.685Z"
+    },
+    {
+      "id": 957700761,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:22.807Z"
+    },
+    {
+      "id": 957700752,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:27.007Z"
+    },
+    {
+      "id": 957700745,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:42.660Z"
+    },
+    {
+      "id": 957700739,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:26.613Z"
+    },
+    {
+      "id": 957700737,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:16:20.985Z"
+    },
+    {
+      "id": 957699945,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:58.804Z"
+    },
+    {
+      "id": 957699911,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:57.941Z"
+    },
+    {
+      "id": 957699886,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:51.551Z"
+    },
+    {
+      "id": 957699731,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:38.431Z"
+    },
+    {
+      "id": 957699719,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:35.745Z"
+    },
+    {
+      "id": 957699716,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:37.020Z"
+    },
+    {
+      "id": 957699596,
+      "result": "loss",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:22.088Z"
+    },
+    {
+      "id": 957699571,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:19.988Z"
+    },
+    {
+      "id": 957699539,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:20.449Z"
+    },
+    {
+      "id": 957699429,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:06.677Z"
+    },
+    {
+      "id": 957699412,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:14:02.503Z"
+    },
+    {
+      "id": 957699378,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:58.269Z"
+    },
+    {
+      "id": 957699258,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:48.976Z"
+    },
+    {
+      "id": 957699256,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:47.063Z"
+    },
+    {
+      "id": 957699172,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:42.571Z"
+    },
+    {
+      "id": 957699057,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:30.474Z"
+    },
+    {
+      "id": 957699040,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:30.457Z"
+    },
+    {
+      "id": 957698958,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:22.827Z"
+    },
+    {
+      "id": 957698900,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:16.252Z"
+    },
+    {
+      "id": 957698894,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:14.927Z"
+    },
+    {
+      "id": 957698690,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:12:53.814Z"
+    },
+    {
+      "id": 957698689,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:12:57.719Z"
+    },
+    {
+      "id": 957698688,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:12:57.621Z"
+    },
+    {
+      "id": 957698687,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:12:56.773Z"
+    },
+    {
+      "id": 957698686,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:12:58.544Z"
+    },
+    {
+      "id": 957698685,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:12:54.632Z"
+    },
+    {
+      "id": 957698684,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:12:55.629Z"
+    },
+    {
+      "id": 957698683,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:12:57.951Z"
+    },
+    {
+      "id": 957698682,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:12:57.239Z"
+    },
+    {
+      "id": 957698681,
+      "result": "win",
+      "opponent": "Opponent",
+      "time": "2026-12-31T21:13:04.978Z"
+    }
+  ],
+  "boss": 18.91
+}

@@ -1,0 +1,288 @@
+{
+  "product": "code_of_kutulu",
+  "releases": [
+    {
+      "submission_id": 42165847,
+      "ticket_id": "COK-002",
+      "source_sha256": "0d8db800a54a65ad9029023211167262dfe2470dca2a3656efb53c605f413074",
+      "rules": "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e",
+      "league": "Wood 3",
+      "league_rank": null,
+      "league_total": null,
+      "rank": null,
+      "total": null,
+      "score": null,
+      "boss_score": null,
+      "in_progress": null,
+      "percentage": null,
+      "interval_start_utc": "2026-12-31T21:12:30.407Z",
+      "interval_end_utc": "2026-12-31T21:16:08.053Z",
+      "battles": 30,
+      "wins": 29,
+      "losses": 1,
+      "draws": 0,
+      "win_rate": 0.9667,
+      "avg_turns": 87.6,
+      "by_seat": {
+        "0": {
+          "battles": 6,
+          "wins": 6,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "1": {
+          "battles": 6,
+          "wins": 6,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "2": {
+          "battles": 10,
+          "wins": 10,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "3": {
+          "battles": 8,
+          "wins": 7,
+          "losses": 1,
+          "draws": 0,
+          "win_rate": 0.875
+        }
+      },
+      "metrics": {
+        "best_opponent": 83.9667,
+        "moves": 46.3,
+        "own_rank": 1.0333,
+        "own_score": 86.6,
+        "turns": 87.6,
+        "waits": 41.3
+      },
+      "metric_samples": {
+        "best_opponent": 30,
+        "moves": 30,
+        "own_rank": 30,
+        "own_score": 30,
+        "turns": 30,
+        "waits": 30
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42165847,
+      "ticket_id": "COK-002",
+      "source_sha256": "0d8db800a54a65ad9029023211167262dfe2470dca2a3656efb53c605f413074",
+      "rules": "Wood 2:9bcc13f63bfbaa14c31432bc300970a1f36c5fb679e8ad26714ec79581a161a7",
+      "league": "Wood 2",
+      "league_rank": null,
+      "league_total": null,
+      "rank": null,
+      "total": null,
+      "score": null,
+      "boss_score": null,
+      "in_progress": null,
+      "percentage": null,
+      "interval_start_utc": "2026-12-31T21:16:08.053Z",
+      "interval_end_utc": "2026-12-31T21:20:08.053Z",
+      "battles": 45,
+      "wins": 40,
+      "losses": 5,
+      "draws": 0,
+      "win_rate": 0.8889,
+      "avg_turns": 86.29,
+      "by_seat": {
+        "0": {
+          "battles": 16,
+          "wins": 15,
+          "losses": 1,
+          "draws": 0,
+          "win_rate": 0.9375
+        },
+        "1": {
+          "battles": 12,
+          "wins": 9,
+          "losses": 3,
+          "draws": 0,
+          "win_rate": 0.75
+        },
+        "2": {
+          "battles": 7,
+          "wins": 7,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "3": {
+          "battles": 10,
+          "wins": 9,
+          "losses": 1,
+          "draws": 0,
+          "win_rate": 0.9
+        }
+      },
+      "metrics": {
+        "best_opponent": 85.1111,
+        "moves": 56.7556,
+        "own_rank": 1.2222,
+        "own_score": 85.2889,
+        "turns": 86.2889,
+        "waits": 29.5333
+      },
+      "metric_samples": {
+        "best_opponent": 45,
+        "moves": 45,
+        "own_rank": 45,
+        "own_score": 45,
+        "turns": 45,
+        "waits": 45
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42165847,
+      "ticket_id": "COK-002",
+      "source_sha256": "0d8db800a54a65ad9029023211167262dfe2470dca2a3656efb53c605f413074",
+      "rules": "Wood 1:52a08666acb63ef31cb9e4880efc5946b58677614ce05a622d44cb520297dc62",
+      "league": "Wood 1",
+      "league_rank": null,
+      "league_total": null,
+      "rank": null,
+      "total": null,
+      "score": null,
+      "boss_score": null,
+      "in_progress": null,
+      "percentage": null,
+      "interval_start_utc": "2026-12-31T21:20:08.053Z",
+      "interval_end_utc": "2026-12-31T21:24:10.051Z",
+      "battles": 56,
+      "wins": 43,
+      "losses": 10,
+      "draws": 3,
+      "win_rate": 0.7679,
+      "avg_turns": 55.21,
+      "by_seat": {
+        "0": {
+          "battles": 16,
+          "wins": 13,
+          "losses": 3,
+          "draws": 0,
+          "win_rate": 0.8125
+        },
+        "1": {
+          "battles": 14,
+          "wins": 9,
+          "losses": 3,
+          "draws": 2,
+          "win_rate": 0.6429
+        },
+        "2": {
+          "battles": 12,
+          "wins": 11,
+          "losses": 1,
+          "draws": 0,
+          "win_rate": 0.9167
+        },
+        "3": {
+          "battles": 14,
+          "wins": 10,
+          "losses": 3,
+          "draws": 1,
+          "win_rate": 0.7143
+        }
+      },
+      "metrics": {
+        "best_opponent": 49.4464,
+        "moves": 38.8393,
+        "own_rank": 1.2321,
+        "own_score": 54.2143,
+        "turns": 55.2143,
+        "waits": 16.375
+      },
+      "metric_samples": {
+        "best_opponent": 56,
+        "moves": 56,
+        "own_rank": 56,
+        "own_score": 56,
+        "turns": 56,
+        "waits": 56
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42165847,
+      "ticket_id": "COK-002",
+      "source_sha256": "0d8db800a54a65ad9029023211167262dfe2470dca2a3656efb53c605f413074",
+      "rules": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+      "league": "Bronze",
+      "league_rank": 2,
+      "league_total": 680,
+      "rank": 952,
+      "total": 2481,
+      "score": 17.24,
+      "boss_score": 18.91,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2026-12-31T21:24:10.051Z",
+      "battles": 80,
+      "wins": 25,
+      "losses": 51,
+      "draws": 4,
+      "win_rate": 0.3125,
+      "avg_turns": 59.3,
+      "by_seat": {
+        "0": {
+          "battles": 15,
+          "wins": 5,
+          "losses": 9,
+          "draws": 1,
+          "win_rate": 0.3333
+        },
+        "1": {
+          "battles": 23,
+          "wins": 10,
+          "losses": 12,
+          "draws": 1,
+          "win_rate": 0.4348
+        },
+        "2": {
+          "battles": 21,
+          "wins": 4,
+          "losses": 16,
+          "draws": 1,
+          "win_rate": 0.1905
+        },
+        "3": {
+          "battles": 21,
+          "wins": 6,
+          "losses": 14,
+          "draws": 1,
+          "win_rate": 0.2857
+        }
+      },
+      "metrics": {
+        "best_opponent": 61.775,
+        "moves": 40.0625,
+        "own_rank": 2.15,
+        "own_score": 58.3,
+        "turns": 59.3,
+        "waits": 19.2375
+      },
+      "metric_samples": {
+        "best_opponent": 80,
+        "moves": 80,
+        "own_rank": 80,
+        "own_score": 80,
+        "turns": 80,
+        "waits": 80
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    }
+  ]
+}
