@@ -1,6 +1,6 @@
 # LOCM-003 · Silver-Loss Forensics & Offline Full-Rules Upgrade
 
-Status: **Bound to Gold (`Gold:6adb864b…`), awaiting Kimi 3.1 Pro delta review for `qualification-03` and 12-pair Gold live screen.** Kimi 3.1 Pro already issued `APPROVE_OFFLINE_ENGINE` (0 findings) at commit `99ee45a`. Job: `job-1798715674623949705-588cecb6` (`runs/legends_of_code_magic/tickets.sqlite3`). Sealed split `qualification-03` (512 balanced layouts) remains strictly unspent, zero live games or submissions have been used, and `release_ready` is `false`.
+Status: **Passed sealed `qualification-03` and 12-pair Gold live screen (`Gold:6adb864b…`); awaiting Kimi 3.1 Pro final `APPROVE_RELEASE` review.** Job: `job-1798715674623949705-588cecb6` (`runs/legends_of_code_magic/tickets.sqlite3`). Zero submissions spent; `release_ready` is `false`.
 
 | Artifact | Value |
 | --- | --- |
@@ -76,14 +76,42 @@ Leave-family-out minimum 95% lower bound: **`+24.31 pp`** (omitting `artifacts`)
 | Development latency (`3,072` games) | turn-0 max **`5.82 ms`**, battle-0 max **`1.06 ms`**, later p99 **`0.95 ms`**, max **`4.13 ms`** |
 | Protocol stress latency (`5,000` batches) | turn-0 max **`1.86 ms`**, p99 **`1.75 ms`**, max **`4.63 ms`** |
 
+## Sealed qualification (`qualification-03`, 512 fresh layouts, 4,096 pairs)
+
+Executed once after Kimi 3.1 Pro `APPROVE_SEALED_AND_LIVE_SCREEN` authorization. All subgroup 95% whole-layout bootstrap lower bounds (`2,000` resamples) passed with **0 candidate or opponent warnings/faults** across `370,883` candidate turns. Report SHA-256: `1b332f85c78d9c8bb3845b4ac09469a27521624d9bcf446c956519c0c6cfc5e1`.
+
+| Slice | Baseline (`LOCM-002`) | Candidate (`LOCM-003`) | Gain | 95% CI |
+| --- | ---: | ---: | ---: | ---: |
+| **Overall** | `1,684 / 4,096` (`41.11%`) | **`2,902 / 4,096` (`70.85%`)** | **`+29.74 pp`** | `[+27.42, +32.15 pp]` |
+| **Seat 0** | `943 / 2,048` (`46.04%`) | **`1,552 / 2,048` (`75.78%`)** | **`+29.74 pp`** | `[+26.61, +32.81 pp]` |
+| **Seat 1** | `741 / 2,048` (`36.18%`) | **`1,350 / 2,048` (`65.92%`)** | **`+29.74 pp`** | `[+26.56, +33.06 pp]` |
+| `incumbent` (`LOCM-002`) | `512 / 1,024` (`50.00%`) | `774 / 1,024` (`75.59%`) | `+25.59 pp` | `[+23.05, +28.12 pp]` |
+| `tempo` | `573 / 1,024` (`55.96%`) | `734 / 1,024` (`71.68%`) | `+15.72 pp` | `[+11.82, +19.73 pp]` |
+| `fortress` | `303 / 1,024` (`29.59%`) | `698 / 1,024` (`68.16%`) | `+38.57 pp` | `[+34.86, +42.19 pp]` |
+| `artifacts` | `296 / 1,024` (`28.91%`) | `696 / 1,024` (`67.97%`) | `+39.06 pp` | `[+35.25, +42.97 pp]` |
+| `dense` stratum | `837 / 2,048` (`40.87%`) | `1,489 / 2,048` (`72.71%`) | `+31.84 pp` | `[+28.56, +35.11 pp]` |
+| `sparse` stratum | `847 / 2,048` (`41.36%`) | `1,413 / 2,048` (`68.99%`) | `+27.64 pp` | `[+24.17, +30.96 pp]` |
+
+Leave-family-out minimum 95% lower bound: **`+24.09 pp`** (omitting `artifacts`). Latency (`4,096` games, `177,376` later turns): turn-0 max **`2.49 ms`**, battle-0 max **`1.25 ms`**, later p99 **`0.97 ms`**, max **`5.32 ms`**.
+
+## Gold live paired screen (12 pairs, 24 games)
+
+Generated programmatically in [LOCM-003.paired-summary.json](../LOCM-003.paired-summary.json) (report SHA-256 `5139e7426938f9ead4e0fab2bd6c3c882c81732b0f1484effc2e7a6c8f1a0557`; frozen plan `272f940af665acc41de5992d11ac9690a9baba33038a849a887c40e38e2ecea2` unchanged via `--work-plan`).
+
+| Slice | Pairs | Baseline W-D-L | Candidate W-D-L | Mean gain |
+| --- | ---: | ---: | ---: | ---: |
+| **Overall** | `12` | `7-0-5` | **`10-0-2`** | **`+0.250`** |
+| **Seat 0** | `6` | `4-0-2` | **`5-0-1`** | **`+0.167`** |
+| **Seat 1** | `6` | `3-0-3` | **`5-0-1`** | **`+0.333`** |
+
+`4` improved, `7` unchanged, `1` worsened (`min_gain: +0.125`, verdict `PASS`, `0` candidate faults, `0` baseline faults).
+
 ## Read-only audit commands for Kimi 3.1 Pro
 
 ```sh
 python3 -B -m factory.audit --db runs/legends_of_code_magic/tickets.sqlite3 job-1798715674623949705-588cecb6
-python3 -B -m products.legends_of_code_magic.experiments.locm003.audit
-python3 -B -m factory.job --db runs/legends_of_code_magic/tickets.sqlite3 --actor astra-implementation run-plan job-1798715674623949705-588cecb6 runs/legends_of_code_magic/LOCM-003.plan.json --baseline products/legends_of_code_magic/experiments/locm002/candidate.cpp --dry-run
-python3 -B -m factory.audit --db runs/legends_of_code_magic/tickets.sqlite3 job-1798706309997978170-2e86b58a
-python3 -B -m factory.audit --db runs/legends_of_code_magic/tickets.sqlite3 job-1798707250331648870-788a1ff9
+python3 -B -m products.legends_of_code_magic.experiments.locm003.qualify verify
+python3 -B -m factory.job --db runs/legends_of_code_magic/tickets.sqlite3 pending --product legends_of_code_magic
 make PRODUCT=legends_of_code_magic phase2
 python3 -B -m factory.publish hygiene
 ```

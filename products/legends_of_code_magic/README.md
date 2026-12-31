@@ -35,4 +35,4 @@ The Python reference and C++17 port retain the tutorial greedy policy, skipping 
 
 ## Next step
 
-`LOCM-003` (`f7425da3…`, Kimi 3.1 Pro `APPROVE_OFFLINE_ENGINE`, **`+27.86 pp`** head-to-head over `LOCM-002`) is binding to `Gold:6adb864b…` with a balanced 12-pair Gold live plan for `qualification-03`, live screening, and the push past boss `2086046` (`24.02`) into Legend.
+`LOCM-003` (`f7425da3…`) passed sealed `qualification-03` (**`2,902 / 4,096`, `70.85%` vs `1,684 / 4,096`, `41.11%`, `+29.74 pp`, 95% CI `[+27.42, +32.15 pp]`**, 0 warnings/faults) and the 12-pair Gold live screen (**`10-0-2` vs `7-0-5`, `mean_gain: +0.250`**, Seat 0 `5-0-1` vs `4-0-2`, Seat 1 `5-0-1` vs `3-0-3`, 0 faults). Awaiting Kimi 3.1 Pro final `APPROVE_RELEASE` review before shipping past boss `2086046` (`24.02`) into Legend.

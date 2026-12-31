@@ -1,0 +1,64 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "complete": 12,
+  "improved": 4,
+  "unchanged": 7,
+  "worsened": 1,
+  "mean_gain": 0.25,
+  "policy": {
+    "rules": "Gold:6adb864b86ad76caedfa5a8e3c56338d3e552605ebd0c0ed7cc102a26df611cd",
+    "baseline_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+    "candidate_sha256": "f7425da3c6089a63eee74ad62bba2abe87c4b86cef616a5fbebdf47dd8ba5cc9",
+    "min_pairs": 12,
+    "min_gain": 0.125
+  },
+  "ticket_id": "LOCM-003",
+  "job_id": "job-1798715674623949705-588cecb6",
+  "cohort_sha256": "9c4cdaccffa530784a292c195aaf3aaf7599d31b98b361871d59ef1fade8f080",
+  "original_plan_sha256": "272f940af665acc41de5992d11ac9690a9baba33038a849a887c40e38e2ecea2",
+  "report_sha256": "5139e7426938f9ead4e0fab2bd6c3c882c81732b0f1484effc2e7a6c8f1a0557",
+  "games_used": 24,
+  "baseline": {
+    "wins": 7,
+    "draws": 0,
+    "losses": 5,
+    "faults": 0
+  },
+  "candidate": {
+    "wins": 10,
+    "draws": 0,
+    "losses": 2,
+    "faults": 0
+  },
+  "by_seat": {
+    "0": {
+      "pairs": 6,
+      "baseline_wdl": [
+        4,
+        0,
+        2
+      ],
+      "candidate_wdl": [
+        5,
+        0,
+        1
+      ],
+      "mean_gain": 0.16666666666666666
+    },
+    "1": {
+      "pairs": 6,
+      "baseline_wdl": [
+        3,
+        0,
+        3
+      ],
+      "candidate_wdl": [
+        5,
+        0,
+        1
+      ],
+      "mean_gain": 0.3333333333333333
+    }
+  }
+}

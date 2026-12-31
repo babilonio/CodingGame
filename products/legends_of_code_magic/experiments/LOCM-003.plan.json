@@ -1,0 +1,213 @@
+{
+  "rules": "Gold:6adb864b86ad76caedfa5a8e3c56338d3e552605ebd0c0ed7cc102a26df611cd",
+  "baseline_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+  "candidate_sha256": "f7425da3c6089a63eee74ad62bba2abe87c4b86cef616a5fbebdf47dd8ba5cc9",
+  "min_pairs": 12,
+  "min_gain": 0.125,
+  "pairs": [
+    {
+      "game_id": 957372630,
+      "options": "shufflePlayer0Seed=-6417541776159545329\nseed=-6296455336523422000\ndraftChoicesSeed=-6050574324840457261\nshufflePlayer1Seed=5116672549463000363",
+      "seat": 0,
+      "opponent": 4432693,
+      "scores": [
+        0.0,
+        1.0
+      ],
+      "expected_options": "seed=-6296455336523422000\nshufflePlayer0Seed=-6417541776159545329\ndraftChoicesSeed=-6050574324840457261\nshufflePlayer1Seed=5116672549463000363",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957372630-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957372630-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957370980,
+      "options": "shufflePlayer0Seed=-589621817682525732\nseed=-2338335342625797600\ndraftChoicesSeed=-2102175583973140753\nshufflePlayer1Seed=248286580641896522",
+      "seat": 1,
+      "opponent": 3844988,
+      "scores": [
+        0.0,
+        1.0
+      ],
+      "expected_options": "seed=-2338335342625797600\nshufflePlayer0Seed=-589621817682525732\ndraftChoicesSeed=-2102175583973140753\nshufflePlayer1Seed=248286580641896522",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957370980-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957370980-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957373737,
+      "options": "shufflePlayer0Seed=5506727556864196981\nseed=7905808752500441000\ndraftChoicesSeed=6058965571352486648\nshufflePlayer1Seed=7680331660314893764",
+      "seat": 1,
+      "opponent": 3958254,
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "expected_options": "seed=7905808752500441000\nshufflePlayer0Seed=5506727556864196981\ndraftChoicesSeed=6058965571352486648\nshufflePlayer1Seed=7680331660314893764",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957373737-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957373737-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957370974,
+      "options": "shufflePlayer0Seed=-3590735642391123970\nseed=7770496718591528000\ndraftChoicesSeed=-8005083616795050769\nshufflePlayer1Seed=1742282808972132727",
+      "seat": 0,
+      "opponent": 5914726,
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "expected_options": "seed=7770496718591528000\nshufflePlayer0Seed=-3590735642391123970\ndraftChoicesSeed=-8005083616795050769\nshufflePlayer1Seed=1742282808972132727",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957370974-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957370974-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957372719,
+      "options": "shufflePlayer0Seed=-4459835043562072807\nseed=-8797061125592006000\ndraftChoicesSeed=4398528864209949002\nshufflePlayer1Seed=-4480094868556760754",
+      "seat": 0,
+      "opponent": 3971542,
+      "scores": [
+        0.0,
+        1.0
+      ],
+      "expected_options": "seed=-8797061125592006000\nshufflePlayer0Seed=-4459835043562072807\ndraftChoicesSeed=4398528864209949002\nshufflePlayer1Seed=-4480094868556760754",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957372719-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957372719-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957370983,
+      "options": "shufflePlayer0Seed=6712938854122857764\nseed=-6579770839953206000\ndraftChoicesSeed=3684745814325441433\nshufflePlayer1Seed=6152860918884299581",
+      "seat": 1,
+      "opponent": 2080378,
+      "scores": [
+        0.0,
+        1.0
+      ],
+      "expected_options": "seed=-6579770839953206000\nshufflePlayer0Seed=6712938854122857764\ndraftChoicesSeed=3684745814325441433\nshufflePlayer1Seed=6152860918884299581",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957370983-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957370983-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957373243,
+      "options": "shufflePlayer0Seed=1949118021005349092\nseed=-7296142557180117000\ndraftChoicesSeed=-6252010654942023163\nshufflePlayer1Seed=1766997544832228023",
+      "seat": 1,
+      "opponent": 5600893,
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "expected_options": "seed=-7296142557180117000\nshufflePlayer0Seed=1949118021005349092\ndraftChoicesSeed=-6252010654942023163\nshufflePlayer1Seed=1766997544832228023",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957373243-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957373243-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957370976,
+      "options": "shufflePlayer0Seed=-8021682386569588080\nseed=6048336901196856000\ndraftChoicesSeed=-3363782005099656017\nshufflePlayer1Seed=3614054906835654457",
+      "seat": 0,
+      "opponent": 2732825,
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "expected_options": "seed=6048336901196856000\nshufflePlayer0Seed=-8021682386569588080\ndraftChoicesSeed=-3363782005099656017\nshufflePlayer1Seed=3614054906835654457",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957370976-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957370976-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957373195,
+      "options": "shufflePlayer0Seed=1933962335711373211\nseed=-932139719308883700\ndraftChoicesSeed=681601790405263382\nshufflePlayer1Seed=-671170276622779790",
+      "seat": 0,
+      "opponent": 5516213,
+      "scores": [
+        0.0,
+        1.0
+      ],
+      "expected_options": "seed=-932139719308883700\nshufflePlayer0Seed=1933962335711373211\ndraftChoicesSeed=681601790405263382\nshufflePlayer1Seed=-671170276622779790",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957373195-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957373195-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957370984,
+      "options": "shufflePlayer0Seed=-8198172432576492846\nseed=3893359097512294400\ndraftChoicesSeed=-8040630962460170124\nshufflePlayer1Seed=-175377732560245579",
+      "seat": 1,
+      "opponent": 4782882,
+      "scores": [
+        0.0,
+        1.0
+      ],
+      "expected_options": "seed=3893359097512294400\nshufflePlayer0Seed=-8198172432576492846\ndraftChoicesSeed=-8040630962460170124\nshufflePlayer1Seed=-175377732560245579",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957370984-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957370984-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957371773,
+      "options": "shufflePlayer0Seed=-6171307879482360104\nseed=-4950845239752467000\ndraftChoicesSeed=-4496456832652056772\nshufflePlayer1Seed=1120277129723733625",
+      "seat": 1,
+      "opponent": 7025073,
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "expected_options": "seed=-4950845239752467000\nshufflePlayer0Seed=-6171307879482360104\ndraftChoicesSeed=-4496456832652056772\nshufflePlayer1Seed=1120277129723733625",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957371773-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957371773-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957370979,
+      "options": "shufflePlayer0Seed=-1171655701630765596\nseed=6199910185332787000\ndraftChoicesSeed=4976040004857047847\nshufflePlayer1Seed=-4141788754904454486",
+      "seat": 0,
+      "opponent": 2103314,
+      "scores": [
+        1.0,
+        0.0
+      ],
+      "expected_options": "seed=6199910185332787000\nshufflePlayer0Seed=-1171655701630765596\ndraftChoicesSeed=4976040004857047847\nshufflePlayer1Seed=-4141788754904454486",
+      "baseline": "runs/legends_of_code_magic/LOCM-003/957370979-baseline.json",
+      "candidate": "runs/legends_of_code_magic/LOCM-003/957370979-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    }
+  ]
+}
