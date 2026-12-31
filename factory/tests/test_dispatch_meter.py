@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from factory.tests import support
 from unittest.mock import patch
 
 from factory import dispatch, job, meter, tickets
@@ -82,11 +83,16 @@ class MeterAndDispatchTests(unittest.TestCase):
             with self.assertRaisesRegex(job.BudgetExceeded, "exhausted"):
                 store.start("M-001", "coord", base_sha="a" * 40, unattended=True, meter=empty_m)
 
-            ok_m = meter.LedgerCostMeter("ok", unit="cents", cap=100, db_path=self.meter_db)
+            ok_m = support.isolated_meter(self.root, "ok", "cents", 100)
             started = store.start("M-001", "coord", base_sha="a" * 40, unattended=True, meter=ok_m)
             self.assertTrue(started["budget"]["unattended_allowed"])
             self.assertEqual(started["budget"]["cost_meter"], "ok")
             self.assertEqual(started["artifacts"]["cost_meter"]["remaining"], 100)
+            ok_m.reserve(8)
+            self.assertEqual(store.get(started["job_id"])["live_cost_meter"], ok_m.snapshot())
+            ok_m.db_path.unlink()
+            self.assertIsNone(store.get(started["job_id"])["live_cost_meter"])
+            self.assertFalse(ok_m.db_path.exists())
 
     def test_dispatcher_isolation_env_stripping_metering_and_attestation(self):
         repo_root = self.root / "repo"

@@ -20,9 +20,11 @@ build/%/bot: products/%/bot.cpp Makefile
 test: build
 	$(PYTHON) -m unittest discover -s factory/tests -b -v
 	$(PYTHON) -m unittest discover -s products/$(PRODUCT)/tests -v
+	$(PYTHON) -m factory.experiment_tests $(PRODUCT)
 
 test-product: build
 	$(PYTHON) -m unittest discover -s products/$(PRODUCT)/tests -v
+	$(PYTHON) -m factory.experiment_tests $(PRODUCT)
 
 verify verify-port: test
 	$(CLI) check --mode port

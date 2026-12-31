@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from factory import tickets
+from factory.tests import support
 
 
 def spec(key="A-001", priority=2):
@@ -204,19 +205,20 @@ class TicketTests(unittest.TestCase):
                 self.open()
 
     def test_cli_db_flag_before_and_after_subcommand(self):
-        import subprocess, sys
+        import subprocess
 
         db_path = self.root / "isolated" / "tickets.sqlite3"
         tfile = self.root / "new_ticket.json"
         tfile.write_text(json.dumps(spec("Z-1")))
+        cli = support.cli(db_path, "tickets")
         subprocess.run(
-            [sys.executable, "-B", "-m", "factory.tickets", "--db", str(db_path), "--product", "game_of_drones", "create", str(tfile)],
+            [*cli, "--product", "game_of_drones", "create", str(tfile)],
             check=True,
             capture_output=True,
             text=True,
         )
         out = subprocess.run(
-            [sys.executable, "-B", "-m", "factory.tickets", "show", "Z-1", "--db", str(db_path), "--product", "game_of_drones"],
+            [*cli[:-2], "show", "Z-1", *cli[-2:], "--product", "game_of_drones"],
             check=True,
             capture_output=True,
             text=True,
@@ -224,3 +226,28 @@ class TicketTests(unittest.TestCase):
         self.assertEqual(json.loads(out)["id"], "Z-1")
         self.assertTrue(db_path.is_file())
         self.assertEqual(self.queue.snapshot(key="Z-1"), [])
+
+
+class CatalogTests(unittest.TestCase):
+    def test_sync_conflicts_and_duplicate_seq_across_tickets(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(tickets, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            queue = tickets.Queue(root / "db", ["one"])
+            path = root / "products" / "one" / "tickets.json"
+            queue.create("one", spec("A-1"), "owner")
+            self.assertFalse(path.exists())
+            for key in ("A-1", "A-2", "A-2"):
+                queue.create("one", spec(key), "owner", sync_catalog=True)
+            with queue.transaction(False) as db:
+                tickets.validate_catalog(db, "one", root)
+            before = path.read_bytes()
+            with self.assertRaises(tickets.Conflict):
+                queue.create("one", spec("A-2", 3), "owner", sync_catalog=True)
+            self.assertEqual(before, path.read_bytes())
+            history = {i["id"]: i["events"] for i in queue.snapshot()}
+            self.assertEqual(len(history["A-2"]), 1)
+            history["A-2"][0]["seq"] = history["A-1"][0]["seq"]
+            (path.parent / "history").mkdir()
+            (path.parent / "history" / path.name).write_text(json.dumps(history))
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                tickets.Queue(root / "clone", ["one"])

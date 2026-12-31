@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from factory.tests import support
 from unittest.mock import patch
 
 from factory import publish, tickets
@@ -331,15 +332,25 @@ class PublishTests(unittest.TestCase):
         )
         stage_and_expect("tickets.sqlite3-journal", "db", "SQLite")
 
+    def test_catalog_drift_precedes_any_artifact_write(self):
+        store = support.isolated_store(self.root)
+        store.queue.create("code_royale", dict(id="CR-99", title="t", criteria="c", evidence="e"), "impl")
+        jid = store.start("CR-99", "impl", base_sha="a" * 40)["job_id"]
+        with patch.object(publish, "_atomic_write_json") as write:
+            for operation in (publish.publish_job, publish.publish_paired_summary):
+                with self.assertRaisesRegex(publish.HygieneError, "Missing ticket seed"):
+                    operation(jid, db_path=store.path, repo_root=self.root)
+            write.assert_not_called()
+
     def test_publish_job_rejects_tampered_manifest_digest(self):
         from factory import job
 
         db_path = self.root / "jobs.sqlite3"
-        jstore = job.JobStore(db_path, ["code_royale"])
+        jstore = support.isolated_store(self.root, db_path=db_path)
         jstore.queue.create(
             "code_royale",
             {"id": "CR-9", "priority": 1, "title": "t", "evidence": "e", "criteria": "c"},
-            "factory",
+            "factory", sync_catalog=True,
         )
         jid = jstore.start("CR-9", "impl", base_sha="a" * 40)["job_id"]
         manifest = self.root / "m.json"
@@ -364,11 +375,11 @@ class PublishTests(unittest.TestCase):
         from factory.runner import digest
 
         db_path = self.root / "jobs2.sqlite3"
-        jstore = job.JobStore(db_path, ["code_royale"])
+        jstore = support.isolated_store(self.root, db_path=db_path)
         jstore.queue.create(
             "code_royale",
             {"id": "CR-10", "priority": 1, "title": "t", "evidence": "e", "criteria": "c"},
-            "factory",
+            "factory", sync_catalog=True,
         )
         jid = jstore.start("CR-10", "impl", base_sha="a" * 40)["job_id"]
         manifest = self.root / "m2.json"

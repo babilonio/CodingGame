@@ -293,19 +293,35 @@ def _verify_restore(product, exported, expected, repo_root):
         )
 
 
+def _check_catalog(db, product, root):
+    try:
+        tickets.validate_catalog(db, product, root)
+    except ValueError as exc:
+        raise HygieneError(str(exc)) from exc
+
+
+def _publication_record(db_path, job_id, root):
+    with tickets.read_only(db_path) as db:
+        row = db.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        if row is None:
+            raise HygieneError(f"Unknown job {job_id}")
+        record = job_mod.JobStore._decode(row)
+        _check_catalog(db, record["product"], root)
+        return record
+
+
 def export_tickets(product, *, db_path=tickets.DATABASE, out_path=None, repo_root=ROOT):
     """Export product ticket history in ascending global seq and verify clean SQLite restore."""
     if product not in tickets.PRODUCTS:
         raise HygieneError(f"Unknown product: {product}")
     root = Path(repo_root).resolve()
     dest = Path(out_path) if out_path is not None else root / "products" / product / "history" / "tickets.json"
-    source_queue = tickets.Queue(db_path, products=())
-    source_queue.products = frozenset({product})
     exported = {}
-    with source_queue.transaction(write=False) as db:
+    with tickets.read_only(db_path) as db:
+        _check_catalog(db, product, root)
         expected = {
             row["id"]: (row["state"], row["owner"], row["version"])
-            for row in source_queue._rows(db, product=product)
+            for row in tickets.Queue._rows(db, product=product)
         }
         rows = db.execute(
             """SELECT e.seq, e.ticket, e.time, e.action, e.state, e.actor, e.owner, e.note, e.run, e.sha
@@ -614,8 +630,7 @@ def publish_job(
 ):
     """Publish redacted paired/gate-bundle evaluation artifacts and verified ticket history for a job."""
     root = Path(repo_root).resolve()
-    store = job_mod.JobStore(db_path)
-    record = store.get(job_id)
+    record = _publication_record(db_path, job_id, root)
     product = record["product"]
     ticket_id = record["ticket_id"]
     art = record["artifacts"]
@@ -866,8 +881,7 @@ def summarize_paired_report(
 def publish_paired_summary(job_id, *, db_path=tickets.DATABASE, out_path=None, group_option=None, repo_root=ROOT):
     """Verify a job's paired artifacts and write a sanitized aggregate paired summary."""
     root = Path(repo_root).resolve()
-    store = job_mod.JobStore(db_path)
-    record = store.get(job_id)
+    record = _publication_record(db_path, job_id, root)
     art = record["artifacts"]
     ev = art.get("paired_evaluation")
     if not isinstance(ev, dict) or not ev.get("manifest") or not ev.get("report"):

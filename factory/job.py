@@ -36,9 +36,12 @@ RESERVED_OP_KEYS = frozenset(
         "rules",
         "report_sha256",
         "provenance_verified",
+        "failed_report_sha256",
+        "failed_report",
+        "reconciliation",
     }
 )
-SERVER_VERIFIED_OP_KEYS = frozenset({"report_sha256", "provenance_verified"})
+SERVER_VERIFIED_OP_KEYS = frozenset({"report_sha256", "provenance_verified", "failed_report_sha256", "failed_report", "reconciliation"})
 
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE = tickets.DATABASE
@@ -487,6 +490,35 @@ def _cohort_digest(manifest):
     return digest(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
 
 
+def _summarize_game(product, report, role):
+    response, target = report["response"], report["original"]
+    candidate_fault = False
+    log = response.get("log")
+    seat = target.get("seat")
+    if role == "candidate" and isinstance(log, dict) and type(seat) is int and seat >= 0:
+        replay.verify_identity(log, target)
+        game_id = log.get("game_id")
+        if type(game_id) is int and game_id >= 1 and replay.is_candidate_fault(log, seat):
+            candidate_fault = True
+            report["summary"] = {
+                "game_id": game_id,
+                "scores": log.get("scores"),
+                "result": "fault",
+                "fault": True,
+            }
+    if not candidate_fault:
+        report["summary"] = product.summarize(response["log"], target)
+    return candidate_fault
+
+
+def _continuation_key(job):
+    art = job["artifacts"]
+    pre = art.get("preplay_plan")
+    if not pre or pre["candidate_sha256"] != art.get("candidate_source_sha256"):
+        return None
+    return {"owner": job["actor"], "attempt": job["attempt"], "freeze": _json_sha256(pre)}
+
+
 class JobStore:
     def __init__(self, path=DATABASE, products=tickets.PRODUCTS):
         self.path = Path(path)
@@ -635,6 +667,8 @@ class JobStore:
             elif unattended:
                 raise BudgetExceeded("Cost meter is unknown; unattended execution is disabled")
             meter_snapshot = meter.snapshot()
+            if isinstance(meter, meter_mod.LedgerCostMeter):
+                meter_snapshot["ledger_path"] = str(meter.db_path.resolve())
         if unattended and (cfg["cost_meter"] == "unknown" or not cfg["unattended_allowed"]):
             raise BudgetExceeded("Cost meter is unknown; unattended execution is disabled")
         sha = base_sha or git_head()
@@ -742,9 +776,9 @@ class JobStore:
             and type(cm.get("cap")) is int
         ):
             try:
-                live_meter = meter_mod.LedgerCostMeter(
-                    cm["meter_id"], unit=cm["unit"], cap=cm["cap"]
-                ).snapshot()
+                live_meter = meter_mod.LedgerCostMeter.read_snapshot(
+                    cm.get("ledger_path", meter_mod.DEFAULT_DB), cm["meter_id"], cm["unit"]
+                )
             except (OSError, ValueError, sqlite3.Error):
                 live_meter = None
         job["live_cost_meter"] = live_meter
@@ -813,6 +847,7 @@ class JobStore:
                 raise JobError(f"Cannot block terminal job in state {job['state']!r}")
             job["state"] = "blocked"
             job["stop_reason"] = reason
+            job["artifacts"].pop("clean_continuation", None)
             self._save(db, job, ts)
             self._log(db, job_id, actor, "block", {"reason": reason}, ts)
             return job
@@ -845,7 +880,10 @@ class JobStore:
                 self._save(db, job, ts)
                 self._log(db, job_id, actor, "block", {"pending_ops": ops}, ts)
                 return {"action": "reconcile_required", "job": job, "pending_ops": ops}
-            next_attempt = job["attempt"] + 1
+            marker = job["artifacts"].pop("clean_continuation", None)
+            clean = bool(marker and job["state"] in ("paused", "blocked")
+                         and actor == job["actor"] and marker == _continuation_key(job))
+            next_attempt = job["attempt"] + (0 if clean else 1)
             if next_attempt > job["budget"]["max_attempts"]:
                 stop_error = "Attempt budget exhausted on resume"
             elif ts - job["created_at"] > job["budget"]["max_seconds"]:
@@ -865,7 +903,7 @@ class JobStore:
                 _renew_lease(job, ts, explicit_dur)
                 job["stop_reason"] = ""
                 self._save(db, job, ts)
-                self._log(db, job_id, actor, "resume", {"attempt": next_attempt, "stage": job["stage"]}, ts)
+                self._log(db, job_id, actor, "resume", {"attempt": next_attempt, "stage": job["stage"], "clean_continuation": clean}, ts)
                 return {"action": "resumed", "job": job, "pending_ops": []}
         raise BudgetExceeded(stop_error)
 
@@ -1888,22 +1926,7 @@ class JobStore:
                 payload = {"language": language, "code": code, "replay_game_id": target["game_id"]}
             response = replay.test_game(product, payload, send=send)
             report["response"] = response
-            candidate_fault = False
-            log = response.get("log")
-            seat = target.get("seat")
-            if role == "candidate" and isinstance(log, dict) and type(seat) is int and seat >= 0:
-                replay.verify_identity(log, target)
-                game_id = log.get("game_id")
-                if type(game_id) is int and game_id >= 1 and replay.is_candidate_fault(log, seat):
-                    candidate_fault = True
-                    report["summary"] = {
-                        "game_id": game_id,
-                        "scores": log.get("scores"),
-                        "result": "fault",
-                        "fault": True,
-                    }
-            if not candidate_fault:
-                report["summary"] = product.summarize(response["log"], target)
+            candidate_fault = _summarize_game(product, report, role)
             path, report_sha = save_report_with_digest(product.RUNS, "replay", report)
             detail = {
                 "remote_game_id": report["summary"]["game_id"],
@@ -1922,7 +1945,10 @@ class JobStore:
             }
         except Exception as exc:
             report["failure"] = type(exc).__name__
-            path, _ = save_report_with_digest(product.RUNS, "replay", report)
+            report.update(op_id=op_id, role=role, cohort_sha256=cohort_sha256)
+            path, failed_sha = save_report_with_digest(product.RUNS, "replay", report)
+            failure = {"error": type(exc).__name__, "report": str(path),
+                       "failed_report": str(path), "failed_report_sha256": failed_sha}
             # Keep pending on ambiguous/timeout/polling errors so resume requires reconciliation;
             # only finalize as failed on explicit client-side validation errors (HTTP 400/404 or ValueError).
             msg = str(exc)
@@ -1931,11 +1957,11 @@ class JobStore:
             )
             if definite_reject:
                 self._finalize_external(
-                    job_id, actor, op_id, "failed", {"error": type(exc).__name__, "report": str(path)}
+                    job_id, actor, op_id, "failed", failure
                 )
             else:
                 self._update_external_payload(
-                    job_id, op_id, {"error": type(exc).__name__, "report": str(path)}
+                    job_id, op_id, failure
                 )
                 self.block(
                     job_id,
@@ -1943,6 +1969,79 @@ class JobStore:
                     f"Ambiguous test-game outcome ({type(exc).__name__}) for {op_key}; reconcile before retry",
                 )
             raise
+
+    def reconcile_replay(self, job_id, actor, op_id):
+        """Recover only a completed response captured by this pending reservation."""
+        with self.transaction() as db:
+            job = self._get(db, job_id)
+            if job["actor"] != actor or job["state"] != "blocked" or job["stop_requested"]:
+                raise Conflict("Replay reconciliation requires the blocked job owner")
+            row = db.execute(
+                "SELECT * FROM external_ops WHERE job_id=? AND op_id=? AND kind='test_game' AND state='pending'",
+                (job_id, op_id),
+            ).fetchone()
+            if not row:
+                raise Conflict("No matching pending test game")
+            payload = json.loads(row["payload"])
+            path = payload.get("failed_report")
+            if not path or path != payload.get("report") or not payload.get("failed_report_sha256"):
+                raise JobError("No reservation-bound failed report")
+            raw = Path(path).read_bytes()
+            if digest(raw) != payload["failed_report_sha256"]:
+                raise JobError("Failed report digest mismatch")
+            report = json.loads(raw)
+            product = load_product(job["product"])
+            art = job["artifacts"]
+            pre = art.get("preplay_plan")
+            role = payload.get("role")
+            target = payload.get("target")
+            if not pre or role not in ("baseline", "candidate") or not isinstance(target, dict):
+                raise JobError("Missing or invalid pre-play reservation")
+            originals = paired._check_plan(pre)
+            src = pre[role + "_sha256"]
+            cohort = _cohort_digest(pre)
+            if (pre.get("cohort_sha256") != cohort or payload.get("cohort_sha256") != cohort
+                    or pre["candidate_sha256"] != art.get("candidate_source_sha256")
+                    or digest(Path(art["candidate_source"]).read_bytes()) != pre["candidate_sha256"]
+                    or row["created_at"] < pre["recorded_at_ts"]
+                    or target not in pre["pairs"] or payload.get("rules") != pre["rules"]
+                    or payload.get("source_sha256") != src
+                    or payload.get("language") not in ("Python3", "C++")
+                    or row["op_key"] != f"{job_id}:game:{target['game_id']}:{role}:{src[:12]}"):
+                raise JobError("Reservation differs from frozen cohort")
+            expected = dict(kind="test-game", product=product.ID, original=target, sha256=src,
+                            language=payload["language"], rules=pre["rules"], op_id=op_id,
+                            role=role, cohort_sha256=cohort, failure=payload.get("error"))
+            if not expected["failure"] or any(report.get(k) != v for k, v in expected.items()):
+                raise JobError("Failed report does not match reservation")
+            response = report.get("response")
+            if not isinstance(response, dict) or response.get("status") != "done" or not isinstance(response.get("log"), dict):
+                raise JobError("No completed response to reconcile")
+            log = response["log"]
+            replay.verify_identity(log, target)
+            gid = log.get("game_id")
+            if type(gid) is not int or gid <= 0 or gid in originals or db.execute(
+                """SELECT 1 FROM external_ops WHERE kind='test_game' AND op_id!=?
+                   AND json_extract(payload,'$.remote_game_id')=?""", (op_id, gid)
+            ).fetchone():
+                raise JobError("Invalid, historical or reused replay ID")
+            del report["failure"]
+            fault = _summarize_game(product, report, role)
+            if report["summary"].get("game_id") != gid:
+                raise JobError("Adapter returned a different replay ID")
+            canonical, sha = save_report_with_digest(product.RUNS, "replay", report)
+            metadata = {"op_id": op_id, "actor": actor, "method": "reconcile-replay",
+                        "failed_report_sha256": payload["failed_report_sha256"], "report_sha256": sha}
+            detail = dict(remote_game_id=gid, report=str(canonical), report_sha256=sha,
+                          provenance_verified=True, reconciliation=metadata, candidate_fault=fault)
+            job = self._finalize_external_tx(db, job_id, actor, op_id, "completed", detail)
+            if not db.execute("SELECT 1 FROM external_ops WHERE job_id=? AND state='pending'",
+                              (job_id,)).fetchone():
+                job["artifacts"]["clean_continuation"] = _continuation_key(job)
+                job["stop_reason"] = "Replay verified, ready to resume"
+                self._save(db, job)
+            self._log(db, job_id, actor, "reconcile_replay", metadata)
+            return detail
 
     def run_paired_plan(
         self,
@@ -2120,6 +2219,22 @@ class JobStore:
                 return bool(fresh["stop_requested"] or fresh["state"] != "running")
 
         def _pause_result(remaining_count):
+            with self.transaction() as db:
+                fresh = self._get(db, job_id)
+                if fresh["actor"] != actor or fresh["attempt"] != job["attempt"]:
+                    raise Conflict("Job ownership or attempt changed while draining")
+                if db.execute("SELECT 1 FROM external_ops WHERE job_id=? AND state='pending'",
+                              (job_id,)).fetchone():
+                    raise Conflict("Cannot acknowledge pause with pending operations")
+                if fresh["state"] in LIVE_JOB_STATES:
+                    if fresh["state"] == "running":
+                        fresh["state"] = "paused"
+                        fresh["stop_reason"] = "Drain requested"
+                    key = _continuation_key(fresh)
+                    if key and fresh["artifacts"]["preplay_plan"]["cohort_sha256"] == _cohort_digest(plan):
+                        fresh["artifacts"]["clean_continuation"] = key
+                    self._save(db, fresh)
+                    self._log(db, job_id, actor, "drained", {"remaining_games": remaining_count})
             return (
                 {
                     "verdict": "PAUSED",
@@ -3013,6 +3128,10 @@ def main():
     rec = sub.add_parser("reconcile")
     rec.add_argument("job_id")
 
+    recovery = sub.add_parser("reconcile-replay")
+    recovery.add_argument("job_id")
+    recovery.add_argument("op_id")
+
     rel = sub.add_parser("release")
     rel.add_argument("job_id")
     rel.add_argument("--connector")
@@ -3163,6 +3282,8 @@ def main():
             print(json.dumps(store.request_stop(args.job_id, args.actor, args.reason), indent=2))
         elif args.command == "resume":
             print(json.dumps(store.resume(args.job_id, args.actor, lease_seconds=args.lease_seconds), indent=2))
+        elif args.command == "reconcile-replay":
+            print(json.dumps(store.reconcile_replay(args.job_id, args.actor, args.op_id), indent=2))
         elif args.command == "reconcile":
             job = store.get(args.job_id)
             out = store.reconcile_job(args.job_id, args.actor, load_product(job["product"]))

@@ -144,22 +144,30 @@ class LedgerCostMeter:
         )
 
     def snapshot(self) -> dict[str, Any]:
-        with self._transaction(write=False) as db:
+        return self.read_snapshot(self.db_path, self.meter_id, self.unit)
+
+    @staticmethod
+    def read_snapshot(path, meter_id, unit):
+        """Inspect the original ledger without initializing or repairing it."""
+        with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            db.row_factory = sqlite3.Row
             row = db.execute(
                 "SELECT unit, cap, committed, reserved FROM meters WHERE meter_id=?",
-                (self.meter_id,),
+                (meter_id,),
             ).fetchone()
+            if row is None or row["unit"] != unit:
+                raise MeterError("Missing or incompatible meter")
             cap = int(row["cap"])
             committed = int(row["committed"])
             reserved = int(row["reserved"])
             return {
-                "meter_id": self.meter_id,
+                "meter_id": meter_id,
                 "unit": row["unit"],
                 "cap": cap,
                 "committed": committed,
                 "reserved": reserved,
                 "remaining": max(0, cap - committed - reserved),
-                "enforceable": self.is_enforceable(),
+                "enforceable": True,
             }
 
     def remaining(self) -> int:

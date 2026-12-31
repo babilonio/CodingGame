@@ -7,6 +7,7 @@ import tempfile
 import time
 from types import SimpleNamespace
 import unittest
+from factory.tests import support
 from unittest.mock import patch
 
 from factory import job, paired, replay, tickets
@@ -2653,13 +2654,13 @@ class JobTests(unittest.TestCase):
         self.assertEqual(op_state, "pending")
 
     def test_verify_cli_stdout_is_strict_json_and_persists_sanitizer_metadata(self):
-        import subprocess, sys
+        import subprocess
 
         db_path = self.root / "verify_cli.sqlite3"
         src = job.ROOT / "products" / "game_of_drones" / "bot.cpp"
         real_bin = self.root / "god_bot"
         subprocess.run(["g++", "-std=c++17", "-O2", str(src), "-o", str(real_bin)], check=True)
-        tstore = job.JobStore(db_path, ["game_of_drones"])
+        tstore = support.isolated_store(self.root, "game_of_drones", db_path)
         tstore.queue.create("game_of_drones", _ticket_spec("GOD-999"), "factory")
         created = tstore.start("GOD-999", "impl", base_sha="a" * 40)
         jid = created["job_id"]
@@ -2667,12 +2668,7 @@ class JobTests(unittest.TestCase):
 
         proc = subprocess.run(
             [
-                sys.executable,
-                "-B",
-                "-m",
-                "factory.job",
-                "--db",
-                str(db_path),
+                *support.cli(db_path),
                 "--actor",
                 "impl",
                 "verify",

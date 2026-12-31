@@ -48,6 +48,10 @@ def audit_job(
         row = db.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
         _require(row is not None, f"Unknown job: {job_id}")
         record = job_mod.JobStore._decode(row)
+        try:
+            tickets.validate_catalog(db, record["product"], root)
+        except ValueError as exc:
+            raise AuditError(str(exc)) from exc
         ops = [
             {**dict(r), "payload": json.loads(r["payload"])}
             for r in db.execute(
@@ -81,7 +85,7 @@ def audit_job(
             )
 
     art = record["artifacts"]
-    checks = []
+    checks = ["ticket_catalog"]
 
     src_path = art.get("candidate_source")
     src_sha = art.get("candidate_source_sha256")

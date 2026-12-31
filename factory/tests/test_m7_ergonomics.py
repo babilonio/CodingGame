@@ -6,8 +6,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from factory.tests import support
 
-from factory import arena, audit, campaign, interactive, job as job_mod, meter, observe, publish, scheduler, tickets
+from factory import arena, audit, campaign, interactive, job as job_mod, observe, publish, scheduler
 from factory.runner import digest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -89,29 +90,27 @@ class M7ErgonomicsTests(unittest.TestCase):
             runs.mkdir()
             db_path = root / "tickets.sqlite3"
             sched_db = root / "scheduler.sqlite3"
-            meter_db = root / "meter.sqlite3"
             scheduler.ResourceScheduler(sched_db, root / "external.lock")
 
-            q = tickets.Queue(db_path)
+            store = support.isolated_store(root)
+            q = store.queue
             q.create(
                 "code_royale",
                 {"id": "CR-901", "priority": 1, "title": "Active ticket", "evidence": "ev", "criteria": "crit", "replays": []},
-                "impl",
+                "impl", sync_catalog=True,
             )
             q.create(
                 "code_royale",
                 {"id": "CR-902", "priority": 2, "title": "Stopped ticket", "evidence": "ev", "criteria": "crit", "replays": []},
-                "impl",
+                "impl", sync_catalog=True,
             )
-            store = job_mod.JobStore(db_path)
-            m = meter.LedgerCostMeter("m7-test", unit="attempts", cap=4, db_path=meter_db)
+            m = support.isolated_meter(root, "m7-test", "attempts", 4)
             res = m.reserve(1, label="CR-901")
             j1 = store.start("CR-901", "impl", meter=m, unattended=True)
             m.commit(res, 1)
             self.assertEqual(j1["in_flight"], {"games": 0, "submits": 0, "pending_ops": 0})
             self.assertEqual(j1["artifacts"]["cost_meter"]["reserved"], 1)
-            # live_cost_meter queries the default DB path when None; verify key exists cleanly.
-            self.assertIn("live_cost_meter", j1)
+            self.assertEqual(store.get(j1["job_id"])["live_cost_meter"], m.snapshot())
 
             # Create a stopped job with a stale pending op.
             j2 = store.start("CR-902", "impl")
@@ -408,13 +407,13 @@ class M7ErgonomicsTests(unittest.TestCase):
             runs.mkdir()
             db_path = root / "tickets.sqlite3"
             prod = _FakeProduct(runs)
-            q = tickets.Queue(db_path)
+            store = support.isolated_store(root)
+            q = store.queue
             q.create(
                 "code_royale",
                 {"id": "CR-903", "priority": 1, "title": "Cross-lang plan", "evidence": "ev", "criteria": "crit", "replays": []},
                 "impl",
             )
-            store = job_mod.JobStore(db_path)
             job = store.start("CR-903", "impl")
             base_src = root / "baseline.py"
             base_src.write_text("print('0 0')\n", encoding="utf-8")

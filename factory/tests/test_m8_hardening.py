@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from factory.tests import support
 from unittest import mock
 
 from factory import (
@@ -25,66 +26,11 @@ from factory.runner import digest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-class _FakeProduct:
-    ID = "demo-game"
-    SOURCE = Path("bot.cpp")
-
-    def __init__(self, runs_dir: Path):
-        self.RUNS = runs_dir
-
-    def summarize(self, log, target):
-        seat = target["seat"]
-        sc = log["scores"]
-        d = sc[seat] - sc[1 - seat]
-        return {
-            "game_id": log["game_id"],
-            "scores": sc,
-            "turns": len(log["frames"]),
-            "result": "won" if d > 0 else "lost" if d < 0 else "draw",
-            "fault": False,
-        }
-
-    def analyze_battle(self, log, seat):
-        sc = log["scores"]
-        d = sc[seat] - sc[1 - seat]
-        return {
-            "game_id": log["game_id"],
-            "result": "won" if d > 0 else "lost" if d < 0 else "draw",
-            "seat": seat,
-            "own_score": sc[seat],
-            "enemy_score": sc[1 - seat],
-            "turns": len(log["frames"]),
-            "fault": 0,
-        }
-
-
-def _make_job_with_frozen_candidate(root: Path, ticket_id="CR-950", lease_seconds=3600.0):
-    db_path = root / "tickets.sqlite3"
-    runs = root / "runs"
-    runs.mkdir(parents=True, exist_ok=True)
-    q = tickets.Queue(db_path)
-    q.create(
-        "code_royale",
-        {"id": ticket_id, "priority": 1, "title": "M8 test", "evidence": "ev", "criteria": "crit", "replays": []},
-        "impl",
-    )
-    store = job_mod.JobStore(db_path)
-    job = store.start(ticket_id, "impl", lease_seconds=lease_seconds, budget={"max_seconds": 86400, "max_games": 60, "max_submits": 1, "max_attempts": 3})
-    base_src = root / "baseline.cpp"
-    base_src.write_text("int main(){return 0;}\n", encoding="utf-8")
-    cand_src = root / "candidate.cpp"
-    cand_src.write_text("int main(){return 1;}\n", encoding="utf-8")
-    cand_bin = root / "candidate.bin"
-    cand_bin.write_bytes(b"ELF")
-    store.freeze_candidate(job["job_id"], "impl", cand_src, cand_bin)
-    return db_path, runs, store, _FakeProduct(runs), store.get(job["job_id"]), base_src, cand_src, cand_bin
-
-
 class M8HardeningTests(unittest.TestCase):
     def test_b1_lease_persistence_validation_expiry_and_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            db_path, _runs, store, _prod, job, _b, cand_src, cand_bin = _make_job_with_frozen_candidate(
+            db_path, _runs, store, _prod, job, _b, cand_src, cand_bin = support.frozen_job(
                 root, lease_seconds=7200.0
             )
             jid = job["job_id"]
@@ -108,7 +54,7 @@ class M8HardeningTests(unittest.TestCase):
 
             # CLI heartbeat with valid live lease updates persisted lease_seconds.
             out = subprocess.check_output(
-                [sys.executable, "-B", "-m", "factory.job", "--db", str(db_path), "--actor", "impl", "heartbeat", jid, "--lease-seconds", "1800"],
+                [*support.cli(db_path), "--actor", "impl", "heartbeat", jid, "--lease-seconds", "1800"],
                 cwd=ROOT,
                 text=True,
             )
@@ -118,7 +64,7 @@ class M8HardeningTests(unittest.TestCase):
     def test_b2_auto_pace_short_window_and_long_window_guard(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            _db, _runs, store, prod, job, base_src, cand_src, _bin = _make_job_with_frozen_candidate(root)
+            _db, _runs, store, prod, job, base_src, cand_src, _bin = support.frozen_job(root)
             rules_fp = "Gold:" + digest(b"rules")
             # 12 pairs = 24 games against a rolling test_games_5m=20 window.
             plan_path = root / "plan.json"
@@ -213,7 +159,7 @@ class M8HardeningTests(unittest.TestCase):
 
             # Long window (>300s) shortage still fails fast pre-flight.
             job2 = store.start(
-                tickets.Queue(root / "tickets.sqlite3").create(
+                store.queue.create(
                     "code_royale",
                     {"id": "CR-951", "priority": 1, "title": "long win", "evidence": "e", "criteria": "c", "replays": []},
                     "impl",
@@ -288,7 +234,7 @@ class M8HardeningTests(unittest.TestCase):
     def test_b3_lock_released_during_delay_pause_and_recovery(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            _db, _runs, store, prod, job, base_src, cand_src, _bin = _make_job_with_frozen_candidate(root)
+            _db, _runs, store, prod, job, base_src, cand_src, _bin = support.frozen_job(root)
             sched = scheduler.ResourceScheduler(root / "sched.sqlite3", root / "external.lock")
             rules_fp = "Gold:" + digest(b"rules")
             plan_path = root / "plan.json"
@@ -357,7 +303,8 @@ class M8HardeningTests(unittest.TestCase):
             data["pairs"][0].pop("baseline", None)
             plan_path.write_text(json.dumps(data), encoding="utf-8")
 
-            store.resume(job["job_id"], "impl")
+            resumed = store.resume(job["job_id"], "impl")
+            self.assertEqual(resumed["job"]["attempt"], 1)
             posts = []
 
             def resume_send(path, payload=None):
@@ -383,7 +330,7 @@ class M8HardeningTests(unittest.TestCase):
     def test_b4_block_cli_and_p0_work_plan_aliasing_and_gate_sha(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            db_path, _runs, store, prod, job, base_src, cand_src, _bin = _make_job_with_frozen_candidate(root)
+            db_path, _runs, store, prod, job, base_src, cand_src, _bin = support.frozen_job(root)
             jid = job["job_id"]
             rules_fp = "Gold:" + digest(b"rules")
             plan_path = root / "frozen.plan.json"
@@ -399,7 +346,7 @@ class M8HardeningTests(unittest.TestCase):
 
             # --work-plan aliasing original plan is rejected by CLI.
             proc = subprocess.run(
-                [sys.executable, "-B", "-m", "factory.job", "--db", str(db_path), "--actor", "impl", "run-plan", jid, str(plan_path), "--work-plan", str(plan_path), "--baseline", str(base_src), "--dry-run"],
+                [*support.cli(db_path), "--actor", "impl", "run-plan", jid, str(plan_path), "--work-plan", str(plan_path), "--baseline", str(base_src), "--dry-run"],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
@@ -411,7 +358,7 @@ class M8HardeningTests(unittest.TestCase):
             bad_wp = root / "bad.work.json"
             bad_wp.write_text(json.dumps({**plan, "min_gain": 0.5}), encoding="utf-8")
             proc2 = subprocess.run(
-                [sys.executable, "-B", "-m", "factory.job", "--db", str(db_path), "--actor", "impl", "run-plan", jid, str(plan_path), "--work-plan", str(bad_wp), "--baseline", str(base_src), "--dry-run"],
+                [*support.cli(db_path), "--actor", "impl", "run-plan", jid, str(plan_path), "--work-plan", str(bad_wp), "--baseline", str(base_src), "--dry-run"],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
@@ -435,7 +382,7 @@ class M8HardeningTests(unittest.TestCase):
             # factory.job block CLI pauses resumably (distinct from terminal stop).
             blk = json.loads(
                 subprocess.check_output(
-                    [sys.executable, "-B", "-m", "factory.job", "--db", str(db_path), "--actor", "impl", "block", jid, "pause here"],
+                    [*support.cli(db_path), "--actor", "impl", "block", jid, "pause here"],
                     cwd=ROOT,
                     text=True,
                 )
@@ -447,7 +394,7 @@ class M8HardeningTests(unittest.TestCase):
     def test_b5_sync_resolution_fail_closed_and_repair_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            prod = _FakeProduct(root / "runs")
+            prod = support.FakeProduct(root / "runs")
             tdb = root / "telemetry.sqlite3"
             store = observe.TelemetryStore(tdb)
             src_code = "int main(){return 0;}\n"
@@ -522,9 +469,12 @@ class M8HardeningTests(unittest.TestCase):
             self.assertEqual({r["rules"] for r in attr["releases"]}, {"Gold:righthash", "Legend:legsha"})
 
     def test_b6_tickets_cli_flag_positions(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        cli = support.cli(Path(tmp.name) / "tickets.sqlite3", "tickets")
         # Verify conflicting --product fails cleanly before touching DB.
         proc = subprocess.run(
-            [sys.executable, "-B", "-m", "factory.tickets", "--product", "code_royale", "list", "--product", "troll_farm"],
+            [*cli, "--product", "code_royale", "list", "--product", "troll_farm"],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -533,7 +483,7 @@ class M8HardeningTests(unittest.TestCase):
         self.assertIn("Conflicting --product", proc.stderr)
         # Verify --product after subcommand succeeds.
         ok = subprocess.run(
-            [sys.executable, "-B", "-m", "factory.tickets", "list", "--product", "mad_pod_racing"],
+            [*cli, "list", "--product", "mad_pod_racing"],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -561,7 +511,7 @@ class M8HardeningTests(unittest.TestCase):
     def test_p1_audit_release_ready_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            db_path, _runs, store, _prod, job, _b, _c, _bin = _make_job_with_frozen_candidate(root)
+            db_path, _runs, store, _prod, job, _b, _c, _bin = support.frozen_job(root)
             sched_db = root / "sched.sqlite3"
             scheduler.ResourceScheduler(sched_db, root / "ext.lock")
             jid = job["job_id"]
@@ -622,7 +572,7 @@ class M8HardeningTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            db_path, _runs, store, prod, job, base_src, cand_src, _bin = _make_job_with_frozen_candidate(root)
+            db_path, _runs, store, prod, job, base_src, cand_src, _bin = support.frozen_job(root)
             sched_db = root / "sched.sqlite3"
             scheduler.ResourceScheduler(sched_db, root / "ext.lock")
             rules_fp = "Wood 3:" + digest(b"rules")

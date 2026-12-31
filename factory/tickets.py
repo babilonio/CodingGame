@@ -7,6 +7,9 @@ from pathlib import Path
 import re
 import sqlite3
 import time
+import tempfile
+
+from factory.runner import path_lock
 
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE = ROOT / "runs" / "factory" / "tickets.sqlite3"
@@ -63,9 +66,45 @@ def validate(item):
     )
 
 
+def read_catalog(path):
+    specs = json.loads(path.read_bytes())
+    if not isinstance(specs, list):
+        raise ValueError(f"Expected ticket list in {path}")
+    catalog = {}
+    for spec in specs:
+        item = validate(spec)
+        if item["id"] in catalog:
+            raise Conflict(f"Duplicate ticket {item['id']} in {path}")
+        catalog[item["id"]] = item
+    return catalog
+
+
+def validate_catalog(db, product, root):
+    """Compare normalized specs without seeding, updating or creating a store."""
+    path = Path(root) / "products" / product / "tickets.json"
+    if not path.is_file():
+        raise Conflict(f"Missing ticket seed file {path}")
+    catalog = read_catalog(path)
+    local = {key: validate(json.loads(spec)) for key, spec in db.execute(
+        "SELECT id, spec FROM tickets WHERE product=?", (product,)
+    )}
+    if local != catalog:
+        changed = sorted(k for k in local.keys() | catalog if local.get(k) != catalog.get(k))
+        raise Conflict(f"Ticket catalog mismatch for {product}: {changed}")
+
+
+@contextmanager
+def read_only(path):
+    with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        db.execute("BEGIN")
+        yield db
+
+
 class Queue:
     def __init__(self, path=DATABASE, products=PRODUCTS):
         self.path = Path(path)
+        self.root = ROOT
         self.products = frozenset(products)
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         with self.transaction() as db:
@@ -90,8 +129,7 @@ class Queue:
                 archive = folder / "history" / "tickets.json"
                 history = json.loads(archive.read_bytes()) if fresh and archive.exists() else {}
                 if source.exists():
-                    for spec in json.loads(source.read_text()):
-                        item = validate(spec)
+                    for item in read_catalog(source).values():
                         events = history.pop(item["id"], None)
                         seeds.append((product, item, events))
                 if history:
@@ -109,6 +147,13 @@ class Queue:
                     row[1]["id"],
                 ),
             )
+            seen = set()
+            for product, item, events in seeds:
+                for event in events or ():
+                    seq = event.get("seq")
+                    if type(seq) is not int or (product, seq) in seen:
+                        raise ValueError(f"Invalid event history for {item['id']}: duplicate or invalid seq")
+                    seen.add((product, seq))
             taken = set()
             next_seq = (
                 max(
@@ -208,9 +253,34 @@ class Queue:
             raise ValueError(f"Empty event history for {key}")
         return key
 
-    def create(self, product, item, actor):
-        with self.transaction() as db:
-            return self._create(db, product, validate(item), actor)
+    def create(self, product, item, actor, *, sync_catalog=False):
+        item = validate(item)
+        if not sync_catalog:
+            with self.transaction() as db:
+                return self._create(db, product, item, actor)
+        if product not in self.products:
+            raise ValueError("Unknown product.")
+        key = item["id"]
+        path = self.root / "products" / product / "tickets.json"
+        with path_lock(path), self.transaction() as db:
+            catalog = read_catalog(path) if path.exists() else {}
+            row = db.execute("SELECT product, spec FROM tickets WHERE id=?", (key,)).fetchone()
+            if key in catalog and catalog[key] != item:
+                raise Conflict(f"Conflicting catalog spec for {key}")
+            if row and (row["product"] != product or validate(json.loads(row["spec"])) != item):
+                raise Conflict(f"Conflicting local spec for {key}")
+            if not row:
+                self._create(db, product, item, actor)
+            if key not in catalog:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+                    temp_path = Path(tmp.name)
+                    tmp.write((json.dumps([*catalog.values(), item], indent=2, ensure_ascii=False) + "\n").encode())
+                try:
+                    temp_path.replace(path)
+                finally:
+                    temp_path.unlink(missing_ok=True)
+        return key
 
     @staticmethod
     def _rows(db, product=None, key=None):
@@ -310,6 +380,7 @@ def main():
     show.add_argument("id")
     create = add_common(sub.add_parser("create"))
     create.add_argument("file", type=Path, help="A single JSON ticket object")
+    create.add_argument("--sync-catalog", action="store_true")
     change = add_common(sub.add_parser("update"))
     change.add_argument("id")
     change.add_argument("action", choices=sorted({"note"}.union(*TRANSITIONS.values())))
@@ -319,8 +390,8 @@ def main():
     product = _merge_flag(parser, args.product, getattr(args, "sub_product", None), "--product")
     actor = _merge_flag(parser, args.actor, getattr(args, "sub_actor", None), "--actor") or "cli"
     db_path = _merge_flag(parser, args.db, getattr(args, "sub_db", None), "--db") or DATABASE
-    queue = Queue(db_path)
     try:
+        queue = Queue(db_path)
         if args.command == "list":
             for t in queue.snapshot(product):
                 print(
@@ -332,7 +403,7 @@ def main():
         elif args.command == "create":
             if not product:
                 parser.error("--product is required to create a ticket")
-            print(queue.create(product, json.loads(args.file.read_text()), actor))
+            print(queue.create(product, json.loads(args.file.read_text()), actor, sync_catalog=args.sync_catalog))
         else:
             rows = queue.snapshot(product, args.id)
             if not rows:
