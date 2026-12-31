@@ -97,12 +97,9 @@ def controls():
     return result
 
 
-def design(seeds, include_cross=True):
+def design(seeds):
     from .development import spec_for
-    full = spec_for(seeds)
-    if not include_cross:
-        return full
-    return full
+    return spec_for(seeds)
 
 
 def _cross_report(base, cand, matrix_spec, sampling):

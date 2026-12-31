@@ -36,6 +36,9 @@ EXPECTED_FILES = {
     "reserved": "runs/code_of_kutulu/reserved.json",
     "ledger": "runs/code_of_kutulu/spent_splits.json",
     "probe": "runs/code_of_kutulu/diagnostic_probe/probe_optionless.json",
+    "probe_diag_1": "runs/code_of_kutulu/diagnostic_probe/probe_diag_1.json",
+    "probe_diag_2": "runs/code_of_kutulu/diagnostic_probe/probe_diag_2.json",
+    "diagnostic_live_report": "runs/code_of_kutulu/diagnostic_probe/live_parity_report.json",
     "diagnostic_targets": "runs/code_of_kutulu/diagnostic.targets.json",
     "live_plan": "runs/code_of_kutulu/COK-001.plan.json",
     "calibration_report": "runs/code_of_kutulu/calibration/report.json",
@@ -216,7 +219,8 @@ def audit():
             "latency config")
     require(by_id["live-parity"]["config_sha256"] == bind([
         ROOT / pins["files"]["replay_parity_source"], ROOT / pins["files"]["referee_source"],
-        ROOT / "products/code_of_kutulu/contracts.py", ROOT / pins["files"]["probe"]]),
+        ROOT / "products/code_of_kutulu/contracts.py", ROOT / pins["files"]["probe"],
+        ROOT / pins["files"]["probe_diag_1"], ROOT / pins["files"]["probe_diag_2"]]),
         "live-parity config")
     require(by_id["qualification"]["config_sha256"] == bind([
         ROOT / pins["files"]["qualify_source"], ROOT / pins["files"]["qualification_spec"],
@@ -240,9 +244,20 @@ def audit():
     parity = replay_parity.check_log(read(ROOT / pins["files"]["probe"]))
     require(parity["verdict"] == "PASS" and parity["scores"] == [88, 69, 87, 56]
             and parity["turns"] == 89 and parity["seed"] == probe_seed, "probe parity")
+    parity_1 = replay_parity.check_log(read(ROOT / pins["files"]["probe_diag_1"]))
+    require(parity_1["verdict"] == "PASS" and parity_1["scores"] == [108, 107, 38, 89]
+            and parity_1["turns"] == 109 and parity_1["movement_tie_steps"] >= 44,
+            "probe diag 1 parity")
+    parity_2 = replay_parity.check_log(read(ROOT / pins["files"]["probe_diag_2"]))
+    require(parity_2["verdict"] == "PASS" and parity_2["scores"] == [93, 92, 66, 91]
+            and parity_2["turns"] == 94 and parity_2["movement_tie_steps"] >= 10,
+            "probe diag 2 parity")
     live_report = read(ROOT / pins["files"]["gate_live_parity_report"])
-    require(live_report["verdict"] == "PASS"
-            and live_report["negative_controls"]["verdict"] == "PASS", "live parity report")
+    require(live_report["verdict"] == "PASS" and len(live_report["probes"]) == 3
+            and all(p["verdict"] == "PASS" and p["negative_controls"]["verdict"] == "PASS"
+                    for p in live_report["probes"]), "live parity report")
+    saved = read(ROOT / pins["files"]["diagnostic_live_report"])
+    require(saved == live_report, "saved diagnostic live parity report drift")
     probe_log = read(ROOT / pins["files"]["probe"])["response"]["log"]
     original = {
         "game_id": probe_log["game_id"], "options": probe_log["game_options"], "seat": 0,

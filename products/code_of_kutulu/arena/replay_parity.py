@@ -141,27 +141,39 @@ def _compare_state(game, entities, own_seat):
         _require((x, y, sanity) == (e.x, e.y, e.sanity), f"explorer {e.id} state")
         _require((p1, p2) == (2, 3), f"explorer {e.id} extra params")
     _require(set(wanderers) == {w.id for w in game.wanderers}, "wanderer ids")
-    ties = 0
     for w in game.wanderers:
         _, wid, x, y, timer, state, target = wanderers[w.id]
         _require((x, y, timer, state) == (w.x, w.y, w.timer, w.state),
                  f"wanderer {w.id} state")
         if state == 0:
             _require(target == -1, f"spawning target {w.id}")
-            continue
-        expected = w.target if any(e.alive and e.id == w.target for e in game.explorers) else -1
-        if expected == -1:
-            _require(target == -1, f"dead/untargeted wanderer {w.id}")
-        elif target != expected:
-            nearest, _ = _nearest_set(game, w.x, w.y)
-            _require(target in nearest, f"wanderer {w.id} target")
-            ties += 1
-        if target != -1:
-            _require(target in {e.id for e in game.explorers if e.alive}, f"dead target {w.id}")
-    # Own explorer must be first in the diagnostic input entity order.
     _require(entities and entities[0][0] == "EXPLORER"
-             and explorers[entities[0][1] - 0][0] == "EXPLORER"
              and entities[0][1] == game.explorers[own_seat].id, "own explorer first")
+    return 0
+
+
+def _validate_targets(game, entities, previous_entities):
+    """Validate live target display rules; return equal-distance tie count."""
+    wanders = {e[1]: e for e in entities if e[0] == "WANDERER"}
+    previous = {e[1]: e for e in previous_entities if e[0] == "WANDERER"}
+    alive = {e[1] for e in entities if e[0] == "EXPLORER"}
+    ties = 0
+    for wid, w in wanders.items():
+        if w[5] != 1:
+            continue
+        target = w[6]
+        if target == -1:
+            prev = previous.get(wid)
+            allowed = (prev is None or prev[5] == 0
+                       or (prev[5] == 1 and prev[6] == -1)
+                       or (prev[5] == 1 and prev[6] != -1 and prev[6] not in alive))
+            _require(allowed, f"wanderer {wid} invalid untargeted state")
+            continue
+        _require(target in alive, f"wanderer {wid} dead target")
+        nearest, _ = _nearest_set(game, w[2], w[3])
+        _require(target in nearest, f"wanderer {wid} target")
+        if len(nearest) > 1:
+            ties += 1
     return ties
 
 
@@ -194,12 +206,11 @@ def check_log(raw):
     diagnostic_seat = None
     map_lines = []
     traces = {}
-    for index, frame in enumerate(frames[1:], start=1):
+    for frame in frames[1:]:
         stderr = frame.get("stderr", "")
         if not stderr:
             continue
-        lines = stderr.split("\n")
-        for line in lines:
+        for line in stderr.split("\n"):
             if line.startswith("COK_MAP "):
                 map_lines.append(line)
             elif line.startswith("COK_IN "):
@@ -219,7 +230,6 @@ def check_log(raw):
     _require(list(traces) == list(range(turns)), "missing COK_IN turns")
     _require(scores[diagnostic_seat] == max(scores),
              "diagnostic seat did not survive to the final turn")
-    # Initial explorers come from the turn-0 COK_IN trace; probe ids 0..3 map to seats.
     initial = traces[0]
     initial_explorers = [e for e in initial if e[0] == "EXPLORER"]
     _require(len(initial_explorers) == 4, "initial explorers")
@@ -235,13 +245,37 @@ def check_log(raw):
     game = Game(seed=None, rows=rows, params=params, starts=starts,
                 next_id=min(wanderer_ids) if wanderer_ids else 1000)
     target_ties = 0
-    spook_events = 0
+    movement_ties = 0
     spawn_waves = 0
     prev_ids = set()
     for turn in range(turns):
         _require(not game.finished, f"simulation ended before turn {turn}")
-        target_ties += _compare_state(game, traces[turn], own_seat)
-        game.step(actions[turn])
+        _compare_state(game, traces[turn], own_seat)
+        target_ties += _validate_targets(
+            game, traces[turn], traces[turn - 1] if turn > 0 else [])
+        next_w = None
+        if turn + 1 < turns:
+            next_w = {e[1]: e for e in traces[turn + 1] if e[0] == "WANDERER"}
+
+        def choose_wanderer(current_game, w, nearest, allowed):
+            nonlocal movement_ties
+            if len(allowed) > 1:
+                movement_ties += 1
+            if next_w is not None and w.id in next_w:
+                entity = next_w[w.id]
+                return entity[2], entity[3]
+            explorer_cells = {(e.x, e.y) for e in current_game.explorers if e.alive}
+            hit = sorted(pos for pos in allowed if pos in explorer_cells)
+            safe = sorted(pos for pos in allowed if pos not in explorer_cells)
+            if next_w is not None:
+                if w.timer > 1:
+                    return hit[0] if hit else sorted(allowed)[0]
+                if hit and not safe:
+                    return hit[0]
+                return safe[0] if safe else sorted(allowed)[0]
+            return sorted(allowed)[0]
+
+        game.step(actions[turn], wanderer_policy=choose_wanderer)
         cur_ids = {w.id for w in game.wanderers}
         if cur_ids - prev_ids:
             spawn_waves += 1
@@ -270,6 +304,7 @@ def check_log(raw):
         "spooks": spooks,
         "spawn_waves": spawn_waves,
         "target_tie_allowances": target_ties,
+        "movement_tie_steps": movement_ties,
         "tooltips": len(tooltips),
         "scores": scores,
         "ranking": ranking,
@@ -277,8 +312,51 @@ def check_log(raw):
 
 
 def check_file(path):
-    raw = json.loads(Path(path).read_bytes())
-    return check_log(raw)
+    return check_log(json.loads(Path(path).read_bytes()))
+
+
+def _log_of(raw):
+    return (raw["response"]["log"] if isinstance(raw, dict)
+            and isinstance(raw.get("response"), dict) else raw)
+
+
+def _edit_cokin(raw, minimum_turn, edit):
+    log = _log_of(raw)
+    for frame in log["frames"][1:]:
+        stderr = frame.get("stderr", "")
+        if not stderr:
+            continue
+        lines = stderr.split("\n")
+        for index, line in enumerate(lines):
+            if line.startswith("COK_IN "):
+                turn = int(line.split(";")[0].split()[1])
+                if turn >= minimum_turn:
+                    lines[index] = edit(line)
+                    frame["stderr"] = "\n".join(lines)
+                    return
+    raise KeyError("no diagnostic COK_IN frame to mutate")
+
+
+def _clear_trace(raw):
+    log = _log_of(raw)
+    for frame in log["frames"][1:]:
+        if "COK_IN " in frame.get("stderr", ""):
+            frame["stderr"] = ""
+            return
+    raise KeyError("no diagnostic frame")
+
+
+def _edit_map(raw):
+    log = _log_of(raw)
+    for frame in log["frames"][1:]:
+        stderr = frame.get("stderr", "")
+        lines = stderr.split("\n")
+        for index, line in enumerate(lines):
+            if line.startswith("COK_MAP "):
+                lines[index] = line[:-1]
+                frame["stderr"] = "\n".join(lines)
+                return
+    raise KeyError("no map line")
 
 
 def negative_controls(raw):
@@ -295,40 +373,59 @@ def negative_controls(raw):
         else:
             raise ValueError(f"Replay parity failed: negative control {name} was accepted")
 
-    log_of = lambda r: (r["response"]["log"] if isinstance(r, dict)
-                        and isinstance(r.get("response"), dict) else r)
-
-    run("options_format", lambda r: log_of(r).__setitem__("game_options", "seed=notint"))
-    run("seed_overflow", lambda r: log_of(r).__setitem__("game_options", "seed=9223372036854775808"))
-    run("missing_options", lambda r: log_of(r).pop("game_options"))
-    run("tampered_sanity", lambda r: log_of(r)["frames"][5].__setitem__(
-        "stderr", log_of(r)["frames"][5]["stderr"].replace(":249:", ":248:", 1)))
-    run("tampered_position", lambda r: log_of(r)["frames"][1].__setitem__(
-        "stderr", log_of(r)["frames"][1]["stderr"].replace(":8:7:", ":8:6:", 1)))
-    run("tampered_score", lambda r: log_of(r)["scores"].__setitem__(0, log_of(r)["scores"][0] - 1))
-    run("tampered_ranking", lambda r: log_of(r).__setitem__(
-        "ranking", [log_of(r)["ranking"][1], log_of(r)["ranking"][0],
-                    log_of(r)["ranking"][2], log_of(r)["ranking"][3]]))
-    run("missing_trace", lambda r: log_of(r)["frames"][5].__setitem__("stderr", ""))
-    run("error_frame", lambda r: log_of(r)["frames"][10].__setitem__("error", "boom"))
-    run("missing_frame", lambda r: log_of(r)["frames"].pop(10))
-    run("illegal_action", lambda r: log_of(r)["frames"][1].__setitem__("stdout", "JUMP 1 1"))
-    run("bad_map_row", lambda r: log_of(r)["frames"][1].__setitem__(
-        "stderr", log_of(r)["frames"][1]["stderr"].replace("| ####################", "| ###################", 1)))
+    run("options_format", lambda r: _log_of(r).__setitem__("game_options", "seed=notint"))
+    run("seed_overflow", lambda r: _log_of(r).__setitem__("game_options", "seed=9223372036854775808"))
+    run("missing_options", lambda r: _log_of(r).pop("game_options"))
+    run("tampered_sanity", lambda r: _edit_cokin(
+        r, 1, lambda line: re.sub(
+            r"(EXPLORER:\d+:\d+:\d+:)(\d+)(:)",
+            lambda m: m.group(1) + str(int(m.group(2)) + 1) + m.group(3),
+            line, count=1)))
+    run("tampered_position", lambda r: _edit_cokin(
+        r, 1, lambda line: re.sub(
+            r"(EXPLORER:\d+:)(\d+)(:)",
+            lambda m: m.group(1) + str(int(m.group(2)) + 1) + m.group(3),
+            line, count=1)))
+    run("tampered_score", lambda r: _log_of(r)["scores"].__setitem__(
+        0, _log_of(r)["scores"][0] - 1))
+    run("tampered_ranking", lambda r: _log_of(r).__setitem__("ranking", [0, 0, 1, 2]))
+    run("missing_trace", _clear_trace)
+    run("error_frame", lambda r: _log_of(r)["frames"][1].__setitem__("error", "boom"))
+    run("missing_frame", lambda r: _log_of(r)["frames"].pop(10))
+    run("illegal_action", lambda r: _log_of(r)["frames"][1].__setitem__("stdout", "JUMP 1 1"))
+    run("bad_map_row", _edit_map)
     return {"verdict": "PASS", "controls": controls}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("log_file", type=Path)
+    parser.add_argument("log_files", type=Path, nargs="+")
     parser.add_argument("--negative-controls", action="store_true")
     args = parser.parse_args(argv)
-    raw = json.loads(args.log_file.read_bytes())
-    result = check_log(raw)
-    if args.negative_controls:
-        result["negative_controls"] = negative_controls(raw)
-    print(json.dumps(result, indent=2))
-    return 0
+    if len(args.log_files) == 1:
+        raw = json.loads(args.log_files[0].read_bytes())
+        result = check_log(raw)
+        if args.negative_controls:
+            result["negative_controls"] = negative_controls(raw)
+        print(json.dumps(result, indent=2))
+        return 0
+    probes = []
+    ok = True
+    for path in args.log_files:
+        raw = json.loads(path.read_bytes())
+        try:
+            result = check_log(raw)
+        except (ValueError, KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+            probes.append({"file": str(path), "verdict": "FAIL", "error": str(exc)})
+            ok = False
+            continue
+        result = {"file": str(path), **result}
+        if args.negative_controls:
+            result["negative_controls"] = negative_controls(raw)
+        probes.append(result)
+    report = {"verdict": "PASS" if ok else "FAIL", "probes": probes}
+    print(json.dumps(report, indent=2))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

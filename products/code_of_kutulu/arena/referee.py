@@ -10,8 +10,10 @@ seed option) confirmed:
 - explorers move first, then wanderers choose the nearest alive explorer by
   shortest-path distance and step along BFS path; target display is -1 when a
   target dies or a minion has just converted;
-- BFS direction priority satisfies observed ties (up before down before left);
-  we use up, right, down, left for local determinism;
+- BFS direction priority is not fixed in live play: across three diagnostic
+  traces the same position/target chose different shortest-path branches; local
+  deterministic games use up, right, down, left while replay parity accepts and
+  follows the live shortest-path choice;
 - spooks resolve after both sides move and hit every explorer on the cell;
 - passive sanity decay uses post-movement grouping positions and resolves after
   spooks; the game continues until every explorer is eliminated, with score
@@ -320,7 +322,31 @@ class Game:
                 raise ValueError("Invalid MOVE target") from exc
         raise ValueError("Invalid action")
 
-    def step(self, actions):
+    def wanderer_targets_and_steps(self, w):
+        """Return nearest-alive target set and allowed shortest-path cells."""
+        wcell = self._cell(w.x, w.y)
+        alive = [e for e in self.explorers if e.alive]
+        distances = []
+        for e in alive:
+            distance = self.dists[self._cell(e.x, e.y)][wcell]
+            distances.append((65535 if distance < 0 else distance, e))
+        if not distances:
+            return [], set()
+        best_distance = min(item[0] for item in distances)
+        nearest = [e for distance, e in distances if distance == best_distance]
+        allowed = set()
+        for target_e in nearest:
+            dest = self._cell(target_e.x, target_e.y)
+            distance = self.dists[dest][wcell]
+            if distance <= 0:
+                allowed.add((w.x, w.y))
+                continue
+            for nb in self.nbrs[wcell]:
+                if self.dists[dest][nb] == distance - 1:
+                    allowed.add((nb % self.width, nb // self.width))
+        return nearest, allowed
+
+    def step(self, actions, *, wanderer_policy=None):
         if self.finished:
             raise ValueError("Game already finished")
         alive_start = self._alive()
@@ -349,28 +375,39 @@ class Game:
             if e.alive:
                 e.x, e.y = new_positions[seat]
         # 2. Wanderer movement: nearest alive explorer by shortest-path
-        # distance after explorer movement; deterministic tie by explorer id.
+        # distance after explorer movement. Live tie choices are arbitrary
+        # shortest-path branches; local deterministic games use direction
+        # priority up, right, down, left and lowest explorer id.
         spooked = [0, 0, 0, 0]
         removed = set()
         for w in self.wanderers:
             if w.state != 1:
                 continue
             wcell = self._cell(w.x, w.y)
-            best = None
-            for e in self.explorers:
-                if not e.alive:
-                    continue
-                distance = self.dists[self._cell(e.x, e.y)][wcell]
-                key = (65535 if distance < 0 else distance, e.id)
-                if best is None or key < best[0]:
-                    best = (key, e)
-            if best is None:
+            nearest, allowed = self.wanderer_targets_and_steps(w)
+            if not nearest:
                 continue
-            target_e = best[1]
-            w.target = target_e.id
-            nxt = self.steps[self._cell(target_e.x, target_e.y)][wcell]
-            if nxt >= 0:
-                w.x, w.y = nxt % self.width, nxt // self.width
+            if wanderer_policy is not None:
+                chosen = wanderer_policy(self, w, nearest, allowed)
+                if chosen not in allowed:
+                    raise ValueError(f"Wanderer {w.id} non-shortest choice {chosen}")
+                chosen_target = None
+                for target_e in nearest:
+                    dest = self._cell(target_e.x, target_e.y)
+                    old_distance = self.dists[dest][wcell]
+                    new_distance = self.dists[dest][self._cell(*chosen)]
+                    if (old_distance <= 0 and chosen == (w.x, w.y)) or (
+                            old_distance > 0 and new_distance == old_distance - 1):
+                        if chosen_target is None or target_e.id < chosen_target.id:
+                            chosen_target = target_e
+                w.target = (chosen_target or nearest[0]).id
+                w.x, w.y = chosen
+            else:
+                target_e = min(nearest, key=lambda e: e.id)
+                w.target = target_e.id
+                nxt = self.steps[self._cell(target_e.x, target_e.y)][wcell]
+                if nxt >= 0:
+                    w.x, w.y = nxt % self.width, nxt // self.width
         # 3. Spook resolution: every explorer on a wandering wanderer's cell.
         for w in self.wanderers:
             if w.state != 1:

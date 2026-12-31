@@ -26,14 +26,14 @@
       "kind": "custom",
       "runner": "products.code_of_kutulu.arena.replay_parity",
       "required": true,
-      "config_sha256": "6fc28632704d2134f11f96d2d5ef308a8175335c715ef9ea69762c2e8d3a4cdb"
+      "config_sha256": "a7a7ffb45ace16fad4e27e179f77dc8f052458cbea1a4f5123e2aa25b14b5547"
     },
     {
       "gate_id": "qualification",
       "kind": "offline_matrix",
       "runner": "products.code_of_kutulu.experiments.cok001.qualify (explicit per-seat/per-family 95% lower gates; qualification-01 unspent)",
       "required": true,
-      "config_sha256": "2ffd1998151e34e6e86d7b89fcb739aa4b2b8b767e93642c5a2d0150c7897cf8"
+      "config_sha256": "9e869d566def5760db76951436d7bafccf933cf21742ecc46a5fabeef0992ec9"
     },
     {
       "gate_id": "live-paired",

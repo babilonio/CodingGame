@@ -134,10 +134,6 @@ class RefereeTests(unittest.TestCase):
         self.assertRegex(reference.decide(view2), r"^(WAIT|MOVE -?[0-9]+ -?[0-9]+)$")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class LiveConfirmedRefereeTests(unittest.TestCase):
     def _custom(self, spawn_cells, starts):
         rows = [["." for _ in range(10)] for _ in range(10)]
@@ -198,6 +194,40 @@ class LiveConfirmedRefereeTests(unittest.TestCase):
         game.wanderers = [referee.Wanderer(100, 4, 5, 40, 1, -1)]
         game.step({seat: "WAIT" for seat in range(4)})
         self.assertEqual(game.wanderers[0].target, 3)
+
+    def test_live_shortest_path_tie_is_policy_overridable(self):
+        # Two equal shortest branches: from (1,1) toward (4,4) in an open
+        # 10x10 grid, right and down both reduce BFS distance. Local default
+        # uses up,right,down,left; trace replay can follow the live choice.
+        game = Game(seed=None, rows=tuple("." * 10 for _ in range(10)),
+                    params=(3, 1, 3, 40),
+                    starts=[(0, 4, 4, 250), (1, 8, 8, 250),
+                            (2, 8, 9, 250), (3, 9, 9, 250)])
+        game.wanderers = [referee.Wanderer(100, 1, 1, 40, 1, -1)]
+        game.step({seat: "WAIT" for seat in range(4)})
+        self.assertEqual((game.wanderers[0].x, game.wanderers[0].y), (2, 1))
+
+        game = Game(seed=None, rows=tuple("." * 10 for _ in range(10)),
+                    params=(3, 1, 3, 40),
+                    starts=[(0, 4, 4, 250), (1, 8, 8, 250),
+                            (2, 8, 9, 250), (3, 9, 9, 250)])
+        game.wanderers = [referee.Wanderer(100, 1, 1, 40, 1, -1)]
+        seen = []
+        def choose(current, wanderer, nearest, allowed):
+            seen.append(set(allowed))
+            return (1, 2)  # live-equivalent down branch
+        game.step({seat: "WAIT" for seat in range(4)}, wanderer_policy=choose)
+        self.assertEqual((game.wanderers[0].x, game.wanderers[0].y), (1, 2))
+        self.assertEqual(seen, [{(2, 1), (1, 2)}])
+
+        game = Game(seed=None, rows=tuple("." * 10 for _ in range(10)),
+                    params=(3, 1, 3, 40),
+                    starts=[(0, 4, 4, 250), (1, 8, 8, 250),
+                            (2, 8, 9, 250), (3, 9, 9, 250)])
+        game.wanderers = [referee.Wanderer(100, 1, 1, 40, 1, -1)]
+        with self.assertRaises(ValueError):
+            game.step({seat: "WAIT" for seat in range(4)},
+                      wanderer_policy=lambda *args: (0, 0))
 
     def test_sole_survivor_gets_one_final_turn_and_turn_index_score(self):
         game = self._custom(

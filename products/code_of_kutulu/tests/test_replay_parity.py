@@ -27,6 +27,25 @@ class ReplayParityUnitTests(unittest.TestCase):
         self.assertEqual(controls["verdict"], "PASS")
         self.assertTrue(all(v == "PASS" for v in controls["controls"].values()))
 
+    @unittest.skipUnless((PROBE.parent / "probe_diag_1.json").is_file(),
+                         "private diagnostic probes are not present")
+    def test_all_three_live_probes_pass_with_tie_steps(self):
+        import json
+        cases = {
+            "probe_diag_1.json": ([108, 107, 38, 89], 109, 44),
+            "probe_diag_2.json": ([93, 92, 66, 91], 94, 10),
+        }
+        for name, (scores, turns, min_ties) in cases.items():
+            raw = json.loads((PROBE.parent / name).read_bytes())
+            report = replay_parity.check_log(raw)
+            self.assertEqual(report["verdict"], "PASS")
+            self.assertEqual(report["scores"], scores)
+            self.assertEqual(report["turns"], turns)
+            self.assertGreaterEqual(report["movement_tie_steps"], min_ties)
+            controls = replay_parity.negative_controls(raw)
+            self.assertEqual(controls["verdict"], "PASS")
+            self.assertTrue(all(v == "PASS" for v in controls["controls"].values()))
+
 
 if __name__ == "__main__":
     unittest.main()

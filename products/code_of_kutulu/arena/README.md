@@ -16,11 +16,17 @@ read-only against that model, including fail-closed negative controls.
   (`40`). Life timers decrement each turn and expire at zero.
 - **Movement and targeting.** Explorers move first along BFS shortest paths.
   Wandering minions target the nearest alive explorer by **shortest-path BFS
-  distance** (not Manhattan) after explorer movement, then step along BFS.
-  Direction ties in the trace require `up > down > left`; local table order is
-  `up, right, down, left`. Four valid live tie events only constrained those
-  relative priorities. Target display is `-1` for freshly converted minions or
-  after a target dies; equal-distance target ties are allowed in parity checks.
+  distance** (not Manhattan) after explorer movement, then step one cell along
+  any BFS shortest branch. Live tie-breaking is not a fixed direction priority:
+  across the three diagnostic traces the same position/target chose both `up`
+  and `left` on different steps, and `wanderer 6` (diag 1, turn 3) and
+  `wanderer 22` (diag 2, turn 81) each selected an alternate shortest branch to
+  the local deterministic order. Local deterministic games use
+  `up, right, down, left`; `replay_parity` validates that each live step is a
+  shortest-path step toward some nearest target and follows the live branch.
+  Target display is `-1` only for freshly converted minions, a dead previous
+  target, or continuation of an untargeted state; non-`-1` targets must be an
+  alive nearest-distance explorer (equal-distance target ties allowed).
 - **Spooks and sanity.** A wandering minion that shares a cell with explorers
   after both move spooks every explorer on that cell (`-20` each) and vanishes.
   Passive decay (`3` lonely, `1` grouped by Manhattan `<= 2` ignoring walls)
