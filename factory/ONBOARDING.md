@@ -89,7 +89,12 @@ reviewer can reproduce the evidence on the frozen revision.
    inspect a live current-league battle's exact multiline `game_options` string
    first, preserve exact whitespace, newlines, key order, and formatting without
    factory normalization, and verify `verify_identity` (options, seat, opponent)
-   on a disjoint diagnostic map before full screening. Use one live launcher
+   on a disjoint diagnostic map before full screening. When a server referee
+   deterministically reorders or expands `mode: "match"` options (for example,
+   Java 8 `Properties`/`Hashtable` bucket collisions with no fixed-point order),
+   declare the exact submitted `options` alongside the exact returned
+   `expected_options` on each pair so `verify_identity` stays strict
+   byte-for-byte without normalizing logs. Use one live launcher
    across all games. Reconcile ambiguous requests before retrying. Require
    independent review and explicit release authority. Dry-run the release,
    submit once and verify byte-for-byte readback. Halt on mismatch. Monitor

@@ -401,6 +401,13 @@ def _sanitize_paired_objects(
         for key in ("game_id", "options", "seat", "opponent"):
             if plan_pair.get(key) != row.get(key):
                 raise HygieneError(f"Paired plan/report mismatch on {key!r}")
+        if plan_pair.get("expected_options") != row.get("expected_options"):
+            raise HygieneError("Paired plan/report mismatch on 'expected_options'")
+        if "expected_options" in plan_pair and (
+            not isinstance(plan_pair["expected_options"], str)
+            or not plan_pair["expected_options"].strip()
+        ):
+            raise HygieneError("Paired plan expected_options must be a non-empty string")
         if type(row.get("game_id")) is not int or row["game_id"] <= 0:
             raise HygieneError("Paired pair has invalid game_id")
         if type(row.get("seat")) is not int or row["seat"] not in (0, 1):
@@ -415,6 +422,8 @@ def _sanitize_paired_objects(
         }
         if plan_pair.get("mode"):
             entry["mode"] = plan_pair["mode"]
+        if "expected_options" in plan_pair:
+            entry["expected_options"] = plan_pair["expected_options"]
         for role in ("baseline", "candidate"):
             if role in row and row[role] is not None:
                 entry[role] = _sanitize_side(row[role])
@@ -446,6 +455,10 @@ def _sanitize_paired_objects(
         }
         if pair.get("mode"):
             entry["mode"] = pair["mode"]
+        if "expected_options" in pair:
+            if not isinstance(pair["expected_options"], str) or not pair["expected_options"].strip():
+                raise HygieneError("Paired plan expected_options must be a non-empty string")
+            entry["expected_options"] = pair["expected_options"]
         entry["baseline"] = f"runs/{prod_name}/{ticket_id}/{gid}-baseline.json"
         entry["candidate"] = f"runs/{prod_name}/{ticket_id}/{gid}-candidate.json"
         entry["order"] = (

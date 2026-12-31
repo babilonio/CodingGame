@@ -216,9 +216,12 @@ def verify_identity(log, original):
             {a["index"] for a in agents} != {0, 1}):
         raise ValueError("Invalid replay seats")
     agents = {a["index"]: a for a in agents}
+    expected_options = original.get("expected_options", original["options"])
+    if not isinstance(expected_options, str) or not expected_options.strip():
+        raise ValueError("Invalid expected_options")
     if (agents[seat].get("me") is not True or agents[1 - seat].get("me") or
             agents[1 - seat]["agent_id"] != original["opponent"] or
-            log["game_options"] != original["options"]):
+            log["game_options"] != expected_options):
         raise ValueError("Seat, opponent or game options differ from the recorded match")
 
 

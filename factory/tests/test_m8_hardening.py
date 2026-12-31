@@ -7,11 +7,15 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from factory import (
     audit,
     job as job_mod,
     observe,
+    paired,
+    publish,
+    replay,
     scaffold,
     scheduler,
     tickets,
@@ -536,6 +540,150 @@ class M8HardeningTests(unittest.TestCase):
             res = audit.audit_job(jid, db_path=db_path, scheduler_db=sched_db, repo_root=root)
             self.assertEqual(res["verdict"], "PASS")
             self.assertFalse(res["release_ready"])
+
+    def test_expected_options_verify_identity_and_paired_roundtrip(self):
+        sent_opts = "draftChoicesSeed=1\nshufflePlayer0Seed=2\nseed=100\nshufflePlayer1Seed=3"
+        server_opts = "seed=100\nshufflePlayer0Seed=2\ndraftChoicesSeed=1\nshufflePlayer1Seed=3"
+        agents = [{"index": 0, "me": True, "agent_id": -1}, {"index": 1, "me": False, "agent_id": 77}]
+
+        # Without expected_options: matches options strictly.
+        replay.verify_identity(
+            {"agents": agents, "game_options": sent_opts},
+            {"seat": 0, "opponent": 77, "options": sent_opts},
+        )
+        with self.assertRaises(ValueError):
+            replay.verify_identity(
+                {"agents": agents, "game_options": server_opts},
+                {"seat": 0, "opponent": 77, "options": sent_opts},
+            )
+
+        # With expected_options: requires exact match against expected_options.
+        replay.verify_identity(
+            {"agents": agents, "game_options": server_opts},
+            {"seat": 0, "opponent": 77, "options": sent_opts, "expected_options": server_opts},
+        )
+        with self.assertRaises(ValueError):
+            replay.verify_identity(
+                {"agents": agents, "game_options": sent_opts},
+                {"seat": 0, "opponent": 77, "options": sent_opts, "expected_options": server_opts},
+            )
+        for bad in ("", "   ", None, 123):
+            with self.assertRaises(ValueError):
+                replay.verify_identity(
+                    {"agents": agents, "game_options": server_opts},
+                    {"seat": 0, "opponent": 77, "options": sent_opts, "expected_options": bad},
+                )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db_path, _runs, store, prod, job, base_src, cand_src, _bin = _make_job_with_frozen_candidate(root)
+            sched_db = root / "sched.sqlite3"
+            scheduler.ResourceScheduler(sched_db, root / "ext.lock")
+            rules_fp = "Wood 3:" + digest(b"rules")
+            base_sha = digest(base_src.read_bytes())
+            cand_sha = digest(cand_src.read_bytes())
+            pair = {
+                "game_id": 1,
+                "mode": "match",
+                "options": sent_opts,
+                "expected_options": server_opts,
+                "seat": 0,
+                "opponent": 77,
+                "scores": [0.0, 0.0],
+            }
+            plan = {
+                "rules": rules_fp,
+                "baseline_sha256": base_sha,
+                "candidate_sha256": cand_sha,
+                "min_pairs": 1,
+                "min_gain": 0.5,
+                "pairs": [pair],
+            }
+            paired._check_plan(plan)
+            for bad in ("", "   ", None, 42):
+                bad_plan = {**plan, "pairs": [{**pair, "expected_options": bad}]}
+                with self.assertRaises(ValueError):
+                    paired._check_plan(bad_plan)
+
+            plain_plan = {**plan, "pairs": [{k: v for k, v in pair.items() if k != "expected_options"}]}
+            alt_plan = {**plan, "pairs": [{**pair, "expected_options": server_opts + "\nextra=1"}]}
+            self.assertNotEqual(job_mod._cohort_digest(plan), job_mod._cohort_digest(plain_plan))
+            self.assertNotEqual(job_mod._cohort_digest(plan), job_mod._cohort_digest(alt_plan))
+
+            plan_path = root / "plan.json"
+            work_path = root / "work.plan.json"
+            plan_path.write_text(json.dumps(plan), encoding="utf-8")
+            work_path.write_text(plan_path.read_text(encoding="utf-8"), encoding="utf-8")
+            sent_game_options = []
+            gid = [9000]
+
+            def fake_send(path, payload=None):
+                if path.startswith("/limits?"):
+                    return {
+                        "requests": {"remaining": 100, "resets_in_seconds": 30},
+                        "test_games": [{"name": "test_games_1m", "window_seconds": 60, "remaining": 10}],
+                    }
+                if path == f"/puzzles/{prod.ID}":
+                    return {"league": "Wood 3", "statement": "rules", "limits": {"requests": {"remaining": 100}}}
+                if path == f"/puzzles/{prod.ID}/test-games":
+                    sent_game_options.append(payload["game_options"])
+                    gid[0] += 1
+                    is_cand = "return 1" in payload["code"]
+                    return {
+                        "status": "done",
+                        "limits": {
+                            "requests": {"remaining": 90},
+                            "test_games": [{"name": "test_games_1m", "window_seconds": 60, "remaining": 8}],
+                        },
+                        "log": {
+                            "game_id": gid[0],
+                            "game_options": server_opts,
+                            "agents": agents,
+                            "scores": [1.0, 0.0] if is_cand else [0.0, 1.0],
+                            "frames": [{"frame": 0}],
+                        },
+                    }
+                raise AssertionError(path)
+
+            result, report_path = store.run_paired_plan(
+                job["job_id"],
+                "impl",
+                prod,
+                work_path,
+                base_src,
+                delay_seconds=0,
+                send=fake_send,
+            )
+            self.assertEqual(sent_game_options, [sent_opts, sent_opts])
+            self.assertEqual(result["verdict"], "PASS")
+            self.assertEqual(result["pairs"][0]["expected_options"], server_opts)
+
+            # Reject mismatched expected_options inside a saved report.
+            tampered = dict(pair, expected_options=sent_opts)
+            with self.assertRaises(ValueError):
+                paired._read(prod, {**plan, "pairs": [tampered]}, tampered, "candidate", set(), preloaded={
+                    (1, "candidate"): Path(json.loads(work_path.read_text())["pairs"][0]["candidate"]).read_bytes()
+                })
+
+            with mock.patch.object(job_mod, "load_product", return_value=prod):
+                res = audit.audit_job(job["job_id"], db_path=db_path, scheduler_db=sched_db, repo_root=root)
+            self.assertEqual(res["verdict"], "PASS")
+
+            out_paired = root / "pub.paired.json"
+            out_plan = root / "pub.plan.json"
+            publish.sanitize_paired(
+                prod,
+                work_path,
+                report_path,
+                ticket_id="CR-950",
+                out_paired=out_paired,
+                out_plan=out_plan,
+                repo_root=root,
+            )
+            pub_paired = json.loads(out_paired.read_text(encoding="utf-8"))
+            pub_plan = json.loads(out_plan.read_text(encoding="utf-8"))
+            self.assertEqual(pub_paired["pairs"][0]["expected_options"], server_opts)
+            self.assertEqual(pub_plan["pairs"][0]["expected_options"], server_opts)
 
 
 if __name__ == "__main__":

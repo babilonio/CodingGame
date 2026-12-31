@@ -32,6 +32,9 @@ def _check_plan(plan):
                 or type(pair.get("opponent")) is not int or not isinstance(pair.get("options"), str)
                 or not pair["options"].strip()):
             raise ValueError("Each pair must specify game_id, seat, opponent and options")
+        if "expected_options" in pair and (
+                not isinstance(pair["expected_options"], str) or not pair["expected_options"].strip()):
+            raise ValueError("expected_options must be a non-empty string when provided")
         if pair["game_id"] in originals:
             raise ValueError(f"Duplicate original game {pair['game_id']}")
         originals.add(pair["game_id"])
@@ -52,7 +55,8 @@ def _read(product, plan, pair, role, used, *, preloaded=None):
     if report["sha256"] != plan[role + "_sha256"] or report["language"] not in ("Python3", "C++"):
         raise ValueError("Unexpected source or language")
     original = report["original"]
-    if any(original[key] != pair[key] for key in ("game_id", "options", "seat", "opponent")):
+    if (any(original[key] != pair[key] for key in ("game_id", "options", "seat", "opponent"))
+            or original.get("expected_options") != pair.get("expected_options")):
         raise ValueError("Report refers to a different target")
     response = report["response"]
     if response["status"] != "done":
@@ -87,6 +91,8 @@ def evaluate(product, manifest, *, preloaded=None):
     credit = {"won": 1, "draw": 0.5, "lost": 0}
     for pair in manifest["pairs"]:
         row = {k: pair[k] for k in ("game_id", "options", "seat", "opponent")}
+        if "expected_options" in pair:
+            row["expected_options"] = pair["expected_options"]
         rows.append(row)
         # Inspect both reports even when the baseline is missing. A candidate
         # fault takes precedence over incomplete evidence in another report.

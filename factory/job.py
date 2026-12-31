@@ -456,6 +456,8 @@ def _cohort_pairs(manifest):
         }
         if pair.get("mode"):
             item["mode"] = pair["mode"]
+        if "expected_options" in pair:
+            item["expected_options"] = pair["expected_options"]
         pairs.append(item)
     return pairs
 
@@ -1582,6 +1584,7 @@ class JobStore:
                     and p.get("seat") == tgt.get("seat")
                     and p.get("opponent") == tgt.get("opponent")
                     and p.get("options") == tgt.get("options")
+                    and p.get("expected_options") == tgt.get("expected_options")
                     for p in preplay.get("pairs", [])
                 ):
                     raise JobError("Test game target is not part of recorded pre-play cohort")
@@ -2223,6 +2226,8 @@ class JobStore:
                 }
                 if pair.get("mode"):
                     target["mode"] = pair["mode"]
+                if "expected_options" in pair:
+                    target["expected_options"] = pair["expected_options"]
                 for role in order:
                     if pair.get(role) and Path(pair[role]).is_file():
                         continue
