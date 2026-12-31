@@ -279,6 +279,7 @@
       "in_progress": false,
       "percentage": 100,
       "interval_start_utc": "2026-12-31T10:02:28.035Z",
+      "interval_end_utc": "2026-12-31T11:02:30.049Z",
       "battles": 180,
       "wins": 152,
       "losses": 28,
@@ -310,6 +311,56 @@
         "attacks": 180,
         "summons": 180,
         "turns": 180
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42161339,
+      "ticket_id": null,
+      "source_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+      "rules": "Gold:6adb864b86ad76caedfa5a8e3c56338d3e552605ebd0c0ed7cc102a26df611cd",
+      "league": "Gold",
+      "league_rank": 2,
+      "league_total": 309,
+      "rank": 254,
+      "total": 3517,
+      "score": 23.79,
+      "boss_score": 24.02,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2026-12-31T11:02:30.049Z",
+      "battles": 220,
+      "wins": 136,
+      "losses": 84,
+      "draws": 0,
+      "win_rate": 0.6182,
+      "avg_turns": 77.36,
+      "by_seat": {
+        "0": {
+          "battles": 110,
+          "wins": 69,
+          "losses": 41,
+          "draws": 0,
+          "win_rate": 0.6273
+        },
+        "1": {
+          "battles": 110,
+          "wins": 67,
+          "losses": 43,
+          "draws": 0,
+          "win_rate": 0.6091
+        }
+      },
+      "metrics": {
+        "attacks": 17.8545,
+        "summons": 15.6409,
+        "turns": 41.9545
+      },
+      "metric_samples": {
+        "attacks": 220,
+        "summons": 220,
+        "turns": 220
       },
       "endings": {},
       "delta_vs_previous": null
