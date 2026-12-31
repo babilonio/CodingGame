@@ -144,5 +144,25 @@
       "metadata": {}
     }
   },
-  "review": null
+  "review": {
+    "reviewer": "gemini-4-neon-review",
+    "verdict": "approved",
+    "note": "Final Bronze release review PASS at 7c88b9f0fb59738713e26271f654b240380c694c: qualification-03 (46/46 gates, 0 faults) and 12-pair Bronze live screen (10-0-2 vs 3-0-9, mean_gain +0.583333) independently verified.",
+    "time": 1798755422.0379314,
+    "candidate_source_sha256": "8062cfbd219ef37d235b805c4ff4a3f2c3349c12b204cd51e7a434bab323381b",
+    "candidate_binary_sha256": "75a939d3c26f66dc88a45d5f91d561b6dee163b1ed610179d9d23c1cdcf758bf",
+    "gate_manifest_sha256": "1dda1de0d41c982cc95880a472325a6901398330b93492efeb7bbcfe35fb2dd4",
+    "gate_result_digests": {
+      "strategy": "05ee5c95b177dece55d033fd3ba0eedacc1e9d38c8fe344ffb617bc61e805450",
+      "sanitizer": "e6511aa667f13578d1368dacb7c4425084d904bbc2d5da06756976453721627e",
+      "latency": "fb767cd692caa15bce8003a97641201192e39db2c90a5ed863e972a3a9db4560",
+      "bronze-parity": "2e76f9e03dbef99c0f55554483b7c55642424cf850e53c6446135579e7e8b703",
+      "development-03": "904d728197cd5e42ea4c9d8ff561f62b59a7ece1fb5d8341e5b1d2e157f3e9ec",
+      "qualification": "1da47f9ae70fdf530cbeb91301d782b3d8d1a3dc81af2a5a83fe67f7847268f5",
+      "live-paired": "964e54e73eb061f002bbc21c7a31e5fb13cb052d786210f5bd438722199b26ce"
+    },
+    "paired_manifest_sha256": "c6aae130652278942a57a3b85cb9e5a9e71bc2e657996326abdcf35e7a841474",
+    "paired_cohort_sha256": "16dcab173c5770c57d59b04c6f656258075cdc30963f17a2d36fd73a3cb56740",
+    "rules": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2"
+  }
 }

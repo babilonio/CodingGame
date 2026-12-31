@@ -1,6 +1,6 @@
 # COK-003 · Full-rules Code of Kutulu
 
-**Final independent release review pending with Gemini Neon (`gemini-4-neon-review`).** Sealed `qualification-03` (`46/46` gates, `0` warnings/faults) and the 12-pair / 24-game Bronze live screen (`10-0-2` vs `3-0-9`, `mean_gain: +0.583333`, `0` faults) both passed. No submission or release has occurred. Submission `42165847` remains the incumbent at settled Bronze `2/680`. Campaign `cok-legend-01` authorizes neither release nor rollback.
+**Review status: APPROVED for Bronze release by Gemini Neon (`gemini-4-neon-review`) at `7c88b9f0fb59738713e26271f654b240380c694c` (`release_ready: true`).** Sealed `qualification-03` (`46/46` gates, `0` warnings/faults) and the 12-pair / 24-game Bronze live screen (`10-0-2` vs `3-0-9`, `mean_gain: +0.583333`, `0` faults) both passed. Submission `42165847` remains the incumbent at settled Bronze `2/680` until release. Campaign `cok-legend-01` authorizes neither release nor rollback.
 
 Ticket `COK-003` and job `job-1798752875133375833-b9c60dc1` belong to `astra-implementation` on base `42223230139304153e1584320bb744fce2d2dc9d`. The limits are 24 games, one submission, four attempts and 86,400 seconds. Six offline gates (`strategy`, `sanitizer`, `latency`, `bronze-parity`, `development-03`, `qualification`) and the Bronze `live-paired` screen passed. Commit `70bb2baf782a23f164d82c44ff7691e32c85e02e` resolved the cross-product `events.seq` seeding collision, restoring green `make PRODUCT=code_of_kutulu phase2`.
 
@@ -102,7 +102,7 @@ Executed via `--work-plan runs/code_of_kutulu/COK-003.work.plan.json` (leaving f
 | Published paired summary | `a00c12fc7dca1fd4b2569e64032df8ecde51592bd7786fc2bcaf63ada6f63ff7` |
 | Published paired log | `5bc0dd78e4603fb58541712761a7dd592b66eb7db6cbecf4adf95b2fe96d4f8e` |
 | Published plan copy | `56b84c384469a31c931a7a98c88623219de874df2d0598f76c76274e9d52af78` |
-| Published gates | `e6e649bbdd809449e175558ebfaa14fce8a5e7b6faebfc3ae7d7efcabd14b5fa` |
+| Published gates | `330ce1696d8daa933866263dbe2142a5d2579dc541aaa04580fa3d1e0a78ce7c` |
 | Tickets catalog | `5bd47a2e59e9322728c68896e0634dc205c4e8578de45246a780a8d6a31ffb18` |
 | Ticket history | `86376ed310aa33a75ab78fe0d0e3281606b5b66138619f6837d056dde9914963` |
 
