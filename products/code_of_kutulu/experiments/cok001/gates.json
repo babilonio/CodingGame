@@ -1,0 +1,44 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "runner": "factory.job verify --count 5000",
+      "required": true
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000",
+      "required": true
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "runner": "products.code_of_kutulu.experiments.cok001.latency",
+      "required": true,
+      "config_sha256": "7b2aa130b1710e97a8764771ff4edcb650150a56630690ceac9322c83b240163"
+    },
+    {
+      "gate_id": "live-parity",
+      "kind": "custom",
+      "runner": "products.code_of_kutulu.experiments.cok001.replay_parity (pending GLM-5.3 approval and one optionless discovery game)",
+      "required": true
+    },
+    {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "runner": "pending independent review; qualification-01 reserved unspent",
+      "required": true,
+      "config_sha256": "e0e53d373cfd2a14fb8b0fb77233b3d3e07ce2ef5d0bd0dea5ea31c8bf3b5d56"
+    },
+    {
+      "gate_id": "live-paired",
+      "kind": "live_paired",
+      "runner": "factory.job run-plan --work-plan <copy> (pending discovery and plan freeze)",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "COK-001",
+  "priority": 1,
+  "title": "Wood 3 Code of Kutulu survival baseline and candidate toward settled Gold",
+  "evidence": "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e. Zero prior submissions and zero live replay history. Four-player protocol with 1000/50 ms budgets; frozen baseline bot.cpp/port parity, local 4-player referee, calibrated 3-family panel, candidate development and latency evidence pending independent review.",
+  "criteria": "Zero-history live parity discipline: request GLM-5.3 approval for one bounded optionless discovery game before writing replay_parity.py, adapter.summarize or plan.json. Offline gates strategy (5000 turns), sanitizer (ASan+UBSan 1000 turns) and latency (first_ms=1000, turn_ms=50) PASS; development-01 positive across all 4 seats/families; qualification-01 reserved unspent; no live games, diagnostics, sealed spends, submissions or self-approvals without independent review.",
+  "replays": []
+}

@@ -1,0 +1,42 @@
+{
+  "ticket_id": "COK-001",
+  "job_id": "job-1798738089489385065-f2702a94",
+  "campaign_id": "cok-gold-01",
+  "env_fingerprint": "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e",
+  "files": {
+    "candidate_source": "products/code_of_kutulu/experiments/cok001/candidate.cpp",
+    "candidate_binary": "build/code_of_kutulu/candidate",
+    "baseline_source": "products/code_of_kutulu/bot.cpp",
+    "baseline_binary": "build/code_of_kutulu/baseline",
+    "diagnostic_source": "build/code_of_kutulu/diagnostic.cpp",
+    "diagnostic_binary": "build/code_of_kutulu/diagnostic",
+    "gates": "products/code_of_kutulu/experiments/cok001/gates.json",
+    "splits": "runs/code_of_kutulu/splits.json",
+    "reserved": "runs/code_of_kutulu/reserved.json",
+    "ledger": "runs/code_of_kutulu/spent_splits.json",
+    "calibration_report": "runs/code_of_kutulu/calibration/report.json",
+    "latency_report": "runs/code_of_kutulu/latency.json",
+    "development_report": "runs/code_of_kutulu/development-01/report.json",
+    "development_manifest": "runs/code_of_kutulu/development-01/manifest.json",
+    "gate_strategy_report": "runs/code_of_kutulu/gates/strategy.json",
+    "gate_sanitizer_report": "runs/code_of_kutulu/gates/sanitizer.json"
+  },
+  "sha256": {
+    "candidate_source": "4639e842cd363927a5e1b71609efbac6a23cd2a599da617b3d0ab4adf262e04f",
+    "candidate_binary": "674c9f6d118090184e8a2f2b011023c831fde9a5b8e04ece8bd9aeafabd00573",
+    "baseline_source": "21f5b55074b1d588be27d041feacf197bda13e2a9332868358581af5bddb9c2a",
+    "baseline_binary": "17d416e1f3bba460fa517f549a6ba806a20416b4022602e48efc9f44a73d2ecd",
+    "diagnostic_source": "31ed7f2651204cb01e182d521eea6cb281d781f5b75badf4172f05e47a7e537a",
+    "diagnostic_binary": "1038330cdf11a05cc84c63d4da5947b2521b24e22f35333f0196c9016d649ecb",
+    "gates": "4bb3865d66f71c3f25447e8b5513d76ee71b3e141cb87d2fdc2143faeb89d04e",
+    "splits": "e0e53d373cfd2a14fb8b0fb77233b3d3e07ce2ef5d0bd0dea5ea31c8bf3b5d56",
+    "reserved": "cd84eeb5784ef5af13b4030328554ca90eae19f4625df2661c2d154579d25953",
+    "ledger": "9ed9fed953015decdab09cb269ac224e0946413653ce31ca64648c8579ac727b",
+    "calibration_report": "c5ade619e3b8ceed9957d8d3b9ef0811d25bccc12a5b353d72961ff78b726853",
+    "latency_report": "dbccae8d17547d0ca890042648d218b14139df6c1f1c6998c2f95f3d1c5249b2",
+    "development_report": "e4d6f45dd7053fd232a62b519b744e992c0cb46266840d7973e94be7835e569f",
+    "development_manifest": "385f304fdb34e8d41451c31d943798cf1e63df76364980fcba858ef78f7339e7",
+    "gate_strategy_report": "a48255b8ac1eeae546286cf0df846f22dcc37ee0c19393b3f5d062f06c5aa883",
+    "gate_sanitizer_report": "d8b59a5b09c6d6b61087f29b29a009883ecc7f6219012ccf981518a39d619211"
+  }
+}

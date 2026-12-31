@@ -1,0 +1,7 @@
+{
+  "required_strata": ["open", "dense"],
+  "seats": [0, 1, 2, 3],
+  "profiles": ["wood3"],
+  "opponents": {"baseline": "baseline", "kiter": "kiter", "turtle": "turtle", "shadow": "shadow"},
+  "metrics": {"spooks": "count"}
+}
