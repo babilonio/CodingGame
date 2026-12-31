@@ -6,5 +6,13 @@
     "evidence": "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e. Zero prior submissions and zero live replay history. Four-player protocol with 1000/50 ms budgets; frozen baseline bot.cpp/port parity, local 4-player referee, calibrated 3-family panel, candidate development and latency evidence pending independent review.",
     "criteria": "Zero-history live parity discipline: request GLM-5.3 approval for one bounded optionless discovery game before writing replay_parity.py, adapter.summarize or plan.json. Offline gates strategy (5000 turns), sanitizer (ASan+UBSan 1000 turns) and latency (first_ms=1000, turn_ms=50) PASS; development-01 positive across all 4 seats/families; qualification-01 reserved unspent; no live games, diagnostics, sealed spends, submissions or self-approvals without independent review.",
     "replays": []
+  },
+  {
+    "id": "COK-002",
+    "priority": 1,
+    "title": "Code of Kutulu Wood 3 beam-search successor after COK-001 qualification-01 FAIL",
+    "evidence": "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e. COK-001 retired after qualification-01 FAIL (41/46 gates, 512 games, 0 warnings/faults); zero live screen games and zero submissions. Fresh cok002 splits calibration-02/development-02/qualification-02; development-02 24 balanced layouts x 4 seats x 6 opponent fields (baseline/kiter/turtle/chaser/shadow/cok001) with 0 warnings/faults; qualification-02 reserved UNSPENT pending independent GLM-5.3 review.",
+    "criteria": "Strict C++17 adaptive opponent-model beam search (depth 4, beam 72, 50 ms budget deadlines turn0<500ms/p99<25ms/max<40ms, deterministic legal fallback) reusing frozen referee/replay_parity/adapter and keeping cok001 artifacts intact. Offline evidence PASS: strategy 5000 turns, sanitizer ASan+UBSan 1000 turns, latency, live-parity on 3 existing probes, development-02 all subgroup gates; fresh 12-pair COK-002.plan.json dry-run 24 missing games/0 live requests; qualification-02 unspent; no live games, submissions or self-review without independent GLM-5.3 approval.",
+    "replays": []
   }
 ]

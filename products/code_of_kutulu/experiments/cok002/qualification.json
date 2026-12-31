@@ -1,0 +1,443 @@
+{
+  "split": "qualification-02",
+  "layouts": 32,
+  "seats": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "profiles": [
+    "wood3"
+  ],
+  "opponents": [
+    "baseline",
+    "kiter",
+    "turtle",
+    "chaser",
+    "shadow",
+    "cok001"
+  ],
+  "sampling": {
+    "resamples": 4000,
+    "rng_seed": 91
+  },
+  "min_gain": 0.125,
+  "unspent_reservation_required": true,
+  "explicit_subgroups": [
+    "seat",
+    "family",
+    "leave_family_out",
+    "stratum",
+    "cross"
+  ],
+  "gates": [
+    {
+      "name": "overall-gain",
+      "metric": "overall.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "overall-lower",
+      "metric": "overall.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "baseline-cand_warnings",
+      "metric": "overall.baseline.cand_warnings",
+      "op": "==",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "baseline-cand_faults",
+      "metric": "overall.baseline.cand_faults",
+      "op": "==",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "baseline-opp_warnings",
+      "metric": "overall.baseline.opp_warnings",
+      "op": "==",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "baseline-opp_faults",
+      "metric": "overall.baseline.opp_faults",
+      "op": "==",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "candidate-cand_warnings",
+      "metric": "overall.candidate.cand_warnings",
+      "op": "==",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "candidate-cand_faults",
+      "metric": "overall.candidate.cand_faults",
+      "op": "==",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "candidate-opp_warnings",
+      "metric": "overall.candidate.opp_warnings",
+      "op": "==",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "candidate-opp_faults",
+      "metric": "overall.candidate.opp_faults",
+      "op": "==",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "seat-0-gain",
+      "metric": "seat.0.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "seat-0-lower",
+      "metric": "seat.0.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "seat-1-gain",
+      "metric": "seat.1.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "seat-1-lower",
+      "metric": "seat.1.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "seat-2-gain",
+      "metric": "seat.2.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "seat-2-lower",
+      "metric": "seat.2.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "seat-3-gain",
+      "metric": "seat.3.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "seat-3-lower",
+      "metric": "seat.3.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-baseline-gain",
+      "metric": "family.baseline.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-baseline-lower",
+      "metric": "family.baseline.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-kiter-gain",
+      "metric": "family.kiter.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-kiter-lower",
+      "metric": "family.kiter.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-turtle-gain",
+      "metric": "family.turtle.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-turtle-lower",
+      "metric": "family.turtle.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-chaser-gain",
+      "metric": "family.chaser.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-chaser-lower",
+      "metric": "family.chaser.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-shadow-gain",
+      "metric": "family.shadow.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-shadow-lower",
+      "metric": "family.shadow.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-cok001-gain",
+      "metric": "family.cok001.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "family-cok001-lower",
+      "metric": "family.cok001.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-baseline-gain",
+      "metric": "leave_family_out.baseline.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-baseline-lower",
+      "metric": "leave_family_out.baseline.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-kiter-gain",
+      "metric": "leave_family_out.kiter.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-kiter-lower",
+      "metric": "leave_family_out.kiter.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-turtle-gain",
+      "metric": "leave_family_out.turtle.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-turtle-lower",
+      "metric": "leave_family_out.turtle.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-chaser-gain",
+      "metric": "leave_family_out.chaser.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-chaser-lower",
+      "metric": "leave_family_out.chaser.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-shadow-gain",
+      "metric": "leave_family_out.shadow.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-shadow-lower",
+      "metric": "leave_family_out.shadow.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-cok001-gain",
+      "metric": "leave_family_out.cok001.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "leave-family-out-cok001-lower",
+      "metric": "leave_family_out.cok001.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "stratum-open-gain",
+      "metric": "stratum.open.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "stratum-open-lower",
+      "metric": "stratum.open.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-open-baseline-gain",
+      "metric": "cross.open-baseline.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-open-kiter-gain",
+      "metric": "cross.open-kiter.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-open-turtle-gain",
+      "metric": "cross.open-turtle.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-open-chaser-gain",
+      "metric": "cross.open-chaser.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-open-shadow-gain",
+      "metric": "cross.open-shadow.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-open-cok001-gain",
+      "metric": "cross.open-cok001.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "stratum-dense-gain",
+      "metric": "stratum.dense.gain",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "stratum-dense-lower",
+      "metric": "stratum.dense.lower",
+      "op": ">",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-dense-baseline-gain",
+      "metric": "cross.dense-baseline.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-dense-kiter-gain",
+      "metric": "cross.dense-kiter.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-dense-turtle-gain",
+      "metric": "cross.dense-turtle.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-dense-chaser-gain",
+      "metric": "cross.dense-chaser.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-dense-shadow-gain",
+      "metric": "cross.dense-shadow.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    },
+    {
+      "name": "cross-dense-cok001-gain",
+      "metric": "cross.dense-cok001.gain",
+      "op": ">=",
+      "threshold": 0,
+      "on_miss": "FAIL"
+    }
+  ],
+  "note": "Every seat and opponent-field (baseline/kiter/turtle/chaser/shadow/cok001) subgroup has explicit point-gain and 95% lower-bound gates; qualification-02 stays unspent until independent GLM-5.3 approval. qualify.py passes seats=matrix_spec.seats for all cross reports."
+}
