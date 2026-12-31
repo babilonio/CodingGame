@@ -1,10 +1,17 @@
+import json
+from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+from factory.replay import verify_identity
 from products.legends_of_code_magic.arena.referee import (
     Game, Side, card, streams, parse_battle, pick
 )
-from products.legends_of_code_magic.arena.replay_parity import compare, game_options
+from products.legends_of_code_magic.arena.replay_parity import (
+    compare, diagnostic, expected_game_options, game_options,
+)
 from products.legends_of_code_magic.arena.session import play
 from products.legends_of_code_magic import adapter
 
@@ -107,24 +114,54 @@ class Rules(unittest.TestCase):
         with self.assertRaises(ValueError):
             pick("PICK 3", (3, 4, 5))
 
-    def test_trace_and_tamper(self):
-        g = Game(42)
+    def traced_log(self, seed):
+        g = Game(seed)
         frames = [{"frame": 0}]
         while g.winner is None:
             err = "".join("LOCM_IN " + line + "\n" for line in g.frame().splitlines())
             frames.append(dict(frame=len(frames), agent=g.seat, stdout="PASS", stderr=err))
             g.step("PASS")
-        log = dict(frames=frames, game_id=1, game_options=game_options(42), scores=[0., 1.],
-                   agents=[dict(index=0, me=True), dict(index=1, agent_id=2)])
+        return dict(frames=frames, game_id=seed, game_options=expected_game_options(seed),
+                    scores=[0., 1.], agents=[dict(index=0, me=True), dict(index=1, agent_id=2)])
+
+    def test_trace_and_tamper(self):
+        log = self.traced_log(42)
+        frames = log["frames"]
         self.assertEqual(compare(log, 0)["checked"], 86)
-        original = dict(seat=0, opponent=2, options=game_options(42))
+        original = dict(seat=0, opponent=2, options=game_options(42),
+                        expected_options=expected_game_options(42))
+        verify_identity(log, original)
         self.assertEqual(adapter.summarize(log, original)["result"], "lost")
+        for options in (game_options(42), expected_game_options(42) + "\n"):
+            for check in (verify_identity, adapter.summarize):
+                with self.subTest(check=check.__name__, options=options), self.assertRaises(ValueError):
+                    check(dict(log, game_options=options), original)
         frames[63]["stderr"] = ""
         with self.assertRaisesRegex(ValueError, "Trace mismatch"):
             compare(log, 0)
         frames.pop()
         with self.assertRaises(ValueError):
             adapter.summarize(log, original)
+
+    def test_diagnostic_requires_server_order_and_clean_trace(self):
+        with TemporaryDirectory() as root:
+            paths = [Path(root)/f"{seed}.json" for seed in (42, 43)]
+            log = self.traced_log(42)
+            paths[0].write_text(json.dumps(log))
+            paths[1].write_text(json.dumps(self.traced_log(43)))
+            self.assertEqual(diagnostic(paths)["verdict"], "PASS")
+            for checked, warnings in ((31, 0), (32, 1)):
+                with patch("products.legends_of_code_magic.arena.replay_parity.compare",
+                           return_value=dict(checked=checked, opponent_warnings=warnings)):
+                    with self.assertRaisesRegex(ValueError, "coverage or opponent warnings"):
+                        diagnostic(paths)
+            paths[0].write_text(json.dumps(dict(log, game_options=game_options(42))))
+            with self.assertRaisesRegex(ValueError, "serialized options"):
+                diagnostic(paths)
+            log["frames"][1]["stderr"] += "warning\n"
+            paths[0].write_text(json.dumps(log))
+            with self.assertRaisesRegex(ValueError, "candidate stderr"):
+                diagnostic(paths)
 
 
 class Processes(unittest.TestCase):

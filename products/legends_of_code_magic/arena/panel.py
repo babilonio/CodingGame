@@ -241,9 +241,18 @@ def audit(name=DEV):
     require({"calibration", name} <= set(ledger.entries), "missing ledger")
     print(check_calibration(data["calibration"]))
     result = recompute(name, data[name], bindings())
-    require(result == json.loads((RUNS/f"{name}.json").read_text()), "changed report")
+    raw = (RUNS/f"{name}.json").read_bytes()
+    saved = expected = json.loads(raw)
+    if name == DEV and result["inputs"] != saved["inputs"]:
+        # LOCM-001 predates the server-order fix. Pin the original report and
+        # both revised checkers, still comparing every other input and result.
+        pins = json.loads((HERE/"experiments/locm001/development-rebind.json").read_bytes())
+        require(digest(raw) == pins["report_sha256"], "changed development evidence")
+        require(set(pins["inputs"]) == {"panel.py", "replay_parity.py"}, "unexpected rebind")
+        expected = dict(saved, inputs={**saved["inputs"], **pins["inputs"]})
+    require(result == expected, "changed report")
     print(result["verdict"], result["overall"], result["latency"], sorted(ledger.entries))
-    return result
+    return saved
 
 
 if __name__ == "__main__":

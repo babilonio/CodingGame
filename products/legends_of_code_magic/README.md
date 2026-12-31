@@ -2,7 +2,7 @@
 
 [Puzzle](https://www.codingame.com/multiplayer/bot-programming/legends-of-code-magic) · [Local referee](arena/README.md) · [LOCM-001 evidence](experiments/locm001/README.md)
 
-**Wood 3, pending independent review.** Campaign `locm-legend-01` targets Legend with settlement at 100%, no ranking in progress and a positive battle count. The initial read-only snapshot had no submissions or historical battles. No live parity evidence exists yet. The candidate covers Wood 3 only.
+**Wood 3, pending independent review.** Campaign `locm-legend-01` targets Legend with settlement at 100%, no ranking in progress and a positive battle count. The initial read-only snapshot had no submissions or historical battles. Two saved Wood 3 diagnostic games await independent review. The candidate covers Wood 3 only.
 
 The live statement fingerprint is `Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45`. The progression is Wood 3 → Wood 2 → Wood 1 → Bronze → Silver → Gold → Legend. Refresh the statement, protocol, panel and referee at each promotion. Pause before reusing a Wood 3 result under any other rules fingerprint.
 
@@ -24,4 +24,4 @@ python3 -B -m products.legends_of_code_magic.audit
 sha256sum products/legends_of_code_magic/experiments/locm001/candidate.cpp build/legends_of_code_magic/candidate
 ```
 
-**Next barrier** — Kimi must review the frozen work before authorizing a separate two-game Wood 3 trace diagnostic. Check both raw reports and exact options before authorizing qualification. The sealed split remains unspent. Paired screening, release review and explicit release authority are subsequent steps. Neither campaign authority flag is enabled.
+**Next barrier** — Kimi must review the [two raw probe reports and v2 option order](experiments/locm001/README.md) before authorizing qualification. The sealed split remains unspent. Paired screening, release review and explicit release authority are subsequent steps. Neither campaign authority flag is enabled.

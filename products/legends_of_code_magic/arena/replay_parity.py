@@ -10,9 +10,21 @@ KEYS = ("draftChoicesSeed", "shufflePlayer0Seed", "shufflePlayer1Seed")
 
 def game_options(seed):
     draft, first, second = streams(seed)
-    # SDK 2.5 emits Properties.entrySet() order on the local Java 17 runtime.
+    # Frozen request order, also emitted by the local Java 17 SDK.
     return (f"draftChoicesSeed={draft}\nshufflePlayer0Seed={first}\n"
             f"seed={seed}\nshufflePlayer1Seed={second}")
+
+
+def expected_game_options(seed):
+    # Production Java 8 Properties reverses the two keys in bucket 9.
+    draft, first, second = streams(seed)
+    return (f"seed={seed}\nshufflePlayer0Seed={first}\n"
+            f"draftChoicesSeed={draft}\nshufflePlayer1Seed={second}")
+
+
+def options_seed(options):
+    seed, = [line[5:] for line in options.splitlines() if line.startswith("seed=")]
+    return int(seed)
 
 
 def game_from_options(options):
@@ -67,13 +79,21 @@ def diagnostic(paths):
         response = raw.get("response", raw)
         log = response.get("log", response)
         seat, = [a["index"] for a in log["agents"] if a.get("me")]
-        seed = int(dict(s.split("=", 1) for s in log["game_options"].splitlines())["seed"])
+        seed = options_seed(log["game_options"])
         if (seat != 0 or log["game_id"] in seen or seed in seeds
-                or log["game_options"] != game_options(seed)):
+                or log["game_options"] != expected_game_options(seed)):
             raise ValueError("Seat, replay identity or serialized options mismatch")
+        for frame in log["frames"]:
+            if frame.get("agent") == seat and any(
+                    line and not line.startswith("LOCM_IN ")
+                    for line in frame.get("stderr", "").splitlines()):
+                raise ValueError("Unexpected candidate stderr")
+        result = compare(log, seat, traced=True)
+        if result["checked"] < 32 or result["opponent_warnings"] != 0:
+            raise ValueError("Insufficient trace coverage or opponent warnings")
         seen.add(log["game_id"])
         seeds.add(seed)
-        games.append(compare(log, seat))
+        games.append(result)
     if len(seen) != 2:
         raise ValueError("Expected two independent diagnostics")
     return dict(verdict="PASS", games=games)

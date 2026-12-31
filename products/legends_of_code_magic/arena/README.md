@@ -10,7 +10,7 @@ The model follows [CodinGame's Java engine at 1aacfeaf](https://github.com/Codin
 
 ## Independent comparison
 
-`python3 -B -m products.legends_of_code_magic.arena.oracle` compiles the pinned upstream engine in temporary build space using Java 17 and replays local decisions. It needs the private checkout and builds. Two type shims cover the unused SDK constructor. The harness directly invokes DraftPhase, GameState and Action, reproducing the controller's scheduling. It checks every input line, winner and warning count across passive, illegal-action, baseline and candidate games. This exercises the published rules engine. The deployed controller and log format still need live confirmation.
+`python3 -B -m products.legends_of_code_magic.arena.oracle` compiles the pinned upstream engine in temporary build space using Java 17 and replays local decisions. It needs the private checkout and builds. Two type shims cover the unused SDK constructor. The harness directly invokes DraftPhase, GameState and Action, reproducing the controller's scheduling. It checks every input line, winner and warning count across passive, illegal-action, baseline and candidate games. This exercises the published rules engine. The [two Wood 3 probes](../experiments/locm001/README.md) also exercise the deployed controller and log format. Independent review remains open.
 
 ## Evaluation design
 

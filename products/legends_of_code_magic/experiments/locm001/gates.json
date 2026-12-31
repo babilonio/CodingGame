@@ -45,7 +45,7 @@
       "kind": "live_paired",
       "required": true,
       "runner": "factory.job run-plan with private work copy",
-      "config_sha256": "a886f32bce9b3b525f9ed2adb65e64441e967ee01b65d2201eaa468f787a9dc5"
+      "config_sha256": "150e47f84a36819fee114961589af2dcc4cdcb7900af0a7ac3a4b4747f814fa1"
     }
   ]
 }
