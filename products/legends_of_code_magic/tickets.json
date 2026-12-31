@@ -1,0 +1,10 @@
+[
+  {
+    "id": "LOCM-001",
+    "priority": 1,
+    "title": "Qualify a curve-aware Wood 3 draft and tactical battle search",
+    "evidence": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45, no submissions or battles. Wood 3 single-lane protocol v1, baseline f1472c3f0f0651522cd91b5965fa8bcc2d7b73461eb46fdb373b161f3c42e89e. Campaign locm-legend-01 targets settled Legend. Refresh rules at promotion.",
+    "criteria": "One attempt, 86400 seconds, 24 paired-screen games and one submission maximum, each live stage separately authorized. First draft and battle response within 1000 ms, later 100 ms. Require port, strategy, sanitizer, Java parity, latency, independent diagnostic and qualification review, two live trace matches, fresh sealed positive paired lower bound, no subgroup regression or faults, then a positive live paired screen and independent release review.",
+    "replays": []
+  }
+]

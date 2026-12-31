@@ -1,0 +1,155 @@
+{
+  "verdict": "PASS",
+  "latency": {
+    "games": 576,
+    "turn0_max_ms": 1.7890369999804534,
+    "turn_p99_ms": 0.05518000034498982,
+    "turn_max_ms": 0.09452999984205235
+  },
+  "overall": {
+    "pairs": 576,
+    "baseline_wins": 206,
+    "candidate_wins": 560,
+    "gain": 0.6145833333333334,
+    "lower": 0.5763888888888888,
+    "upper": 0.6527777777777778
+  },
+  "family": {
+    "tempo": {
+      "pairs": 192,
+      "baseline_wins": 52,
+      "candidate_wins": 191,
+      "gain": 0.7239583333333334,
+      "lower": 0.671875,
+      "upper": 0.7760416666666666
+    },
+    "control": {
+      "pairs": 192,
+      "baseline_wins": 86,
+      "candidate_wins": 180,
+      "gain": 0.4895833333333333,
+      "lower": 0.4166666666666667,
+      "upper": 0.5572916666666666
+    },
+    "beam": {
+      "pairs": 192,
+      "baseline_wins": 68,
+      "candidate_wins": 189,
+      "gain": 0.6302083333333334,
+      "lower": 0.578125,
+      "upper": 0.6822916666666666
+    }
+  },
+  "seat": {
+    "0": {
+      "pairs": 288,
+      "baseline_wins": 115,
+      "candidate_wins": 285,
+      "gain": 0.5902777777777778,
+      "lower": 0.5208333333333334,
+      "upper": 0.6597222222222222
+    },
+    "1": {
+      "pairs": 288,
+      "baseline_wins": 91,
+      "candidate_wins": 275,
+      "gain": 0.6388888888888888,
+      "lower": 0.5694444444444444,
+      "upper": 0.7048611111111112
+    }
+  },
+  "stratum": {
+    "scarce": {
+      "pairs": 288,
+      "baseline_wins": 101,
+      "candidate_wins": 279,
+      "gain": 0.6180555555555556,
+      "lower": 0.5625,
+      "upper": 0.6701388888888888
+    },
+    "rich": {
+      "pairs": 288,
+      "baseline_wins": 105,
+      "candidate_wins": 281,
+      "gain": 0.6111111111111112,
+      "lower": 0.5590277777777778,
+      "upper": 0.6597222222222222
+    }
+  },
+  "cross": {
+    "scarce_tempo": {
+      "pairs": 96,
+      "baseline_wins": 25,
+      "candidate_wins": 96,
+      "gain": 0.7395833333333334,
+      "lower": 0.65625,
+      "upper": 0.8125
+    },
+    "rich_tempo": {
+      "pairs": 96,
+      "baseline_wins": 27,
+      "candidate_wins": 95,
+      "gain": 0.7083333333333334,
+      "lower": 0.625,
+      "upper": 0.7916666666666666
+    },
+    "scarce_control": {
+      "pairs": 96,
+      "baseline_wins": 44,
+      "candidate_wins": 90,
+      "gain": 0.4791666666666667,
+      "lower": 0.375,
+      "upper": 0.5833333333333334
+    },
+    "rich_control": {
+      "pairs": 96,
+      "baseline_wins": 42,
+      "candidate_wins": 90,
+      "gain": 0.5,
+      "lower": 0.40625,
+      "upper": 0.59375
+    },
+    "scarce_beam": {
+      "pairs": 96,
+      "baseline_wins": 32,
+      "candidate_wins": 93,
+      "gain": 0.6354166666666666,
+      "lower": 0.5625,
+      "upper": 0.7083333333333334
+    },
+    "rich_beam": {
+      "pairs": 96,
+      "baseline_wins": 36,
+      "candidate_wins": 96,
+      "gain": 0.625,
+      "lower": 0.5520833333333334,
+      "upper": 0.6979166666666666
+    }
+  },
+  "leave_family_out": {
+    "beam": {
+      "pairs": 384,
+      "baseline_wins": 138,
+      "candidate_wins": 371,
+      "gain": 0.6067708333333334,
+      "lower": 0.5625,
+      "upper": 0.6510416666666666
+    },
+    "control": {
+      "pairs": 384,
+      "baseline_wins": 120,
+      "candidate_wins": 380,
+      "gain": 0.6770833333333334,
+      "lower": 0.6328125,
+      "upper": 0.7213541666666666
+    },
+    "tempo": {
+      "pairs": 384,
+      "baseline_wins": 154,
+      "candidate_wins": 369,
+      "gain": 0.5598958333333334,
+      "lower": 0.515625,
+      "upper": 0.6041666666666666
+    }
+  }
+}

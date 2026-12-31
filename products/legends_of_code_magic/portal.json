@@ -1,0 +1,16 @@
+{
+  "name": "Legends of Code & Magic",
+  "id": "legends-of-code-magic",
+  "icon": "code",
+  "port": "Compare deterministic draft, free trades and summons with the Python reference.",
+  "strategy": "Check legal play across both phases, lethal attacks and full boards.",
+  "mutations": "Reject a bad pick index, missed exact-cost summon, invalid face target and reversed trade.",
+  "protocol": "Read both players, opponent history and visible cards. Flush one line per turn.",
+  "scenarios": "Exercise draft choices, battle transitions, overflow and fatigue.",
+  "evidence": {
+    "title": "Wood 3 offline development",
+    "note": "Awaiting independent review and live parity diagnostics.",
+    "links": [["Guide", "README.md"], ["LOCM-001", "experiments/locm001/README.md"]],
+    "metrics": [["Draft turns", "30"], ["Board slots", "6"]]
+  }
+}

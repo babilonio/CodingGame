@@ -1,0 +1,10 @@
+{
+  "opponents": {"racer": "tempo", "trader": "control", "planner": "beam"},
+  "profiles": ["wood3"],
+  "seats": [0, 1],
+  "required_strata": ["scarce", "rich"],
+  "sizes": {"calibration": 64, "development-01": 96, "qualification-01": 192},
+  "calibration_range": [0.20, 0.80],
+  "bootstrap": {"resamples": 2000, "rng_seed": 1},
+  "qualification": {"lower": 0, "min_group_gain": 0, "max_faults_or_warnings": 0}
+}

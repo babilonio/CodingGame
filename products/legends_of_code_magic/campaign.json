@@ -1,0 +1,14 @@
+{
+  "campaign_id": "locm-legend-01",
+  "product": "legends_of_code_magic",
+  "connector": "codingame",
+  "goal_predicate": {
+    "target_metric": "tier", "operator": "==", "target_value": "Legend",
+    "require_settled": true, "min_settled_samples": 1
+  },
+  "budgets": {
+    "max_cost_units": 0, "cost_meter": "unknown", "max_wall_seconds": 604800,
+    "max_tickets": 12, "max_external_evals": 300, "max_releases": 8, "max_stagnant_cycles": 3
+  },
+  "authority": {"release_authorized": false, "rollback_authorized": false}
+}

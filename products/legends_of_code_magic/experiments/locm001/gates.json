@@ -1,0 +1,51 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "required": true,
+      "runner": "factory.job verify --count 5000"
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "required": true,
+      "runner": "factory.job verify --sanitize --sanitize-count 1000"
+    },
+    {
+      "gate_id": "parity",
+      "kind": "custom",
+      "required": true,
+      "runner": "arena.oracle Java state and outcome differential"
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "required": true,
+      "runner": "arena.panel development, entire games and process startup"
+    },
+    {
+      "gate_id": "live-parity",
+      "kind": "custom",
+      "required": true,
+      "runner": "Independent diagnostic approval and arena.replay_parity on two distinct traced games",
+      "config_sha256": "8050382dda0f0e1eb834b046fb60952de7d8bfca46a92ccb60825696b94b1ce2"
+    },
+    {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "required": true,
+      "runner": "Independent review then arena.panel qualify once",
+      "config_sha256": "8025fa51b7dc95f7e932a89ced2d4ee8977097bcce2955ad95808e2618bcc56f"
+    },
+    {
+      "gate_id": "live-paired",
+      "kind": "live_paired",
+      "required": true,
+      "runner": "factory.job run-plan with private work copy",
+      "config_sha256": "a886f32bce9b3b525f9ed2adb65e64441e967ee01b65d2201eaa468f787a9dc5"
+    }
+  ]
+}
