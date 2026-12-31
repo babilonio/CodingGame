@@ -3,9 +3,25 @@
 [Puzzle](https://www.codingame.com/multiplayer/bot-programming/game-of-drones) ·
 [Local arena](arena/README.md) · [GOD-001 evidence](experiments/god001/README.md)
 
-The active starting context is **Wood 2** (`Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2`)
-with no prior submission or battle. Campaign `god-gold-01` targets **settled
-Gold** (`tier == Gold`, settled, at least one sample), not Legend.
+**Gold, settled #71 / 1,116 (`26.09` vs boss `31.66`, global `#293 / 4,746`) — `GOAL_REACHED` on first release (`42161909`).** Campaign `god-gold-01` targets **settled Gold** (`tier == Gold`, settled, at least one sample), not Legend, and achieved `GOAL_REACHED` on its very first submission (`GOD-001`, source `580ea1e2…`, verified readback). Implementer: DeepSeek V4.1 Flash; independent reviewer: GLM-5.3 (`APPROVE_RELEASE`).
+
+- **Wood 2 rules** (completed): `Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2`
+- **Wood 1 rules** (completed): `Wood 1:76f1e5ac1db246ef6c8d6cf6b3d85cc54fe8c9ad4d1ffc9f88656f18d8baeab9`
+- **Bronze rules** (completed): `Bronze:fc337258e775d438782c0bc870e52c64dd65b1ce38b4244b48fec5e8e458e200`
+- **Silver rules** (completed): `Silver:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10`
+- **Gold rules** (completed): `Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10`
+
+## Live release summary (`42161909`, `GOD-001`)
+
+Computed programmatically from the `390` archived battles in the private submission archive (`0` candidate faults across every battle; `327-0-63`, `83.85%` 1st-place overall):
+
+| League | Rank | Score / Boss | Battles | W-T-L (1st-place WR) | Player counts | Faults |
+| --- | --- | --- | ---: | --- | --- | ---: |
+| Wood 2 | promoted | — | `27` | `27-0-0` (`100.00%`) | `2p: 27` | `0` |
+| Wood 1 | promoted | — | `53` | `53-0-0` (`100.00%`) | `2p: 25, 3p: 28` | `0` |
+| Bronze | promoted | — | `90` | `89-0-1` (`98.89%`) | `2p: 22, 3p: 30, 4p: 38` | `0` |
+| Silver | `1 / 1647` | `28.74 / 20.59` | `110` | `106-0-4` (`96.36%`) | `2p: 46, 3p: 30, 4p: 34` | `0` |
+| **Gold** | **`71 / 1116`** (`293 / 4746` global) | **`26.09 / 31.66`** | `110` | **`52-0-58` (`47.27%`)** | `2p: 30, 3p: 37, 4p: 43` | **`0`** |
 
 ## Protocol
 
@@ -56,6 +72,7 @@ python3 -m products.game_of_drones.experiments.god001.panel development
 
 Private SQLite state and reports live under the ignored product directories
 `runs/game_of_drones/` and `build/game_of_drones/`. Campaign `god-gold-01`
-is tracked in `runs/game_of_drones/campaigns.sqlite3`; ticket `GOD-001` is in
-`tickets.json` and `runs/game_of_drones/tickets.sqlite3`. All live calls
-remain blocked behind independent review in `experiments/god001/README.md`.
+reached `GOAL_REACHED` in `runs/game_of_drones/campaigns.sqlite3`; ticket
+`GOD-001` is in `tickets.json` and `runs/game_of_drones/tickets.sqlite3`.
+See [GOD-001 evidence](experiments/god001/README.md) and
+[GOD-001.gates.json](experiments/GOD-001.gates.json).

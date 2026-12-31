@@ -1,0 +1,159 @@
+{
+  "ticket_id": "GOD-001",
+  "job_id": "job-1798713648428535756-89738b0a",
+  "product": "game_of_drones",
+  "candidate_source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+  "candidate_binary_sha256": "e7110895f432313309ad5fc4e4636d211d423e60f48a70808133f5e64db3eade",
+  "gate_manifest": {
+    "manifest_version": 1,
+    "env_fingerprint": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+    "gates": [
+      {
+        "gate_id": "strategy",
+        "kind": "verify",
+        "required": true,
+        "runner": "factory.job verify --count 5000"
+      },
+      {
+        "gate_id": "sanitizer",
+        "kind": "sanitizer",
+        "required": true,
+        "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000"
+      },
+      {
+        "gate_id": "latency",
+        "kind": "latency",
+        "required": true,
+        "runner": "products.game_of_drones.experiments.god001.panel latency"
+      },
+      {
+        "gate_id": "live-parity",
+        "kind": "custom",
+        "required": true,
+        "runner": "products.game_of_drones.arena.replay_parity 2 disjoint Wood 2 diagnostic traces",
+        "config_sha256": "1266428a8426df4b3c09edf67b46aed159d14e117b6d621561d2a5e58e165dfa"
+      },
+      {
+        "gate_id": "qualification",
+        "kind": "offline_matrix",
+        "required": true,
+        "runner": "Independent review then products.game_of_drones.experiments.god001.panel qualification --review <file> once",
+        "config_sha256": "9ecb9774764012c7b771c48923f98d32c7ddab5f18308fe48c4271c3cfaab616"
+      },
+      {
+        "gate_id": "live-bootstrap",
+        "kind": "custom",
+        "required": true,
+        "runner": "Zero-incumbent Wood 2 live sweep (12/12 wins incl. 4/4 Boss 1424850, 0 candidate faults, avg margin +807.0 vs baseline +449.1; supersedes saturated paired screen)",
+        "config_sha256": "0e8b6d80da3d38e4628302a9bc93ae9f506fb7ddedcb0fe8b41ddcf18cf1c8b2"
+      }
+    ]
+  },
+  "gate_manifest_sha256": "6d81fc49bc077c09d42e4f11d540c022450e365685382252fb95ad3a69c37726",
+  "gate_results": {
+    "latency": {
+      "gate_id": "latency",
+      "kind": "latency",
+      "verdict": "PASS",
+      "candidate_source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+      "candidate_binary_sha256": "e7110895f432313309ad5fc4e4636d211d423e60f48a70808133f5e64db3eade",
+      "env_fingerprint": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+      "gate_manifest_sha256": "6d81fc49bc077c09d42e4f11d540c022450e365685382252fb95ad3a69c37726",
+      "config_sha256": null,
+      "report_sha256": "f6031c799513343901a6bdea03b7a4eb49a410628151fee5e1c829f0846f5ba5",
+      "recorded_by": "deepseek-v4.1-flash-impl",
+      "recorded_at": 1798713671.972689,
+      "metadata": {}
+    },
+    "live-bootstrap": {
+      "gate_id": "live-bootstrap",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+      "candidate_binary_sha256": "e7110895f432313309ad5fc4e4636d211d423e60f48a70808133f5e64db3eade",
+      "env_fingerprint": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+      "gate_manifest_sha256": "6d81fc49bc077c09d42e4f11d540c022450e365685382252fb95ad3a69c37726",
+      "config_sha256": "0e8b6d80da3d38e4628302a9bc93ae9f506fb7ddedcb0fe8b41ddcf18cf1c8b2",
+      "report_sha256": "ad062106130a71f64d3351ee9230b448c4d09f1328d762ef3d283e54c517e7a0",
+      "recorded_by": "deepseek-v4.1-flash-impl",
+      "recorded_at": 1798713672.1873596,
+      "metadata": {}
+    },
+    "live-parity": {
+      "gate_id": "live-parity",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+      "candidate_binary_sha256": "e7110895f432313309ad5fc4e4636d211d423e60f48a70808133f5e64db3eade",
+      "env_fingerprint": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+      "gate_manifest_sha256": "6d81fc49bc077c09d42e4f11d540c022450e365685382252fb95ad3a69c37726",
+      "config_sha256": "1266428a8426df4b3c09edf67b46aed159d14e117b6d621561d2a5e58e165dfa",
+      "report_sha256": "b1cdcde4892ebac270bc973667c3e48803b34b60ccea509125ca87e30facd70c",
+      "recorded_by": "deepseek-v4.1-flash-impl",
+      "recorded_at": 1798713672.045041,
+      "metadata": {}
+    },
+    "qualification": {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "verdict": "PASS",
+      "candidate_source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+      "candidate_binary_sha256": "e7110895f432313309ad5fc4e4636d211d423e60f48a70808133f5e64db3eade",
+      "env_fingerprint": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+      "gate_manifest_sha256": "6d81fc49bc077c09d42e4f11d540c022450e365685382252fb95ad3a69c37726",
+      "config_sha256": "9ecb9774764012c7b771c48923f98d32c7ddab5f18308fe48c4271c3cfaab616",
+      "report_sha256": "b00153b50bc45cd412d80d37f77ba94a924b7e114edc6e23d425ab21cee14cfd",
+      "recorded_by": "deepseek-v4.1-flash-impl",
+      "recorded_at": 1798713672.117015,
+      "metadata": {}
+    },
+    "sanitizer": {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "verdict": "PASS",
+      "candidate_source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+      "candidate_binary_sha256": "e7110895f432313309ad5fc4e4636d211d423e60f48a70808133f5e64db3eade",
+      "env_fingerprint": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+      "gate_manifest_sha256": "6d81fc49bc077c09d42e4f11d540c022450e365685382252fb95ad3a69c37726",
+      "config_sha256": null,
+      "report_sha256": "6e7c467caaed791161071512cbff8195a5841e62354325a6926407d5ac36f71e",
+      "recorded_by": "deepseek-v4.1-flash-impl",
+      "recorded_at": 1798713671.898277,
+      "metadata": {}
+    },
+    "strategy": {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "verdict": "PASS",
+      "candidate_source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+      "candidate_binary_sha256": "e7110895f432313309ad5fc4e4636d211d423e60f48a70808133f5e64db3eade",
+      "env_fingerprint": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+      "gate_manifest_sha256": "6d81fc49bc077c09d42e4f11d540c022450e365685382252fb95ad3a69c37726",
+      "config_sha256": null,
+      "report_sha256": "c508bd3c744fa2315fcc110f192058f029c315ad25f4db9b186f5a286de7717c",
+      "recorded_by": "deepseek-v4.1-flash-impl",
+      "recorded_at": 1798713671.8240132,
+      "metadata": {}
+    }
+  },
+  "review": {
+    "reviewer": "glm-5.3-review",
+    "verdict": "approved",
+    "note": "Independent final Wood 2 bootstrap release audit passed for GOD-001.",
+    "time": 1798714156.7191212,
+    "candidate_source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+    "candidate_binary_sha256": "e7110895f432313309ad5fc4e4636d211d423e60f48a70808133f5e64db3eade",
+    "gate_manifest_sha256": "6d81fc49bc077c09d42e4f11d540c022450e365685382252fb95ad3a69c37726",
+    "gate_result_digests": {
+      "strategy": "866785a10fb6acbbeb31cf6946c22f1e93222eb79f586962abf15931c1bb7b1c",
+      "sanitizer": "2f3a9365828d1d30882d15202cef1ad7cce194bd732a5ef1c7fcc439cfcaf915",
+      "latency": "aafff49101b4bf8da3f84a7c376f32cad9c4a0b992c1d05e9f774a38fa2ca901",
+      "live-parity": "d9002f261f9d96cbc3dfe36ecde9861b765a707c7ffc997ea1a86ee2ff8141fd",
+      "qualification": "e20b8c2108c3096f25a65f626b88324b817e7a6f79b74d04c2df80ada1c29376",
+      "live-bootstrap": "68442027cf04c4d86f16acd16a2729d0d099c56d7c06a6deb9bb171ce56a860e"
+    },
+    "paired_manifest_sha256": null,
+    "paired_cohort_sha256": null,
+    "rules": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2"
+  }
+}
