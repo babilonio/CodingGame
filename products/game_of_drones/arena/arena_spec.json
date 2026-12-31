@@ -1,0 +1,22 @@
+{
+  "layouts": {
+    "L1": "p2s",
+    "L2": "p2l"
+  },
+  "opponents": {
+    "swarm": "swarm",
+    "defend": "defend",
+    "auction": "auction"
+  },
+  "profiles": [
+    "wood2_p2"
+  ],
+  "seats": [
+    0,
+    1
+  ],
+  "metrics": {
+    "exposed_turns": "count",
+    "survived_horizon": "flag"
+  }
+}

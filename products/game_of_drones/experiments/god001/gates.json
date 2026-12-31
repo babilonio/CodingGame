@@ -1,0 +1,45 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "required": true,
+      "runner": "factory.job verify --count 5000"
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "required": true,
+      "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000"
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "required": true,
+      "runner": "products.game_of_drones.experiments.god001.panel latency"
+    },
+    {
+      "gate_id": "live-parity",
+      "kind": "custom",
+      "required": true,
+      "runner": "products.game_of_drones.arena.replay_parity 2 disjoint Wood 2 diagnostic traces",
+      "config_sha256": "c26eeb61253fa7a748c07a693b7864a43a655a8d445f9d9ee33395627061fc5d"
+    },
+    {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "required": true,
+      "runner": "Independent review then products.game_of_drones.experiments.god001.panel qualification --review <file> once",
+      "config_sha256": "9ecb9774764012c7b771c48923f98d32c7ddab5f18308fe48c4271c3cfaab616"
+    },
+    {
+      "gate_id": "live-paired",
+      "kind": "live_paired",
+      "required": true,
+      "runner": "factory.job run-plan with private work copy after independent approval",
+      "config_sha256": "b477f4e2bfd01793784cf0c996c3b0eb5b484fa56772e2a1c1f4a3da7d1b0503"
+    }
+  ]
+}

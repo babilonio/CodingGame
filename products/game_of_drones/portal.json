@@ -1,0 +1,34 @@
+{
+  "name": "Game Of Drones",
+  "id": "game-of-drones",
+  "icon": "code",
+  "port": "Compare the frozen nearest-zone Python reference with its C++17 port across variable-arity P=2..4 sessions.",
+  "strategy": "Check response syntax, map bounds, variable drone line counts, repeated deterministic decisions and the protected sequence.",
+  "mutations": "Omit flushing, corrupt the coordinate separator, break the nearest-zone scan or emit an extra drone line.",
+  "protocol": "Read P ID D Z, Z zone centres, then each turn's Z owners and P*D drone positions; emit D destination lines X Y.",
+  "scenarios": "Exercise ties, dense multi-player frames, all legal P/D/Z bounds and deterministic batches.",
+  "evidence": {
+    "title": "Wood 2 bootstrap",
+    "note": "Offline panel, latency and frozen candidate evidence precede two diagnostic traces, the reserved qualification split and a bounded live screen.",
+    "links": [
+      [
+        "Guide",
+        "README.md"
+      ],
+      [
+        "GOD-001",
+        "experiments/god001/README.md"
+      ]
+    ],
+    "metrics": [
+      [
+        "Output lines per turn",
+        "D (3-11)"
+      ],
+      [
+        "Turn budget",
+        "1000 ms / 100 ms"
+      ]
+    ]
+  }
+}

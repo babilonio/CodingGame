@@ -1,0 +1,28 @@
+{
+  "GOD-001": [
+    {
+      "seq": 2001,
+      "ticket": "GOD-001",
+      "time": 1798710786.1510122,
+      "action": "create",
+      "state": "queued",
+      "actor": "factory",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2002,
+      "ticket": "GOD-001",
+      "time": 1798710789.5250254,
+      "action": "start",
+      "state": "active",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "Started bounded job job-1798710789524608468-51ebebc3 at fc6a1e5",
+      "run": null,
+      "sha": null
+    }
+  ]
+}
