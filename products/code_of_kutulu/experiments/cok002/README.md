@@ -1,6 +1,6 @@
 # COK-002 · Code of Kutulu Wood 3 adaptive beam-search candidate review packet
 
-**Barrier: waiting for final independent Wood 3 release review by Gemini Neon (`gemini-4-neon-review`).**
+**Review status: APPROVED for Wood 3 release by Gemini Neon (`gemini-4-neon-review`) at `2c7aa8865f28038cac536ac79f61966d25ca9230` (`release_ready: true`).**
 No release or CodinGame submission has been executed, and campaign authority
 remains `release_authorized: false`, `rollback_authorized: false`.
 `COK-001` is retired after `qualification-01` FAIL (41/46 gates, 512 games,
@@ -67,7 +67,7 @@ bit-for-bit unchanged.
 | `experiments/cok002/ticket.json` | `fa247d8b13f134528919b0f1fb9d7ec1435673c17960e20200f1eea5c0500aea` |
 | `runs/code_of_kutulu/cok002/splits.json` (private) | `f2d86dda730585760447f359c72d76eabfb1ca76b2b4e9885467324b1a23823d` |
 | `runs/code_of_kutulu/cok002/reserved.json` (private) | `39a6aea133ec7c35f77e259e48b463849436ef3aa9ac59daacf7fa284f77b547` |
-| `runs/code_of_kutulu/cok002/spent_splits.json` (private) | `f7c5fd9a02d754e792af96b8ed58e2ba32aed4e9bf5059ab4088f2e495150c05` |
+| `runs/code_of_kutulu/cok002/spent_splits.json` (private) | `f6956555010868183e0fbabef08ad0bb659927ca204fe9d8d19b917113c45126` |
 | `runs/code_of_kutulu/COK-002.plan.json` | `43da52a82f662c4aca52dbd90ee4df7a73ca1ea65d29111fb084b472c500b3fa` |
 | `runs/code_of_kutulu/cok002/calibration-02/report.json` | `75e1db13ee2f78dcfd8af8b8fce73963e45a0e0592ccd0b27301fc20d60e765e` |
 | `runs/code_of_kutulu/cok002/latency.json` | `4431431e7a8c38eea14713f94943da8e4a9733e72a5efdf5c0493f0a2e8d9da0` |
@@ -79,9 +79,9 @@ bit-for-bit unchanged.
 | `runs/code_of_kutulu/diagnostic_probe/probe_optionless.json` | `061e0b19e53fd0f62dd8d04b292d22eb00b53b9325983dc0ac9abe1d2c9d07ab` |
 | `runs/code_of_kutulu/diagnostic_probe/probe_diag_1.json` | `98d1bc2ae2bf9de8f1413c02a571b5bb29ec1fe8ad3d1b51236e8ba961513c78` |
 | `runs/code_of_kutulu/diagnostic_probe/probe_diag_2.json` | `04260e87192fb16ba3d06699bfc829cd8ad96338d52e9b06a11104b6d20414a2` |
-| `diagnostic_probe/live_parity_report.json` | `17807bdc5e24b8e90a2ac25b5b92e250f8f7271594dbfd820e42ad5a90629bbf` |
+| `runs/code_of_kutulu/diagnostic_probe/live_parity_report.json` | `17807bdc5e24b8e90a2ac25b5b92e250f8f7271594dbfd820e42ad5a90629bbf` |
 | `products/code_of_kutulu/tickets.json` | `9b71a8800e57c61e8202c77c6195f05d28197557d611ead04e31f7befe6bfd61` |
-| `products/code_of_kutulu/history/tickets.json` | `9117586421deacc811b9e137b5f9a128a9ece7de86fc79c45b2fb78aabef43fc` |
+| `products/code_of_kutulu/history/tickets.json` | `cf29c015a6e85622af41d809bfea1c180df84843b115a8e4293776b34101ca25` |
 
 Complete pin map: [pins.json](pins.json) (SHA-256
 `a690d42849bc75b342b5d6dd7864b53411755fba603b7f1837debba9bb4e997c`).
@@ -241,7 +241,7 @@ Executed cleanly under `job-1798750415358198693-b6f011c0` using
   - `products/code_of_kutulu/experiments/COK-002.plan.json` (SHA-256
     `ae86c801d74756aa482e42cece77b863bd7a8c92899eac147d2e09e3151620fc`)
   - `products/code_of_kutulu/experiments/COK-002.gates.json` (SHA-256
-    `ac58d947e2e393b2cac158e6b311c79c58ff426921ff475fe71a235ff0bfd153`)
+    `50b6faf2028824261b76e4d2de0ed3b5dff756e81972e69512d31760c320a148`)
   - `products/code_of_kutulu/history/tickets.json` (SHA-256
     `cf29c015a6e85622af41d809bfea1c180df84843b115a8e4293776b34101ca25`)
 
