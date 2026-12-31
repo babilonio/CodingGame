@@ -2,22 +2,25 @@
 
 [Puzzle](https://www.codingame.com/multiplayer/bot-programming/code-of-kutulu) · campaign `cok-legend-01` · [COK-001 review packet](experiments/cok001/README.md) · [COK-002 review packet](experiments/cok002/README.md) · [COK-003 review packet](experiments/cok003/README.md)
 
-**Bronze, settled #1 / 680 (`27.87` vs boss `18.75`, global `#951 / 2,481`) — `eligible_for_promotion: true` for Silver after `COK-003` (`42166104`).** Active campaign `cok-legend-01` targets **settled Legend** (`tier == Legend`, settled, at least one sample). `COK-003` (`42166104`, source `8062cfbd…`, Astra 6.3 / Gemini Neon `APPROVE_RELEASE`) jumped from `COK-002`'s **`25-4-51` (`31.25%`)** to **`75-0-5` (`93.75%`, `+62.50 pp` WR, `+10.63` rating pts, `0` faults)** in Bronze, mastering `PLAN`/`LIGHT`/`YELL`/`SLASHER`/`SHELTER`. Prior `COK-002` (`42165847`, source `0d8db800…`, DeepSeek V4.1 Flash / Gemini Neon `APPROVE_RELEASE`) swept `Wood 3 → Wood 2 → Wood 1 → Bronze #2 / 680` using `MOVE`/`WAIT` only (`0` faults across all `211` archived battles).
+**Silver, settled #1 / 344 (`26.76` vs boss `20.29`, global `#610 / 2,481`) — `eligible_for_promotion: true` for Gold after `COK-003` (`42166104`).** Active campaign `cok-legend-01` targets **settled Legend** (`tier == Legend`, settled, at least one sample). `COK-003` (`42166104`, source `8062cfbd…`, Astra 6.3 / Gemini Neon `APPROVE_RELEASE`) jumped from `COK-002`'s **`25-4-51` (`31.25%`)** to **`75-0-5` (`93.75%`, `+62.50 pp` WR, `+10.63` rating pts, `0` faults)** in Bronze, then cleared Silver at **`73-2-15` (`81.11%`, `0` faults)** using `PLAN`/`LIGHT`/`YELL`/`SLASHER`/`SHELTER`. Prior `COK-002` (`42165847`, source `0d8db800…`, DeepSeek V4.1 Flash / Gemini Neon `APPROVE_RELEASE`) swept `Wood 3 → Wood 2 → Wood 1 → Bronze #2 / 680` using `MOVE`/`WAIT` only (`0` faults across all `211` archived battles).
 
 - **Wood 3 rules** (completed): `Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e`
 - **Wood 2 rules** (completed): `Wood 2:9bcc13f63bfbaa14c31432bc300970a1f36c5fb679e8ad26714ec79581a161a7`
 - **Wood 1 rules** (completed): `Wood 1:52a08666acb63ef31cb9e4880efc5946b58677614ce05a622d44cb520297dc62`
-- **Bronze rules** (active — full rules unlocked: `PLAN`, `LIGHT`, `YELL`, `SLASHER`, `SHELTER`, `EFFECT_`): `Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2`
+- **Bronze rules** (completed): `Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2`
+- **Silver rules** (active — full rules unlocked: `PLAN`, `LIGHT`, `YELL`, `SLASHER`, `SHELTER`, `EFFECT_`): `Silver:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2`
 
 ## Live release summary
 
-Computed programmatically from `history/attribution.json` (`0` candidate faults across all `291` archived battles):
+Computed programmatically from `history/attribution.json` (`0` candidate faults across all `381` archived battles):
 
 ### `42166104` (`COK-003`, active settled incumbent — `eligible_for_promotion: true`)
 
 | League | Rank | Score / Boss | Battles | W-D-L (1st-place WR) | Avg turns | Faults |
 | --- | --- | --- | ---: | --- | ---: | ---: |
-| **Bronze** | **`1 / 680`** (`951 / 2481` global) | **`27.87 / 18.75`** | `80` | **`75-0-5` (`93.75%`)** | `72.19` | **`0`** |
+| Bronze | `1 / 680` (`951 / 2481` global) | `27.87 / 18.75` | `80` | `75-0-5` (`93.75%`) | `72.19` | `0` |
+| **Silver** | **`1 / 344`** (`610 / 2481` global) | **`26.76 / 20.29`** | `90` | **`73-2-15` (`81.11%`)** | `92.78` | **`0`** |
+| **Total** | — | — | **`170`** | **`148-2-20` (`87.06%`)** | — | **`0`** |
 
 ### `42165847` (`COK-002`, prior archived release)
 
