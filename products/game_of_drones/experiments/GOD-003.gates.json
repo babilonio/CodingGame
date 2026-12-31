@@ -144,5 +144,25 @@
       "metadata": {}
     }
   },
-  "review": null
+  "review": {
+    "reviewer": "kimi-3.1-pro-review",
+    "verdict": "approved",
+    "note": "Independent final Gold release audit passed for GOD-003 (qualification-03 +0.4342 across 4,320 pairs; 30-pair Gold live screen 19-1-10 vs 15-0-15, mean gain +0.15, P=2 5-0-1 vs 3-0-3, Boss 27 pairs 16-1-10 vs 13-0-14, 0 faults).",
+    "time": 1798745531.6809351,
+    "candidate_source_sha256": "13094a8e387ae455bfb9759cbaacd4dda80e34ce7cf76c472b18b77862ea1950",
+    "candidate_binary_sha256": "e2e8d31ecd622d2d7e03866656a7f64152bd651ee4a5950c11104b2b10e07ef8",
+    "gate_manifest_sha256": "0361d8eb7c3781f4ed41eae7e5dc45dc8d6425dc5c749d6d70e4671aeb62734b",
+    "gate_result_digests": {
+      "strategy": "0d85c9484b3853df64ecf695be5fdab0ecb5dfad6c94e34dfbc98477ec15d7bd",
+      "sanitizer": "b4ef0c312ce61a40cc9a480b8c488cde33e4c32e4e6ff5de2b1d90a0ae09ad18",
+      "gold-parity": "c074e19a54123e7ec189b0fa20bb00589609febba30005d039420a7a5b07e939",
+      "latency": "9dba993e3660aae7bdecd77ea2a5607d7543dbf6aad00d0b19a1122e9d1c0128",
+      "development-03": "71e1fe83412bda52af66b4d475a7d56087a47192152437ee75e2c16a44af48a5",
+      "qualification-03": "31267691d1abaeb47f7d2ef2db54189efdfd2b7fc84eae01259b1475fcf172f5",
+      "live-paired": "591918937e72b6217c1b1f1876f2a846733788630f2558233f0534d9707f8d11"
+    },
+    "paired_manifest_sha256": "11b47e20bf9e05db9e56fad830406751ad41893629d2b732772f2a8c8d255c9e",
+    "paired_cohort_sha256": "0d1080ad9e4a01dd900f7053f8444c9ebc0000333511de1b88819251e8db7086",
+    "rules": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10"
+  }
 }
