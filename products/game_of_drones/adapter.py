@@ -3,7 +3,7 @@ import json
 from math import isfinite
 from pathlib import Path
 
-from .arena.replay_parity import check_frame_referee
+from .arena.replay_parity import check_frame_referee, is_elimination_frame
 from .contracts import (check_action, expected_lines, parse_case, responses, split_input,
                         validate_orders)
 from .scenarios import batches, examples, sequence, strategy_cases
@@ -98,34 +98,59 @@ def summarize(log, original):
     frames = log.get("frames")
     if not isinstance(frames, list):
         raise ValueError("Missing replay frames")
-    counts = [0] * P
-    drones = None
+    last_index = {}
     for index, frame in enumerate(frames):
         if not isinstance(frame, dict):
             raise ValueError("Malformed replay frame")
         if "frame" in frame and frame["frame"] != index:
             raise ValueError("Broken frame sequence")
-        check_frame_referee(frame, P, index)
+        agent = frame.get("agent")
+        if agent is not None and (type(agent) is not int or agent not in range(P)):
+            raise ValueError("Invalid frame agent")
+        if agent is not None:
+            last_index[agent] = index
+    counts = [0] * P
+    eliminated = set()
+    drones = None
+    for index, frame in enumerate(frames):
         agent = frame.get("agent")
         if agent is None:
-            if frame.get("stdout"):
-                raise ValueError("Unexpected player output in display frame")
+            check_frame_referee(frame, P, index)
             continue
-        if type(agent) is not int or agent not in range(P):
-            raise ValueError("Invalid frame agent")
-        output = frame.get("stdout")
-        if not isinstance(output, str) or not output.strip():
-            raise ValueError("Incomplete player frame")
-        lines = output.splitlines()
+        if agent in eliminated:
+            raise ValueError("Frame after elimination")
         if agent == seat:
+            check_frame_referee(frame, P, index)
+            output = frame.get("stdout")
+            if not isinstance(output, str) or not output.strip():
+                raise ValueError("Incomplete player frame")
+            lines = output.splitlines()
             if drones is None:
                 drones = len(lines)
             if len(lines) != drones:
                 raise ValueError("Candidate changed drone count")
             validate_orders(lines, drones)
+            counts[agent] += 1
+            continue
+        if last_index.get(agent) == index and is_elimination_frame(frame, agent):
+            eliminated.add(agent)
+            counts[agent] += 1
+            continue
+        check_frame_referee(frame, P, index)
+        output = frame.get("stdout")
+        if not isinstance(output, str) or not output.strip():
+            raise ValueError("Incomplete player frame")
         counts[agent] += 1
-    if not 1 <= counts[seat] <= 200 or len(set(counts)) != 1:
+    if counts[seat] != 200:
         raise ValueError("Replay has incomplete turns")
+    for agent in range(P):
+        if agent == seat:
+            continue
+        if agent in eliminated:
+            if not 1 <= counts[agent] <= 200:
+                raise ValueError("Replay has incomplete turns")
+        elif counts[agent] != 200:
+            raise ValueError("Replay has incomplete turns")
     turns = counts[seat]
     others = [scores[i] for i in range(P) if i != seat]
     best_other = max(others)

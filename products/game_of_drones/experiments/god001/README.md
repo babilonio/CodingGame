@@ -38,7 +38,7 @@ The historical diagnostic probes are immutable private evidence under
   Per-frame stderr had its trailing newline stripped and was truncated
   mid-block after round 32 by CodinGame's stderr byte cap.
 
-Three live-protocol fixes are implemented without touching frozen sources,
+The live-protocol fixes are implemented without touching frozen sources,
 binaries, the referee, contracts, scenarios, splits or opponent policies:
 
 1. `arena/replay_parity.py` strictly parses the canonical
@@ -49,24 +49,35 @@ binaries, the referee, contracts, scenarios, splits or opponent policies:
 2. `adapter.py` and `arena/replay_parity.py` allow only the benign referee
    strings `Game starting...` on display frames or frame 0 and
    `$<agent> moved their drones` matching `frame["agent"]`; all other
-   strings, non-string referees, and any `error`/`timeout` frame fail closed.
-3. `arena/replay_parity.py` keeps each frame's newline-stripped final trace
-   line, validates every stderr line starts with `GOD_IN ` and permits only
-   a final mid-line truncation at the end of the last non-empty stderr frame.
+   strings, non-string referees, and any `error`/`timeout` frame fail closed
+   for own-seat, display and active opponent frames. Strict opponent-only
+   elimination is accepted only on an opponent's final frame with the
+   `$<opp> will no longer be active in this game.` suffix (or
+   `error`/`timeout`) and zero later frames; own-seat/display elimination and
+   frames after elimination fail closed. `compare()` reconstructs eliminated
+   opponents as stationary from their elimination round and reports
+   `eliminated_opponents`.
+3. `arena/replay_parity.py` parses stderr per round: round 0 must be a
+   complete `1 + Z + Z + P*D` `GOD_IN ` trace; later rounds must match
+   `Z + P*D` parsable lines or be a cap-truncated tail, stopping block
+   collection and rejecting unexpected stderr or stderr after the trace ends.
 
 Read-only verification against the immutable probes:
 `compare(probe_optionless, seat 0, traced=True, min_traced=10)` returns
-`turns=200, traced_turns=33, scores=[579, 200]`; `adapter.verify_identity`
-and `adapter.summarize` pass with `result="won", scores=[579.0, 200.0],
-turns=200`; `replay_parity.diagnostic` and `adapter.summarize` still fail
-closed on `probe_boss.json` and `probe_top.json`.
+`turns=200, traced_turns=33, scores=[579, 200]`; the v2 probes return
+`probe_v2_boss.json` `turns=200, traced_turns=45, scores=[583, 188]` and
+`probe_v2_top.json` `turns=200, traced_turns=27, scores=[1180, 0]` with
+`eliminated_opponents={"1": 0}`; `adapter.summarize` passes on
+`probe_optionless.json`, `probe_v2_boss.json` and `probe_v2_top.json`, and
+`replay_parity.diagnostic` and `adapter.summarize` fail closed on
+`probe_boss.json` and `probe_top.json`.
 
 ## Frozen and rebound artifacts
 
 Historical offline evidence is pinned unchanged in
-[rebind.json](rebind.json) (`c8640071cec7a4c7d478c13087071c067e68837c05cfea11d1d3b8affe24535c`).
-Only `adapter.py` (`afb9c6aef536b7aa6d8441c68f187391ccaf9aff2f21307587b54ae6bc72f73f`)
-and `arena/replay_parity.py` (`3ead7dd1e1dc1c97e98f2546eb8ec9a0f041a022cdc009687bffaaa8dff212a0`)
+[rebind.json](rebind.json) (`777f281e94e687ccff908f7cb977c9345caa1cc9da84012d875ae2be481eebc3`).
+Only `adapter.py` (`0c454a6762fe151e6b89d562a5c914b7a660da4ae0bb10cb5b5b60bf5e61840c`)
+and `arena/replay_parity.py` (`c964d141961cb74deb9e974ba26af8e85796cd5d0678c22a752675d069e4afdb`)
 changed relative to the original control-file set; all other control files,
 candidate/baseline sources, binaries, `diagnostic.cpp` and `splits.json`
 remain bit-for-bit identical.
@@ -80,7 +91,7 @@ remain bit-for-bit identical.
 | `build/game_of_drones/diagnostic.cpp` (exact `#define TRACE_INPUT\n` + candidate) | `467338519d1647d22dd556f67f549281f01bddb65b4d23ad0498d6ac86eaeca7` |
 | `build/game_of_drones/diagnostic` | `ed966a7179aec4351b534d845f71437135a4843b44157af290db82f5b643294d` |
 | Frozen [gates.json](gates.json) | `dfc0067d357133a39785f1ccb8ff340b2c9c8c6d5126d7f6746719d530d21edf` |
-| [rebind.json](rebind.json) | `c8640071cec7a4c7d478c13087071c067e68837c05cfea11d1d3b8affe24535c` |
+| [rebind.json](rebind.json) | `777f281e94e687ccff908f7cb977c9345caa1cc9da84012d875ae2be481eebc3` |
 | Private `runs/game_of_drones/diagnostic.targets.json` | `1266428a8426df4b3c09edf67b46aed159d14e117b6d621561d2a5e58e165dfa` |
 | Private `runs/game_of_drones/GOD-001.plan.json` (unplayed) | `0e8b6d80da3d38e4628302a9bc93ae9f506fb7ddedcb0fe8b41ddcf18cf1c8b2` |
 | Private `runs/game_of_drones/GOD-001.plan.dryrun.json` | `dbe23caf3e852fb31d6f667357424e77a7e2f9e3159b4b12291998d0870452d3` |

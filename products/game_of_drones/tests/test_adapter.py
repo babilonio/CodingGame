@@ -88,7 +88,7 @@ class AdapterTests(unittest.TestCase):
         P, D = 2, 3
         frames = []
         index = 0
-        for _ in range(5):
+        for _ in range(200):
             for seat in range(2):
                 frames.append({"frame": index, "agent": seat,
                                "stdout": "500 500\n500 500\n500 500\n", "stderr": ""})
@@ -99,9 +99,9 @@ class AdapterTests(unittest.TestCase):
         original = {"seat": 0, "opponent": 9, "options": "seed=5"}
         summary = adapter.summarize(log, original)
         self.assertEqual(summary["result"], "won")
-        self.assertEqual(summary["turns"], 5)
+        self.assertEqual(summary["turns"], 200)
         metrics = adapter.analyze_battle(log, 0)
-        self.assertEqual(metrics["turns"], 5)
+        self.assertEqual(metrics["turns"], 200)
         self.assertEqual(metrics["faults"], 0)
         bad = json.loads(json.dumps(log))
         bad["frames"][0]["error"] = "timeout"

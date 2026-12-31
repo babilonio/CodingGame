@@ -56,6 +56,61 @@ def build_log(seed, game_id=100, *, traced_rounds=200, stderr_newline=False,
     return log, original
 
 
+def build_eliminated_log(seed, game_id=100, *, eliminate_round=0,
+                         traced_rounds=12, eliminated_agent=1):
+    game = referee.Game(seed)
+    policy_a, policy_b = panel.make_policy("swarm"), panel.make_policy("auction")
+    frames = [{"frame": 0, "referee": "Game starting..."}]
+    index = 1
+    while not game.done:
+        round_index = game.round
+        requests = [game.request(slot) for slot in range(2)]
+        targets = [policy_a.act(panel.observe(game, 0)),
+                   policy_b.act(panel.observe(game, 1))]
+        for slot in range(2):
+            if slot == eliminated_agent and round_index >= eliminate_round:
+                if round_index == eliminate_round:
+                    frames.append({
+                        "frame": index, "agent": slot,
+                        "stdout": "\n".join(f"{x} {y}" for x, y in targets[slot][:1]) + "\n",
+                        "referee": (f"Timeout: gave up $ {slot} "
+                                    f"${slot} will no longer be active in this game."),
+                    })
+                    index += 1
+                continue
+            frame = {"frame": index, "agent": slot,
+                     "stdout": "\n".join(f"{x} {y}" for x, y in targets[slot]) + "\n",
+                     "referee": f"${slot} moved their drones"}
+            if slot == 0 and round_index < traced_rounds:
+                frame["stderr"] = "\n".join(
+                    "GOD_IN " + row for row in requests[slot].splitlines())
+            else:
+                frame["stderr"] = ""
+            frames.append(frame)
+            index += 1
+        actual = []
+        for slot in range(2):
+            if slot == eliminated_agent and round_index >= eliminate_round:
+                actual.append([(referee.display(x), referee.display(y))
+                               for x, y in game.positions[slot]])
+            else:
+                actual.append(targets[slot])
+        game.step([tuple(x) for x in actual])
+    log = {"game_id": game_id,
+           "agents": [{"index": 0, "agent_id": 7, "me": True},
+                      {"index": 1, "agent_id": 9}],
+           "game_options": replay_parity.format_game_options(game.Z, game.D, seed),
+           "scores": list(game.scores),
+           "frames": frames}
+    original = {"game_id": game_id, "seat": 0, "opponent": 9,
+                "options": log["game_options"]}
+    return log, original
+
+
+def seat_frames(log, seat=0):
+    return [frame for frame in log["frames"] if frame.get("agent") == seat]
+
+
 class GameOptionsTests(unittest.TestCase):
     def test_format_and_parse_canonical(self):
         text = replay_parity.format_game_options(4, 7, 1798711491692)
@@ -239,6 +294,123 @@ class RefereeAndAdapterTests(unittest.TestCase):
         self.assertEqual(summary["result"], "won" if log["scores"][0] > log["scores"][1]
                          else ("draw" if log["scores"][0] == log["scores"][1] else "lost"))
         self.assertEqual(summary["scores"], [float(x) for x in log["scores"]])
+
+
+class OpponentEliminationTests(unittest.TestCase):
+    def test_opponent_turn0_elimination_stationary_and_reported(self):
+        log, original = build_eliminated_log(1, eliminate_round=0, traced_rounds=12)
+        result = replay_parity.compare(log, 0, traced=True, min_traced=10)
+        self.assertEqual(result["turns"], 200)
+        self.assertEqual(result["traced_turns"], 12)
+        self.assertEqual(result["eliminated_opponents"], {1: 0})
+        self.assertEqual(result["scores"], log["scores"])
+        summary = adapter.summarize(log, original)
+        self.assertEqual(summary["turns"], 200)
+        self.assertEqual(summary["scores"], [float(x) for x in log["scores"]])
+
+    def test_own_seat_elimination_timeout_and_suffix_fail_closed(self):
+        base, original = build_log(1, traced_rounds=200)
+        suffix = json.loads(json.dumps(base))
+        seat_frames(suffix)[-1]["referee"] = (
+            "Timeout: $0 will no longer be active in this game.")
+        timeout = json.loads(json.dumps(base))
+        seat_frames(timeout)[-1]["timeout"] = True
+        for broken in (suffix, timeout):
+            with self.subTest(broken=broken is suffix):
+                with self.assertRaises(ValueError):
+                    replay_parity.compare(broken, 0, traced=True, min_traced=10)
+                with self.assertRaises(ValueError):
+                    adapter.summarize(broken, original)
+
+    def test_own_seat_terminated_after_round0_fails_closed(self):
+        log, original = build_eliminated_log(1, eliminate_round=0, traced_rounds=12)
+        # Swap own seat into the elimination role: keep only round-0 seat frame
+        # with the elimination suffix, then renumber frames.
+        seat = seat_frames(log)[0]
+        seat["referee"] = "Timeout: $0 will no longer be active in this game."
+        frames = log["frames"][:3]
+        for index, frame in enumerate(frames):
+            frame["frame"] = index
+        log["frames"] = frames
+        with self.assertRaises(ValueError):
+            replay_parity.compare(log, 0, traced=True, min_traced=10)
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, original)
+
+    def test_opponent_frame_after_elimination_fails_closed(self):
+        log, original = build_eliminated_log(1, eliminate_round=0, traced_rounds=12)
+        extra = {"frame": 0, "agent": 1, "stdout": "0 0\n",
+                 "referee": "$1 moved their drones"}
+        frames = log["frames"][:3] + [extra] + log["frames"][3:]
+        for index, frame in enumerate(frames):
+            frame["frame"] = index
+        log["frames"] = frames
+        with self.assertRaises(ValueError):
+            replay_parity.compare(log, 0, traced=True, min_traced=10)
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, original)
+
+    def test_non_elimination_bad_referee_on_opponent_fails_closed(self):
+        log, original = build_eliminated_log(1, eliminate_round=0, traced_rounds=12)
+        opponent = [f for f in log["frames"] if f.get("agent") == 1][0]
+        opponent["referee"] = "Timeout: opponent stopped without elimination text."
+        with self.assertRaises(ValueError):
+            replay_parity.compare(log, 0, traced=True, min_traced=10)
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, original)
+
+    def test_non_benign_display_referee_fails_closed(self):
+        log, original = build_log(1, traced_rounds=200)
+        log["frames"][0]["referee"] = "Failure: invalid input"
+        with self.assertRaises(ValueError):
+            replay_parity.compare(log, 0, traced=True, min_traced=10)
+        with self.assertRaises(ValueError):
+            adapter.summarize(log, original)
+
+
+class PerRoundStderrCapTests(unittest.TestCase):
+    def test_mid_token_cap_truncation_on_final_nonempty_frame_passes(self):
+        log, _ = build_log(1, traced_rounds=12)
+        frames = seat_frames(log)
+        lines = frames[11]["stderr"].splitlines()
+        self.assertGreater(len(lines), 6)
+        lines[-1] = "GOD_IN 12"
+        frames[11]["stderr"] = "\n".join(lines)
+        result = replay_parity.compare(log, 0, traced=True, min_traced=10)
+        self.assertEqual(result["traced_turns"], 11)
+
+    def test_multiple_partial_tail_frames_stop_collecting(self):
+        log, _ = build_log(1, traced_rounds=13)
+        frames = seat_frames(log)
+        lines11 = frames[11]["stderr"].splitlines()
+        frames[11]["stderr"] = "\n".join(lines11[:-1])
+        lines12 = frames[12]["stderr"].splitlines()
+        frames[12]["stderr"] = lines12[0]
+        result = replay_parity.compare(log, 0, traced=True, min_traced=10)
+        self.assertEqual(result["traced_turns"], 11)
+
+    def test_non_trace_stderr_in_truncated_tail_fails(self):
+        log, _ = build_log(1, traced_rounds=12)
+        frames = seat_frames(log)
+        lines = frames[11]["stderr"].splitlines()
+        frames[11]["stderr"] = "\n".join(lines[:-1] + ["GOD_IN oops"])
+        with self.assertRaises(ValueError):
+            replay_parity.compare(log, 0, traced=True, min_traced=10)
+
+    def test_stderr_reappearing_after_cap_fails(self):
+        log, _ = build_log(1, traced_rounds=12)
+        frames = seat_frames(log)
+        frames[13]["stderr"] = "GOD_IN 0"
+        with self.assertRaises(ValueError):
+            replay_parity.compare(log, 0, traced=True, min_traced=10)
+
+    def test_complete_block_after_partial_cap_fails(self):
+        log, _ = build_log(1, traced_rounds=13)
+        frames = seat_frames(log)
+        lines11 = frames[11]["stderr"].splitlines()
+        frames[11]["stderr"] = "\n".join(lines11[:-1])
+        with self.assertRaises(ValueError):
+            replay_parity.compare(log, 0, traced=True, min_traced=10)
 
 
 if __name__ == "__main__":
