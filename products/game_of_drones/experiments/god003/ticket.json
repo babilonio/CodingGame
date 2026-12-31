@@ -1,0 +1,8 @@
+{
+  "id": "GOD-003",
+  "priority": 1,
+  "title": "Beat the Gold incumbent with coordinated zone attacks and qualify for settled Legend",
+  "evidence": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10. Submission 42164948 settled Gold #1 at 30.44 vs 31.16. Of 110 battles 50 were losses, 38 in multiplayer and 35 with the boss present.",
+  "criteria": "Exact Gold parity, strict C++17, 5000 strategy and 1000 sanitizer turns. P=2..4 latency under 700 ms first, 45 ms later p99 and 75 ms later maximum. Positive matched development and sealed gains across P, seats and families, positive overall and nonmirror lower bounds, no faults or warnings. Require independent kimi-3.1-pro-review approval before spending qualification-03 once and separate approval before 30 Gold replay pairs with gain >= 0.10. Require independent release review and explicit authority before submission.",
+  "replays": []
+}
