@@ -24,5 +24,31 @@
       "run": null,
       "sha": null
     }
+  ],
+  "LOCM-002": [
+    {
+      "seq": 101,
+      "ticket": "LOCM-002",
+      "time": 1798707250.1943557,
+      "action": "create",
+      "state": "queued",
+      "actor": "astra-implementation",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 102,
+      "ticket": "LOCM-002",
+      "time": 1798707250.332145,
+      "action": "start",
+      "state": "active",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Started bounded job job-1798707250331648870-788a1ff9 at 1a79d93",
+      "run": null,
+      "sha": null
+    }
   ]
 }

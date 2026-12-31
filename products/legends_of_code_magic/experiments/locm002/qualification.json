@@ -1,0 +1,139 @@
+{
+  "verdict": "PASS",
+  "report_sha256": "4441a718587ba6a489f245cf233620213e45605b3573d0f71c8b8ef0ba372d79",
+  "overall": {
+    "pair_count": 1152,
+    "baseline_wins": 344,
+    "gain": 0.4618055555555556,
+    "lower": 0.4331597222222222,
+    "upper": 0.4930555555555556,
+    "wins": 876,
+    "baseline_skips": 13358,
+    "warnings": 0,
+    "faults": 0
+  },
+  "latency": {
+    "games": 1152,
+    "first_max_ms": 2.047078000032343,
+    "p99_ms": 0.5837499993504025,
+    "max_ms": 2.2450579999713227
+  },
+  "family": {
+    "rush": {
+      "pair_count": 384,
+      "baseline_wins": 280,
+      "gain": 0.21875,
+      "lower": 0.16927083333333334,
+      "upper": 0.2708333333333333,
+      "wins": 364,
+      "baseline_skips": 1364,
+      "warnings": 0,
+      "faults": 0
+    },
+    "control": {
+      "pair_count": 384,
+      "baseline_wins": 47,
+      "gain": 0.6588541666666666,
+      "lower": 0.609375,
+      "upper": 0.7109375,
+      "wins": 300,
+      "baseline_skips": 9019,
+      "warnings": 0,
+      "faults": 0
+    },
+    "lookahead": {
+      "pair_count": 384,
+      "baseline_wins": 17,
+      "gain": 0.5078125,
+      "lower": 0.4583333333333333,
+      "upper": 0.5598958333333334,
+      "wins": 212,
+      "baseline_skips": 2975,
+      "warnings": 0,
+      "faults": 0
+    }
+  },
+  "seat": {
+    "0": {
+      "pair_count": 576,
+      "baseline_wins": 196,
+      "gain": 0.4774305555555556,
+      "lower": 0.4392361111111111,
+      "upper": 0.5190972222222222,
+      "wins": 471,
+      "baseline_skips": 7417,
+      "warnings": 0,
+      "faults": 0
+    },
+    "1": {
+      "pair_count": 576,
+      "baseline_wins": 148,
+      "gain": 0.4461805555555556,
+      "lower": 0.4045138888888889,
+      "upper": 0.4861111111111111,
+      "wins": 405,
+      "baseline_skips": 5941,
+      "warnings": 0,
+      "faults": 0
+    }
+  },
+  "stratum": {
+    "dense": {
+      "pair_count": 576,
+      "baseline_wins": 156,
+      "gain": 0.4513888888888889,
+      "lower": 0.4079861111111111,
+      "upper": 0.4947916666666667,
+      "wins": 416,
+      "baseline_skips": 7411,
+      "warnings": 0,
+      "faults": 0
+    },
+    "sparse": {
+      "pair_count": 576,
+      "baseline_wins": 188,
+      "gain": 0.4722222222222222,
+      "lower": 0.4375,
+      "upper": 0.5104166666666666,
+      "wins": 460,
+      "baseline_skips": 5947,
+      "warnings": 0,
+      "faults": 0
+    }
+  },
+  "leave_family_out": {
+    "control": {
+      "pair_count": 768,
+      "baseline_wins": 297,
+      "gain": 0.36328125,
+      "lower": 0.3307291666666667,
+      "upper": 0.3984375,
+      "wins": 576,
+      "baseline_skips": 4339,
+      "warnings": 0,
+      "faults": 0
+    },
+    "lookahead": {
+      "pair_count": 768,
+      "baseline_wins": 327,
+      "gain": 0.4388020833333333,
+      "lower": 0.4049479166666667,
+      "upper": 0.4752604166666667,
+      "wins": 664,
+      "baseline_skips": 10383,
+      "warnings": 0,
+      "faults": 0
+    },
+    "rush": {
+      "pair_count": 768,
+      "baseline_wins": 64,
+      "gain": 0.5833333333333334,
+      "lower": 0.5455729166666666,
+      "upper": 0.6223958333333334,
+      "wins": 512,
+      "baseline_skips": 11994,
+      "warnings": 0,
+      "faults": 0
+    }
+  }
+}

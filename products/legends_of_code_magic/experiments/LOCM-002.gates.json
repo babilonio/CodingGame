@@ -1,0 +1,145 @@
+{
+  "ticket_id": "LOCM-002",
+  "job_id": "job-1798707250331648870-788a1ff9",
+  "product": "legends_of_code_magic",
+  "candidate_source_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+  "candidate_binary_sha256": "c59355c9dd6568d94e7d196ea3b4d20fbc7e6b927b2ef2298aa0a12d0caaba0a",
+  "gate_manifest": {
+    "manifest_version": 1,
+    "env_fingerprint": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b",
+    "gates": [
+      {
+        "gate_id": "strategy",
+        "kind": "verify",
+        "required": true,
+        "runner": "factory.job verify --count 5000"
+      },
+      {
+        "gate_id": "sanitizer",
+        "kind": "sanitizer",
+        "required": true,
+        "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000"
+      },
+      {
+        "gate_id": "wood2-parity",
+        "kind": "custom",
+        "required": true,
+        "runner": "locm002.evidence ranked archive and Java comparison"
+      },
+      {
+        "gate_id": "full-rules-oracle",
+        "kind": "custom",
+        "required": true,
+        "runner": "locm002.evidence 160-card Java comparison"
+      },
+      {
+        "gate_id": "latency",
+        "kind": "latency",
+        "required": true,
+        "runner": "locm002.panel development-02 and full-02"
+      },
+      {
+        "gate_id": "qualification",
+        "kind": "offline_matrix",
+        "required": true,
+        "runner": "Independent review then locm002.panel qualification-02 once",
+        "config_sha256": "ba4af6dff24575906bf1f01d48026f1aa06280386fcc4acd5f4ede5ee9c723f6"
+      },
+      {
+        "gate_id": "live-paired",
+        "kind": "live_paired",
+        "required": true,
+        "runner": "factory.job run-plan with private work copy after independent approval",
+        "config_sha256": "4fdbcbde2e44f5221bba5e7eb8789011296c3fa7f870e61973daabdee3037eb0"
+      }
+    ]
+  },
+  "gate_manifest_sha256": "8758212454fa43ec3862661f3e0f16d41fd539a5db7d574751db1ce46469cf49",
+  "gate_results": {
+    "full-rules-oracle": {
+      "gate_id": "full-rules-oracle",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+      "candidate_binary_sha256": "c59355c9dd6568d94e7d196ea3b4d20fbc7e6b927b2ef2298aa0a12d0caaba0a",
+      "env_fingerprint": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b",
+      "gate_manifest_sha256": "8758212454fa43ec3862661f3e0f16d41fd539a5db7d574751db1ce46469cf49",
+      "config_sha256": null,
+      "report_sha256": "e618769bb5f751ae761b57ca2f4f050dd5f6c66494c9b306ed50439d1005594b",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798707848.9685054,
+      "metadata": {}
+    },
+    "latency": {
+      "gate_id": "latency",
+      "kind": "latency",
+      "verdict": "PASS",
+      "candidate_source_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+      "candidate_binary_sha256": "c59355c9dd6568d94e7d196ea3b4d20fbc7e6b927b2ef2298aa0a12d0caaba0a",
+      "env_fingerprint": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b",
+      "gate_manifest_sha256": "8758212454fa43ec3862661f3e0f16d41fd539a5db7d574751db1ce46469cf49",
+      "config_sha256": null,
+      "report_sha256": "59e0683e05da220a43ca0674c6c23137642370b2cddb8aecf6e120ee1d0fe3a7",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798707849.040423,
+      "metadata": {}
+    },
+    "qualification": {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "verdict": "PASS",
+      "candidate_source_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+      "candidate_binary_sha256": "c59355c9dd6568d94e7d196ea3b4d20fbc7e6b927b2ef2298aa0a12d0caaba0a",
+      "env_fingerprint": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b",
+      "gate_manifest_sha256": "8758212454fa43ec3862661f3e0f16d41fd539a5db7d574751db1ce46469cf49",
+      "config_sha256": "ba4af6dff24575906bf1f01d48026f1aa06280386fcc4acd5f4ede5ee9c723f6",
+      "report_sha256": "4441a718587ba6a489f245cf233620213e45605b3573d0f71c8b8ef0ba372d79",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798708316.0846832,
+      "metadata": {}
+    },
+    "sanitizer": {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "verdict": "PASS",
+      "candidate_source_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+      "candidate_binary_sha256": "c59355c9dd6568d94e7d196ea3b4d20fbc7e6b927b2ef2298aa0a12d0caaba0a",
+      "env_fingerprint": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b",
+      "gate_manifest_sha256": "8758212454fa43ec3862661f3e0f16d41fd539a5db7d574751db1ce46469cf49",
+      "config_sha256": null,
+      "report_sha256": "a0a2b86888712c8bf814927619fca1de5732ad76607882408af3d4a015c72657",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798707848.8210921,
+      "metadata": {}
+    },
+    "strategy": {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "verdict": "PASS",
+      "candidate_source_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+      "candidate_binary_sha256": "c59355c9dd6568d94e7d196ea3b4d20fbc7e6b927b2ef2298aa0a12d0caaba0a",
+      "env_fingerprint": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b",
+      "gate_manifest_sha256": "8758212454fa43ec3862661f3e0f16d41fd539a5db7d574751db1ce46469cf49",
+      "config_sha256": null,
+      "report_sha256": "33613da9b4b8caf1cde0eda69b5f8c308eb78926c1dabe24a74f911c4ada1778",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798707848.7475228,
+      "metadata": {}
+    },
+    "wood2-parity": {
+      "gate_id": "wood2-parity",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+      "candidate_binary_sha256": "c59355c9dd6568d94e7d196ea3b4d20fbc7e6b927b2ef2298aa0a12d0caaba0a",
+      "env_fingerprint": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b",
+      "gate_manifest_sha256": "8758212454fa43ec3862661f3e0f16d41fd539a5db7d574751db1ce46469cf49",
+      "config_sha256": null,
+      "report_sha256": "5453d669ff161ba24f3e492d7975a2a9dfad6ad5a3f774fa731ab891f975702b",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798707848.8935647,
+      "metadata": {}
+    }
+  },
+  "review": null
+}

@@ -6,5 +6,13 @@
     "evidence": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45, no submissions or battles. Wood 3 single-lane protocol v1, baseline f1472c3f0f0651522cd91b5965fa8bcc2d7b73461eb46fdb373b161f3c42e89e. Campaign locm-legend-01 targets settled Legend. Refresh rules at promotion.",
     "criteria": "One attempt, 86400 seconds, 24 paired-screen games and one submission maximum, each live stage separately authorized. First draft and battle response within 1000 ms, later 100 ms. Require port, strategy, sanitizer, Java parity, latency, independent diagnostic and qualification review, two live trace matches, fresh sealed positive paired lower bound, no subgroup regression or faults, then a positive live paired screen and independent release review.",
     "replays": []
+  },
+  {
+    "id": "LOCM-002",
+    "priority": 1,
+    "title": "Qualify a single-lane full-rules search on Wood 2",
+    "evidence": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b. Release 42161193 lost 9 of 40 ranked battles. All losses include illegal commands. Replace the Wood 3 combat model and draft.",
+    "criteria": "Two attempts, 24 test games and one submission maximum. Require 40 archive checks, Java differential, strategy, sanitizer, clean candidate latency and positive paired development. Independent approval before fresh qualification and live screening. Require 12 matched live pairs and gain >= 0.125 plus independent release review before any release.",
+    "replays": [957324983, 957324985, 957325057, 957325123, 957325188, 957325224, 957325246, 957325250, 957325313]
   }
 ]
