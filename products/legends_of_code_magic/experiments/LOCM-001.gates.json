@@ -156,5 +156,25 @@
       "metadata": {}
     }
   },
-  "review": null
+  "review": {
+    "reviewer": "kimi-3.1-pro-review",
+    "verdict": "approved",
+    "note": "Independent final Wood 3 bootstrap release audit passed for LOCM-001.",
+    "time": 1798706688.9830573,
+    "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+    "candidate_binary_sha256": "3c9d35cd768eff9fe1dca19c296f0091c163a5cc04b19afd8c5e8ca352a14d59",
+    "gate_manifest_sha256": "f2e93ffeb4df17605045b3f058b32f33c93f3cc942d2c539797064e2fde9f7eb",
+    "gate_result_digests": {
+      "strategy": "d7bcaf10e999971f1d1df5d23590e76112f6c2dcd2da57676b645d45a907221a",
+      "sanitizer": "9ad3cda59db064e20422711e2a9c9b36a7ff16d9bc1513b4897f7c3bdf2255f5",
+      "parity": "f2f79bb688d60676e869ed7125a951d16ab1f34670a623dd7277a3b328556f3e",
+      "latency": "25ddd6db685db66cfe5cc84fc3354391f26b1b018982b386cf7244d3051d56cd",
+      "live-parity": "f4b6fa63a9644c3bc04aea7ea4b866f9d6d77cec811ffcdba26e5c7652600d8d",
+      "qualification": "66a684f07f9c69974c8a64084c11670f385e931884560fff0dbe5e6171d484e8",
+      "live-bootstrap": "46e11c466ff50b78df0df699c26d5b555c2a029ae59d6e9184d4b770edbd178f"
+    },
+    "paired_manifest_sha256": null,
+    "paired_cohort_sha256": null,
+    "rules": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45"
+  }
 }

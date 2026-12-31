@@ -1,0 +1,106 @@
+{
+  "product": "legends_of_code_magic",
+  "releases": [
+    {
+      "submission_id": 42161193,
+      "ticket_id": "LOCM-001",
+      "source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+      "rules": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+      "league": "Wood 3",
+      "league_rank": 1,
+      "league_total": 215,
+      "rank": 3304,
+      "total": 3517,
+      "score": 20.16,
+      "boss_score": 11.43,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2026-12-31T08:47:06.491Z",
+      "interval_end_utc": "2026-12-31T08:48:26.067Z",
+      "battles": 30,
+      "wins": 30,
+      "losses": 0,
+      "draws": 0,
+      "win_rate": 1.0,
+      "avg_turns": 34.4,
+      "by_seat": {
+        "0": {
+          "battles": 13,
+          "wins": 13,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "1": {
+          "battles": 17,
+          "wins": 17,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        }
+      },
+      "metrics": {
+        "attacks": 5.8333,
+        "summons": 3.1333,
+        "turns": 28.0333
+      },
+      "metric_samples": {
+        "attacks": 30,
+        "summons": 30,
+        "turns": 30
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42161193,
+      "ticket_id": "LOCM-001",
+      "source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+      "rules": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b",
+      "league": "Wood 2",
+      "league_rank": 1,
+      "league_total": 546,
+      "rank": 2760,
+      "total": 3517,
+      "score": 18.86,
+      "boss_score": 19.07,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2026-12-31T08:48:26.067Z",
+      "battles": 40,
+      "wins": 31,
+      "losses": 9,
+      "draws": 0,
+      "win_rate": 0.775,
+      "avg_turns": 61.17,
+      "by_seat": {
+        "0": {
+          "battles": 20,
+          "wins": 15,
+          "losses": 5,
+          "draws": 0,
+          "win_rate": 0.75
+        },
+        "1": {
+          "battles": 20,
+          "wins": 16,
+          "losses": 4,
+          "draws": 0,
+          "win_rate": 0.8
+        }
+      },
+      "metrics": {
+        "attacks": 62.375,
+        "summons": 10.675,
+        "turns": 45.8
+      },
+      "metric_samples": {
+        "attacks": 40,
+        "summons": 40,
+        "turns": 40
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    }
+  ]
+}
