@@ -1,7 +1,7 @@
 # Game of Drones
 
 [Puzzle](https://www.codingame.com/multiplayer/bot-programming/game-of-drones) ·
-[Local arena](arena/README.md) · [GOD-001 evidence](experiments/god001/README.md)
+[Local arena](arena/README.md) · [GOD-001 evidence](experiments/god001/README.md) · [GOD-002 review](experiments/god002/README.md)
 
 **Gold, settled #71 / 1,116 (`26.09` vs boss `31.66`, global `#293 / 4,746`) — `GOAL_REACHED` on first release (`42161909`).** Campaign `god-gold-01` targets **settled Gold** (`tier == Gold`, settled, at least one sample), not Legend, and achieved `GOAL_REACHED` on its very first submission (`GOD-001`, source `580ea1e2…`, verified readback). Implementer: DeepSeek V4.1 Flash; independent reviewer: GLM-5.3 (`APPROVE_RELEASE`).
 
@@ -37,8 +37,9 @@ The local referee in `arena/referee.py` models double-precision internal
 positions, unit-vector movement capped at 100 units per round, display
 rounding half-up, inclusive radius-100 zone occupancy, unique-strict-maximum
 ownership (ties retain the current owner), and 200 rounds of scoring. The
-exact display rounding/truncation choice is marked for confirmation from the
-live diagnostic trace; `arena/replay_parity.py` reconstructs the observed
+[Gold experiment](experiments/god002/gold.py) preserves subpixel offsets on
+stationary orders and checks occupancy on rounded positions. It reproduces
+all 110 archived Gold battles. For earlier diagnostic traces, `arena/replay_parity.py` reconstructs the observed
 initial state from the candidate's compile-time-gated `GOD_IN` trace and
 verifies every traced input and the terminal scores.
 

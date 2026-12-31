@@ -1,0 +1,8 @@
+{
+  "id": "GOD-002",
+  "priority": 1,
+  "title": "Qualify a multiplayer zone planner for settled Legend from Gold",
+  "evidence": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10. Submission 42161909 (580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326) settled #71, 52 first places in 110 Gold battles. 46 of 58 losses involved three or four players. P=2..4, D=3..11, Z=4..8, 200 turns, 1000/100 ms.",
+  "criteria": "Reconstruct all Gold outcomes, calibrate independent opposition, require positive development and qualification gains across player counts with every seat covered and zero faults or warnings. Strict C++17, 5000 strategy and 1000 sanitizer turns, p99 below 50 ms. Independent kimi-3.1-pro-review approval before spending qualification-02 once. Separate approval before 30 Gold replay pairs with gain >= 0.1. No release without independent release review and explicit authority.",
+  "replays": []
+}

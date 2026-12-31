@@ -1,0 +1,53 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "required": true,
+      "runner": "factory.job verify --count 5000"
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "required": true,
+      "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000"
+    },
+    {
+      "gate_id": "gold-parity",
+      "kind": "custom",
+      "required": true,
+      "runner": "products.game_of_drones.experiments.god002.gold",
+      "config_sha256": "ebd7703ee3e3e8b6fcf8fccbe41bbb290b0a4be37bf65e6efd2752fa3529eeee"
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "required": true,
+      "runner": "products.game_of_drones.experiments.god002.panel latency",
+      "config_sha256": "58a1cda6b1d864c7ff34c75c88db4677e99336112d23c513b44fd4ab8b51765b"
+    },
+    {
+      "gate_id": "development",
+      "kind": "offline_matrix",
+      "required": true,
+      "runner": "products.game_of_drones.experiments.god002.panel development",
+      "config_sha256": "ab16d84b98b2a70dae582820f4f3d2265ad5c81002ca7295525909fb5c87920b"
+    },
+    {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "required": true,
+      "runner": "After independent Kimi approval only, products.game_of_drones.experiments.god002.panel qualification --review FILE once",
+      "config_sha256": "ab16d84b98b2a70dae582820f4f3d2265ad5c81002ca7295525909fb5c87920b"
+    },
+    {
+      "gate_id": "live-paired",
+      "kind": "live_paired",
+      "required": true,
+      "runner": "Separate independent approval required for factory.job run-plan with --work-plan and shared scheduler",
+      "config_sha256": "adccd9473af2c9c45143ca253e84af17c9b63a2cd67f1b0c3bcbd85742ce7d16"
+    }
+  ]
+}

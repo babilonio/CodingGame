@@ -6,5 +6,13 @@
     "evidence": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2 tracks the active rules statement. Live progress is unsubmitted with zero prior battles and no incumbent. Protocol: P=2..4, ID=0..P-1, D=3..11 variable output lines, Z=4..8, 4000x1800 map, zone radius 100, speed 100/round, 200 rounds, 1000/100 ms. Baseline products/game_of_drones/bot.cpp is the frozen port reference. Offline calibration, development-01, P=2..4 latency, candidate freeze and unplayed declarations are private under the product run directory; qualification-01 is reserved and unspent.",
     "criteria": "Pass make PRODUCT=game_of_drones phase2 (port, strategy, strict compare, four mutations), sanitizer, P=2..4 latency under 50 ms p99, positive paired development gates across seats, families and strata with zero warnings/faults, and independent GLM-5.3 review of offline evidence. Independent approval is required before the two disjoint Wood 2 diagnostic match traces, before spending qualification-01 once, and before a 12-pair mode=match live screen against Boss 1424850 and top Wood 2 opponents with gain >= 0.125 and zero candidate faults. No release without independent approval, explicit authorization, live rules recheck and byte-exact readback.",
     "replays": []
+  },
+  {
+    "id": "GOD-002",
+    "priority": 1,
+    "title": "Qualify a multiplayer zone planner for settled Legend from Gold",
+    "evidence": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10. Submission 42161909 (580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326) settled #71, 52 first places in 110 Gold battles. 46 of 58 losses involved three or four players. P=2..4, D=3..11, Z=4..8, 200 turns, 1000/100 ms.",
+    "criteria": "Reconstruct all Gold outcomes, calibrate independent opposition, require positive development and qualification gains across player counts with every seat covered and zero faults or warnings. Strict C++17, 5000 strategy and 1000 sanitizer turns, p99 below 50 ms. Independent kimi-3.1-pro-review approval before spending qualification-02 once. Separate approval before 30 Gold replay pairs with gain >= 0.1. No release without independent release review and explicit authority.",
+    "replays": []
   }
 ]
