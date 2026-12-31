@@ -150,7 +150,8 @@ class RefereeTests(unittest.TestCase):
             game.step([tuple(x) for x in targets])
         log = {"game_id": 77, "agents": [{"index": 0, "agent_id": 5, "me": True},
                                          {"index": 1, "agent_id": 6}],
-               "game_options": "seed=1", "scores": list(game.scores), "frames": frames}
+               "game_options": replay_parity.format_game_options(game.Z, game.D, seed),
+               "scores": list(game.scores), "frames": frames}
         result = replay_parity.compare(log, 0, traced=True, min_traced=10)
         self.assertEqual(result["traced_turns"], 200)
         self.assertEqual(result["scores"], game.scores)

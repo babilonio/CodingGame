@@ -1,4 +1,4 @@
-# GOD-001 · Pre-review freeze for GLM-5.3
+# GOD-001 · Pre-review freeze for GLM-5.3 (live-protocol rebound)
 
 Implementer: `deepseek-v4.1-flash-impl`. Independent reviewer: **GLM-5.3**
 (`glm-5.3-review`). Job:
@@ -8,7 +8,7 @@ Active rules fingerprint:
 Campaign `god-gold-01` targets **settled Gold** (`tier == Gold`,
 `require_settled: true`, `min_settled_samples: 1`), with release and
 rollback authority false. Zero live games, diagnostic launches, submissions
-or pushes were performed.
+or pushes were performed by this rebind.
 
 **Stop before qualification.** `release_ready` is `false`; gates `strategy`,
 `sanitizer` and `latency` are `PASS`, while `live-parity`,
@@ -16,10 +16,60 @@ or pushes were performed.
 Qualification split `qualification-01` is reserved and unspent in
 `runs/game_of_drones/god001/splits.json`; only `calibration` and
 `development-01` are registered in the spent ledger. The two Wood 2
-diagnostic targets and the 12-pair live plan are declared and unplayed in
-`runs/game_of_drones/`.
+diagnostic targets and the 12-pair live plan are re-declared and unplayed
+in `runs/game_of_drones/`.
 
-## Frozen artifacts
+## Live-protocol probe findings and fixes
+
+The historical diagnostic probes are immutable private evidence under
+`runs/game_of_drones/diagnostic_probe/`:
+
+- `probe_boss.json` (`b87cd6e049328925ad0b2796db81a61edc6c248ad99a32339d240df3c6b144f1`,
+  game `957349162`) and `probe_top.json`
+  (`eedc4ee04f72154178a1d01f3607f0f4d553981cd84a9318bb1afb4f1be5894f`,
+  game `957349218`) failed on frame 0 with referee
+  `invalid input` for the old `seed=...` option format; `game_options` was
+  absent and scores were `[0.0, 0.0]`.
+- `probe_optionless.json` (`a63af4950e4dcb7df6bb343f62c7ce87e01a8789e50e3b4bcc97c83a93224236`,
+  game `957350143`) returned the exact live options
+  `nbZones=4\nnbDrones=7\ngameSeed=1798711491692`, won `579–200` over
+  401 frames (200 rounds), with benign referee strings
+  `Game starting...`, `$0 moved their drones` and `$1 moved their drones`.
+  Per-frame stderr had its trailing newline stripped and was truncated
+  mid-block after round 32 by CodinGame's stderr byte cap.
+
+Three live-protocol fixes are implemented without touching frozen sources,
+binaries, the referee, contracts, scenarios, splits or opponent policies:
+
+1. `arena/replay_parity.py` strictly parses the canonical
+   `nbZones=<Z>\nnbDrones=<D>\ngameSeed=<seed>` options (rejecting missing,
+   extra, duplicate, reordered, non-integer, out-of-range or non-positive
+   values), verifies `trace.Z/D` against the options and requires distinct
+   `gameSeed`s across diagnostic logs.
+2. `adapter.py` and `arena/replay_parity.py` allow only the benign referee
+   strings `Game starting...` on display frames or frame 0 and
+   `$<agent> moved their drones` matching `frame["agent"]`; all other
+   strings, non-string referees, and any `error`/`timeout` frame fail closed.
+3. `arena/replay_parity.py` keeps each frame's newline-stripped final trace
+   line, validates every stderr line starts with `GOD_IN ` and permits only
+   a final mid-line truncation at the end of the last non-empty stderr frame.
+
+Read-only verification against the immutable probes:
+`compare(probe_optionless, seat 0, traced=True, min_traced=10)` returns
+`turns=200, traced_turns=33, scores=[579, 200]`; `adapter.verify_identity`
+and `adapter.summarize` pass with `result="won", scores=[579.0, 200.0],
+turns=200`; `replay_parity.diagnostic` and `adapter.summarize` still fail
+closed on `probe_boss.json` and `probe_top.json`.
+
+## Frozen and rebound artifacts
+
+Historical offline evidence is pinned unchanged in
+[rebind.json](rebind.json) (`c8640071cec7a4c7d478c13087071c067e68837c05cfea11d1d3b8affe24535c`).
+Only `adapter.py` (`afb9c6aef536b7aa6d8441c68f187391ccaf9aff2f21307587b54ae6bc72f73f`)
+and `arena/replay_parity.py` (`3ead7dd1e1dc1c97e98f2546eb8ec9a0f041a022cdc009687bffaaa8dff212a0`)
+changed relative to the original control-file set; all other control files,
+candidate/baseline sources, binaries, `diagnostic.cpp` and `splits.json`
+remain bit-for-bit identical.
 
 | Artifact | SHA-256 |
 | --- | --- |
@@ -29,10 +79,11 @@ diagnostic targets and the 12-pair live plan are declared and unplayed in
 | `build/game_of_drones/baseline` | `7df160e8d67129e08a73466daf365cfc2d9abc3d67feaf0d6b00687c4a10b6d5` |
 | `build/game_of_drones/diagnostic.cpp` (exact `#define TRACE_INPUT\n` + candidate) | `467338519d1647d22dd556f67f549281f01bddb65b4d23ad0498d6ac86eaeca7` |
 | `build/game_of_drones/diagnostic` | `ed966a7179aec4351b534d845f71437135a4843b44157af290db82f5b643294d` |
-| Frozen [gates.json](gates.json) | `6306d4ef982f9f390f74a9ffc63523b44749187ddf3ae0019b82f980f73b9bcf` |
-| Private `runs/game_of_drones/diagnostic.targets.json` | `c26eeb61253fa7a748c07a693b7864a43a655a8d445f9d9ee33395627061fc5d` |
-| Private `runs/game_of_drones/GOD-001.plan.json` (unplayed) | `b477f4e2bfd01793784cf0c996c3b0eb5b484fa56772e2a1c1f4a3da7d1b0503` |
-| Private `runs/game_of_drones/GOD-001.plan.dryrun.json` | `2b99356aac12257d63df59403b433daac295c502441b5102d9213c06b0cb3a37` |
+| Frozen [gates.json](gates.json) | `dfc0067d357133a39785f1ccb8ff340b2c9c8c6d5126d7f6746719d530d21edf` |
+| [rebind.json](rebind.json) | `c8640071cec7a4c7d478c13087071c067e68837c05cfea11d1d3b8affe24535c` |
+| Private `runs/game_of_drones/diagnostic.targets.json` | `1266428a8426df4b3c09edf67b46aed159d14e117b6d621561d2a5e58e165dfa` |
+| Private `runs/game_of_drones/GOD-001.plan.json` (unplayed) | `0e8b6d80da3d38e4628302a9bc93ae9f506fb7ddedcb0fe8b41ddcf18cf1c8b2` |
+| Private `runs/game_of_drones/GOD-001.plan.dryrun.json` | `dbe23caf3e852fb31d6f667357424e77a7e2f9e3159b4b12291998d0870452d3` |
 | Private `runs/game_of_drones/god001/splits.json` | `9ecb9774764012c7b771c48923f98d32c7ddab5f18308fe48c4271c3cfaab616` |
 | Private `runs/game_of_drones/god001/calibration.json` | `403305809363bc132daa234c81b3b841e758d33b3b40035c4ac2c5e3097fb9a3` |
 | Private `runs/game_of_drones/god001/latency.json` | `f6031c799513343901a6bdea03b7a4eb49a410628151fee5e1c829f0846f5ba5` |
@@ -41,7 +92,7 @@ diagnostic targets and the 12-pair live plan are declared and unplayed in
 | Private `development-01/multiplayer.json` | `c8596d5997db71505c265cc183d0762c554acd83a80932b9c10d5a7d55c1e735` |
 
 Cohort digest:
-`0b1ef256b0a08d71093da5149e872f6ac5f2a910dfbdf255ae48874e7e6b6251`.
+`b350f24502166a373534c3f915af316e64b82ed2f41680833996dd8b97b84cb2`.
 Probe strategy check: 4 cases + 5,000 interactive turns `PASS`; sanitizer
 (ASan+UBSan) 4 cases + 1,000 turns `PASS`, zero warnings/faults. Frozen
 candidate contains no trace string; the diagnostic build contains `GOD_IN`.
@@ -77,17 +128,18 @@ multi-drone flip hunter). Splits are disjoint via `SplitRegistry`:
 ## Unplayed live declarations
 
 - `diagnostic.targets.json` binds two disjoint `mode: "match"` targets (Boss
-  `1424850` and top Wood 2 opponent `3449593`, distinct seeds
-  `730000001`/`730000002`) to the Wood 2 fingerprint and
-  `diagnostic.cpp` SHA-256. Run each through the factory with the private
-  `diagnostic.cpp` source after independent approval, then run
-  `python3 -B -m products.game_of_drones.arena.replay_parity <log1> <log2>`
+  `1424850` and top Wood 2 opponent `3449593`, distinct new seeds
+  `730000003`/`730000004`) to the Wood 2 fingerprint and `diagnostic.cpp`
+  SHA-256, using canonical `nbZones=4\nnbDrones=5\ngameSeed=730000003` and
+  `nbZones=6\nnbDrones=8\ngameSeed=730000004`. Run each through the factory
+  with the private `diagnostic.cpp` source after independent approval, then
+  run `python3 -B -m products.game_of_drones.arena.replay_parity <log1> <log2>`
   and record the `live-parity` gate with its report.
-- `GOD-001.plan.json` declares 12 `mode: "match"` pairs (4 against Boss
-  `1424850`, 8 against distinct top Wood 2 opponents), distinct seeds
-  `731000001..4` and `731000011..18`, `min_pairs: 12`, `min_gain: 0.125`,
-  baseline `bot.cpp`, frozen candidate and all `seat: 0` (CodinGame
-  documented tested-code agent 0 for opponent matches). The dry run returned
+- `GOD-001.plan.json` declares 12 fresh `mode: "match"` pairs: 4 against Boss
+  `1424850` and 8 against distinct top Wood 2 opponents, distinct gameSeeds
+  `732000001..732000012`, canonical options covering `Z=4..8` and `D=3..11`,
+  `min_pairs: 12`, `min_gain: 0.125`, baseline `bot.cpp`, frozen candidate
+  and all `seat: 0`. The dry run returned
   `{"dry_run": true, "missing_games": 24, "pairs": 12}` with the cohort
   digest above. Never mutate the frozen plan; use a `--work-plan` copy only
   after review.
@@ -105,14 +157,17 @@ make PRODUCT=game_of_drones phase2
 python3 -B -m factory.publish hygiene --staged
 ```
 
-`audit.py` is fail-closed and read-only; it recomputes build bindings, split
-membership and quarantine, development statistics and negative controls,
-latency, plan/diagnostic unplayed status, ticket and campaign linkage, and
-asserts `release_ready: false`, qualification unspent, zero live games and
-zero submissions. Do not run `release`, live games, diagnostic matches or
-the qualification split during review. Only after an independent
-affirmative `APPROVE_RELEASE` / diagnostic approval should GLM-5.3 write the
-review file and record the remaining gates:
+`audit.py` is fail-closed and read-only; it enforces the `rebind.json`
+historical report pins and the exact control-file SHA-256 diff, recomputes
+build bindings, split membership and quarantine, development statistics and
+negative controls, latency, canonical `nbZones/nbDrones/gameSeed` plan and
+diagnostic declarations with disjoint seed and layout coverage, ticket and
+campaign linkage, and asserts `release_ready: false`, qualification unspent,
+diagnostics unplayed, zero live games and zero submissions. Do not run
+`release`, live games, diagnostic matches or the qualification split during
+review. Only after an independent affirmative `APPROVE_RELEASE` /
+diagnostic approval should GLM-5.3 write the review file and record the
+remaining gates:
 
 ```sh
 # After independent review of offline evidence, for the qualification split:

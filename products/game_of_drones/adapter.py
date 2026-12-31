@@ -3,6 +3,7 @@ import json
 from math import isfinite
 from pathlib import Path
 
+from .arena.replay_parity import check_frame_referee
 from .contracts import (check_action, expected_lines, parse_case, responses, split_input,
                         validate_orders)
 from .scenarios import batches, examples, sequence, strategy_cases
@@ -104,8 +105,7 @@ def summarize(log, original):
             raise ValueError("Malformed replay frame")
         if "frame" in frame and frame["frame"] != index:
             raise ValueError("Broken frame sequence")
-        if "error" in frame or "timeout" in frame or frame.get("referee"):
-            raise ValueError("Referee or agent failure")
+        check_frame_referee(frame, P, index)
         agent = frame.get("agent")
         if agent is None:
             if frame.get("stdout"):

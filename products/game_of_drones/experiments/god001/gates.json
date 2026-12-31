@@ -25,7 +25,7 @@
       "kind": "custom",
       "required": true,
       "runner": "products.game_of_drones.arena.replay_parity 2 disjoint Wood 2 diagnostic traces",
-      "config_sha256": "c26eeb61253fa7a748c07a693b7864a43a655a8d445f9d9ee33395627061fc5d"
+      "config_sha256": "1266428a8426df4b3c09edf67b46aed159d14e117b6d621561d2a5e58e165dfa"
     },
     {
       "gate_id": "qualification",
@@ -39,7 +39,7 @@
       "kind": "live_paired",
       "required": true,
       "runner": "factory.job run-plan with private work copy after independent approval",
-      "config_sha256": "b477f4e2bfd01793784cf0c996c3b0eb5b484fa56772e2a1c1f4a3da7d1b0503"
+      "config_sha256": "0e8b6d80da3d38e4628302a9bc93ae9f506fb7ddedcb0fe8b41ddcf18cf1c8b2"
     }
   ]
 }
