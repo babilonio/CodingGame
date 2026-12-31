@@ -1,14 +1,16 @@
 # GOD-003 · Gold #1 to settled Legend
 
-**Frozen for independent pre-qualification review by Kimi 3.1 Pro**
-(`kimi-3.1-pro-review`). Campaign `god-legend-01`, ticket `GOD-003`, job
-`job-1798741913128478280-f9044213`, implementer `astra-implementation`.
+**Passed sealed `qualification-03` (`+0.4342`) and 30-pair Gold live screen
+(`19-1-10` vs `15-0-15`, `6` improved / `22` unchanged / `2` worsened, mean
+gain `+0.15`, `0` faults); awaiting final independent release review by Kimi
+3.1 Pro** (`kimi-3.1-pro-review`). Campaign `god-legend-01`, ticket `GOD-003`,
+job `job-1798741913128478280-f9044213`, implementer `astra-implementation`.
 Submission `42164948` (`GOD-002`) remains settled Gold `#1 / 1,116` at
 `30.44` versus Gold Boss (`agent_id: 1444671`) `31.16` (global
 `#223 / 4,746`), `0.72` points short of Legend. Both campaign authorities
-remain false. Zero sealed splits spent (`qualification-03` reserved and
-unspent), zero live games, zero submissions, and zero review approvals have
-been recorded on this job.
+remain false. Zero submissions or release approvals have been recorded on this
+job. Sections below up to *Sealed `qualification-03`* preserve the
+pre-qualification design record.
 
 > **Provenance note:** `astra-implementation` (Astra 6.3) authored, compiled,
 > froze, and verified all `god003` code, rivals, splits, calibration,
@@ -26,7 +28,7 @@ From the repository root with the private product stores and builds present:
 ```sh
 python3 -B -m products.game_of_drones.experiments.god003.audit
 python3 -B -m factory.audit job-1798741913128478280-f9044213 --db runs/game_of_drones/tickets.sqlite3 --scheduler-db runs/factory/scheduler.sqlite3
-python3 -B -m factory.job --db runs/game_of_drones/tickets.sqlite3 run-plan job-1798741913128478280-f9044213 runs/game_of_drones/GOD-003.plan.json --baseline products/game_of_drones/experiments/god002/candidate.cpp --dry-run
+python3 -B -m factory.job --db runs/game_of_drones/tickets.sqlite3 --actor astra-implementation run-plan job-1798741913128478280-f9044213 runs/game_of_drones/GOD-003.plan.json --baseline products/game_of_drones/experiments/god002/candidate.cpp --dry-run
 make PRODUCT=game_of_drones phase2
 python3 -B -m factory.publish hygiene
 ```
@@ -213,3 +215,66 @@ To run `qualification-03` after independent review, `panel.py qualification --re
   "bindings": { ...exact bindings object from god003.audit... }
 }
 ```
+
+## Sealed `qualification-03`
+
+Executed once after Kimi 3.1 Pro's `APPROVE_SEALED_SPLIT` review (`review-prequal.json`).
+`360` fresh layouts, `4,320` matched pairs, `8,640` offline games, **`PASS`**
+(`7/7` predicates, `controls: PASS`, `0` warnings, `0` faults, `first_max: 18.16 ms`,
+`later_max: 55.11 ms` under 8-worker contention):
+
+| Group | Baseline (`GOD-002`) | Candidate (`GOD-003`) | Gain | 95% CI | Pairs | Wins / Ties |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| `overall` | 0.2670 | 0.7012 | +0.4342 | [+0.3894, +0.4788] | 4320 | 3038 / 51 |
+| `nonmirror` | 0.3720 | 0.7139 | +0.3419 | [+0.2859, +0.3961] | 1920 | 1351 / 34 |
+| `p2` | 0.5979 | 0.6729 | +0.0750 | [+0.0063, +0.1406] | 960 | 630 / 32 |
+| `p2.nonmirror` | 0.6306 | 0.7125 | +0.0819 | [+0.0069, +0.1556] | 720 | 500 / 26 |
+| `p2.incumbent` | 0.5000 | 0.5542 | +0.0542 | [-0.0375, +0.1417] | 240 | 130 / 6 |
+| `p2.fort` | 0.6625 | 0.7083 | +0.0458 | [-0.0583, +0.1458] | 240 | 166 / 8 |
+| `p2.raid` | 0.5375 | 0.6958 | +0.1583 | [+0.0375, +0.2750] | 240 | 164 / 6 |
+| `p2.pivot` | 0.6917 | 0.7333 | +0.0417 | [-0.0542, +0.1417] | 240 | 170 / 12 |
+| `p3` | 0.1448 | 0.6865 | +0.5417 | [+0.4906, +0.6000] | 1440 | 987 / 3 |
+| `p3.incumbent` | 0.0125 | 0.7417 | +0.7292 | [+0.6500, +0.8083] | 360 | 267 / 0 |
+| `p4` | 0.0583 | 0.7443 | +0.6859 | [+0.6292, +0.7411] | 1920 | 1421 / 16 |
+| `p4.incumbent` | 0.0125 | 0.7292 | +0.7167 | [+0.6333, +0.8000] | 480 | 348 / 4 |
+
+- `qualification-03/report.json`: `17f2288a57c6b639028ec46761b6547679b8d81676c63527d926363780a80467`
+- `qualification-03/rows.json`: `968383faf4bbaa9b7be20f019762113f1565b361fdae43d7889ee38d8a1e71b1`
+- `spent_splits.json` (post-spend): `10ea3ccb3565de2360003ddf24882aec0ac22abe46ae42c6dafde49aec89c31d`
+- `review-prequal.json`: `227232c15219bad460f38e3f3131fecf664e9006a3e968dcf56e5727256f233a`
+
+## Gold live paired screen (`30` pairs / `60` games)
+
+Executed once after Kimi 3.1 Pro's `APPROVE_LIVE_SCREEN` review using a
+`--work-plan` copy (`runs/game_of_drones/GOD-003.work.plan.json`); frozen
+`GOD-003.plan.json` remained unchanged (`01babf9161fc71668ecd9556752d2aef45fe520c58de6063a52180cb01abbcdd`).
+Generated programmatically in [../GOD-003.paired-summary.json](../GOD-003.paired-summary.json):
+
+- **Verdict:** **`PASS`** (`30/30` complete, `60` games used, `0` candidate faults, `0` baseline faults)
+- **Overall:** candidate **`19-1-10`** vs baseline `GOD-002` **`15-0-15`** (`6` improved, `22` unchanged, `2` worsened, mean gain **`+0.15`** vs `+0.10` threshold)
+
+| Seat | Pairs | Baseline W-D-L | Candidate W-D-L | Mean gain |
+| --- | ---: | --- | --- | ---: |
+| `0` | 10 | `6-0-4` | `8-0-2` | +0.2000 |
+| `1` | 10 | `4-0-6` | `5-1-4` | +0.1500 |
+| `2` | 7 | `3-0-4` | `4-0-3` | +0.1429 |
+| `3` | 3 | `2-0-1` | `2-0-1` | +0.0000 |
+
+Programmatic breakdown by player count and Gold Boss (`1444671`) presence:
+
+| Slice | Pairs | Baseline W-D-L | Candidate W-D-L | + / = / - | Mean gain |
+| --- | ---: | --- | --- | --- | ---: |
+| `P=2` | 6 | `3-0-3` | `5-0-1` | `+2 / =4 / -0` | +0.3333 |
+| `P=3` | 12 | `6-0-6` | `8-1-3` | `+3 / =8 / -1` | +0.2083 |
+| `P=4` | 12 | `6-0-6` | `6-0-6` | `+1 / =10 / -1` | +0.0000 |
+| Boss `1444671` present | 27 | `13-0-14` | `16-1-10` | `+5 / =20 / -2` | +0.1296 |
+
+### Published artifact SHA-256
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `runs/game_of_drones/paired-20261231T192758.618388Z.json` | `530a507b6d1d32b85fcf700613313a73877114c7fd1e6f27dfc73f88c99a7c01` |
+| `products/game_of_drones/experiments/GOD-003.paired-summary.json` | `7459130243cef7c86524d11062deb12102446d754d52318f07743bc5f5d4ac60` |
+| `products/game_of_drones/experiments/GOD-003.gates.json` | `82989eb463cd4b13b9281ab4d1e97968a74bc8b078faffe7d0fde9559074a87c` |
+| `products/game_of_drones/experiments/GOD-003.paired.json` | `fdbb8213bf055fa1228c793c543d4fbb726ae74a267c77efc04707b96443f2b2` |
+| `products/game_of_drones/experiments/GOD-003.plan.json` | `77a67ff2cffa94cc772da0f1270801ca7afd0d625f636baa86fcb73336714ab3` |

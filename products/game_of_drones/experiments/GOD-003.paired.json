@@ -1,0 +1,1014 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "pairs": [
+    {
+      "game_id": 957573035,
+      "options": "nbZones=4\nnbDrones=3\ngameSeed=1798741316898",
+      "seat": 0,
+      "opponent": 1550185,
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957594592,
+        "result": "lost",
+        "scores": [
+          368.0,
+          381.0
+        ],
+        "turns": 200,
+        "report_sha256": "5290b12a41899ab16cdf65460ea4a9b122ecd578bc59fb0aec8cc037ba009cf8"
+      },
+      "candidate": {
+        "game_id": 957594780,
+        "result": "won",
+        "scores": [
+          399.0,
+          356.0
+        ],
+        "turns": 200,
+        "report_sha256": "1222e85bffdde5d4e5c314cbc31d441d27deffe8381bd426b11c0749e3b95d27"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 957573155,
+      "options": "nbZones=4\nnbDrones=7\ngameSeed=1798741346303",
+      "seat": 0,
+      "opponent": 1444671,
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957595285,
+        "result": "won",
+        "scores": [
+          455.0,
+          327.0
+        ],
+        "turns": 200,
+        "report_sha256": "3905c8cab511918779396c95291fa92b3fc2542db54f3cf94a8ca28b9901b30d"
+      },
+      "candidate": {
+        "game_id": 957595052,
+        "result": "won",
+        "scores": [
+          457.0,
+          325.0
+        ],
+        "turns": 200,
+        "report_sha256": "86ff60f9d4dc7a7b6dd425df3381fc1123fd705d834d60635992e804e5a27c68"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573212,
+      "options": "nbZones=4\nnbDrones=9\ngameSeed=1798741356965",
+      "seat": 0,
+      "opponent": 1444671,
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957595472,
+        "result": "won",
+        "scores": [
+          404.0,
+          381.0
+        ],
+        "turns": 200,
+        "report_sha256": "aad48bb7408407458021f35abce726d98061f650b855445680058d4dedc4c989"
+      },
+      "candidate": {
+        "game_id": 957595671,
+        "result": "won",
+        "scores": [
+          565.0,
+          220.0
+        ],
+        "turns": 200,
+        "report_sha256": "bb95191659844ca3926707820f36fdaed9e5badadcaa72d12a32bd43a78a3f04"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957571920,
+      "options": "nbZones=4\nnbDrones=11\ngameSeed=1798741104411",
+      "seat": 1,
+      "opponent": 1444671,
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957596160,
+        "result": "lost",
+        "scores": [
+          399.0,
+          383.0
+        ],
+        "turns": 200,
+        "report_sha256": "a246254b18b84afc19b6aa5732996759182a7e9baf4fdbdc4d55db247dc41a24"
+      },
+      "candidate": {
+        "game_id": 957595861,
+        "result": "lost",
+        "scores": [
+          394.0,
+          390.0
+        ],
+        "turns": 200,
+        "report_sha256": "63cb7c49d82b9880356e579b790ef8419818f945e3a36509fa229189f9fac851"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573552,
+      "options": "nbZones=4\nnbDrones=7\ngameSeed=1798741415751",
+      "seat": 1,
+      "opponent": 1444671,
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957596394,
+        "result": "lost",
+        "scores": [
+          407.0,
+          372.0
+        ],
+        "turns": 200,
+        "report_sha256": "74680bafc57f057fc4cec3921d069af72337e6341712d40e42382e45b8b698a7"
+      },
+      "candidate": {
+        "game_id": 957596805,
+        "result": "won",
+        "scores": [
+          374.0,
+          405.0
+        ],
+        "turns": 200,
+        "report_sha256": "9b46cb804ec6f2b25adcadc6d2cc3af209fcb82e9e7d16e8b8d07bda8e9e9cc4"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 957572498,
+      "options": "nbZones=4\nnbDrones=9\ngameSeed=1798741189680",
+      "seat": 1,
+      "opponent": 1444671,
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957597068,
+        "result": "won",
+        "scores": [
+          383.0,
+          394.0
+        ],
+        "turns": 200,
+        "report_sha256": "fbf3531132b078bc80eb67e50188ae4599c4d6df7bf1a0080b0819a4f0f233a2"
+      },
+      "candidate": {
+        "game_id": 957596914,
+        "result": "won",
+        "scores": [
+          206.0,
+          576.0
+        ],
+        "turns": 200,
+        "report_sha256": "8963c6ce244654a498d456637e1eb4aee16e42843fa4f64595a11666cb393352"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573971,
+      "options": "nbZones=6\nnbDrones=9\ngameSeed=1798741503353",
+      "seat": 0,
+      "opponents": [
+        1444671,
+        4434316
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957597437,
+        "result": "lost",
+        "scores": [
+          368.0,
+          391.0,
+          421.0
+        ],
+        "turns": 200,
+        "report_sha256": "0efe18dc34bf1aad45184c1db975cefc514ddb4b619bae6b1b53f75a89ce65ce"
+      },
+      "candidate": {
+        "game_id": 957597790,
+        "result": "lost",
+        "scores": [
+          442.0,
+          281.0,
+          460.0
+        ],
+        "turns": 200,
+        "report_sha256": "dfea40d4bef7ad729d88c9fe255f3ac700b0506ceb663119b6cfd5a53becdb53"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573523,
+      "options": "nbZones=6\nnbDrones=3\ngameSeed=1798741407340",
+      "seat": 0,
+      "opponents": [
+        1550185,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957598378,
+        "result": "won",
+        "scores": [
+          402.0,
+          388.0,
+          371.0
+        ],
+        "turns": 200,
+        "report_sha256": "cbce20c2ce0cb6d463943298645747ec3bca9674de52ed6b3aca41cd902c2384"
+      },
+      "candidate": {
+        "game_id": 957598029,
+        "result": "won",
+        "scores": [
+          558.0,
+          309.0,
+          295.0
+        ],
+        "turns": 200,
+        "report_sha256": "8a4c0fbf6f1394a86e7f602b7960c3a85e88e214f9746058f40c86ce13a45169"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957571712,
+      "options": "nbZones=6\nnbDrones=7\ngameSeed=1798741055377",
+      "seat": 0,
+      "opponents": [
+        1438864,
+        1438963
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957598704,
+        "result": "won",
+        "scores": [
+          457.0,
+          333.0,
+          380.0
+        ],
+        "turns": 200,
+        "report_sha256": "1ba80b60611f53954b0467e3caa412009f4a30c01369824321678da055022ec6"
+      },
+      "candidate": {
+        "game_id": 957599337,
+        "result": "won",
+        "scores": [
+          537.0,
+          291.0,
+          334.0
+        ],
+        "turns": 200,
+        "report_sha256": "527a1a688bcc003bfb47270f7467c4c32e13535718627d5ba8710dd24d43fbec"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957571731,
+      "options": "nbZones=6\nnbDrones=9\ngameSeed=1798741063974",
+      "seat": 0,
+      "opponents": [
+        3955811,
+        1438863
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957600413,
+        "result": "won",
+        "scores": [
+          526.0,
+          345.0,
+          306.0
+        ],
+        "turns": 200,
+        "report_sha256": "1edf26a6d7aefc636d2e506520b8bbdd95e8af164fa7158c8876ab5eb949e724"
+      },
+      "candidate": {
+        "game_id": 957599953,
+        "result": "won",
+        "scores": [
+          518.0,
+          302.0,
+          360.0
+        ],
+        "turns": 200,
+        "report_sha256": "f5205020bf8b31e5fc752acd76179898df49f6e8e16db2f77344581a9f440ba7"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957571954,
+      "options": "nbZones=6\nnbDrones=5\ngameSeed=1798741117647",
+      "seat": 1,
+      "opponents": [
+        5540420,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957600698,
+        "result": "lost",
+        "scores": [
+          434.0,
+          356.0,
+          340.0
+        ],
+        "turns": 200,
+        "report_sha256": "da72a2f5b9ec90bc38fd908b6923e6160a3d0854fd6eaeaffb470a9b08ecac86"
+      },
+      "candidate": {
+        "game_id": 957601021,
+        "result": "lost",
+        "scores": [
+          400.0,
+          297.0,
+          438.0
+        ],
+        "turns": 200,
+        "report_sha256": "710dc94388779026b77255f29c5199f37651e2b7d06ab61dd692824f998c8a24"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573123,
+      "options": "nbZones=6\nnbDrones=11\ngameSeed=1798741333975",
+      "seat": 1,
+      "opponents": [
+        4434316,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957601703,
+        "result": "lost",
+        "scores": [
+          450.0,
+          428.0,
+          288.0
+        ],
+        "turns": 200,
+        "report_sha256": "1252ab3f121c87315c43ec7a158a8373a4f94f07b74c35f5431e00b92098794a"
+      },
+      "candidate": {
+        "game_id": 957601451,
+        "result": "won",
+        "scores": [
+          430.0,
+          485.0,
+          255.0
+        ],
+        "turns": 200,
+        "report_sha256": "7431b6380257f56505c107efa26915eba9276a40de0c06c61c6f41afff00cd08"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 957572964,
+      "options": "nbZones=6\nnbDrones=7\ngameSeed=1798741294987",
+      "seat": 1,
+      "opponents": [
+        1444671,
+        5540420
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957602063,
+        "result": "lost",
+        "scores": [
+          393.0,
+          387.0,
+          383.0
+        ],
+        "turns": 200,
+        "report_sha256": "ae7763bf6be14736b8005af8795911e16a52e93bd44a14656a9abac9ccf13e25"
+      },
+      "candidate": {
+        "game_id": 957602398,
+        "result": "won",
+        "scores": [
+          331.0,
+          431.0,
+          413.0
+        ],
+        "turns": 200,
+        "report_sha256": "09c57fc277c9477f8ed511fd89ce09e2fb333525d904022beb2f926e196dcefd"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 957573762,
+      "options": "nbZones=6\nnbDrones=3\ngameSeed=1798741462963",
+      "seat": 1,
+      "opponents": [
+        3015113,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957602967,
+        "result": "won",
+        "scores": [
+          262.0,
+          445.0,
+          396.0
+        ],
+        "turns": 200,
+        "report_sha256": "7e80aabae94986759f11a1e5c0c5375a31e82b8c1b300ff6c4a065fc508fd1ae"
+      },
+      "candidate": {
+        "game_id": 957602717,
+        "result": "draw",
+        "scores": [
+          334.0,
+          388.0,
+          388.0
+        ],
+        "turns": 200,
+        "report_sha256": "fbdf5d7f3f5b539ce51e0766c13d1ce2ca14c4d1541d795e274a8cad8cfb1312"
+      },
+      "gain": -0.5
+    },
+    {
+      "game_id": 957573157,
+      "options": "nbZones=6\nnbDrones=11\ngameSeed=1798741346508",
+      "seat": 2,
+      "opponents": [
+        4434316,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957603347,
+        "result": "lost",
+        "scores": [
+          413.0,
+          451.0,
+          310.0
+        ],
+        "turns": 200,
+        "report_sha256": "818d0d1da194427c033760396b07a4be34240cf491e98184d8850b6b11b3e657"
+      },
+      "candidate": {
+        "game_id": 957603711,
+        "result": "won",
+        "scores": [
+          438.0,
+          211.0,
+          516.0
+        ],
+        "turns": 200,
+        "report_sha256": "a90b0273e0ec0e4c645fa126dc53bf9dd635a59f70336b40de6e91d12247b816"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 957573584,
+      "options": "nbZones=6\nnbDrones=5\ngameSeed=1798741426934",
+      "seat": 2,
+      "opponents": [
+        5540420,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957608489,
+        "result": "lost",
+        "scores": [
+          342.0,
+          542.0,
+          285.0
+        ],
+        "turns": 200,
+        "report_sha256": "8d17652b0450abd7a6f9d37eafc4afc24ba7d78abc2370b6838cfe043850b9fc"
+      },
+      "candidate": {
+        "game_id": 957608161,
+        "result": "lost",
+        "scores": [
+          417.0,
+          395.0,
+          356.0
+        ],
+        "turns": 200,
+        "report_sha256": "089c8b10a7cb8bc3fe8268ca198a4d2160ae1e7110ce3c70f49c0503145ad09d"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957572044,
+      "options": "nbZones=6\nnbDrones=9\ngameSeed=1798741137575",
+      "seat": 2,
+      "opponents": [
+        1444671,
+        1550185
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957608837,
+        "result": "won",
+        "scores": [
+          453.0,
+          191.0,
+          532.0
+        ],
+        "turns": 200,
+        "report_sha256": "0d7227aa1647de33b1ea5f935c1a6b025f0d251981f3ffba07e475e919690950"
+      },
+      "candidate": {
+        "game_id": 957609223,
+        "result": "won",
+        "scores": [
+          345.0,
+          363.0,
+          472.0
+        ],
+        "turns": 200,
+        "report_sha256": "7ec01c70de440f1462db9c50fe1474d7b83f1b05e557c59879a3ce5c1a0e97f8"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957572702,
+      "options": "nbZones=6\nnbDrones=11\ngameSeed=1798741254349",
+      "seat": 2,
+      "opponents": [
+        1444671,
+        5540420
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957609925,
+        "result": "won",
+        "scores": [
+          283.0,
+          388.0,
+          506.0
+        ],
+        "turns": 200,
+        "report_sha256": "8f94aa3dce516322c778919bbb403fec29ec26e11228238f0bf190596a437f57"
+      },
+      "candidate": {
+        "game_id": 957609656,
+        "result": "won",
+        "scores": [
+          253.0,
+          426.0,
+          498.0
+        ],
+        "turns": 200,
+        "report_sha256": "e15583c5dcfe13f59e582679887bb838a63403441139c2d766de9ad0ea818231"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957572003,
+      "options": "nbZones=8\nnbDrones=9\ngameSeed=1798741124191",
+      "seat": 0,
+      "opponents": [
+        4434316,
+        4710787,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957610185,
+        "result": "lost",
+        "scores": [
+          357.0,
+          490.0,
+          350.0,
+          363.0
+        ],
+        "turns": 200,
+        "report_sha256": "5569a83913e67aa393156a5ff2e01163225143c1aba4959fccda624c88374f20"
+      },
+      "candidate": {
+        "game_id": 957610598,
+        "result": "lost",
+        "scores": [
+          409.0,
+          440.0,
+          304.0,
+          412.0
+        ],
+        "turns": 200,
+        "report_sha256": "05a649afb5a0447eb01e6193d57ddede1d6703f37841c1d51f5e40fa796a2c09"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957572791,
+      "options": "nbZones=8\nnbDrones=5\ngameSeed=1798741277075",
+      "seat": 0,
+      "opponents": [
+        1444671,
+        1550185,
+        3015113
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957611528,
+        "result": "lost",
+        "scores": [
+          422.0,
+          430.0,
+          284.0,
+          409.0
+        ],
+        "turns": 200,
+        "report_sha256": "90857386f3369c7cc5932d34dae6ef63f8fd4fc7c99603d3187a07a09046334e"
+      },
+      "candidate": {
+        "game_id": 957611008,
+        "result": "won",
+        "scores": [
+          543.0,
+          357.0,
+          243.0,
+          413.0
+        ],
+        "turns": 200,
+        "report_sha256": "7295dbe14ecc755be971cff7e69379295bb67bf36d2875c5bdd1fb07f303b6fd"
+      },
+      "gain": 1
+    },
+    {
+      "game_id": 957573817,
+      "options": "nbZones=8\nnbDrones=7\ngameSeed=1798741483664",
+      "seat": 0,
+      "opponents": [
+        1444671,
+        5540420,
+        4434316
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957611979,
+        "result": "won",
+        "scores": [
+          1082.0,
+          456.0,
+          0.0,
+          0.0
+        ],
+        "turns": 200,
+        "report_sha256": "0f31f97648669140e411fc04215e0024d0486cd4528f2be62aaf6e9e6db1a4b0"
+      },
+      "candidate": {
+        "game_id": 957612327,
+        "result": "won",
+        "scores": [
+          897.0,
+          623.0,
+          0.0,
+          0.0
+        ],
+        "turns": 200,
+        "report_sha256": "887edd9156108bc7338c594475daaa422d6588b31cbe7d0b5797349aa7bb34eb"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573605,
+      "options": "nbZones=8\nnbDrones=7\ngameSeed=1798741435251",
+      "seat": 1,
+      "opponents": [
+        4710787,
+        3015113,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957612957,
+        "result": "lost",
+        "scores": [
+          409.0,
+          319.0,
+          421.0,
+          416.0
+        ],
+        "turns": 200,
+        "report_sha256": "f35b37a6e0ba73e76370be5e3030d19ea35dbe17f90a4081d5557e5046b669dd"
+      },
+      "candidate": {
+        "game_id": 957612647,
+        "result": "lost",
+        "scores": [
+          322.0,
+          415.0,
+          452.0,
+          377.0
+        ],
+        "turns": 200,
+        "report_sha256": "0ceb62ac6c282533f43ab5829ee4196f9359880b748af1933ae416c8e6eefabd"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957572521,
+      "options": "nbZones=8\nnbDrones=9\ngameSeed=1798741201004",
+      "seat": 1,
+      "opponents": [
+        3015113,
+        4434316,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957613400,
+        "result": "won",
+        "scores": [
+          0.0,
+          968.0,
+          0.0,
+          381.0
+        ],
+        "turns": 200,
+        "report_sha256": "e77167c9a7036f910b656f00a7b90fe74bbeefab0461f77048a91621cfb4f826"
+      },
+      "candidate": {
+        "game_id": 957613732,
+        "result": "won",
+        "scores": [
+          0.0,
+          991.0,
+          0.0,
+          536.0
+        ],
+        "turns": 200,
+        "report_sha256": "efd4038e5d82d8447e00d038b198124146a42dfbd9f7edc6ef14ae362266aff3"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957572079,
+      "options": "nbZones=8\nnbDrones=7\ngameSeed=1798741155722",
+      "seat": 1,
+      "opponents": [
+        5540420,
+        1444671,
+        4710787
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957614380,
+        "result": "won",
+        "scores": [
+          421.0,
+          423.0,
+          419.0,
+          296.0
+        ],
+        "turns": 200,
+        "report_sha256": "ee782c4c682bc971f994f18b4dac5437fdbf60781c0cd090488134d61b4f653d"
+      },
+      "candidate": {
+        "game_id": 957614041,
+        "result": "lost",
+        "scores": [
+          427.0,
+          421.0,
+          359.0,
+          352.0
+        ],
+        "turns": 200,
+        "report_sha256": "2dab65a57ef9911e7756e5e888762bba85db2428d909963609e079de147a1e45"
+      },
+      "gain": -1
+    },
+    {
+      "game_id": 957573331,
+      "options": "nbZones=8\nnbDrones=3\ngameSeed=1798741386024",
+      "seat": 2,
+      "opponents": [
+        1444671,
+        1550185,
+        3015113
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957614632,
+        "result": "lost",
+        "scores": [
+          377.0,
+          442.0,
+          341.0,
+          376.0
+        ],
+        "turns": 200,
+        "report_sha256": "68d3b22a45a05770cc778d3f57ed5fe541108379b9b2dba95d2c7377b0f8a28a"
+      },
+      "candidate": {
+        "game_id": 957614992,
+        "result": "lost",
+        "scores": [
+          358.0,
+          439.0,
+          373.0,
+          366.0
+        ],
+        "turns": 200,
+        "report_sha256": "57ec5727ccb3814914cbde56e85dc369d0426ab04227292dfe58d9909d3a6f84"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573787,
+      "options": "nbZones=8\nnbDrones=11\ngameSeed=1798741471194",
+      "seat": 2,
+      "opponents": [
+        1444671,
+        3015113,
+        1550185
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957615911,
+        "result": "lost",
+        "scores": [
+          433.0,
+          412.0,
+          416.0,
+          310.0
+        ],
+        "turns": 200,
+        "report_sha256": "7902dc07d1663e427283b46aa0a2812cebb47714c93e4db6322720682fcf4a5b"
+      },
+      "candidate": {
+        "game_id": 957615356,
+        "result": "lost",
+        "scores": [
+          450.0,
+          418.0,
+          441.0,
+          269.0
+        ],
+        "turns": 200,
+        "report_sha256": "fb4fe2e3e432e6750faf2467649740477f995509766ad09772ca5d8a432cb564"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573634,
+      "options": "nbZones=8\nnbDrones=9\ngameSeed=1798741450985",
+      "seat": 2,
+      "opponents": [
+        3015113,
+        4434316,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957616391,
+        "result": "won",
+        "scores": [
+          0.0,
+          0.0,
+          1066.0,
+          487.0
+        ],
+        "turns": 200,
+        "report_sha256": "19f8339aa3335f6aaba9f6e64b61a30090a417f075aedfecd0e26e9e700577ec"
+      },
+      "candidate": {
+        "game_id": 957616738,
+        "result": "won",
+        "scores": [
+          0.0,
+          0.0,
+          849.0,
+          695.0
+        ],
+        "turns": 200,
+        "report_sha256": "d43b31add33132c92bdd4520d4a605961f96edbdd4fc954e7308fb60a9976d4f"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957572681,
+      "options": "nbZones=8\nnbDrones=5\ngameSeed=1798741242509",
+      "seat": 3,
+      "opponents": [
+        4434316,
+        4710787,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957617398,
+        "result": "lost",
+        "scores": [
+          464.0,
+          324.0,
+          313.0,
+          430.0
+        ],
+        "turns": 200,
+        "report_sha256": "e32511974cbf568366fe5c4f7967f4dbd06f1a0dc37cffd830ea29dfc7da4eed"
+      },
+      "candidate": {
+        "game_id": 957617051,
+        "result": "lost",
+        "scores": [
+          436.0,
+          424.0,
+          284.0,
+          386.0
+        ],
+        "turns": 200,
+        "report_sha256": "9dabce8ec4033331c6c1f426b9c7d9ee5e53ef83608206c336f93abba009de7b"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573195,
+      "options": "nbZones=8\nnbDrones=11\ngameSeed=1798741355767",
+      "seat": 3,
+      "opponents": [
+        5540420,
+        3015113,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957617663,
+        "result": "won",
+        "scores": [
+          0.0,
+          0.0,
+          484.0,
+          1075.0
+        ],
+        "turns": 200,
+        "report_sha256": "9c3fb7c33f27c1744be2f81d1699b00d2502f7f3520c7819f6c64d6441820485"
+      },
+      "candidate": {
+        "game_id": 957618071,
+        "result": "won",
+        "scores": [
+          0.0,
+          0.0,
+          404.0,
+          1156.0
+        ],
+        "turns": 200,
+        "report_sha256": "3b45489211fe9a73f492f64d6b5bc3a7340ce76030ea8c5bd2253e08dec1778a"
+      },
+      "gain": 0
+    },
+    {
+      "game_id": 957573556,
+      "options": "nbZones=8\nnbDrones=7\ngameSeed=1798741417218",
+      "seat": 3,
+      "opponents": [
+        3015113,
+        4710787,
+        1444671
+      ],
+      "mode": "replay",
+      "baseline": {
+        "game_id": 957618752,
+        "result": "won",
+        "scores": [
+          431.0,
+          302.0,
+          327.0,
+          491.0
+        ],
+        "turns": 200,
+        "report_sha256": "2157b007c764d8caeea4f6f0bec5c0a8a62fdec302d6a79d96a433102e2a3c99"
+      },
+      "candidate": {
+        "game_id": 957618424,
+        "result": "won",
+        "scores": [
+          421.0,
+          284.0,
+          308.0,
+          535.0
+        ],
+        "turns": 200,
+        "report_sha256": "33caa8c09ab6bacf2c442b7daa1e68567dd10f6939d1ab9265f3f1577698809a"
+      },
+      "gain": 0
+    }
+  ],
+  "complete": 30,
+  "improved": 6,
+  "unchanged": 22,
+  "worsened": 2,
+  "mean_gain": 0.15,
+  "policy": {
+    "rules": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10",
+    "baseline_sha256": "f07de62af0653758d5f5db9690c45883fc5dafd0f455f215de59b18095bc4f37",
+    "candidate_sha256": "13094a8e387ae455bfb9759cbaacd4dda80e34ce7cf76c472b18b77862ea1950",
+    "min_pairs": 30,
+    "min_gain": 0.1
+  }
+}
