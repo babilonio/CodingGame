@@ -3,17 +3,27 @@
 [Puzzle](https://www.codingame.com/multiplayer/bot-programming/game-of-drones) ·
 [Local arena](arena/README.md) · [GOD-001 evidence](experiments/god001/README.md) · [GOD-002 review](experiments/god002/README.md)
 
-**Gold, settled #71 / 1,116 (`26.09` vs boss `31.66`, global `#293 / 4,746`) — `GOAL_REACHED` on first release (`42161909`).** Campaign `god-gold-01` targets **settled Gold** (`tier == Gold`, settled, at least one sample), not Legend, and achieved `GOAL_REACHED` on its very first submission (`GOD-001`, source `580ea1e2…`, verified readback). Implementer: DeepSeek V4.1 Flash; independent reviewer: GLM-5.3 (`APPROVE_RELEASE`).
+**Gold, settled #1 / 1,116 (`30.44` vs boss `31.16`, global `#223 / 4,746`) — `0.72` pts short of Legend after `GOD-002` (`42164948`).** Active campaign `god-legend-01` targets **settled Legend** (`tier == Legend`, settled, at least one sample). Prior campaign `god-gold-01` targeted settled Gold and achieved `GOAL_REACHED` on its very first submission (`42161909`, `GOD-001`, source `580ea1e2…`, DeepSeek V4.1 Flash / GLM-5.3). `GOD-002` (`42164948`, source `f07de62a…`, Astra 6.3 / Kimi 3.1 Pro `APPROVE_RELEASE`) advanced Gold from `#71 / 1,116` (`26.09`, `52-0-58`) to `#1 / 1,116` (`30.44`, `60-0-50`, `+7.28 pp` 1st-place WR, `0` faults).
 
 - **Wood 2 rules** (completed): `Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2`
 - **Wood 1 rules** (completed): `Wood 1:76f1e5ac1db246ef6c8d6cf6b3d85cc54fe8c9ad4d1ffc9f88656f18d8baeab9`
 - **Bronze rules** (completed): `Bronze:fc337258e775d438782c0bc870e52c64dd65b1ce38b4244b48fec5e8e458e200`
 - **Silver rules** (completed): `Silver:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10`
-- **Gold rules** (completed): `Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10`
+- **Gold rules** (active): `Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10`
 
-## Live release summary (`42161909`, `GOD-001`)
+## Live release summary
 
-Computed programmatically from the `390` archived battles in the private submission archive (`0` candidate faults across every battle; `327-0-63`, `83.85%` 1st-place overall):
+Computed programmatically from the private submission archives and `telemetry.sqlite3` (`0` candidate faults across all `500` archived battles):
+
+### `42164948` (`GOD-002`, active settled incumbent)
+
+| League | Rank | Score / Boss | Battles | W-T-L (1st-place WR) | Player counts | vs Gold Boss (`1444671`) | Faults |
+| --- | --- | --- | ---: | --- | --- | --- | ---: |
+| **Gold** | **`1 / 1116`** (`223 / 4746` global) | **`30.44 / 31.16`** | `110` | **`60-0-50` (`54.55%`)** | `2p: 27-0-12 (39)`, `3p: 16-0-19 (35)`, `4p: 17-0-19 (36)` | `24-0-35 (59)` (`2p: 5-0-2`, `3p: 9-0-15`, `4p: 10-0-18`) | **`0`** |
+
+### `42161909` (`GOD-001`, prior archived release)
+
+`327-0-63` (`83.85%` 1st-place overall) across `390` battles:
 
 | League | Rank | Score / Boss | Battles | W-T-L (1st-place WR) | Player counts | Faults |
 | --- | --- | --- | ---: | --- | --- | ---: |
@@ -73,7 +83,11 @@ python3 -m products.game_of_drones.experiments.god001.panel development
 
 Private SQLite state and reports live under the ignored product directories
 `runs/game_of_drones/` and `build/game_of_drones/`. Campaign `god-gold-01`
-reached `GOAL_REACHED` in `runs/game_of_drones/campaigns.sqlite3`; ticket
-`GOD-001` is in `tickets.json` and `runs/game_of_drones/tickets.sqlite3`.
-See [GOD-001 evidence](experiments/god001/README.md) and
-[GOD-001.gates.json](experiments/GOD-001.gates.json).
+reached `GOAL_REACHED`, and active campaign `god-legend-01` tracks the push
+to settled Legend in `runs/game_of_drones/campaigns.sqlite3`; tickets
+`GOD-001` and `GOD-002` are in `history/tickets.json` and
+`runs/game_of_drones/tickets.sqlite3`. See
+[GOD-001 evidence](experiments/god001/README.md),
+[GOD-001.gates.json](experiments/GOD-001.gates.json),
+[GOD-002 review](experiments/god002/README.md), and
+[GOD-002.gates.json](experiments/GOD-002.gates.json).

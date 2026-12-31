@@ -73,6 +73,30 @@
       "note": "Started bounded job job-1798737190376484014-b046da17 at 59bca97",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 2008,
+      "ticket": "GOD-002",
+      "time": 1798741823.021888,
+      "action": "review",
+      "state": "review",
+      "actor": "kimi-3.1-pro-review",
+      "owner": "astra-implementation",
+      "note": "Kimi 3.1 Pro APPROVE_RELEASE recorded on job-1798737190376484014-b046da17 (submission 42164948).",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2009,
+      "ticket": "GOD-002",
+      "time": 1798741823.071984,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "astra-implementation",
+      "note": "Settled Gold #1/1116 (42164948, score 30.44 vs boss 31.16, global #223/4746, 60-0-50, 0 faults); 0.72 pts short of Legend, opening GOD-003.",
+      "run": null,
+      "sha": null
     }
   ]
 }

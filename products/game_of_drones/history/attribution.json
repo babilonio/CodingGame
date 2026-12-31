@@ -1,0 +1,389 @@
+{
+  "product": "game_of_drones",
+  "releases": [
+    {
+      "submission_id": 42161909,
+      "ticket_id": "GOD-001",
+      "source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+      "rules": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+      "league": "Wood 2",
+      "league_rank": null,
+      "league_total": null,
+      "rank": null,
+      "total": null,
+      "score": null,
+      "boss_score": null,
+      "in_progress": null,
+      "percentage": null,
+      "interval_start_utc": "2026-12-31T10:50:22.117Z",
+      "interval_end_utc": "2026-12-31T10:51:36.064Z",
+      "battles": 27,
+      "wins": 27,
+      "losses": 0,
+      "draws": 0,
+      "win_rate": 1.0,
+      "avg_turns": 137.04,
+      "by_seat": {
+        "0": {
+          "battles": 13,
+          "wins": 13,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "1": {
+          "battles": 14,
+          "wins": 14,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        }
+      },
+      "metrics": {
+        "faults": 0.0,
+        "initial_drones": 6.9259,
+        "orders": 1385.1852,
+        "turns": 200.0
+      },
+      "metric_samples": {
+        "faults": 27,
+        "initial_drones": 27,
+        "orders": 27,
+        "turns": 27
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42161909,
+      "ticket_id": "GOD-001",
+      "source_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+      "rules": "Wood 1:76f1e5ac1db246ef6c8d6cf6b3d85cc54fe8c9ad4d1ffc9f88656f18d8baeab9",
+      "league": "Wood 1",
+      "league_rank": null,
+      "league_total": null,
+      "rank": null,
+      "total": null,
+      "score": null,
+      "boss_score": null,
+      "in_progress": null,
+      "percentage": null,
+      "interval_start_utc": "2026-12-31T10:51:36.064Z",
+      "interval_end_utc": "2026-12-31T10:54:44.065Z",
+      "battles": 53,
+      "wins": 53,
+      "losses": 0,
+      "draws": 0,
+      "win_rate": 1.0,
+      "avg_turns": 200.0,
+      "by_seat": {
+        "0": {
+          "battles": 23,
+          "wins": 23,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "1": {
+          "battles": 21,
+          "wins": 21,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "2": {
+          "battles": 9,
+          "wins": 9,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        }
+      },
+      "metrics": {
+        "faults": 0.0,
+        "initial_drones": 6.4717,
+        "orders": 1294.3396,
+        "turns": 200.0
+      },
+      "metric_samples": {
+        "faults": 53,
+        "initial_drones": 53,
+        "orders": 53,
+        "turns": 53
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42161909,
+      "ticket_id": null,
+      "source_sha256": null,
+      "rules": "Bronze:fc337258e775d438782c0bc870e52c64dd65b1ce38b4244b48fec5e8e458e200",
+      "league": "Bronze",
+      "league_rank": null,
+      "league_total": null,
+      "rank": null,
+      "total": null,
+      "score": null,
+      "boss_score": null,
+      "in_progress": null,
+      "percentage": null,
+      "battles": 90,
+      "wins": 89,
+      "losses": 1,
+      "draws": 0,
+      "win_rate": 0.9889,
+      "avg_turns": 200.0,
+      "by_seat": {
+        "0": {
+          "battles": 35,
+          "wins": 34,
+          "losses": 1,
+          "draws": 0,
+          "win_rate": 0.9714
+        },
+        "1": {
+          "battles": 28,
+          "wins": 28,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "2": {
+          "battles": 19,
+          "wins": 19,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "3": {
+          "battles": 8,
+          "wins": 8,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        }
+      },
+      "metrics": {
+        "faults": 0.0,
+        "initial_drones": 6.7111,
+        "orders": 1342.2222,
+        "turns": 200.0
+      },
+      "metric_samples": {
+        "faults": 90,
+        "initial_drones": 90,
+        "orders": 90,
+        "turns": 90
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42161909,
+      "ticket_id": null,
+      "source_sha256": null,
+      "rules": "Silver:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10",
+      "league": "Silver",
+      "league_rank": null,
+      "league_total": null,
+      "rank": null,
+      "total": null,
+      "score": null,
+      "boss_score": null,
+      "in_progress": null,
+      "percentage": null,
+      "battles": 110,
+      "wins": 106,
+      "losses": 4,
+      "draws": 0,
+      "win_rate": 0.9636,
+      "avg_turns": 200.0,
+      "by_seat": {
+        "0": {
+          "battles": 37,
+          "wins": 37,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "1": {
+          "battles": 44,
+          "wins": 40,
+          "losses": 4,
+          "draws": 0,
+          "win_rate": 0.9091
+        },
+        "2": {
+          "battles": 21,
+          "wins": 21,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "3": {
+          "battles": 8,
+          "wins": 8,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        }
+      },
+      "metrics": {
+        "faults": 0.0,
+        "initial_drones": 6.8364,
+        "orders": 1367.2727,
+        "turns": 200.0
+      },
+      "metric_samples": {
+        "faults": 110,
+        "initial_drones": 110,
+        "orders": 110,
+        "turns": 110
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42161909,
+      "ticket_id": null,
+      "source_sha256": null,
+      "rules": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10",
+      "league": "Gold",
+      "league_rank": null,
+      "league_total": null,
+      "rank": null,
+      "total": null,
+      "score": null,
+      "boss_score": null,
+      "in_progress": null,
+      "percentage": null,
+      "battles": 110,
+      "wins": 52,
+      "losses": 58,
+      "draws": 0,
+      "win_rate": 0.4727,
+      "avg_turns": 200.0,
+      "by_seat": {
+        "0": {
+          "battles": 45,
+          "wins": 23,
+          "losses": 22,
+          "draws": 0,
+          "win_rate": 0.5111
+        },
+        "1": {
+          "battles": 39,
+          "wins": 18,
+          "losses": 21,
+          "draws": 0,
+          "win_rate": 0.4615
+        },
+        "2": {
+          "battles": 19,
+          "wins": 7,
+          "losses": 12,
+          "draws": 0,
+          "win_rate": 0.3684
+        },
+        "3": {
+          "battles": 7,
+          "wins": 4,
+          "losses": 3,
+          "draws": 0,
+          "win_rate": 0.5714
+        }
+      },
+      "metrics": {
+        "faults": 0.0,
+        "initial_drones": 6.9455,
+        "orders": 1389.0909,
+        "turns": 200.0
+      },
+      "metric_samples": {
+        "faults": 110,
+        "initial_drones": 110,
+        "orders": 110,
+        "turns": 110
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42164948,
+      "ticket_id": "GOD-002",
+      "source_sha256": "f07de62af0653758d5f5db9690c45883fc5dafd0f455f215de59b18095bc4f37",
+      "rules": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10",
+      "league": "Gold",
+      "league_rank": 1,
+      "league_total": 1116,
+      "rank": 223,
+      "total": 4746,
+      "score": 30.44,
+      "boss_score": 31.16,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2026-12-31T18:16:38.695Z",
+      "battles": 110,
+      "wins": 60,
+      "losses": 50,
+      "draws": 0,
+      "win_rate": 0.5455,
+      "avg_turns": 200.0,
+      "by_seat": {
+        "0": {
+          "battles": 30,
+          "wins": 22,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.7333
+        },
+        "1": {
+          "battles": 44,
+          "wins": 22,
+          "losses": 22,
+          "draws": 0,
+          "win_rate": 0.5
+        },
+        "2": {
+          "battles": 22,
+          "wins": 7,
+          "losses": 15,
+          "draws": 0,
+          "win_rate": 0.3182
+        },
+        "3": {
+          "battles": 14,
+          "wins": 9,
+          "losses": 5,
+          "draws": 0,
+          "win_rate": 0.6429
+        }
+      },
+      "metrics": {
+        "faults": 0.0,
+        "initial_drones": 7.2,
+        "orders": 1440.0,
+        "turns": 200.0
+      },
+      "metric_samples": {
+        "faults": 110,
+        "initial_drones": 110,
+        "orders": 110,
+        "turns": 110
+      },
+      "endings": {},
+      "delta_vs_previous": {
+        "previous_submission_id": 42161909,
+        "win_rate": 0.0728,
+        "avg_turns": 0.0,
+        "metrics": {
+          "faults": 0.0,
+          "initial_drones": 0.2545,
+          "orders": 50.9091,
+          "turns": 0.0
+        }
+      }
+    }
+  ]
+}
