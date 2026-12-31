@@ -1,41 +1,53 @@
 # Offline 4-player Wood 3 arena
 
-`referee.py` implements a deterministic 4-player Wood 3 simulator used only for
-offline product development. `panel.py` defines the frozen baseline policy and
-three distinct deterministic opponent families (`kiter`, `turtle`, `shadow`)
-plus `play_python` (calibration) and `play_role` (strict C++ subprocess sessions
-against three copies of an opponent family). `splits.py` manages private,
-disjoint `SplitRegistry` reservations and a spent ledger under ignored `runs/`.
+`referee.py` implements a deterministic 4-player Wood 3 referee matching the
+coordinator-executed optionless discovery trace (game `957558972`). `replay_parity.py` validates diagnostic live traces
+read-only against that model, including fail-closed negative controls.
 
-## Referee assumptions requiring live-trace confirmation
+## Live-confirmed mechanics (2026-12-31 probe)
 
-1. **Map generation and starts.** Layouts use seeded connected walkable maps
-   within `10..24 x 10..20`, `0..8` spawn cells `w`, and four distinct seeded
-   start cells. Unknown map characters are treated as walkable. Live server map
-   templates and spawn selection are not yet observed.
-2. **Shortest-path tie-breaking.** Movement follows a BFS shortest path with
-   direction priority `up, left, right, down`; unreachable or out-of-bounds
-   `MOVE` targets wait.
-3. **Wanderer spawn cadence and first turn.** If any `w` exists, one spawning
-   minion begins at turn 0 on the spawn cell maximizing minimum Manhattan
-   distance to alive explorers (ties row-major), with timer
-   `wandererSpawnTime`. When that timer reaches zero it becomes wandering with
-   `wandererLifeTime`; the next spawning minion is created immediately.
-4. **Resolution order.** Explorers move simultaneously first; wandering
-   wanderers retarget the nearest alive explorer by Manhattan distance (ties
-   lowest seat) and step along BFS shortest path; spooks apply to every explorer
-   on a wanderer's cell and remove it; timers convert or recall wanderers;
-   spawn wave advances; then passive group/lonely sanity decay applies to all
-   explorers alive before decay. A group spook adds 20 sanity loss per spook.
-5. **Ranking and ties.** Survival turns count full completed turns while alive.
-   The game ends when at most one explorer remains alive. Equal maximum survival
-   is a draw with no identifier tie-break. Live server tie/ranking resolution is
-   unobserved.
-6. **Wanderer target field.** `param2` is recomputed as the nearest alive
-   explorer id each turn; live retargeting and movement order may differ.
+- **Turn 0 has no wanderers.** Spawn waves resolve at the end of turns
+  `0, 5, 10, ...` (5-turn cadence in this Wood 3 trace). Every spawn point tied
+  for maximum minimum Manhattan distance to the **start-of-turn** alive
+  explorers spawns a minion (all four spawns tied on turn 0; later two ties
+  spawned two minions).
+- **Spawn countdown.** New minions appear next turn in `SPAWNING` state with
+  countdown `2`, then `1`, then become `WANDERING` with full `wandererLifeTime`
+  (`40`). Life timers decrement each turn and expire at zero.
+- **Movement and targeting.** Explorers move first along BFS shortest paths.
+  Wandering minions target the nearest alive explorer by **shortest-path BFS
+  distance** (not Manhattan) after explorer movement, then step along BFS.
+  Direction ties in the trace require `up > down > left`; local table order is
+  `up, right, down, left`. Four valid live tie events only constrained those
+  relative priorities. Target display is `-1` for freshly converted minions or
+  after a target dies; equal-distance target ties are allowed in parity checks.
+- **Spooks and sanity.** A wandering minion that shares a cell with explorers
+  after both move spooks every explorer on that cell (`-20` each) and vanishes.
+  Passive decay (`3` lonely, `1` grouped by Manhattan `<= 2` ignoring walls)
+  uses **post-movement** positions and resolves after spooks. Invalid
+  `MOVE` targets (wall, out of bounds, current cell) wait; the trace summary
+  uses `Invalid move from $<id>`.
+- **Elimination, score and turns.** Dead explorers vanish from the next input.
+  Score is the zero-based index of the last turn acted (`frames_by_agent ==
+  scores + 1`): probe scores `[88, 69, 87, 56]` with action frames
+  `{0:89,1:70,2:88,3:57}`, ranking `[0,2,1,3]`, 89 turns / 305 frames. The
+  trace gave the sole survivor one final turn (turn 88) before ending, while
+  its sanity was still `44`; the referee models that final survivor turn and
+  records a residual caveat that a hidden turn cap cannot be ruled out from one
+  trace. Tooltip text for all four eliminated/ended explorers was
+  `$<seat> frightened to death`.
+- **Diagnostic stderr.** Per-frame stderr is complete and has its final
+  trailing newline stripped (89/89 agent-0 frames without trailing newline;
+  no missing/truncated `COK_MAP` or `COK_IN` lines). `factory.replay inspect`
+  flags `suspected_truncation` from the missing final newline heuristic, not
+  actual data loss (`19,097` bytes across 89 frames, every frame parseable).
 
-`calibrate.py` plays baseline and families in mixed 2-vs-2 tables (two baseline
-seats, two family seats, four rotations) on `calibration` (8 layouts, 96 games).
-`candidate` development uses `development-01` (12 layouts, all 4 seats, 4
-opponent fields, 2 roles = 384 games). `qualification-01` remains reserved,
-unregistered in the spent ledger and untouched.
+## Offline arena roles
+
+`panel.py` defines the frozen baseline policy plus three distinct deterministic
+opponent families (`kiter`, `turtle`, `shadow`) and strict subprocess/Python
+game runners. `splits.py` manages private disjoint reservations
+and the spent ledger under ignored `runs/`. `calibration` (8 layouts) and
+`development-01` (12 layouts) were re-run after the referee correction because
+the local transition model changed; `qualification-01` (16 layouts) remains
+unspent and unreported until independent review.

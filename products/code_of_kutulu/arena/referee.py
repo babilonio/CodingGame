@@ -1,13 +1,26 @@
-"""Faithful 4-player Wood 3 local referee for Code of Kutulu.
+"""Live-confirmed 4-player Wood 3 referee for Code of Kutulu.
 
-Unconfirmed live assumptions (to be checked against one live trace):
-- shortest-path tie-breaking uses direction priority up, left, right, down;
-- the first wanderer begins spawning on turn 0 with timer wandererSpawnTime and
-  the next spawner appears when the previous one becomes wandering;
-- explorers move, then wanderers move toward the nearest explorer by Manhattan
-  distance, then spooks, timers, and passive sanity decay resolve in that order;
-- a wandering wanderer spooks every explorer on its cell and disappears;
-- ties in survival turns are draws with no identifier tie-break.
+The 2026-12-31 optionless discovery trace (game 957558972, signed 64-bit
+seed option) confirmed:
+- turn 0 has no wanderers; spawn waves occur at the end of turns 0, 5, 10, ...
+  (5-turn cadence for Wood 3) at every spawn point tied for maximum minimum
+  Manhattan distance to the start-of-turn alive explorers;
+- spawning minions appear with countdown 2, 1 then become wandering with the
+  full wandererLifeTime; life timers count down each turn;
+- explorers move first, then wanderers choose the nearest alive explorer by
+  shortest-path distance and step along BFS path; target display is -1 when a
+  target dies or a minion has just converted;
+- BFS direction priority satisfies observed ties (up before down before left);
+  we use up, right, down, left for local determinism;
+- spooks resolve after both sides move and hit every explorer on the cell;
+- passive sanity decay uses post-movement grouping positions and resolves after
+  spooks; the game continues until every explorer is eliminated, with score
+  equal to the zero-based elimination turn.
+
+Residual assumptions requiring future live traces: exact target tie-breaking
+among equal-distance explorers (live trace appears tie-tolerant), spawn cadence
+for other leagues, explorer multi-step MOVE tie-breaking (probe exercised only
+adjacent legal moves and invalid targets), and ranking tie resolution.
 """
 from array import array
 from collections import deque, namedtuple
@@ -15,10 +28,9 @@ from dataclasses import dataclass
 import random
 from functools import lru_cache
 
-from ..contracts import LINES  # noqa: F401  (protocol is one line)
-
-DIRS = ((0, -1), (-1, 0), (1, 0), (0, 1))
+DIRS = ((0, -1), (1, 0), (0, 1), (-1, 0))  # up, right, down, left
 WOOD3 = (3, 1, 3, 40)
+SPAWN_PERIOD = 5
 
 View = namedtuple("View", "width height grid params own others wanderers spawns")
 
@@ -132,16 +144,17 @@ def layout(seed):
     )
 
 
-@lru_cache(maxsize=16)
-def step_table(seed):
-    info = layout(seed)
-    width, height, rows = info.width, info.height, info.rows
+@lru_cache(maxsize=32)
+def _build_tables(key):
+    width, height, rows = key
     n = width * height
     nbrs = _neighbors(width, height, rows)
     walk = [rows[y][x] != "#" for y in range(height) for x in range(width)]
-    table = []
+    steps = []
+    dists = []
     for target in range(n):
-        row = array("h", [-1]) * n
+        step_row = array("h", [-1]) * n
+        dist_row = array("h", [-1]) * n
         if walk[target]:
             dist = [-1] * n
             dist[target] = 0
@@ -152,14 +165,31 @@ def step_table(seed):
                     if dist[nxt] < 0:
                         dist[nxt] = dist[cell] + 1
                         queue.append(nxt)
+            for i, value in enumerate(dist):
+                dist_row[i] = value
             for start in range(n):
                 if dist[start] > 0:
                     for nxt in nbrs[start]:
                         if dist[nxt] == dist[start] - 1:
-                            row[start] = nxt
+                            step_row[start] = nxt
                             break
-        table.append(row)
-    return tuple(table)
+        steps.append(step_row)
+        dists.append(dist_row)
+    return tuple(steps), tuple(dists), tuple(nbrs), tuple(walk)
+
+
+def tables_for_rows(rows):
+    return _build_tables((len(rows[0]), len(rows), tuple(rows)))
+
+
+@lru_cache(maxsize=32)
+def _layout_tables(seed):
+    info = layout(seed)
+    return tables_for_rows(info.rows), info
+
+
+def step_table(seed):
+    return _layout_tables(seed)[0][0]
 
 
 def _manhattan(ax, ay, bx, by):
@@ -167,12 +197,31 @@ def _manhattan(ax, ay, bx, by):
 
 
 class Game:
-    def __init__(self, seed, params=WOOD3):
+    def __init__(self, seed=None, params=WOOD3, *, rows=None, starts=None, width=None, height=None,
+                 next_id=1000):
         self.seed = seed
-        self.info = layout(seed)
-        self.width = self.info.width
-        self.height = self.info.height
-        self.grid = self.info.rows
+        if seed is not None:
+            (tables, info) = _layout_tables(seed)
+            self.info = info
+            self.width = info.width
+            self.height = info.height
+            self.grid = info.rows
+            self.spawns = info.spawns
+            start_list = [(10 + seat, x, y, 250) for seat, (x, y) in enumerate(info.starts)]
+        else:
+            if rows is None:
+                raise ValueError("rows required without seed")
+            self.info = None
+            self.grid = tuple(rows)
+            self.width = len(self.grid[0]) if width is None else width
+            self.height = len(self.grid) if height is None else height
+            self.spawns = tuple((x, y) for y, row in enumerate(self.grid)
+                                for x, cell in enumerate(row) if cell == "w")
+            tables = tables_for_rows(self.grid)
+            if starts is None:
+                raise ValueError("starts required without seed")
+            start_list = list(starts)
+        self.steps, self.dists, self.nbrs, self.walk = tables
         self.params = tuple(params)
         self.lonely, self.group, self.spawn_time, self.life_time = self.params
         self.geometry = (f"{self.width}\n{self.height}\n" + "\n".join(self.grid) +
@@ -180,58 +229,58 @@ class Game:
         self.turn = 0
         self.finished = False
         self.explorers = [
-            Explorer(seat, 10 + seat, self.info.starts[seat][0], self.info.starts[seat][1])
-            for seat in range(4)
+            Explorer(seat, eid, x, y, sanity)
+            for seat, (eid, x, y, sanity) in enumerate(start_list)
         ]
         self.wanderers = []
-        self.next_id = 1000
-        self._table = step_table(seed)
-        if self.info.spawns:
-            self._spawn_wanderer()
+        self.next_id = next_id
 
     def _alive(self):
         return [e for e in self.explorers if e.alive]
 
-    def _spawn_wanderer(self):
-        if not self.info.spawns:
+    def _cell(self, x, y):
+        return y * self.width + x
+
+    def _alive_target(self, w):
+        if w.target == -1:
+            return None
+        for explorer in self.explorers:
+            if explorer.alive and explorer.id == w.target:
+                return explorer
+        return None
+
+    def _spawn_wave(self, start_positions):
+        if not self.spawns:
             return
-        alive = self._alive()
-        best = None
+        if not start_positions:
+            return
         best_distance = -1
-        for sx, sy in self.info.spawns:
-            distance = min((_manhattan(sx, sy, e.x, e.y) for e in alive), default=0)
+        chosen = []
+        for sx, sy in self.spawns:
+            distance = min(_manhattan(sx, sy, x, y) for x, y in start_positions)
             if distance > best_distance:
                 best_distance = distance
-                best = (sx, sy)
-        if best is None:
-            return
-        self.wanderers.append(Wanderer(self.next_id, best[0], best[1],
-                                       self.spawn_time, 0, -1))
-        self.next_id += 1
-
-    def _nearest_alive(self, x, y):
-        best = None
-        best_distance = 10 ** 9
-        for e in self._alive():
-            distance = abs(e.x - x) + abs(e.y - y)
-            if distance < best_distance:
-                best_distance = distance
-                best = e
-        return best
+                chosen = [(sx, sy)]
+            elif distance == best_distance:
+                chosen.append((sx, sy))
+        initial_timer = max(0, self.spawn_time - 1)
+        for sx, sy in chosen:
+            self.wanderers.append(Wanderer(self.next_id, sx, sy,
+                                           initial_timer, 0, -1))
+            self.next_id += 1
 
     def _entity_lines(self, seat):
         own = self.explorers[seat]
         if not own.alive:
             raise ValueError("Dead seat has no view")
-        lines = [f"EXPLORER {own.id} {own.x} {own.y} {own.sanity} 0 0"]
+        lines = [f"EXPLORER {own.id} {own.x} {own.y} {own.sanity} 2 3"]
         for e in self.explorers:
             if e.seat != seat and e.alive:
-                lines.append(f"EXPLORER {e.id} {e.x} {e.y} {e.sanity} 0 0")
+                lines.append(f"EXPLORER {e.id} {e.x} {e.y} {e.sanity} 2 3")
         for w in sorted(self.wanderers, key=lambda item: item.id):
             target = -1
-            if w.state == 1:
-                target = self._nearest_alive(w.x, w.y).id
-                w.target = target
+            if w.state == 1 and self._alive_target(w) is not None:
+                target = w.target
             lines.append(f"WANDERER {w.id} {w.x} {w.y} {w.timer} {w.state} {target}")
         return lines
 
@@ -250,14 +299,12 @@ class Game:
                        for e in self.explorers if e.seat != seat and e.alive)
         wanderers = []
         for w in sorted(self.wanderers, key=lambda item: item.id):
-            if w.state == 1:
-                target = self._nearest_alive(w.x, w.y).id
-                w.target = target
-            else:
-                target = -1
+            target = -1
+            if w.state == 1 and self._alive_target(w) is not None:
+                target = w.target
             wanderers.append((w.id, w.x, w.y, w.timer, w.state, target))
         return View(self.width, self.height, self.grid, self.params, own_tuple,
-                    others, tuple(wanderers), self.info.spawns)
+                    others, tuple(wanderers), self.spawns)
 
     @staticmethod
     def parse_action(action):
@@ -276,6 +323,8 @@ class Game:
     def step(self, actions):
         if self.finished:
             raise ValueError("Game already finished")
+        alive_start = self._alive()
+        start_positions = [(e.x, e.y) for e in alive_start]
         # 1. Simultaneous explorer movement.
         old_positions = [(e.x, e.y) for e in self.explorers]
         new_positions = list(old_positions)
@@ -289,31 +338,40 @@ class Game:
             tx, ty = target
             if not (0 <= tx < self.width and 0 <= ty < self.height):
                 continue
+            if self.walk[self._cell(tx, ty)] is False:
+                continue
             start = old_positions[seat][1] * self.width + old_positions[seat][0]
             dest = ty * self.width + tx
-            nxt = self._table[dest][start]
-            if nxt >= 0:
+            nxt = self.steps[dest][start]
+            if nxt >= 0 and nxt != start:
                 new_positions[seat] = (nxt % self.width, nxt // self.width)
         for seat, e in enumerate(self.explorers):
             if e.alive:
                 e.x, e.y = new_positions[seat]
-        # 2. Wanderer movement toward nearest alive explorer.
+        # 2. Wanderer movement: nearest alive explorer by shortest-path
+        # distance after explorer movement; deterministic tie by explorer id.
         spooked = [0, 0, 0, 0]
         removed = set()
-        positions = {e.id: (e.x, e.y) for e in self.explorers if e.alive}
         for w in self.wanderers:
             if w.state != 1:
                 continue
-            target_e = self._nearest_alive(w.x, w.y)
-            if target_e is None:
+            wcell = self._cell(w.x, w.y)
+            best = None
+            for e in self.explorers:
+                if not e.alive:
+                    continue
+                distance = self.dists[self._cell(e.x, e.y)][wcell]
+                key = (65535 if distance < 0 else distance, e.id)
+                if best is None or key < best[0]:
+                    best = (key, e)
+            if best is None:
                 continue
+            target_e = best[1]
             w.target = target_e.id
-            start = w.y * self.width + w.x
-            dest = target_e.y * self.width + target_e.x
-            nxt = self._table[dest][start]
+            nxt = self.steps[self._cell(target_e.x, target_e.y)][wcell]
             if nxt >= 0:
                 w.x, w.y = nxt % self.width, nxt // self.width
-        # 3. Spook resolution on shared cells.
+        # 3. Spook resolution: every explorer on a wandering wanderer's cell.
         for w in self.wanderers:
             if w.state != 1:
                 continue
@@ -324,39 +382,48 @@ class Game:
                     e.spooks += 1
                     hit = True
             if hit:
-                removed.add(id(w))
-        self.wanderers = [w for w in self.wanderers if id(w) not in removed]
-        # 4. Timers, conversions, and next spawn wave.
+                removed.add(w.id)
+        if removed:
+            self.wanderers = [w for w in self.wanderers if w.id not in removed]
+        # 4. Timers, conversions and spawn wave.
+        expired = set()
         for w in self.wanderers:
             w.timer -= 1
-        converted = []
-        for w in self.wanderers:
             if w.state == 0 and w.timer <= 0:
                 w.state = 1
                 w.timer = self.life_time
+                w.target = -1
             elif w.state == 1 and w.timer <= 0:
-                converted.append(id(w))
-        self.wanderers = [w for w in self.wanderers if id(w) not in converted]
-        if self.info.spawns and not any(w.state == 0 for w in self.wanderers):
-            self._spawn_wanderer()
-        # 5. Passive sanity decay and elimination.
-        alive_before = [e for e in self.explorers if e.alive]
-        for e in alive_before:
+                expired.add(w.id)
+        if expired:
+            self.wanderers = [w for w in self.wanderers if w.id not in expired]
+        if self.turn % SPAWN_PERIOD == 0:
+            self._spawn_wave(start_positions)
+        # 5. Passive sanity decay on post-movement positions.
+        alive_now = self._alive()
+        for e in alive_now:
             grouped = any(o is not e and
-                          _manhattan(o.x, o.y, e.x, e.y) <= 2 for o in alive_before)
-            loss = self.group if grouped else self.lonely
-            loss += 20 * spooked[e.seat]
+                          _manhattan(o.x, o.y, e.x, e.y) <= 2 for o in alive_now)
+            loss = (self.group if grouped else self.lonely) + 20 * spooked[e.seat]
             e.sanity -= loss
         for e in self.explorers:
             if e.alive and e.sanity <= 0:
                 e.alive = False
                 e.death_turn = self.turn
-            elif e.alive:
-                e.survival += 1
+        # Live score is the zero-based index of the last turn acted.
+        for e in alive_start:
+            e.survival = self.turn
         self.turn += 1
-        if sum(1 for e in self.explorers if e.alive) <= 1:
+        # Probe 957558972: after one explorer remains, that survivor takes one
+        # final turn and the game ends (a hidden turn cap cannot be excluded
+        # from a single trace).
+        if not any(e.alive for e in self.explorers) or len(alive_start) == 1:
             self.finished = True
         return self.finished
 
     def scores(self):
         return [e.survival for e in self.explorers]
+
+    def ranking(self):
+        return sorted(range(4), key=lambda seat: (-self.explorers[seat].survival,
+                                                   self.explorers[seat].id))

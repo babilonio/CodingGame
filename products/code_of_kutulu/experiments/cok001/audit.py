@@ -1,16 +1,23 @@
 """Read-only offline audit for COK-001; no network, no writes, no game launches."""
 import json
 from pathlib import Path
+import re
 import sqlite3
 
-from factory import arena, job as job_mod
+from factory import arena, job as job_mod, paired
+from factory.replay import verify_identity
 from factory.runner import digest
-from ...arena import panel, splits
+from ... import adapter
+from ...arena import panel, replay_parity, splits
+from . import qualify
 
 DIR = Path(__file__).resolve().parent
 ROOT = DIR.parents[3]
 RUNS = ROOT / "runs" / "code_of_kutulu"
 PINS = DIR / "pins.json"
+PROBE = RUNS / "diagnostic_probe" / "probe_optionless.json"
+PLAN = RUNS / "COK-001.plan.json"
+TARGETS = RUNS / "diagnostic.targets.json"
 
 EXPECTED_FILES = {
     "candidate_source": "products/code_of_kutulu/experiments/cok001/candidate.cpp",
@@ -19,16 +26,25 @@ EXPECTED_FILES = {
     "baseline_binary": "build/code_of_kutulu/baseline",
     "diagnostic_source": "build/code_of_kutulu/diagnostic.cpp",
     "diagnostic_binary": "build/code_of_kutulu/diagnostic",
+    "adapter_source": "products/code_of_kutulu/adapter.py",
+    "replay_parity_source": "products/code_of_kutulu/arena/replay_parity.py",
+    "referee_source": "products/code_of_kutulu/arena/referee.py",
+    "qualify_source": "products/code_of_kutulu/experiments/cok001/qualify.py",
+    "qualification_spec": "products/code_of_kutulu/experiments/cok001/qualification.json",
     "gates": "products/code_of_kutulu/experiments/cok001/gates.json",
     "splits": "runs/code_of_kutulu/splits.json",
     "reserved": "runs/code_of_kutulu/reserved.json",
     "ledger": "runs/code_of_kutulu/spent_splits.json",
+    "probe": "runs/code_of_kutulu/diagnostic_probe/probe_optionless.json",
+    "diagnostic_targets": "runs/code_of_kutulu/diagnostic.targets.json",
+    "live_plan": "runs/code_of_kutulu/COK-001.plan.json",
     "calibration_report": "runs/code_of_kutulu/calibration/report.json",
     "latency_report": "runs/code_of_kutulu/latency.json",
     "development_report": "runs/code_of_kutulu/development-01/report.json",
     "development_manifest": "runs/code_of_kutulu/development-01/manifest.json",
     "gate_strategy_report": "runs/code_of_kutulu/gates/strategy.json",
     "gate_sanitizer_report": "runs/code_of_kutulu/gates/sanitizer.json",
+    "gate_live_parity_report": "runs/code_of_kutulu/gates/live-parity.json",
 }
 
 
@@ -39,6 +55,10 @@ def require(condition, message):
 
 def read(path):
     return json.loads(Path(path).read_text())
+
+
+def bind(paths):
+    return digest("".join(digest(Path(p).read_bytes()) for p in paths).encode())
 
 
 def read_job(job_id):
@@ -72,11 +92,13 @@ def check_job(pins, files, hashes):
     require(job_mod._gate_manifest_digest(gates) == art.get("gate_manifest_sha256"),
             "job gate manifest binding")
     results = art.get("gate_results") or {}
-    require(set(results) == {"strategy", "sanitizer", "latency"}, "unexpected recorded gates")
+    require(set(results) == {"strategy", "sanitizer", "latency", "live-parity"},
+            "unexpected recorded gates")
     expected_reports = {
         "strategy": hashes["gate_strategy_report"],
         "sanitizer": hashes["gate_sanitizer_report"],
         "latency": hashes["latency_report"],
+        "live-parity": hashes["gate_live_parity_report"],
     }
     for gate_id, record in results.items():
         require(record["verdict"] == "PASS", f"gate {gate_id}")
@@ -98,6 +120,65 @@ def check_job(pins, files, hashes):
                                                    "rollback_authorized": False}, "authority")
     require(campaign["active_ticket_id"] == "COK-001", "campaign ticket")
     return job
+
+
+def _seed_from_options(options):
+    require(isinstance(options, str), "options type")
+    m = re.fullmatch(r"seed=(-?[0-9]+)", options)
+    require(m is not None, "options seed format")
+    seed = int(m.group(1))
+    require(-(2 ** 63) <= seed < 2 ** 63, "seed range")
+    return seed
+
+
+def check_plan_targets(files, hashes, data):
+    plan = read(ROOT / files["live_plan"])
+    paired._check_plan(plan)
+    require(plan["rules"] == "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e",
+            "plan rules")
+    require(plan["baseline_sha256"] == hashes["baseline_source"]
+            and plan["candidate_sha256"] == hashes["candidate_source"], "plan source binding")
+    require(plan["min_pairs"] == len(plan["pairs"]) == 12 and plan["min_gain"] == 0.125, "plan size")
+    split_seeds = {s for values in data.values() for s in values}
+    probe_seed = _seed_from_options(read(ROOT / files["probe"])["response"]["log"]["game_options"])
+    plan_seeds = []
+    game_ids = set()
+    triples = set()
+    for pair in plan["pairs"]:
+        require(pair.get("mode") == "match" and pair["seat"] == 0, "plan pair mode/seat")
+        opponents = pair["opponents"]
+        require(isinstance(opponents, list) and len(opponents) == 3
+                and len(set(opponents)) == 3 and all(type(x) is int for x in opponents),
+                "plan opponents")
+        require(opponents == sorted(opponents), "plan opponent ordering")
+        require(isinstance(pair.get("scores"), list) and len(pair["scores"]) == 4, "plan scores")
+        require(pair["game_id"] not in game_ids, "duplicate plan game id")
+        game_ids.add(pair["game_id"])
+        triples.add(tuple(opponents))
+        seed = _seed_from_options(pair["options"])
+        require(seed not in split_seeds and seed != probe_seed, "plan seed overlap")
+        plan_seeds.append(seed)
+    require(len(set(plan_seeds)) == 12 and len(triples) == 12, "plan distinctness")
+    require(sum(1947734 in pair["opponents"] for pair in plan["pairs"]) == 6, "boss balance")
+    require(len({x for pair in plan["pairs"] for x in pair["opponents"]}) >= 12,
+            "top opponent coverage")
+    require(job_mod._cohort_digest(plan) == read(PINS)["cohort_sha256"], "cohort digest")
+    targets = read(ROOT / files["diagnostic_targets"])
+    require(targets["product"] == "code-of-kutulu" and targets["ticket_id"] == "COK-001", "target header")
+    items = targets.get("targets")
+    require(isinstance(items, list) and 1 <= len(items) <= 2, "diagnostic target count")
+    diag_seeds = []
+    for item in items:
+        require(item.get("mode") == "match" and item.get("seat") == 0, "target mode/seat")
+        opps = item.get("opponents")
+        require(isinstance(opps, list) and len(opps) == 3 and opps == sorted(opps)
+                and len(set(opps)) == 3, "target opponents")
+        seed = _seed_from_options(item["options"])
+        require(seed not in split_seeds and seed != probe_seed and seed not in plan_seeds,
+                "target seed overlap")
+        diag_seeds.append(seed)
+    require(len(set(diag_seeds)) == len(diag_seeds), "target seeds distinct")
+    return plan, probe_seed
 
 
 def audit():
@@ -129,10 +210,49 @@ def audit():
             {"strategy", "sanitizer", "latency", "live-parity", "qualification", "live-paired"},
             "gate ids")
     require(gates["env_fingerprint"] == pins["env_fingerprint"], "gate fingerprint")
+    by_id = {g["gate_id"]: g for g in gates["gates"]}
+    require(by_id["latency"]["config_sha256"] ==
+            digest((ROOT / "products/code_of_kutulu/experiments/cok001/latency.py").read_bytes()),
+            "latency config")
+    require(by_id["live-parity"]["config_sha256"] == bind([
+        ROOT / pins["files"]["replay_parity_source"], ROOT / pins["files"]["referee_source"],
+        ROOT / "products/code_of_kutulu/contracts.py", ROOT / pins["files"]["probe"]]),
+        "live-parity config")
+    require(by_id["qualification"]["config_sha256"] == bind([
+        ROOT / pins["files"]["qualify_source"], ROOT / pins["files"]["qualification_spec"],
+        ROOT / pins["files"]["splits"]]), "qualification config")
+    require(by_id["live-paired"]["config_sha256"] == hashes["live_plan"], "live-paired config")
     job = check_job(pins, pins["files"], hashes)
     data, ledger = splits.verify()
     require(set(ledger.entries) == {"calibration", "development-01"}, "spent ledger")
     require(len(data["qualification-01"]) == splits.SIZES["qualification-01"], "reserved split")
+    unspent = qualify.verify_unspent()
+    require(unspent["verdict"] == "PASS" and unspent["spent"] is False, "qualification unspent")
+    spec = read(ROOT / pins["files"]["qualification_spec"])
+    metrics = {g["metric"] for g in spec["gates"]}
+    for seat in range(4):
+        require(f"seat.{seat}.gain" in metrics and f"seat.{seat}.lower" in metrics,
+                f"qualification seat {seat} gates")
+    for family in panel.OPPONENTS:
+        require(f"family.{family}.gain" in metrics and f"family.{family}.lower" in metrics,
+                f"qualification family {family} gates")
+    plan, probe_seed = check_plan_targets(pins["files"], hashes, data)
+    parity = replay_parity.check_log(read(ROOT / pins["files"]["probe"]))
+    require(parity["verdict"] == "PASS" and parity["scores"] == [88, 69, 87, 56]
+            and parity["turns"] == 89 and parity["seed"] == probe_seed, "probe parity")
+    live_report = read(ROOT / pins["files"]["gate_live_parity_report"])
+    require(live_report["verdict"] == "PASS"
+            and live_report["negative_controls"]["verdict"] == "PASS", "live parity report")
+    probe_log = read(ROOT / pins["files"]["probe"])["response"]["log"]
+    original = {
+        "game_id": probe_log["game_id"], "options": probe_log["game_options"], "seat": 0,
+        "opponents": read(ROOT / pins["files"]["probe"])["opponents"],
+        "scores": [0.0, 0.0, 0.0, 0.0],
+    }
+    summary = adapter.summarize(probe_log, original)
+    require(summary["result"] == "won" and summary["scores"] == [88, 69, 87, 56]
+            and summary["turns"] == 89, "adapter summarize probe")
+    require(adapter.analyze_battle(probe_log, 0)["result"] == "won", "analyze battle probe")
     calibration = read(ROOT / pins["files"]["calibration_report"])
     require(calibration["verdict"] == "PASS" and calibration["faults"] == 0
             and calibration["warnings"] == 0, "calibration")
@@ -167,9 +287,11 @@ def audit():
         "job_id": job["job_id"],
         "campaign_id": pins["campaign_id"],
         "ticket_id": pins["ticket_id"],
-        "live_parity": "PENDING_GLM_5_3_APPROVAL_ONE_OPTIONLESS_DISCOVERY_GAME",
+        "probe_seed": probe_seed,
+        "probe_parity": "PASS",
+        "cohort_sha256": pins["cohort_sha256"],
         "qualification_01": "RESERVED_UNSPENT",
-        "live_games": 0,
+        "live_games_during_followup": 0,
         "submissions": 0,
     }
 

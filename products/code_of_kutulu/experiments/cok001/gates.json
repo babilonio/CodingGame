@@ -24,21 +24,23 @@
     {
       "gate_id": "live-parity",
       "kind": "custom",
-      "runner": "products.code_of_kutulu.experiments.cok001.replay_parity (pending GLM-5.3 approval and one optionless discovery game)",
-      "required": true
+      "runner": "products.code_of_kutulu.arena.replay_parity",
+      "required": true,
+      "config_sha256": "6fc28632704d2134f11f96d2d5ef308a8175335c715ef9ea69762c2e8d3a4cdb"
     },
     {
       "gate_id": "qualification",
       "kind": "offline_matrix",
-      "runner": "pending independent review; qualification-01 reserved unspent",
+      "runner": "products.code_of_kutulu.experiments.cok001.qualify (explicit per-seat/per-family 95% lower gates; qualification-01 unspent)",
       "required": true,
-      "config_sha256": "e0e53d373cfd2a14fb8b0fb77233b3d3e07ce2ef5d0bd0dea5ea31c8bf3b5d56"
+      "config_sha256": "2ffd1998151e34e6e86d7b89fcb739aa4b2b8b767e93642c5a2d0150c7897cf8"
     },
     {
       "gate_id": "live-paired",
       "kind": "live_paired",
-      "runner": "factory.job run-plan --work-plan <copy> (pending discovery and plan freeze)",
-      "required": true
+      "runner": "factory.job run-plan --work-plan <copy> against runs/code_of_kutulu/COK-001.plan.json",
+      "required": true,
+      "config_sha256": "240fabb75c8ab3f6196682af7954ecfbd594504d1967a0113f1a22f8645f97f6"
     }
   ]
 }

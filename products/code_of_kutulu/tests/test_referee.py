@@ -87,9 +87,14 @@ class RefereeTests(unittest.TestCase):
         game.wanderers = []
         for index in range(4):
             explorer = game.explorers[index]
-            explorer.x, explorer.y = (0, 0) if index else (0, 0)
-            explorer.sanity = 250 if index == 0 else 1
+            explorer.x, explorer.y = 0, 0
+            explorer.sanity = 5 if index == 0 else 1
         game.step({seat: "WAIT" for seat in range(4)})
+        self.assertFalse(game.finished)
+        guard = 0
+        while not game.finished and guard < 20:
+            game.step({seat: "WAIT" for seat in range(4)})
+            guard += 1
         self.assertTrue(game.finished)
         self.assertGreater(game.scores()[0], max(game.scores()[1:]))
 
@@ -99,14 +104,20 @@ class RefereeTests(unittest.TestCase):
                     all(abs(sx - x) + abs(sy - y) >= 4 for sx, sy in layout(s).spawns
                         for x, y in layout(s).starts))
         game = Game(seed)
-        self.assertEqual(len(game.wanderers), 1)
-        self.assertEqual((game.wanderers[0].state, game.wanderers[0].timer), (0, 3))
+        self.assertEqual(game.wanderers, [])
+        game.step({seat: "WAIT" for seat in range(4)})
+        self.assertTrue(game.wanderers)
+        self.assertTrue(all((w.state, w.timer) == (0, 2) for w in game.wanderers))
+        initial = len(game.wanderers)
+        game.step({seat: "WAIT" for seat in range(4)})
+        self.assertTrue(all((w.state, w.timer) == (0, 1) for w in game.wanderers))
+        game.step({seat: "WAIT" for seat in range(4)})
+        self.assertEqual(len(game.wanderers), initial)
+        self.assertTrue(all((w.state, w.timer) == (1, 40) for w in game.wanderers))
         for _ in range(3):
             game.step({seat: "WAIT" for seat in range(4)})
-        wandering = [w for w in game.wanderers if w.state == 1]
-        spawning = [w for w in game.wanderers if w.state == 0]
-        self.assertEqual(len(wandering), 1)
-        self.assertEqual((wandering[0].timer, spawning[0].timer), (40, 3))
+        # End of turn 5 adds the next wave with countdown 2.
+        self.assertTrue(any(w.state == 0 and w.timer == 2 for w in game.wanderers))
 
     def test_policy_tolerates_unknown_map_and_entity(self):
         grid = ("....U.....",) * 10
@@ -121,6 +132,84 @@ class RefereeTests(unittest.TestCase):
         own2 = (7, 4, 0, 250)
         view2 = View(10, 10, grid, (3, 1, 3, 40), own2, others, (), ())
         self.assertRegex(reference.decide(view2), r"^(WAIT|MOVE -?[0-9]+ -?[0-9]+)$")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class LiveConfirmedRefereeTests(unittest.TestCase):
+    def _custom(self, spawn_cells, starts):
+        rows = [["." for _ in range(10)] for _ in range(10)]
+        for x, y in spawn_cells:
+            rows[y][x] = "w"
+        return Game(seed=None, rows=tuple("".join(row) for row in rows),
+                    params=(3, 1, 3, 40), starts=starts)
+
+    def test_spawn_wave_uses_all_tied_furthest_spawns(self):
+        game = self._custom(
+            [(1, 1), (8, 1), (1, 8), (8, 8)],
+            [(0, 4, 4, 250), (1, 5, 4, 250), (2, 4, 5, 250), (3, 5, 5, 250)],
+        )
+        self.assertEqual(game.wanderers, [])
+        game.step({seat: "WAIT" for seat in range(4)})
+        self.assertEqual(sorted((w.x, w.y) for w in game.wanderers),
+                         [(1, 1), (1, 8), (8, 1), (8, 8)])
+        self.assertTrue(all((w.state, w.timer) == (0, 2) for w in game.wanderers))
+
+    def test_spawn_wave_selects_single_furthest_spawn(self):
+        game = self._custom(
+            [(1, 1), (8, 8)],
+            [(0, 1, 2, 250), (1, 2, 2, 250), (2, 1, 3, 250), (3, 2, 3, 250)],
+        )
+        game.step({seat: "WAIT" for seat in range(4)})
+        self.assertEqual([(w.x, w.y) for w in game.wanderers], [(8, 8)])
+
+    def test_grouping_uses_post_movement_positions(self):
+        game = self._custom(
+            [],
+            [(0, 1, 1, 250), (1, 1, 4, 250), (2, 8, 8, 250), (3, 8, 8, 250)],
+        )
+        # Start distance 3 between seats 0 and 1; moving to (1,2) makes it 2.
+        game.step({0: "MOVE 1 4", 1: "WAIT", 2: "WAIT", 3: "WAIT"})
+        self.assertEqual((game.explorers[0].x, game.explorers[0].y), (1, 2))
+        self.assertEqual(game.explorers[0].sanity, 249)
+        self.assertEqual(game.explorers[1].sanity, 249)
+
+    def test_nearest_target_uses_shortest_path_not_manhattan(self):
+        # A vertical wall with a gap forces a longer path to the Manhattan-nearest
+        # explorer, so the wanderer targets the BFS-nearest explorer instead.
+        rows = [
+            ".....#....",
+            ".....#....",
+            ".....#....",
+            ".....#....",
+            ".....#....",
+            ".....#....",
+            ".....#....",
+            ".....#....",
+            ".....#....",
+            "..........",
+        ]
+        game = Game(seed=None, rows=tuple(rows), params=(3, 1, 3, 40),
+                    starts=[(0, 6, 5, 250), (1, 8, 5, 250), (2, 0, 0, 250), (3, 1, 0, 250)])
+        # Explorer 0 at (6,5) is Manhattan-close (distance 2) through the wall to
+        # wanderer (4,5), but explorer 3 at (1,0) is path-nearest (8 vs 10).
+        game.wanderers = [referee.Wanderer(100, 4, 5, 40, 1, -1)]
+        game.step({seat: "WAIT" for seat in range(4)})
+        self.assertEqual(game.wanderers[0].target, 3)
+
+    def test_sole_survivor_gets_one_final_turn_and_turn_index_score(self):
+        game = self._custom(
+            [],
+            [(0, 1, 1, 5), (1, 1, 1, 1), (2, 1, 1, 1), (3, 1, 1, 1)],
+        )
+        game.step({seat: "WAIT" for seat in range(4)})
+        self.assertFalse(game.finished)
+        self.assertEqual(game.scores(), [0, 0, 0, 0])
+        game.step({0: "WAIT"})
+        self.assertTrue(game.finished)
+        self.assertEqual(game.scores(), [1, 0, 0, 0])
 
 
 if __name__ == "__main__":
