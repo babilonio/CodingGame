@@ -1,0 +1,148 @@
+{
+  "ticket_id": "COK-003",
+  "job_id": "job-1798752875133375833-b9c60dc1",
+  "product": "code_of_kutulu",
+  "candidate_source_sha256": "8062cfbd219ef37d235b805c4ff4a3f2c3349c12b204cd51e7a434bab323381b",
+  "candidate_binary_sha256": "75a939d3c26f66dc88a45d5f91d561b6dee163b1ed610179d9d23c1cdcf758bf",
+  "gate_manifest": {
+    "manifest_version": 1,
+    "env_fingerprint": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+    "gates": [
+      {
+        "gate_id": "strategy",
+        "kind": "verify",
+        "required": true,
+        "runner": "factory.job verify --count 5000"
+      },
+      {
+        "gate_id": "sanitizer",
+        "kind": "sanitizer",
+        "required": true,
+        "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000"
+      },
+      {
+        "gate_id": "latency",
+        "kind": "latency",
+        "required": true,
+        "runner": "products.code_of_kutulu.experiments.cok003.latency",
+        "config_sha256": "6d67780e2eceaa6bee70354f7331758960c88d7e62bb9008d796b2b6857b2e99"
+      },
+      {
+        "gate_id": "bronze-parity",
+        "kind": "custom",
+        "required": true,
+        "runner": "products.code_of_kutulu.experiments.cok003.parity",
+        "config_sha256": "8fe04dccd04179e489bddf295ef90f59400eea9ea222d39623b06ae5d9633ff2"
+      },
+      {
+        "gate_id": "development-03",
+        "kind": "offline_matrix",
+        "required": true,
+        "runner": "products.code_of_kutulu.experiments.cok003.panel development-03",
+        "config_sha256": "3ad0eb5005a72725768271589bdca3aeba5ea33d9d01e0e38dae2fa3b1647549"
+      },
+      {
+        "gate_id": "qualification",
+        "kind": "offline_matrix",
+        "required": true,
+        "runner": "products.code_of_kutulu.experiments.cok003.qualify --review <independent approval>",
+        "config_sha256": "76a1102f3e533664586ab4b597592f639578b23ab62df9c9e702f6c3bbe57b8d"
+      },
+      {
+        "gate_id": "live-paired",
+        "kind": "live_paired",
+        "required": true,
+        "runner": "factory.job run-plan --work-plan <copy> (12 Bronze pairs)",
+        "config_sha256": "806d440db517a95633757020f10f51b67fb1a55217a93cc512700f6bf45eb0b8"
+      }
+    ]
+  },
+  "gate_manifest_sha256": "1dda1de0d41c982cc95880a472325a6901398330b93492efeb7bbcfe35fb2dd4",
+  "gate_results": {
+    "bronze-parity": {
+      "gate_id": "bronze-parity",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "8062cfbd219ef37d235b805c4ff4a3f2c3349c12b204cd51e7a434bab323381b",
+      "candidate_binary_sha256": "75a939d3c26f66dc88a45d5f91d561b6dee163b1ed610179d9d23c1cdcf758bf",
+      "env_fingerprint": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+      "gate_manifest_sha256": "1dda1de0d41c982cc95880a472325a6901398330b93492efeb7bbcfe35fb2dd4",
+      "config_sha256": "8fe04dccd04179e489bddf295ef90f59400eea9ea222d39623b06ae5d9633ff2",
+      "report_sha256": "e4403cb0a49aee05dfd542a9e5db24fa091873be4776d28fd267531b7b18ad61",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798753781.1585186,
+      "metadata": {}
+    },
+    "development-03": {
+      "gate_id": "development-03",
+      "kind": "offline_matrix",
+      "verdict": "PASS",
+      "candidate_source_sha256": "8062cfbd219ef37d235b805c4ff4a3f2c3349c12b204cd51e7a434bab323381b",
+      "candidate_binary_sha256": "75a939d3c26f66dc88a45d5f91d561b6dee163b1ed610179d9d23c1cdcf758bf",
+      "env_fingerprint": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+      "gate_manifest_sha256": "1dda1de0d41c982cc95880a472325a6901398330b93492efeb7bbcfe35fb2dd4",
+      "config_sha256": "3ad0eb5005a72725768271589bdca3aeba5ea33d9d01e0e38dae2fa3b1647549",
+      "report_sha256": "ef02cea69c2105468d527fe562bc3c62abb39b4fb1b3c07fde49d42fe4920099",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798753781.2325735,
+      "metadata": {}
+    },
+    "latency": {
+      "gate_id": "latency",
+      "kind": "latency",
+      "verdict": "PASS",
+      "candidate_source_sha256": "8062cfbd219ef37d235b805c4ff4a3f2c3349c12b204cd51e7a434bab323381b",
+      "candidate_binary_sha256": "75a939d3c26f66dc88a45d5f91d561b6dee163b1ed610179d9d23c1cdcf758bf",
+      "env_fingerprint": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+      "gate_manifest_sha256": "1dda1de0d41c982cc95880a472325a6901398330b93492efeb7bbcfe35fb2dd4",
+      "config_sha256": "6d67780e2eceaa6bee70354f7331758960c88d7e62bb9008d796b2b6857b2e99",
+      "report_sha256": "5b4989658b9826b303a2832da45fc31cdb8b60ab412589943614e4d4be792823",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798753781.0845451,
+      "metadata": {}
+    },
+    "qualification": {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "verdict": "PASS",
+      "candidate_source_sha256": "8062cfbd219ef37d235b805c4ff4a3f2c3349c12b204cd51e7a434bab323381b",
+      "candidate_binary_sha256": "75a939d3c26f66dc88a45d5f91d561b6dee163b1ed610179d9d23c1cdcf758bf",
+      "env_fingerprint": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+      "gate_manifest_sha256": "1dda1de0d41c982cc95880a472325a6901398330b93492efeb7bbcfe35fb2dd4",
+      "config_sha256": "76a1102f3e533664586ab4b597592f639578b23ab62df9c9e702f6c3bbe57b8d",
+      "report_sha256": "edba162cce1cbff1bed2bfcbb9e8388651fd2075d1ff2dff3ed558a1e7e6d204",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798754406.9933183,
+      "metadata": {}
+    },
+    "sanitizer": {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "verdict": "PASS",
+      "candidate_source_sha256": "8062cfbd219ef37d235b805c4ff4a3f2c3349c12b204cd51e7a434bab323381b",
+      "candidate_binary_sha256": "75a939d3c26f66dc88a45d5f91d561b6dee163b1ed610179d9d23c1cdcf758bf",
+      "env_fingerprint": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+      "gate_manifest_sha256": "1dda1de0d41c982cc95880a472325a6901398330b93492efeb7bbcfe35fb2dd4",
+      "config_sha256": null,
+      "report_sha256": "aaeef306b2172c6f8d64782f481601126265a251509bb1628b0a79fbc12d80e0",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798753781.0123854,
+      "metadata": {}
+    },
+    "strategy": {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "verdict": "PASS",
+      "candidate_source_sha256": "8062cfbd219ef37d235b805c4ff4a3f2c3349c12b204cd51e7a434bab323381b",
+      "candidate_binary_sha256": "75a939d3c26f66dc88a45d5f91d561b6dee163b1ed610179d9d23c1cdcf758bf",
+      "env_fingerprint": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+      "gate_manifest_sha256": "1dda1de0d41c982cc95880a472325a6901398330b93492efeb7bbcfe35fb2dd4",
+      "config_sha256": null,
+      "report_sha256": "acadcfd88e1ebe092486c1b571b6c3863c930468b96b6e29d46669953b159e8a",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798753780.9383078,
+      "metadata": {}
+    }
+  },
+  "review": null
+}

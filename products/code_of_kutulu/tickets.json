@@ -14,5 +14,13 @@
     "evidence": "Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e. COK-001 retired after qualification-01 FAIL (41/46 gates, 512 games, 0 warnings/faults); zero live screen games and zero submissions. Fresh cok002 splits calibration-02/development-02/qualification-02; development-02 24 balanced layouts x 4 seats x 6 opponent fields (baseline/kiter/turtle/chaser/shadow/cok001) with 0 warnings/faults; qualification-02 reserved UNSPENT pending independent GLM-5.3 review.",
     "criteria": "Strict C++17 adaptive opponent-model beam search (depth 4, beam 72, 50 ms budget deadlines turn0<500ms/p99<25ms/max<40ms, deterministic legal fallback) reusing frozen referee/replay_parity/adapter and keeping cok001 artifacts intact. Offline evidence PASS: strategy 5000 turns, sanitizer ASan+UBSan 1000 turns, latency, live-parity on 3 existing probes, development-02 all subgroup gates; fresh 12-pair COK-002.plan.json dry-run 24 missing games/0 live requests; qualification-02 unspent; no live games, submissions or self-review without independent GLM-5.3 approval.",
     "replays": []
+  },
+  {
+    "id": "COK-003",
+    "priority": 1,
+    "title": "Code of Kutulu full-rules search toward settled Legend",
+    "evidence": "42165847 settled Bronze 2/680 with 25 wins, 4 draws and 51 losses. Incumbent has no active skills. Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+    "criteria": "Check archived Bronze and Wood 1 replay parity. Freeze C++17 source, executable, gates and 12-pair Bronze plan. Require 5000 strategy and 1000 sanitized cases, latency, replay parity and disjoint development-03 evidence before independent gemini-4-neon-review review. Keep qualification-03 unspent and all external operations disabled at handoff.",
+    "replays": []
   }
 ]

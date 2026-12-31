@@ -1,8 +1,8 @@
 # COK-003 · Full-rules Code of Kutulu
 
-**Independent review pending with Gemini Neon (`gemini-4-neon-review`).** The target is settled Legend. Submission 42165847 remains the incumbent at settled Bronze 2/680. No qualification game, live game, diagnostic probe, review or submission occurred in this job. Campaign `cok-legend-01` authorizes neither release nor rollback.
+**Final independent release review pending with Gemini Neon (`gemini-4-neon-review`).** Sealed `qualification-03` (`46/46` gates, `0` warnings/faults) and the 12-pair / 24-game Bronze live screen (`10-0-2` vs `3-0-9`, `mean_gain: +0.583333`, `0` faults) both passed. No submission or release has occurred. Submission `42165847` remains the incumbent at settled Bronze `2/680`. Campaign `cok-legend-01` authorizes neither release nor rollback.
 
-Ticket `COK-003` and job `job-1798752875133375833-b9c60dc1` belong to `astra-implementation` on base `42223230139304153e1584320bb744fce2d2dc9d`. The limits are 24 games, one submission, four attempts and 86,400 seconds. Five offline gates passed. Qualification and live pairing remain open.
+Ticket `COK-003` and job `job-1798752875133375833-b9c60dc1` belong to `astra-implementation` on base `42223230139304153e1584320bb744fce2d2dc9d`. The limits are 24 games, one submission, four attempts and 86,400 seconds. Six offline gates (`strategy`, `sanitizer`, `latency`, `bronze-parity`, `development-03`, `qualification`) and the Bronze `live-paired` screen passed. Commit `70bb2baf782a23f164d82c44ff7691e32c85e02e` resolved the cross-product `events.seq` seeding collision, restoring green `make PRODUCT=code_of_kutulu phase2`.
 
 ## What cost the incumbent games
 
@@ -49,9 +49,40 @@ Development passed 46/46 checks with zero warnings and faults. The candidate fin
 
 Factory verification passed 5,000 strategy turns and 1,000 ASan/UBSan turns. The legacy synthetic sessions use noncanonical IDs. A separate 1,334-turn sanitizer run exercised all five actions on reconstructed and stress inputs. In 140 sessions and 8,028 decisions, turn-zero maximum was 12.08 ms, later p99 3.57 ms and later maximum 7.92 ms. With the development matrix running concurrently, startup peaked at 35.41 ms against its 1,000 ms allowance.
 
-**Repository check remains red.** `make PRODUCT=code_of_kutulu phase2` stops on the existing global ticket sequence collision at 2004 between COK-001 and GOD-001. The same nine errors and one failure reproduced on the unchanged base. Separately, all 44 product tests, five experiment tests, port and strategy checks, strict comparison and four mutation checks passed. The former own-PLAN rejection test now exercises full-rules acceptance. COK-002's historical rebind matches the adapter at the base commit. Its pre-qualification audit pins that revision and will detect the newer adapter as drift.
+**Repository check is GREEN since `70bb2baf782a23f164d82c44ff7691e32c85e02e`.** Commit `70bb2baf` deterministically remaps colliding cross-product archived `events.seq` values during fresh DB seeding in `factory/tickets.py` while keeping both historical `history/tickets.json` archives intact. `make PRODUCT=code_of_kutulu phase2`, all 44 product tests, all five `cok003.test_offline` tests, port and strategy checks, strict comparison and four mutation checks pass. The former own-PLAN rejection test now exercises full-rules acceptance. COK-002's historical rebind matches the adapter at the base commit. Its pre-qualification audit pins that revision and will detect the newer adapter as drift.
 
-## Frozen artifacts
+## Sealed qualification-03 results (PASS — spent once)
+
+Source: `runs/code_of_kutulu/cok003/qualification-03/report.json` (SHA-256 `edba162cce1cbff1bed2bfcbb9e8388651fd2075d1ff2dff3ed558a1e7e6d204`, manifest SHA-256 `5736566f479cff4c3a0c8cb93a0caf94a6f07d13735cddb268f520cb7ef81bca`), approved by `gemini-4-neon-review` (attestation SHA-256 `1917f64bcee36b1377ffdef325c066e96014ca5277b594948e532287d36627c5`). 48 fresh layouts, 1,152 matched pairs, `46/46` gates **PASS**, `0` warnings and `0` faults across all roles. Candidate finished `841/42/269` versus incumbent `79/134/939` (`65/79` retained, `699/939` converted). Slasher hits dropped `3,269` → `998`, shelter healing rose `1,650` → `18,170`, and active casts totaled `2,338` PLAN, `1,618` LIGHT and `1,492` YELL.
+
+| Matched group | COK-002 | COK-003 | Gain | 95% interval |
+|---|---:|---:|---:|---:|
+| Overall | 12.67% | 74.83% | +62.15% | 57.81% to 66.23% |
+| Seat 0 | 12.50% | 75.87% | +63.37% | 57.12% to 69.27% |
+| Seat 1 | 13.19% | 76.39% | +63.19% | 57.12% to 68.75% |
+| Seat 2 | 8.33% | 72.74% | +64.41% | 58.68% to 69.79% |
+| Seat 3 | 16.67% | 74.31% | +57.64% | 49.31% to 65.28% |
+| camper | 10.42% | 73.44% | +63.02% | 55.47% to 70.31% |
+| endurance | 5.99% | 67.19% | +61.20% | 53.39% to 68.75% |
+| incumbent | 33.85% | 86.20% | +52.34% | 46.61% to 57.81% |
+| kiter | 4.43% | 67.71% | +63.28% | 56.25% to 70.57% |
+| rusher | 10.68% | 76.56% | +65.89% | 57.81% to 73.70% |
+| trapper | 10.68% | 77.86% | +67.19% | 59.11% to 74.74% |
+| bare | 12.22% | 65.56% | +53.33% | 44.86% to 60.56% |
+| shelter | 12.88% | 79.04% | +66.16% | 61.87% to 70.39% |
+
+Leave-family-out gains and 95% lower bounds: `-camper` `61.98%` / `57.71%`; `-endurance` `62.34%` / `58.07%`; `-incumbent` `64.11%` / `59.17%`; `-kiter` `61.93%` / `57.34%`; `-rusher` `61.41%` / `56.98%`; `-trapper` `61.15%` / `56.82%`.
+
+## Bronze live paired screen (PASS — 24 games used)
+
+Executed via `--work-plan runs/code_of_kutulu/COK-003.work.plan.json` (leaving frozen `runs/code_of_kutulu/COK-003.plan.json` untouched at `806d440db517a95633757020f10f51b67fb1a55217a93cc512700f6bf45eb0b8`):
+
+* Report: `runs/code_of_kutulu/paired-20261231T220725.422859Z.json` (SHA-256 `073804eb8151730c52933d0e9b1c696cf97221b3c9d66edc7e31221150fdf9e1`), manifest SHA-256 `c6aae130652278942a57a3b85cb9e5a9e71bc2e657996326abdcf35e7a841474`, cohort SHA-256 `16dcab173c5770c57d59b04c6f656258075cdc30963f17a2d36fd73a3cb56740`.
+* Result (from published `COK-003.paired-summary.json`): verdict **`PASS`**, `complete: 12`, `games_used: 24`, candidate **`10-0-2`** (`0` faults) vs incumbent **`3-0-9`** (`0` faults), `improved: 8`, `unchanged: 3`, `worsened: 1`, **`mean_gain: 0.5833333333333334`** (threshold `min_gain: 0.125`, `min_pairs: 12`).
+* Boss `1957340` (`6` pairs): candidate **`5-0-1`** vs incumbent **`0-0-6`**, `mean_gain: 0.833333`.
+* Non-Boss (`6` pairs): candidate **`5-0-1`** vs incumbent **`3-0-3`**, `mean_gain: 0.333333`.
+
+## Frozen and published artifacts
 
 | Artifact | SHA-256 |
 |---|---|
@@ -66,17 +97,25 @@ Factory verification passed 5,000 strategy turns and 1,000 ASan/UBSan turns. The
 | Plan | `806d440db517a95633757020f10f51b67fb1a55217a93cc512700f6bf45eb0b8` |
 | Cohort | `16dcab173c5770c57d59b04c6f656258075cdc30963f17a2d36fd73a3cb56740` |
 | Packet pins | `22fc41bde9b557c3119f3345857a080fee8d8e8850946237c423e8e9655a475a` |
+| Qualification report | `edba162cce1cbff1bed2bfcbb9e8388651fd2075d1ff2dff3ed558a1e7e6d204` |
+| Live paired report | `073804eb8151730c52933d0e9b1c696cf97221b3c9d66edc7e31221150fdf9e1` |
+| Published paired summary | `a00c12fc7dca1fd4b2569e64032df8ecde51592bd7786fc2bcaf63ada6f63ff7` |
+| Published paired log | `5bc0dd78e4603fb58541712761a7dd592b66eb7db6cbecf4adf95b2fe96d4f8e` |
+| Published plan copy | `56b84c384469a31c931a7a98c88623219de874df2d0598f76c76274e9d52af78` |
+| Published gates | `e6e649bbdd809449e175558ebfaa14fce8a5e7b6faebfc3ae7d7efcabd14b5fa` |
+| Tickets catalog | `5bd47a2e59e9322728c68896e0634dc205c4e8578de45246a780a8d6a31ffb18` |
+| Ticket history | `86376ed310aa33a75ab78fe0d0e3281606b5b66138619f6837d056dde9914963` |
 
-Rules `Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2`. The Bronze match plan uses 12 fresh seeds and seat zero. Boss 1957340 appears six times, twice per opponent position. The six most frequent non-boss Bronze opponents in the archive each appear five times. Frequency is a proxy for repeated upper-table matchups. Both boss and peer groups use three pairs per execution order. The dry run found 24 missing games and issued zero live requests. Always use a separate work plan for any future execution.
+Rules `Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2`. The Bronze match plan uses 12 fresh seeds and seat zero. Boss 1957340 appears six times, twice per opponent position. The six most frequent non-boss Bronze opponents in the archive each appear five times. Frequency is a proxy for repeated upper-table matchups. Both boss and peer groups use three pairs per execution order.
 
-## Read-only Gemini Neon checks
+## Read-only Gemini Neon final review checks
 
-Run from the repository root with the private evidence present.
+Note: `products.code_of_kutulu.experiments.cok003.audit` is the historical pre-qualification barrier checker (it expects `qualification-03` unspent and zero external operations).
 
 ```sh
-python3 -B -m products.code_of_kutulu.experiments.cok003.audit
-python3 -B -m products.code_of_kutulu.experiments.cok003.qualify
 python3 -B -m factory.audit --db runs/code_of_kutulu/tickets.sqlite3 job-1798752875133375833-b9c60dc1
+python3 -B -m factory.job --db runs/code_of_kutulu/tickets.sqlite3 pending --product code_of_kutulu
+make PRODUCT=code_of_kutulu phase2
+python3 -B -m unittest -b products.code_of_kutulu.experiments.cok003.test_offline factory.tests.test_publish
+python3 -B -m factory.publish hygiene
 ```
-
-The packet audit rechecks both matrix sidecars, reconstructs the panel reports and the frozen cohort, checks the historical adapter and validates the five recorded gate bindings. Expected results are PASS, unspent qualification and `release_ready: false`. Stop at this barrier. The independent reviewer must decide whether to authorize qualification separately.

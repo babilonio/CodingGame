@@ -85,6 +85,56 @@
       "note": "Started bounded job job-1798750415358198693-b6f011c0 at 5200402",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 2010,
+      "ticket": "COK-002",
+      "time": 1798751813.9040496,
+      "action": "review",
+      "state": "review",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "Submitted for completion after Gemini Neon APPROVE_RELEASE and verified Wood 3 settlement.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2011,
+      "ticket": "COK-002",
+      "time": 1798751813.9560537,
+      "action": "complete",
+      "state": "done",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "Settled Wood 3 #1/665 (23.67 vs Boss 16.69) as submission 42165847; promoted to Wood 2.",
+      "run": null,
+      "sha": null
+    }
+  ],
+  "COK-003": [
+    {
+      "seq": 2014,
+      "ticket": "COK-003",
+      "time": 1798752875.0609984,
+      "action": "create",
+      "state": "queued",
+      "actor": "astra-implementation",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2015,
+      "ticket": "COK-003",
+      "time": 1798752875.1339877,
+      "action": "start",
+      "state": "active",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Started bounded job job-1798752875133375833-b9c60dc1 at 4222323",
+      "run": null,
+      "sha": null
     }
   ]
 }
