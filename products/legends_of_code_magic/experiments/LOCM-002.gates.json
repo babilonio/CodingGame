@@ -141,5 +141,25 @@
       "metadata": {}
     }
   },
-  "review": null
+  "review": {
+    "reviewer": "kimi-3.1-pro-review",
+    "verdict": "approved",
+    "note": "Independent final Wood 2 release audit passed for LOCM-002.",
+    "time": 1798708999.2964368,
+    "candidate_source_sha256": "ef153ea0e57174b621f4975f3cb9bb76a8521397d15f8924592905120092512b",
+    "candidate_binary_sha256": "c59355c9dd6568d94e7d196ea3b4d20fbc7e6b927b2ef2298aa0a12d0caaba0a",
+    "gate_manifest_sha256": "8758212454fa43ec3862661f3e0f16d41fd539a5db7d574751db1ce46469cf49",
+    "gate_result_digests": {
+      "strategy": "fa6d4df48bc8a553a5c7d6c7842a4fde3cb4bba2ef18c9b95e5e84f4259c57bb",
+      "sanitizer": "3283094e76719e4f8b7060a02320c09436501fa068e360aa5e4f2547ebf7e805",
+      "wood2-parity": "0ade8965b7962d8172ed7d782a7661bf248e65ac65e80d93d4e02bbf47445306",
+      "full-rules-oracle": "dc0189aeffcb58e81b772a8f4f26e3254ed961d0e283e460ed664d0897955aba",
+      "latency": "9301eb32aa170a5510e99946a9a9f41b82e336670883d273d2f7f54f511f3267",
+      "qualification": "7925e2558216e813f300b80193a04dc4791bf924cebeb250af9f053c697b4f2a",
+      "live-paired": "6fd3e91b33f8781f3b7991277125615c1edd03837072ec89cc2558687165030c"
+    },
+    "paired_manifest_sha256": "c3d0f0a8dfe6e19684d1eb9ceacdab6c23897fc0f29839b03123fb99fa1c3f96",
+    "paired_cohort_sha256": "2ce8d75b73ecb4790894eb3b1ea23a2e1e02a8abbc194e13c68289324e6f42d3",
+    "rules": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b"
+  }
 }
