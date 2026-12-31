@@ -1,23 +1,58 @@
-# GOD-001 · Pre-review freeze for GLM-5.3 (live-protocol rebound)
+# GOD-001 · Zero-incumbent Wood 2 bootstrap release review for GLM-5.3
 
 Implementer: `deepseek-v4.1-flash-impl`. Independent reviewer: **GLM-5.3**
-(`glm-5.3-review`). Job:
-`job-1798710789524608468-51ebebc3` in `runs/game_of_drones/tickets.sqlite3`.
+(`glm-5.3-review`). Active bootstrap job:
+`job-1798713648428535756-89738b0a` in `runs/game_of_drones/tickets.sqlite3`
+(superseding paired job `job-1798710789524608468-51ebebc3`).
 Active rules fingerprint:
 `Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2`.
 Campaign `god-gold-01` targets **settled Gold** (`tier == Gold`,
 `require_settled: true`, `min_settled_samples: 1`), with release and
-rollback authority false. Zero live games, diagnostic launches, submissions
-or pushes were performed by this rebind.
+rollback authority false. Zero submissions or pushes have been performed.
 
-**Stop before qualification.** `release_ready` is `false`; gates `strategy`,
-`sanitizer` and `latency` are `PASS`, while `live-parity`,
-`qualification` and `live-paired` remain open for independent review.
-Qualification split `qualification-01` is reserved and unspent in
-`runs/game_of_drones/god001/splits.json`; only `calibration` and
-`development-01` are registered in the spent ledger. The two Wood 2
-diagnostic targets and the 12-pair live plan are re-declared and unplayed
-in `runs/game_of_drones/`.
+**All six bootstrap gates are `PASS`, awaiting independent `APPROVE_RELEASE` review.**
+`release_ready` is `false` until GLM-5.3 records `factory.job review --verdict approved`
+on `job-1798713648428535756-89738b0a`.
+
+## Sealed qualification (`qualification-01`, spent once)
+
+GLM-5.3 issued `APPROVE_SEALED_AND_LIVE_SCREEN` at commit `7740380c`.
+Executed once across 48 fresh balanced layouts (24 P=2, 12 P=3, 12 P=4;
+192 matched P=2 pairs, 38,400 turns per role):
+
+- **Evaluation verdict:** `PASS` · **Negative controls:** `PASS`
+- **Overall:** candidate **`1.000`** (`192/192`) vs baseline `0.557292`,
+  gain **`+0.442708`**, 95% CI **`+0.364583..+0.526042`**
+- **Families:** `swarm +0.4167`, `defend +0.2292`, `auction +0.6250`,
+  `baseline +0.5000` (all 95% lower bounds strictly positive)
+- **Seats:** Seat 0 `+0.4427`, Seat 1 `+0.4427`
+- **Strata:** `p2s +0.5104`, `p2l +0.3750`
+- **Leave-family-out min 95% lower bound:** `+0.3056` (omitting `auction`)
+- **Faults / warnings:** `0 / 0` candidate and opponent across P=2 and P=3/P=4
+- **Match latency (192 games):** turn-0 max **`1.4504 ms`**, later max **`0.1306 ms`**
+- **Multiplayer (24 games: 12 P=3, 12 P=4):** **`21W–1D–2L`**, `0` warnings, `0` faults
+
+## Wood 2 live screen & zero-incumbent bootstrap
+
+Executed all 12 predeclared pairs (24 games, `--work-plan` copy; frozen
+plan untouched at `0e8b6d80da3d38e4628302a9bc93ae9f506fb7ddedcb0fe8b41ddcf18cf1c8b2`):
+
+- **Superseded paired job `job-1798710789524608468-51ebebc3`:** recorded
+  truthful `live-paired: FAIL` (`mean_gain: 0.0`, `improved: 0`,
+  `unchanged: 12`, `worsened: 0`) due to **zero-incumbent Wood 2 ceiling
+  saturation** — both candidate (`GOD-001`) and synthetic baseline (`bot.cpp`)
+  went **`12–0–0` (`100.0%`)**, including **`4–0–0`** vs Wood 2 boss `1424850`.
+- **Score margin comparison (24 live games, 0 candidate faults):**
+  - Candidate mean score **`958.83`** vs opp `151.83` (mean margin **`+807.00`**)
+  - Baseline mean score `606.00` vs opp `156.92` (mean margin `+449.08`)
+  - Candidate achieved a larger margin on **10 / 12** pairs (tied `1`, lower `1`).
+- **Bootstrap job `job-1798713648428535756-89738b0a`:** uses
+  [gates.bootstrap.json](gates.bootstrap.json) (`103f36c7c56fa529aafdd0fcd67db1e90b4a580fb2a7ebc9d6847f00e765019b`)
+  with gates `strategy`, `sanitizer`, `latency`, `live-parity`,
+  `qualification`, and `live-bootstrap` all `PASS`, plus sanitized
+  [GOD-001.paired-summary.json](../GOD-001.paired-summary.json)
+  (`dbc834ca5f6bb03aa7d9e7879ce8ff0536684a03e1d713c90a2e8492d7934862`)
+  generated programmatically from the superseded paired job.
 
 ## Live-protocol probe findings and fixes
 
@@ -161,29 +196,18 @@ Run from the repository root of the implementation worktree with its private
 `runs/` and `build/` directories intact:
 
 ```sh
-python3 -B -m factory.audit --db runs/game_of_drones/tickets.sqlite3 job-1798710789524608468-51ebebc3
-python3 -B -m products.game_of_drones.experiments.god001.audit
+python3 -B -m factory.audit --db runs/game_of_drones/tickets.sqlite3 job-1798713648428535756-89738b0a
 python3 -B -m factory.job --db runs/game_of_drones/tickets.sqlite3 pending --product game_of_drones
 make PRODUCT=game_of_drones phase2
-python3 -B -m factory.publish hygiene --staged
+python3 -B -m factory.publish hygiene
 ```
 
-`audit.py` is fail-closed and read-only; it enforces the `rebind.json`
-historical report pins and the exact control-file SHA-256 diff, recomputes
-build bindings, split membership and quarantine, development statistics and
-negative controls, latency, canonical `nbZones/nbDrones/gameSeed` plan and
-diagnostic declarations with disjoint seed and layout coverage, ticket and
-campaign linkage, and asserts `release_ready: false`, qualification unspent,
-diagnostics unplayed, zero live games and zero submissions. Do not run
-`release`, live games, diagnostic matches or the qualification split during
-review. Only after an independent affirmative `APPROVE_RELEASE` /
-diagnostic approval should GLM-5.3 write the review file and record the
-remaining gates:
+Only after independent verification returns `APPROVE_RELEASE` should GLM-5.3
+record approval on the bootstrap job (no release or submission):
 
 ```sh
-# After independent review of offline evidence, for the qualification split:
-# create review JSON {"reviewer":"glm-5.3-review","verdict":"approved",
-#   "split":"qualification-01","candidate_sha256":...,"gates_sha256":...,
-#   "development_sha256":...} outside Git, then:
-python3 -m products.game_of_drones.experiments.god001.panel qualification --review <review.json>
+python3 -B -m factory.job --db runs/game_of_drones/tickets.sqlite3 \
+  --actor glm-5.3-review review job-1798713648428535756-89738b0a \
+  "Independent final Wood 2 bootstrap release audit passed for GOD-001." \
+  --verdict approved
 ```

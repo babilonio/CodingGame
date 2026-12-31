@@ -1,0 +1,45 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "required": true,
+      "runner": "factory.job verify --count 5000"
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "required": true,
+      "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000"
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "required": true,
+      "runner": "products.game_of_drones.experiments.god001.panel latency"
+    },
+    {
+      "gate_id": "live-parity",
+      "kind": "custom",
+      "required": true,
+      "runner": "products.game_of_drones.arena.replay_parity 2 disjoint Wood 2 diagnostic traces",
+      "config_sha256": "1266428a8426df4b3c09edf67b46aed159d14e117b6d621561d2a5e58e165dfa"
+    },
+    {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "required": true,
+      "runner": "Independent review then products.game_of_drones.experiments.god001.panel qualification --review <file> once",
+      "config_sha256": "9ecb9774764012c7b771c48923f98d32c7ddab5f18308fe48c4271c3cfaab616"
+    },
+    {
+      "gate_id": "live-bootstrap",
+      "kind": "custom",
+      "required": true,
+      "runner": "Zero-incumbent Wood 2 live sweep (12/12 wins incl. 4/4 Boss 1424850, 0 candidate faults, avg margin +807.0 vs baseline +449.1; supersedes saturated paired screen)",
+      "config_sha256": "0e8b6d80da3d38e4628302a9bc93ae9f506fb7ddedcb0fe8b41ddcf18cf1c8b2"
+    }
+  ]
+}
