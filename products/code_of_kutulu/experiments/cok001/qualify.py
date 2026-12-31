@@ -108,7 +108,7 @@ def _cross_report(base, cand, matrix_spec, sampling):
         layouts = {k: v for k, v in matrix_spec.layouts.items() if v == stratum}
         for family in panel.OPPONENTS:
             sub = arena.MatrixSpec(layouts, {family: family}, matrix_spec.profiles,
-                                   metrics=matrix_spec.metrics)
+                                   seats=matrix_spec.seats, metrics=matrix_spec.metrics)
             tables = [[row for row in rows if row["layout_id"] in layouts
                        and row["family"] == family] for rows in (base, cand)]
             report[f"{stratum}-{family}"] = arena.paired_comparison(
