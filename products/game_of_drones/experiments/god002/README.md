@@ -151,3 +151,52 @@ Release requires a further independent review and explicit authorization.
 | audit | `ec7b6566e05b13a052caa1255e5a4a38e65e9f4af2bdbb6574d89eea5f6abd53` |
 | cohort | `3e7654524d58de7e915518f49daeaaf83e9d5ae109624e0356e08a4437bd1523` |
 | normalized_manifest | `ae9afca4fc8178fa782cb47be37d2afb818691073c963b3a833735c5c5effbc1` |
+
+## Sealed qualification (`qualification-02`, spent once)
+
+Kimi 3.1 Pro issued `APPROVE_SEALED_SPLIT` for commit `94f30cca`, and
+`qualification-02` ran once across 120 fresh balanced layouts (`1,440` matched
+pairs, `0` warnings, `0` faults, negative controls `PASS`, all `7/7` gate
+predicates `PASS`). Kimi 3.1 Pro then independently recomputed all `42/42`
+metric groups and bootstrap intervals and issued `APPROVE_LIVE_SCREEN`.
+
+- Overall: candidate `0.5052` vs baseline `0.1385`, gain **`+0.3667`**, 95% CI
+  `[+0.3135, +0.4188]` (`663` wins, `15` ties, retention `54/98`, conversion
+  `541/1,250`)
+- Non-mirror: `0.4937` vs `0.1444`, gain **`+0.3493`**, CI `[+0.2764, +0.4243]`
+- `P=2`: `0.6938` vs `0.3563` (`+0.3375`, CI `[+0.2344, +0.4313]`) · `P=2`
+  Relay `+0.2500` (`[+0.0375, +0.4625]`)
+- `P=3`: `0.4844` vs `0.0500` (`+0.4344`, CI `[+0.3406, +0.5219]`) · `P=3`
+  Sweep `+0.2125` (`[+0.0250, +0.3875]`)
+- `P=4`: `0.3375` vs `0.0094` (`+0.3281`, CI `[+0.2562, +0.4062]`) · `P=4`
+  Relay `+0.1750` (`[+0.0750, +0.3000]`)
+- Match latency: turn-0 max `13.76 ms`, later max `12.27 ms` (`1000/100 ms`)
+- Report SHA-256: `7dff1ff0257c480b0b53ac99989ae27903f62b67b7f54fe8e55a1f4a73340ca0`
+- Rows SHA-256: `65b65f64a50ded8e0a9a6dce2eb9c17e52583fca5fb8e8a6146ab1079c3b4d16`
+
+## Gold live screen (30 pairs / 60 games, `--work-plan` copy)
+
+Executed serially through the shared scheduler using local factory auto-pace
+commit `79f9469` (`factory/job.py` + `factory/tests/test_m8_hardening.py` only;
+zero product changes since `94f30cca`). Frozen `GOD-002.plan.json` remained
+unchanged at `adccd9473af2c9c45143ca253e84af17c9b63a2cd67f1b0c3bcbd85742ce7d16`.
+
+- **Verdict:** **`PASS`** (`30/30` complete, `60/60` games, `0` candidate
+  faults, `0` baseline faults)
+- **Overall:** candidate **`28-0-2`** vs baseline **`16-0-14`**, **`12`**
+  improved, **`18`** unchanged, **`0`** worsened, mean gain **`+0.4000`**
+  (threshold `+0.1000`)
+- **`P=2` (6 pairs):** `6-0-0` vs `3-0-3`, mean gain **`+0.5000`**
+- **`P=3` (12 pairs):** `11-0-1` vs `7-0-5`, mean gain **`+0.3333`**
+- **`P=4` (12 pairs):** `11-0-1` vs `6-0-6`, mean gain **`+0.4167`**
+- **By seat:** Seat 0 `9-0-1` vs `6-0-4` (`+0.3000`), Seat 1 `10-0-0` vs
+  `6-0-4` (`+0.4000`), Seat 2 `6-0-1` vs `3-0-4` (`+0.4286`), Seat 3 `3-0-0` vs
+  `1-0-2` (`+0.6667`)
+- Paired report SHA-256: `17af7a110f371c50db33ddde745d8c3b6181b947d08e91d929635898ee773438`
+- Published artifacts: [GOD-002.paired-summary.json](../GOD-002.paired-summary.json),
+  [GOD-002.paired.json](../GOD-002.paired.json),
+  [GOD-002.plan.json](../GOD-002.plan.json),
+  [GOD-002.gates.json](../GOD-002.gates.json), and
+  [tickets.json](../../history/tickets.json).
+
+Awaiting Kimi 3.1 Pro final independent release review (`APPROVE_RELEASE`).

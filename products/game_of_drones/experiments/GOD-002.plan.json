@@ -1,0 +1,639 @@
+{
+  "rules": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10",
+  "baseline_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+  "candidate_sha256": "f07de62af0653758d5f5db9690c45883fc5dafd0f455f215de59b18095bc4f37",
+  "min_pairs": 30,
+  "min_gain": 0.1,
+  "pairs": [
+    {
+      "game_id": 957391537,
+      "options": "nbZones=4\nnbDrones=7\ngameSeed=1798718598845",
+      "seat": 0,
+      "opponent": 4497227,
+      "scores": [
+        544.0,
+        233.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391537-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391537-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957391533,
+      "options": "nbZones=4\nnbDrones=11\ngameSeed=1798718599647",
+      "seat": 1,
+      "opponent": 1438760,
+      "scores": [
+        577.0,
+        204.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391533-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391533-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957391457,
+      "options": "nbZones=4\nnbDrones=3\ngameSeed=1798718584762",
+      "seat": 0,
+      "opponent": 1445050,
+      "scores": [
+        366.0,
+        389.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391457-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391457-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957394014,
+      "options": "nbZones=4\nnbDrones=5\ngameSeed=1798718978009",
+      "seat": 1,
+      "opponent": 1438863,
+      "scores": [
+        215.0,
+        564.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957394014-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957394014-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957391555,
+      "options": "nbZones=4\nnbDrones=9\ngameSeed=1798718605746",
+      "seat": 0,
+      "opponent": 2671577,
+      "scores": [
+        434.0,
+        349.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391555-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391555-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957392038,
+      "options": "nbZones=4\nnbDrones=7\ngameSeed=1798718704951",
+      "seat": 1,
+      "opponent": 2643050,
+      "scores": [
+        424.0,
+        351.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957392038-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957392038-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957391463,
+      "options": "nbZones=6\nnbDrones=3\ngameSeed=1798718588118",
+      "seat": 0,
+      "opponents": [
+        3139748,
+        1439656
+      ],
+      "scores": [
+        502.0,
+        193.0,
+        438.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391463-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391463-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957392314,
+      "options": "nbZones=6\nnbDrones=11\ngameSeed=1798718748700",
+      "seat": 1,
+      "opponents": [
+        6829900,
+        1438864
+      ],
+      "scores": [
+        389.0,
+        378.0,
+        403.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957392314-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957392314-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957391459,
+      "options": "nbZones=6\nnbDrones=7\ngameSeed=1798718585033",
+      "seat": 2,
+      "opponents": [
+        1438716,
+        5341540
+      ],
+      "scores": [
+        306.0,
+        384.0,
+        478.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391459-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391459-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957391977,
+      "options": "nbZones=6\nnbDrones=9\ngameSeed=1798718670199",
+      "seat": 0,
+      "opponents": [
+        6869005,
+        3321114
+      ],
+      "scores": [
+        292.0,
+        519.0,
+        351.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391977-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391977-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957392793,
+      "options": "nbZones=6\nnbDrones=5\ngameSeed=1798718827310",
+      "seat": 1,
+      "opponents": [
+        6499783,
+        3955811
+      ],
+      "scores": [
+        399.0,
+        438.0,
+        335.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957392793-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957392793-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957393317,
+      "options": "nbZones=6\nnbDrones=3\ngameSeed=1798718877219",
+      "seat": 2,
+      "opponents": [
+        6883497,
+        1438876
+      ],
+      "scores": [
+        374.0,
+        411.0,
+        349.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957393317-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957393317-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957391769,
+      "options": "nbZones=6\nnbDrones=9\ngameSeed=1798718648207",
+      "seat": 0,
+      "opponents": [
+        1438828,
+        6816675
+      ],
+      "scores": [
+        442.0,
+        390.0,
+        338.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391769-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391769-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957392597,
+      "options": "nbZones=6\nnbDrones=5\ngameSeed=1798718798874",
+      "seat": 1,
+      "opponents": [
+        1438754,
+        1438963
+      ],
+      "scores": [
+        522.0,
+        310.0,
+        342.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957392597-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957392597-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957391597,
+      "options": "nbZones=6\nnbDrones=9\ngameSeed=1798718623078",
+      "seat": 2,
+      "opponents": [
+        3826760,
+        2755579
+      ],
+      "scores": [
+        252.0,
+        414.0,
+        508.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391597-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391597-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957393660,
+      "options": "nbZones=6\nnbDrones=7\ngameSeed=1798718935233",
+      "seat": 0,
+      "opponents": [
+        6140842,
+        1438691
+      ],
+      "scores": [
+        385.0,
+        551.0,
+        231.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957393660-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957393660-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957391858,
+      "options": "nbZones=6\nnbDrones=11\ngameSeed=1798718657729",
+      "seat": 1,
+      "opponents": [
+        1438743,
+        4283830
+      ],
+      "scores": [
+        315.0,
+        543.0,
+        301.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391858-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391858-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957394318,
+      "options": "nbZones=6\nnbDrones=11\ngameSeed=1798719027928",
+      "seat": 2,
+      "opponents": [
+        6927617,
+        1438963
+      ],
+      "scores": [
+        415.0,
+        456.0,
+        303.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957394318-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957394318-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957391465,
+      "options": "nbZones=8\nnbDrones=11\ngameSeed=1798718593466",
+      "seat": 0,
+      "opponents": [
+        1442490,
+        6976572,
+        3898446
+      ],
+      "scores": [
+        887.0,
+        114.0,
+        379.0,
+        180.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391465-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391465-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957391884,
+      "options": "nbZones=8\nnbDrones=9\ngameSeed=1798718660396",
+      "seat": 1,
+      "opponents": [
+        1616593,
+        2695255,
+        1438960
+      ],
+      "scores": [
+        467.0,
+        369.0,
+        348.0,
+        367.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391884-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391884-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957391906,
+      "options": "nbZones=8\nnbDrones=7\ngameSeed=1798718659739",
+      "seat": 2,
+      "opponents": [
+        1438847,
+        5073004,
+        3019635
+      ],
+      "scores": [
+        391.0,
+        367.0,
+        515.0,
+        285.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391906-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391906-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957394335,
+      "options": "nbZones=8\nnbDrones=11\ngameSeed=1798719030252",
+      "seat": 3,
+      "opponents": [
+        6499783,
+        5903484,
+        1438876
+      ],
+      "scores": [
+        315.0,
+        358.0,
+        494.0,
+        394.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957394335-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957394335-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957392157,
+      "options": "nbZones=8\nnbDrones=3\ngameSeed=1798718721261",
+      "seat": 0,
+      "opponents": [
+        1438810,
+        1438707,
+        6883497
+      ],
+      "scores": [
+        397.0,
+        381.0,
+        180.0,
+        574.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957392157-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957392157-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957391460,
+      "options": "nbZones=8\nnbDrones=5\ngameSeed=1798718587295",
+      "seat": 1,
+      "opponents": [
+        1936267,
+        1450889,
+        2226461
+      ],
+      "scores": [
+        383.0,
+        470.0,
+        349.0,
+        340.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957391460-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957391460-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957392634,
+      "options": "nbZones=8\nnbDrones=9\ngameSeed=1798718811695",
+      "seat": 2,
+      "opponents": [
+        6829900,
+        1438929,
+        3955811
+      ],
+      "scores": [
+        331.0,
+        360.0,
+        402.0,
+        455.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957392634-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957392634-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957394583,
+      "options": "nbZones=8\nnbDrones=3\ngameSeed=1798719084184",
+      "seat": 3,
+      "opponents": [
+        1438863,
+        1676168,
+        2675155
+      ],
+      "scores": [
+        338.0,
+        332.0,
+        351.0,
+        464.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957394583-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957394583-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957393297,
+      "options": "nbZones=8\nnbDrones=7\ngameSeed=1798718866491",
+      "seat": 0,
+      "opponents": [
+        1438865,
+        6829900,
+        1438967
+      ],
+      "scores": [
+        464.0,
+        358.0,
+        388.0,
+        330.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957393297-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957393297-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957392587,
+      "options": "nbZones=8\nnbDrones=5\ngameSeed=1798718796108",
+      "seat": 1,
+      "opponents": [
+        1438853,
+        1438691,
+        6927617
+      ],
+      "scores": [
+        52.0,
+        481.0,
+        376.0,
+        638.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957392587-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957392587-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "game_id": 957392426,
+      "options": "nbZones=8\nnbDrones=11\ngameSeed=1798718769597",
+      "seat": 2,
+      "opponents": [
+        1446780,
+        6883497,
+        7025138
+      ],
+      "scores": [
+        426.0,
+        330.0,
+        442.0,
+        371.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957392426-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957392426-candidate.json",
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "game_id": 957394435,
+      "options": "nbZones=8\nnbDrones=7\ngameSeed=1798719065348",
+      "seat": 3,
+      "opponents": [
+        1613496,
+        1438863,
+        1438691
+      ],
+      "scores": [
+        381.0,
+        487.0,
+        380.0,
+        306.0
+      ],
+      "mode": "replay",
+      "baseline": "runs/game_of_drones/GOD-002/957394435-baseline.json",
+      "candidate": "runs/game_of_drones/GOD-002/957394435-candidate.json",
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    }
+  ]
+}

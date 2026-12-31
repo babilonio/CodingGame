@@ -1,0 +1,92 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "complete": 30,
+  "improved": 12,
+  "unchanged": 18,
+  "worsened": 0,
+  "mean_gain": 0.4,
+  "policy": {
+    "rules": "Gold:6f1a5b2fb22b80a8c4cd5e9612a0513a7bbdf5232810acdf8aaf2e680f0c1e10",
+    "baseline_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+    "candidate_sha256": "f07de62af0653758d5f5db9690c45883fc5dafd0f455f215de59b18095bc4f37",
+    "min_pairs": 30,
+    "min_gain": 0.1
+  },
+  "ticket_id": "GOD-002",
+  "job_id": "job-1798737190376484014-b046da17",
+  "cohort_sha256": "3e7654524d58de7e915518f49daeaaf83e9d5ae109624e0356e08a4437bd1523",
+  "original_plan_sha256": "adccd9473af2c9c45143ca253e84af17c9b63a2cd67f1b0c3bcbd85742ce7d16",
+  "report_sha256": "17af7a110f371c50db33ddde745d8c3b6181b947d08e91d929635898ee773438",
+  "games_used": 60,
+  "baseline": {
+    "wins": 16,
+    "draws": 0,
+    "losses": 14,
+    "faults": 0
+  },
+  "candidate": {
+    "wins": 28,
+    "draws": 0,
+    "losses": 2,
+    "faults": 0
+  },
+  "by_seat": {
+    "0": {
+      "pairs": 10,
+      "baseline_wdl": [
+        6,
+        0,
+        4
+      ],
+      "candidate_wdl": [
+        9,
+        0,
+        1
+      ],
+      "mean_gain": 0.3
+    },
+    "1": {
+      "pairs": 10,
+      "baseline_wdl": [
+        6,
+        0,
+        4
+      ],
+      "candidate_wdl": [
+        10,
+        0,
+        0
+      ],
+      "mean_gain": 0.4
+    },
+    "2": {
+      "pairs": 7,
+      "baseline_wdl": [
+        3,
+        0,
+        4
+      ],
+      "candidate_wdl": [
+        6,
+        0,
+        1
+      ],
+      "mean_gain": 0.42857142857142855
+    },
+    "3": {
+      "pairs": 3,
+      "baseline_wdl": [
+        1,
+        0,
+        2
+      ],
+      "candidate_wdl": [
+        3,
+        0,
+        0
+      ],
+      "mean_gain": 0.6666666666666666
+    }
+  }
+}

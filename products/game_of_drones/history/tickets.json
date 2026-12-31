@@ -23,6 +23,56 @@
       "note": "Started bounded job job-1798710789524608468-51ebebc3 at fc6a1e5",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 2004,
+      "ticket": "GOD-001",
+      "time": 1798736804.3499076,
+      "action": "review",
+      "state": "review",
+      "actor": "glm-5.3-review",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "GLM-5.3 APPROVE_RELEASE recorded on job-1798713648428535756-89738b0a (submission 42161909).",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2005,
+      "ticket": "GOD-001",
+      "time": 1798736804.3993404,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "Settled Gold #71/1116 (42161909, GOAL_REACHED); ready for GOD-002 Legend push.",
+      "run": null,
+      "sha": null
+    }
+  ],
+  "GOD-002": [
+    {
+      "seq": 2006,
+      "ticket": "GOD-002",
+      "time": 1798737184.2041907,
+      "action": "create",
+      "state": "queued",
+      "actor": "factory",
+      "owner": null,
+      "note": "",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2007,
+      "ticket": "GOD-002",
+      "time": 1798737190.3769076,
+      "action": "start",
+      "state": "active",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Started bounded job job-1798737190376484014-b046da17 at 59bca97",
+      "run": null,
+      "sha": null
     }
   ]
 }
