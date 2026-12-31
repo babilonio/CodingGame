@@ -1,10 +1,13 @@
 # GOD-002 · Gold to settled Legend
 
-**Awaiting independent qualification review by Kimi 3.1 Pro** (`kimi-3.1-pro-review`).
-Campaign `god-legend-01`, job `job-1798737190376484014-b046da17`,
-implementer `astra-implementation`. Submission `42161909` remains settled Gold
-#71 / 1,116 at 26.09 versus 31.66. Both campaign authorities are false.
-No sealed spend, live games, submissions or approvals on this job.
+**Passed sealed `qualification-02` (`+0.3667`) and 30-pair Gold live screen
+(`28-0-2` vs `16-0-14`, `+0.4000`, `0` faults); awaiting final independent
+release review by Kimi 3.1 Pro** (`kimi-3.1-pro-review`). Campaign
+`god-legend-01`, job `job-1798737190376484014-b046da17`, implementer
+`astra-implementation`. Submission `42161909` remains settled Gold #71 / 1,116
+at 26.09 versus 31.66. Both campaign authorities are false. Zero submissions
+or release approvals have been recorded on this job. Sections below up to
+*Sealed qualification* preserve the pre-qualification design record.
 
 ## Read-only review
 
