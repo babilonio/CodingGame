@@ -1,20 +1,46 @@
 # COK-002 · Code of Kutulu Wood 3 adaptive beam-search candidate review packet
 
-**Barrier: waiting for independent GLM-5.3 (`glm-5.3-review`) audit.**
+**Barrier: waiting for final independent Wood 3 release review by Gemini Neon (`gemini-4-neon-review`).**
+No release or CodinGame submission has been executed, and campaign authority
+remains `release_authorized: false`, `rollback_authorized: false`.
 `COK-001` is retired after `qualification-01` FAIL (41/46 gates, 512 games,
-0 warnings/faults). The implementer launched **zero** live games/probes,
-spent **zero** `qualification-02` entries, made **zero** submissions, performed
-zero self-reviews/approvals, and never pushed. Campaign `cok-gold-01` keeps
-`release_authorized: false`, `rollback_authorized: false` and active ticket
-`COK-002`; ticket `COK-002` is attached to bounded job
-`job-1798743471122828014-d44c62df` (`--actor deepseek-v4.1-flash-impl`,
-`max_games=24`, `max_submits=1`, `max_seconds=86400`, `max_attempts=2`).
+0 warnings/faults).
+
+## Job provenance
+
+- **Original job `job-1798743471122828014-d44c62df`** (`--actor deepseek-v4.1-flash-impl`,
+  `max_games=24`, `max_submits=1`, `max_seconds=86400`, `max_attempts=2`):
+  passed independent GLM-5.3 pre-qualification audit, ran sealed
+  `qualification-02` exactly once (`PASS`, 58/58 gates, 58/58 negative
+  controls, 0 warnings/faults, `report.json` SHA-256
+  `714bdb31e148b8e64108cc491e154ea7c4d7c3bcb871b49045767b45108c5011`), played
+  8 live Wood 3 games (`4-0` candidate vs `3-1` baseline), surfaced two
+  opponent-replay edge cases fixed in audited `adapter.py` hotfixes `c314047d`
+  (GLM-5.3) and `5200402a` (Gemini Neon, final `adapter.py` SHA-256
+  `e59cd51008b9814f5131b8794cc9b40f6e06c707e7b43238d1a9a1847149dcb3`), and
+  stopped cleanly (`state="stopped"`, `pending: []`, `games_used: 8`,
+  `submits_used: 0`) when its `max_attempts=2` budget exhausted on resume.
+- **Clean continuation job `job-1798750415358198693-b6f011c0`**
+  (`--actor deepseek-v4.1-flash-impl`, `max_games=24`, `max_submits=1`,
+  `max_seconds=86400`, `max_attempts=4`): froze the identical unchanged
+  `candidate.cpp` (`0d8db800a54a65ad9029023211167262dfe2470dca2a3656efb53c605f413074`),
+  `build/cok002/candidate` (`b9e527c3a4615633ac72244e66961807c41902e2176e1b58ba2fd5c27bb65aa9`),
+  and `gates.json` (`2fcce6c03f5a5c17b782a6b2524d20f80b9e041257ad5ff6b44cd4681251a47b`,
+  manifest `e3fe89eeb15e32d0d46007b85c9777cd3b721b3f8c488434a7df7668297f6502`),
+  passed fresh `strategy` (5,000 turns) and `sanitizer` (1,000 turns)
+  verification, bound the unchanged `latency`, `live-parity`,
+  `development-02`, and `qualification` (`qualification-02` — NOT re-spent)
+  reports, and executed all 12 pairs / 24 live Wood 3 games cleanly into
+  `runs/code_of_kutulu/COK-002.v2.work.plan.json` (leaving frozen
+  `runs/code_of_kutulu/COK-002.plan.json` untouched at
+  `43da52a82f662c4aca52dbd90ee4df7a73ca1ea65d29111fb084b472c500b3fa`).
+
 No `factory/` file, `docs/factory-atlas/` file, other product, frozen
 `arena/referee.py`, `arena/replay_parity.py`, or `cok001` historical artifact
-was modified. After `qualification-02` and the live screen, `adapter.py`
-received only the own-seat frame-validation hotfix recorded in
-[rebind.json](rebind.json); all candidate/binary/qualification/plan digests
-remain bit-for-bit unchanged.
+was modified. After `qualification-02`, `adapter.py` received only the
+audited own-seat frame-validation and opponent-DQ hotfixes (`c314047d`,
+`5200402a`); all candidate/binary/qualification/plan digests remain
+bit-for-bit unchanged.
 
 ## Frozen artifacts and SHA-256
 
@@ -91,22 +117,64 @@ Panel families are `kiter`, `turtle`, `chaser` (new grouping-only family) and
 and frozen `cok001` reference (4 strict sessions for the `cok001` field).
 Pairwise distinctness: **PASS** on 10 probes, 0 collisions.
 
-## Fresh splits and qualification reservation
+## Fresh splits and qualification-02 (spent once — PASS)
 
 - Private state under `runs/code_of_kutulu/cok002/`; all old COK-001 splits,
   the 3 live probe seeds, `COK-001` plan seeds and diagnostic targets seeds are
   excluded. Fresh layouts unique with equal open/dense counts:
   `calibration-02` 8, `development-02` 24, `qualification-02` 32.
-- Ledger contains only `calibration-02` and `development-02`.
-  `qualification-02` is **RESERVED_UNSPENT**: no output directory exists, no
-  entries spent, ledger verified by `qualify verify-unspent` (PASS, spent
-  false, 58 gates, 32 layouts).
+- `qualification-02` was spent **exactly once** under
+  `job-1798743471122828014-d44c62df` after independent GLM-5.3 review and
+  was **not** re-spent for continuation job
+  `job-1798750415358198693-b6f011c0`.
 - `qualification.json` has 58 explicit gates: overall gain/lower, 8 zero
   warning/fault checks, per-seat (0..3) gain **and** 95% lower, per-field
   (`baseline/kiter/turtle/chaser/shadow/cok001`) gain **and** 95% lower,
   leave-field-out gain/lower for all 6 fields, open/dense stratum gain/lower,
-  and 12 per-stratum×field cross gain bounds. `qualify.py` passes
-  `seats=matrix_spec.seats` in cross reports and enforces exact GLM attestation.
+  and 12 per-stratum×field cross gain bounds.
+
+## Sealed qualification-02 results (PASS)
+
+Source: `runs/code_of_kutulu/cok002/qualification-02/report.json` (SHA-256
+`714bdb31e148b8e64108cc491e154ea7c4d7c3bcb871b49045767b45108c5011`): 32 fresh
+layouts, 768 matched pairs, 58/58 gates **PASS**, 58/58 negative controls
+**PASS**, **0** candidate/opponent warnings and **0** faults on both sides.
+
+- **Overall**: baseline `403/1536` (`0.2624`), candidate `191/384` (`0.4974`),
+  gain `361/1536` (`+0.2350`), 95% CI `[269/1536, 153/512]`
+  (`[+0.1751, +0.2988]`), retained wins `118/139`, converted `212/504`
+  (`53/126`).
+- **Seats** (gain / 95% CI): seat 0 `7/48` (`+0.1458`) / `[23/384, 89/384]`
+  (`[+0.0599, +0.2318]`); seat 1 `109/384` (`+0.2839`) / `[13/64, 71/192]`
+  (`[+0.2031, +0.3698]`); seat 2 `97/384` (`+0.2526`) / `[11/64, 65/192]`
+  (`[+0.1719, +0.3385]`); seat 3 `33/128` (`+0.2578`) / `[11/64, 67/192]`
+  (`[+0.1719, +0.3490]`).
+- **Fields** (gain / 95% CI): baseline `9/32` (`+0.2812`) /
+  `[23/128, 99/256]` (`[+0.1797, +0.3867]`); chaser `1/4` (`+0.2500`) /
+  `[5/32, 11/32]` (`[+0.1562, +0.3438]`); cok001 `59/256` (`+0.2305`) /
+  `[17/128, 43/128]` (`[+0.1328, +0.3359]`); kiter `67/256` (`+0.2617`) /
+  `[11/64, 23/64]` (`[+0.1719, +0.3594]`); shadow `21/128` (`+0.1641`) /
+  `[9/128, 33/128]` (`[+0.0703, +0.2578]`); turtle `57/256` (`+0.2227`) /
+  `[33/256, 81/256]` (`[+0.1289, +0.3164]`).
+- **Strata** (gain / 95% CI): dense `155/768` (`+0.2018`) /
+  `[107/768, 25/96]` (`[+0.1393, +0.2604]`); open `103/384` (`+0.2682`) /
+  `[61/384, 95/256]` (`[+0.1589, +0.3711]`).
+- **Leave-family-out** (gain / 95% lower): `-baseline` `289/1280` (`+0.2258`)
+  / `211/1280` (`+0.1648`); `-chaser` `297/1280` (`+0.2320`) / `107/640`
+  (`+0.1672`); `-cok001` `151/640` (`+0.2359`) / `223/1280` (`+0.1742`);
+  `-kiter` `147/640` (`+0.2297`) / `27/160` (`+0.1688`); `-shadow` `319/1280`
+  (`+0.2492`) / `3/16` (`+0.1875`); `-turtle` `19/80` (`+0.2375`) / `227/1280`
+  (`+0.1773`).
+- **Cross (stratum × field)** (gain / 95% lower): `dense-baseline` `3/16`
+  (`+0.1875`) / `3/64` (`+0.0469`); `dense-chaser` `3/8` (`+0.3750`) / `17/64`
+  (`+0.2656`); `dense-cok001` `7/32` (`+0.2188`) / `7/64` (`+0.1094`);
+  `dense-kiter` `3/16` (`+0.1875`) / `3/32` (`+0.0938`); `dense-shadow` `3/32`
+  (`+0.0938`) / `0` (`+0.0000`); `dense-turtle` `19/128` (`+0.1484`) / `5/128`
+  (`+0.0391`); `open-baseline` `3/8` (`+0.3750`) / `15/64` (`+0.2344`);
+  `open-chaser` `1/8` (`+0.1250`) / `0` (`+0.0000`); `open-cok001` `31/128`
+  (`+0.2422`) / `11/128` (`+0.0859`); `open-kiter` `43/128` (`+0.3359`) /
+  `3/16` (`+0.1875`); `open-shadow` `15/64` (`+0.2344`) / `11/128` (`+0.0859`);
+  `open-turtle` `19/64` (`+0.2969`) / `5/32` (`+0.1562`).
 
 ## Offline evidence (PASS, zero live requests)
 
@@ -135,33 +203,72 @@ Pairwise distinctness: **PASS** on 10 probes, 0 collisions.
   `[108,107,38,89]`/109 turns (44 tie steps), `probe_diag_2`
   `[93,92,66,91]`/94 turns (10 tie steps); gate report equals saved diagnostic
   parity report.
-- Recorded job gates: `strategy`, `sanitizer`, `latency`, `live-parity`,
-  `development-02` (all PASS). `qualification` and `live-paired` remain
-  **unrecorded**, pending independent GLM-5.3 approval. No live games or
-  submissions were made.
+- Recorded offline job gates on `job-1798750415358198693-b6f011c0`: `strategy`
+  (fresh verify report), `sanitizer` (fresh verify report), `latency`,
+  `live-parity`, `development-02`, and `qualification` (all PASS).
+  `live-paired` is verified via `factory.audit` `paired_provenance`.
+
+## Wood 3 live paired screen (PASS — 24 games used)
+
+Executed cleanly under `job-1798750415358198693-b6f011c0` using
+`runs/code_of_kutulu/COK-002.v2.work.plan.json` (leaving frozen
+`runs/code_of_kutulu/COK-002.plan.json` untouched at
+`43da52a82f662c4aca52dbd90ee4df7a73ca1ea65d29111fb084b472c500b3fa`):
+
+- Report: `runs/code_of_kutulu/paired-20261231T210116.787203Z.json` (SHA-256
+  `5b406e869f5bff9f3c2122fb1ba8b0ab64b406122350d6942a381e4fb8b0b07e`), manifest
+  SHA-256 `b425ea5fd803fbf5886c86c19a3d49a25f2057d8d712c6e6d0dbe04ab00e80e9`,
+  cohort SHA-256
+  `1cf549de310c40b26f881832b34766ac2d07a597678723096cc7c8b0738c422c`.
+- Rules: `Wood 3:617227b314bc065ea5b361694af16a9d9c6cb7955443e098e98631b1901dab8e`.
+- Result (from published `COK-002.paired-summary.json`): verdict **`PASS`**,
+  `complete: 12`, `games_used: 24`, candidate **`12-0-0`** (`0` faults) vs
+  baseline **`10-0-2`** (`0` faults), `improved: 2`, `unchanged: 10`,
+  `worsened: 0`, **`mean_gain: 0.16666666666666666`** (`+0.166667`, threshold
+  `min_gain: 0.125`, `min_pairs: 12`).
+- Seat breakdown: seat `0` (`12` pairs) baseline `[10, 0, 2]`, candidate
+  `[12, 0, 0]`, `mean_gain: 0.16666666666666666`.
+- Opponent subsets:
+  - Boss `1947734` (`6` pairs): baseline `5-0-1`, candidate `6-0-0`,
+    `mean_gain: 0.166667`.
+  - Non-Boss (`6` pairs): baseline `5-0-1`, candidate `6-0-0`,
+    `mean_gain: 0.166667`.
+- Published artifacts:
+  - `products/code_of_kutulu/experiments/COK-002.paired-summary.json` (SHA-256
+    `d94acb2187207f1246c067eabb5805728446c2e1d804bef5a5798d08b162e233`)
+  - `products/code_of_kutulu/experiments/COK-002.paired.json` (SHA-256
+    `3445138d1f3ba82aa93f383183db4072424484c1e8a40616a3b93f4bc4bd1d7b`)
+  - `products/code_of_kutulu/experiments/COK-002.plan.json` (SHA-256
+    `ae86c801d74756aa482e42cece77b863bd7a8c92899eac147d2e09e3151620fc`)
+  - `products/code_of_kutulu/experiments/COK-002.gates.json` (SHA-256
+    `ac58d947e2e393b2cac158e6b311c79c58ff426921ff475fe71a235ff0bfd153`)
+  - `products/code_of_kutulu/history/tickets.json` (SHA-256
+    `cf29c015a6e85622af41d809bfea1c180df84843b115a8e4293776b34101ca25`)
 
 ## Prepared live plan
 
-`runs/code_of_kutulu/COK-002.plan.json`: fresh 12 balanced 4-player
-`mode: "match"` pairs, seat 0, sorted `"opponents": [id1,id2,id3]`, Boss
-`1947734` in exactly 6 pairs plus top Wood 3 numeric IDs; 12 distinct triples
-and 12 fresh signed-64-bit seeds disjoint from all `cok002` splits (including
-reserved `qualification-02`), old COK-001 splits, all 3 probe seeds, `COK-001`
-plan seeds and diagnostic target seeds; fresh game IDs `957700001..957700012`;
-sources bound to frozen candidate/baseline; `min_pairs: 12`, `min_gain: 0.125`.
-Dry-run: `12` pairs, `24` missing games, **0** live requests; cohort digest
+`runs/code_of_kutulu/COK-002.plan.json` (immutable frozen plan): 12 balanced
+4-player `mode: "match"` pairs, seat 0, sorted `"opponents": [id1,id2,id3]`,
+Boss `1947734` in exactly 6 pairs plus top Wood 3 numeric IDs; 12 distinct
+triples and 12 fresh signed-64-bit seeds disjoint from all `cok002` splits
+(including `qualification-02`), old COK-001 splits, all 3 probe seeds,
+`COK-001` plan seeds and diagnostic target seeds; fresh game IDs
+`957700001..957700012`; sources bound to frozen candidate/baseline;
+`min_pairs: 12`, `min_gain: 0.125`; cohort digest
 `1cf549de310c40b26f881832b34766ac2d07a597678723096cc7c8b0738c422c`.
 
-## Read-only audit commands for GLM-5.3
+## Read-only audit commands for Gemini Neon (`gemini-4-neon-review`)
+
+Note: `products.code_of_kutulu.experiments.cok002.audit` is the historical
+pre-qualification barrier checker (it expects the original job at
+`running/verify` with zero external ops and unspent `qualification-02`), so it
+is expected to reject the post-screen continuation state.
 
 ```sh
-python3 -B -m products.code_of_kutulu.arena.replay_parity runs/code_of_kutulu/diagnostic_probe/probe_optionless.json runs/code_of_kutulu/diagnostic_probe/probe_diag_1.json runs/code_of_kutulu/diagnostic_probe/probe_diag_2.json --negative-controls
-python3 -B -m products.code_of_kutulu.experiments.cok002.qualify verify-unspent
-python3 -B -m products.code_of_kutulu.experiments.cok002.audit
-python3 -B -m factory.audit --db runs/code_of_kutulu/tickets.sqlite3 job-1798743471122828014-d44c62df
-python3 -B -m factory.job --db runs/code_of_kutulu/tickets.sqlite3 status job-1798743471122828014-d44c62df
-python3 -B -m factory.job --db runs/code_of_kutulu/tickets.sqlite3 --actor deepseek-v4.1-flash-impl run-plan job-1798743471122828014-d44c62df runs/code_of_kutulu/COK-002.plan.json --baseline products/code_of_kutulu/bot.cpp --dry-run
-make PRODUCT=code_of_kutulu test-product
+python3 -B -m factory.audit --db runs/code_of_kutulu/tickets.sqlite3 job-1798750415358198693-b6f011c0
+python3 -B -m factory.job --db runs/code_of_kutulu/tickets.sqlite3 status job-1798750415358198693-b6f011c0
+python3 -B -m factory.job --db runs/code_of_kutulu/tickets.sqlite3 pending --product code_of_kutulu
 make PRODUCT=code_of_kutulu phase2
+python3 -B -m unittest -b factory.tests.test_publish
 python3 -B -m factory.publish hygiene
 ```

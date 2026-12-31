@@ -61,6 +61,30 @@
       "note": "Started bounded job job-1798743471122828014-d44c62df at 428ccb7",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 2008,
+      "ticket": "COK-002",
+      "time": 1798750415.2852833,
+      "action": "requeue",
+      "state": "queued",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": null,
+      "note": "Prior job job-1798743471122828014-d44c62df stopped cleanly (pending=0, games_used=8, max_attempts=2) after audited adapter.py hotfixes c314047d and 5200402a; starting clean continuation job with unchanged frozen candidate/gates/qualification-02.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 2009,
+      "ticket": "COK-002",
+      "time": 1798750415.3584948,
+      "action": "start",
+      "state": "active",
+      "actor": "deepseek-v4.1-flash-impl",
+      "owner": "deepseek-v4.1-flash-impl",
+      "note": "Started bounded job job-1798750415358198693-b6f011c0 at 5200402",
+      "run": null,
+      "sha": null
     }
   ]
 }
