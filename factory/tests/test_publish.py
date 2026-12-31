@@ -743,6 +743,106 @@ class PublishTests(unittest.TestCase):
                 data = json.loads(path.read_text(encoding="utf-8"))
                 self.assertTrue(set(data).issubset(restored_ids))
 
+    def test_multiplayer_sanitize_paired_summary_and_hygiene(self):
+        plan = {
+            "rules": "Gold:" + "2" * 64,
+            "baseline_sha256": "b" * 64,
+            "candidate_sha256": "c" * 64,
+            "min_pairs": 1,
+            "min_gain": 0.25,
+            "pairs": [
+                {
+                    "game_id": 7001,
+                    "options": "seed=7001",
+                    "seat": 3,
+                    "opponents": [10, 20, 30],
+                    "scores": [1.0, 2.0, 3.0, 4.0],
+                    "baseline": str(self.root / "7001-base.json"),
+                    "candidate": str(self.root / "7001-cand.json"),
+                }
+            ],
+        }
+        # Write a candidate replay with a fault on seat 3 to prove _count_role_faults handles seat >= 2.
+        base_rep = {
+            "response": {
+                "log": {
+                    "game_id": 8001,
+                    "agents": [{"index": i, "me": i == 3, "agent_id": i + 10} for i in range(4)],
+                    "scores": [5, 4, 3, 2],
+                    "frames": [],
+                }
+            }
+        }
+        cand_rep = {
+            "response": {
+                "log": {
+                    "game_id": 8002,
+                    "agents": [{"index": i, "me": i == 3, "agent_id": i + 10} for i in range(4)],
+                    "scores": [5, 4, 3, -1],
+                    "frames": [],
+                }
+            }
+        }
+        Path(plan["pairs"][0]["baseline"]).write_text(json.dumps(base_rep))
+        Path(plan["pairs"][0]["candidate"]).write_text(json.dumps(cand_rep))
+        report = {
+            "verdict": "FAIL",
+            "reasons": ["fault"],
+            "complete": 1,
+            "improved": 0,
+            "unchanged": 1,
+            "worsened": 0,
+            "mean_gain": 0.0,
+            "policy": {k: plan[k] for k in ("rules", "baseline_sha256", "candidate_sha256", "min_pairs", "min_gain")},
+            "pairs": [
+                {
+                    "game_id": 7001,
+                    "options": "seed=7001",
+                    "seat": 3,
+                    "opponents": [10, 20, 30],
+                    "baseline": {"game_id": 8001, "result": "lost", "scores": [5, 4, 3, 2], "turns": 10, "report_sha256": "1" * 64},
+                    "candidate": {"game_id": 8002, "result": "lost", "scores": [5, 4, 3, -1], "turns": 10, "report_sha256": "2" * 64},
+                    "gain": 0.0,
+                }
+            ],
+        }
+        summary = publish.summarize_paired_report(plan, report)
+        self.assertEqual(summary["candidate"]["faults"], 1)
+        self.assertEqual(summary["baseline"]["faults"], 0)
+        self.assertIn("3", summary["by_seat"])
+
+        from types import SimpleNamespace
+
+        out_paired = self.root / "products" / "code_of_kutulu" / "experiments" / "COK-001.paired.json"
+        out_plan = self.root / "products" / "code_of_kutulu" / "experiments" / "COK-001.plan.json"
+        res = publish._sanitize_paired_objects(
+            SimpleNamespace(RUNS=self.root / "runs" / "code_of_kutulu"),
+            plan,
+            report,
+            ticket_id="COK-001",
+            out_paired=out_paired,
+            out_plan=out_plan,
+            product="code_of_kutulu",
+            repo_root=self.root,
+        )
+        self.assertEqual(res["pairs"], 1)
+        self.assertEqual(
+            publish.check_hygiene(
+                [str(out_paired.relative_to(self.root)), str(out_plan.relative_to(self.root))],
+                repo_root=self.root,
+            )["issues"],
+            [],
+        )
+        # Hygiene rejects string, bool, and ambiguous opponent/opponents specs in published plan JSON.
+        for bad_pair in (
+            {"game_id": 1, "seat": 0, "opponents": ["10"]},
+            {"game_id": 1, "seat": 0, "opponents": [True]},
+            {"game_id": 1, "seat": 0, "opponent": 10, "opponents": [10]},
+        ):
+            out_plan.write_text(json.dumps({"pairs": [bad_pair]}))
+            with self.assertRaisesRegex(publish.HygieneError, "non-integer opponent"):
+                publish.check_hygiene([str(out_plan.relative_to(self.root))], repo_root=self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

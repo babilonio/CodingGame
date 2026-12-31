@@ -155,10 +155,15 @@ def _check_json_hygiene(rel, text, *, secrets, forbidden_names):
             issues.append(f"{rel}: arena snapshot contains non-anonymized opponent")
     if PAIRED_OR_PLAN_RE.match(rel):
         pairs = data.get("pairs") if isinstance(data, dict) else None
-        if not isinstance(pairs, list) or any(
-            not isinstance(p, dict) or type(p.get("opponent")) is not int for p in pairs
-        ):
+        if not isinstance(pairs, list):
             issues.append(f"{rel}: paired/plan artifact contains non-integer opponent")
+        else:
+            for p in pairs:
+                try:
+                    replay.pair_opponents(p)
+                except ValueError:
+                    issues.append(f"{rel}: paired/plan artifact contains non-integer opponent")
+                    break
     # Deduplicate while preserving order.
     return list(dict.fromkeys(issues))
 
@@ -321,7 +326,7 @@ def export_tickets(product, *, db_path=tickets.DATABASE, out_path=None, repo_roo
     return {"path": str(dest), "tickets": len(exported), "events": len(rows), "restored": True}
 
 
-def _sanitize_side(side):
+def _sanitize_side(side, *, expected_players=2):
     if not isinstance(side, dict):
         raise HygieneError("Paired report side entry must be an object")
     gid = side.get("game_id")
@@ -333,7 +338,7 @@ def _sanitize_side(side):
     scores = side.get("scores")
     if (
         not isinstance(scores, list)
-        or len(scores) != 2
+        or len(scores) != expected_players
         or any(type(v) not in (int, float) for v in scores)
     ):
         raise HygieneError("Paired report side entry has invalid scores")
@@ -398,9 +403,16 @@ def _sanitize_paired_objects(
     for plan_pair, row in zip(plan_pairs, report_pairs, strict=True):
         if not isinstance(plan_pair, dict) or not isinstance(row, dict):
             raise HygieneError("Paired plan/report entry must be an object")
-        for key in ("game_id", "options", "seat", "opponent"):
+        for key in ("game_id", "options", "seat"):
             if plan_pair.get(key) != row.get(key):
                 raise HygieneError(f"Paired plan/report mismatch on {key!r}")
+        if (
+            ("opponent" in plan_pair) != ("opponent" in row)
+            or ("opponents" in plan_pair) != ("opponents" in row)
+            or plan_pair.get("opponent") != row.get("opponent")
+            or plan_pair.get("opponents") != row.get("opponents")
+        ):
+            raise HygieneError("Paired plan/report mismatch on opponent specification")
         if plan_pair.get("expected_options") != row.get("expected_options"):
             raise HygieneError("Paired plan/report mismatch on 'expected_options'")
         if "expected_options" in plan_pair and (
@@ -408,25 +420,30 @@ def _sanitize_paired_objects(
             or not plan_pair["expected_options"].strip()
         ):
             raise HygieneError("Paired plan expected_options must be a non-empty string")
+        try:
+            opps = replay.pair_opponents(row)
+        except ValueError as exc:
+            raise HygieneError("Paired pair opponent must be a numeric agent ID") from exc
         if type(row.get("game_id")) is not int or row["game_id"] <= 0:
             raise HygieneError("Paired pair has invalid game_id")
-        if type(row.get("seat")) is not int or row["seat"] not in (0, 1):
+        if type(row.get("seat")) is not int or not 0 <= row["seat"] <= len(opps):
             raise HygieneError("Paired pair has invalid seat")
-        if type(row.get("opponent")) is not int:
-            raise HygieneError("Paired pair opponent must be a numeric agent ID")
         entry = {
             "game_id": row["game_id"],
             "options": row["options"],
             "seat": row["seat"],
-            "opponent": row["opponent"],
         }
+        if "opponent" in row:
+            entry["opponent"] = row["opponent"]
+        else:
+            entry["opponents"] = list(row["opponents"])
         if plan_pair.get("mode"):
             entry["mode"] = plan_pair["mode"]
         if "expected_options" in plan_pair:
             entry["expected_options"] = plan_pair["expected_options"]
         for role in ("baseline", "candidate"):
             if role in row and row[role] is not None:
-                entry[role] = _sanitize_side(row[role])
+                entry[role] = _sanitize_side(row[role], expected_players=len(opps) + 1)
         if "gain" in row:
             entry["gain"] = row["gain"]
         clean_pairs.append(entry)
@@ -446,13 +463,20 @@ def _sanitize_paired_objects(
     clean_plan_pairs = []
     for index, pair in enumerate(plan_pairs):
         gid = pair["game_id"]
+        try:
+            pair_opps = replay.pair_opponents(pair)
+        except ValueError as exc:
+            raise HygieneError("Paired pair opponent must be a numeric agent ID") from exc
         entry = {
             "game_id": gid,
             "options": pair["options"],
             "seat": pair["seat"],
-            "opponent": pair["opponent"],
-            "scores": pair.get("scores", [0.0, 0.0]),
         }
+        if "opponent" in pair:
+            entry["opponent"] = pair["opponent"]
+        else:
+            entry["opponents"] = list(pair["opponents"])
+        entry["scores"] = pair.get("scores", [0.0] * (len(pair_opps) + 1))
         if pair.get("mode"):
             entry["mode"] = pair["mode"]
         if "expected_options" in pair:
@@ -751,7 +775,7 @@ def _count_role_faults(plan_pairs, report_pairs, role):
             continue
         rep_path = plan_pair.get(role)
         seat = plan_pair.get("seat")
-        if isinstance(rep_path, str) and type(seat) is int and seat in (0, 1):
+        if isinstance(rep_path, str) and type(seat) is int and seat >= 0:
             rp = Path(rep_path)
             if rp.is_file():
                 raw = json.loads(rp.read_text(encoding="utf-8"))

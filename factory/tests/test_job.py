@@ -2712,6 +2712,155 @@ class JobTests(unittest.TestCase):
         self.assertEqual(build_meta["output_name"], "candidate_san")
         self.assertNotIn(str(Path.home()), json.dumps(build_meta))
 
+    def test_multiplayer_paired_plan_4p_match_3p_replay_and_legacy_2p_digest(self):
+        # Legacy 2p cohort digest stays exact and omits 'opponents'.
+        legacy_plan = {
+            "rules": "Gold:" + "1" * 64,
+            "baseline_sha256": "b" * 64,
+            "candidate_sha256": "c" * 64,
+            "min_pairs": 1,
+            "min_gain": 0.1,
+            "pairs": [{"game_id": 42, "options": "seed=42", "seat": 1, "opponent": 999, "scores": [1.0, 2.0]}],
+        }
+        expected_legacy_payload = {
+            "rules": legacy_plan["rules"],
+            "baseline_sha256": legacy_plan["baseline_sha256"],
+            "candidate_sha256": legacy_plan["candidate_sha256"],
+            "min_pairs": 1,
+            "min_gain": 0.1,
+            "pairs": [{"game_id": 42, "options": "seed=42", "seat": 1, "opponent": 999, "scores": [1.0, 2.0]}],
+        }
+        expected_legacy_sha = digest(
+            json.dumps(expected_legacy_payload, sort_keys=True, separators=(",", ":")).encode()
+        )
+        self.assertEqual(job._cohort_digest(legacy_plan), expected_legacy_sha)
+
+        base_src = self.root / "base.cpp"
+        cand_src = self.root / "cand_mp.cpp"
+        cand_bin = self.root / "cand_mp"
+        base_src.write_text("int main(){return 1;}\n")
+        cand_src.write_text("int main(){return 2;}\n")
+        cand_bin.write_bytes(b"ELF-MP")
+        base_sha = digest(base_src.read_bytes())
+        cand_sha = digest(cand_src.read_bytes())
+        rules_tag = "Gold:" + digest(b"mp-rules")
+
+        mp_plan = {
+            "rules": rules_tag,
+            "baseline_sha256": base_sha,
+            "candidate_sha256": cand_sha,
+            "min_pairs": 2,
+            "min_gain": 0.25,
+            "pairs": [
+                {
+                    "game_id": 1001,
+                    "mode": "match",
+                    "options": "seed=1001",
+                    "seat": 0,
+                    "opponents": [11, 22, 33],
+                    "scores": [0.0, 0.0, 0.0, 0.0],
+                },
+                {
+                    "game_id": 1002,
+                    "options": "seed=1002",
+                    "seat": 2,
+                    "opponents": [44, 55],
+                    "scores": [10.0, 5.0, 2.0],
+                },
+            ],
+        }
+        plan_path = self.root / "mp.plan.json"
+        plan_path.write_text(json.dumps(mp_plan))
+
+        j = self.store.start(
+            "T-001",
+            "impl",
+            base_sha="a" * 40,
+            budget={"max_attempts": 2, "max_seconds": 600, "max_games": 4, "max_submits": 1},
+        )
+        jid = j["job_id"]
+        self.store.freeze_candidate(jid, "impl", cand_src, cand_bin)
+        with self.store.transaction() as db:
+            cur = self.store._get(db, jid)
+            cur["artifacts"]["strategy_check"] = {
+                "verdict": "PASS",
+                "binary_sha256": digest(cand_bin.read_bytes()),
+                "source_sha256": cand_sha,
+            }
+            self.store._save(db, cur)
+
+        sent_payloads = []
+        next_gid = {"n": 9000}
+
+        def fake_send(path, payload=None):
+            if path == "/puzzles/mp-demo":
+                return {
+                    "league": "Gold",
+                    "statement": "mp-rules",
+                    "limits": {"requests": {"remaining": 100, "resets_in_seconds": 5}},
+                }
+            if path == "/puzzles/mp-demo/test-games":
+                sent_payloads.append(payload)
+                next_gid["n"] += 1
+                is_cand = "return 2;" in payload["code"]
+                if "opponents" in payload:
+                    opps = payload["opponents"]
+                    seat = 0
+                    opts = payload["game_options"]
+                    scores = [100, 10, 20, 30] if is_cand else [5, 10, 20, 30]
+                else:
+                    opps = [44, 55]
+                    seat = 2
+                    opts = "seed=1002"
+                    scores = [5, 10, 100] if is_cand else [50, 10, 5]
+                agents = []
+                it = iter(opps)
+                for idx in range(len(opps) + 1):
+                    if idx == seat:
+                        agents.append({"index": idx, "me": True, "agent_id": 777})
+                    else:
+                        agents.append({"index": idx, "me": False, "agent_id": next(it)})
+                return {
+                    "status": "done",
+                    "limits": {"requests": {"remaining": 99, "resets_in_seconds": 5}},
+                    "log": {
+                        "game_id": next_gid["n"],
+                        "game_options": opts,
+                        "agents": agents,
+                        "scores": scores,
+                        "frames": [],
+                    },
+                }
+            raise AssertionError(path)
+
+        def mp_summarize(log, orig):
+            replay.verify_identity(log, orig)
+            seat = orig["seat"]
+            s = log["scores"]
+            best_other = max(v for i, v in enumerate(s) if i != seat)
+            res = "won" if s[seat] > best_other else ("draw" if s[seat] == best_other else "lost")
+            return {"game_id": log["game_id"], "scores": s, "turns": 1, "result": res}
+
+        prod = SimpleNamespace(ID="mp-demo", RUNS=self.root / "mp_runs", summarize=mp_summarize)
+        result, _ = self.store.run_paired_plan(
+            jid,
+            "impl",
+            prod,
+            plan_path,
+            base_src,
+            delay_seconds=0.0,
+            check_limits=False,
+            send=fake_send,
+        )
+        self.assertEqual(result["verdict"], "PASS")
+        self.assertEqual(result["mean_gain"], 1.0)
+        match_payloads = [p for p in sent_payloads if "opponents" in p]
+        replay_payloads = [p for p in sent_payloads if "replay_game_id" in p]
+        self.assertEqual(len(match_payloads), 2)
+        self.assertEqual(len(replay_payloads), 2)
+        self.assertTrue(all(p["opponents"] == [11, 22, 33] for p in match_payloads))
+        self.assertTrue(all(p["replay_game_id"] == 1002 for p in replay_payloads))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -17,7 +17,7 @@ Validated by [`factory.job._validate_gate_manifest`](job.py).
 Validated by [`factory.paired`](paired.py) and [`factory.job`](job.py).
 
 - Required top-level keys: `rules` (`"<Tier>:<64-hex-sha256>"`), `baseline_sha256`, `candidate_sha256` (distinct from baseline), `min_pairs` (`>= 1`), `min_gain` (`> 0`), `pairs` (non-empty list).
-- Each pair requires: unique positive `game_id`, `opponent` (integer agent ID), `seat` (`0` or `1`; for fresh `mode: "match"` calls on CodinGame, the tested code is always agent `0`), `options` (non-empty exact string sent to the API), and `scores` (two finite numbers).
+- Each pair requires: unique positive `game_id`, either legacy `"opponent": <int>` (`P=2`, `seat in (0, 1)`) OR `"opponents": [<int>, ...]` (`P = len(opponents) + 1 >= 2`, `seat in 0..P-1`, ordered by ascending non-own seat index), `options` (non-empty exact string sent to the API), and `scores` (`P` finite numbers).
 - Optional `expected_options`: exact multiline string returned by the referee when the server deterministically reorders or expands submitted `options` (for example, Java 8 `Properties`/`Hashtable` order). `verify_identity` compares exact bytes without normalization.
 - Never mutate a frozen pre-play plan: always pass `--work-plan <copy>` to `factory.job run-plan`.
 - Keep zero-history optionless discovery probes outside `plan.json` (paired validation strictly requires non-empty `options`).

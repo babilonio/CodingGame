@@ -208,31 +208,56 @@ def test_game(product, payload, send=request):
     raise RuntimeError("Polling limit exceeded")
 
 
+def pair_opponents(pair):
+    """Return ordered opponent IDs from either legacy 'opponent' or multiplayer 'opponents'."""
+    if not isinstance(pair, dict):
+        raise ValueError("Pair must be an object")
+    has_one = "opponent" in pair
+    has_many = "opponents" in pair
+    if has_one == has_many:
+        raise ValueError("Pair must specify exactly one of 'opponent' or 'opponents'")
+    if has_one:
+        opp = pair["opponent"]
+        if type(opp) is not int:
+            raise ValueError("Pair 'opponent' must be an integer agent ID")
+        return [opp]
+    opps = pair["opponents"]
+    if not isinstance(opps, list) or not opps or any(type(x) is not int for x in opps):
+        raise ValueError("Pair 'opponents' must be a non-empty list of integer agent IDs")
+    return list(opps)
+
+
 def verify_identity(log, original):
+    expected_opponents = pair_opponents(original)
+    player_count = len(expected_opponents) + 1
     seat = original["seat"]
     agents = log["agents"]
-    if (type(seat) is not int or seat not in (0, 1) or len(agents) != 2 or
-            any(type(a["index"]) is not int for a in agents) or
-            {a["index"] for a in agents} != {0, 1}):
+    if (type(seat) is not int or not 0 <= seat < player_count or not isinstance(agents, list) or
+            len(agents) != player_count or
+            any(not isinstance(a, dict) or type(a.get("index")) is not int for a in agents) or
+            {a["index"] for a in agents} != set(range(player_count))):
         raise ValueError("Invalid replay seats")
-    agents = {a["index"]: a for a in agents}
+    by_seat = {a["index"]: a for a in agents}
     expected_options = original.get("expected_options", original["options"])
     if not isinstance(expected_options, str) or not expected_options.strip():
         raise ValueError("Invalid expected_options")
-    if (agents[seat].get("me") is not True or agents[1 - seat].get("me") or
-            agents[1 - seat]["agent_id"] != original["opponent"] or
-            log["game_options"] != expected_options):
+    others = [by_seat[i].get("agent_id") for i in range(player_count) if i != seat]
+    if (by_seat[seat].get("me") is not True or
+            any(by_seat[i].get("me") for i in range(player_count) if i != seat) or
+            others != expected_opponents or
+            log.get("game_options") != expected_options):
         raise ValueError("Seat, opponent or game options differ from the recorded match")
 
 
 def is_candidate_fault(log, seat):
-    """Return True when a replay log confirms an agent fault for integer seat 0 or 1."""
-    if not isinstance(log, dict) or type(seat) is not int or seat not in (0, 1):
+    """Return True when a replay log confirms an agent fault for integer seat >= 0 (P >= 2)."""
+    if not isinstance(log, dict) or type(seat) is not int or seat < 0:
         return False
     scores = log.get("scores")
     negative = (
         isinstance(scores, list)
-        and len(scores) == 2
+        and len(scores) >= 2
+        and seat < len(scores)
         and type(scores[seat]) in (int, float)
         and scores[seat] == -1
     )

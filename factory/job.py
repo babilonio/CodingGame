@@ -448,13 +448,25 @@ def _cohort_pairs(manifest):
     for pair in manifest["pairs"]:
         if not isinstance(pair, dict):
             raise JobError("Malformed paired manifest entry")
-        item = {
-            "game_id": pair["game_id"],
-            "options": pair["options"],
-            "seat": pair["seat"],
-            "opponent": pair["opponent"],
-            "scores": pair.get("scores", [0.0, 0.0]),
-        }
+        if "opponent" in pair and "opponents" not in pair:
+            item = {
+                "game_id": pair["game_id"],
+                "options": pair["options"],
+                "seat": pair["seat"],
+                "opponent": pair["opponent"],
+                "scores": pair.get("scores", [0.0, 0.0]),
+            }
+        elif "opponents" in pair and "opponent" not in pair:
+            opps = list(pair["opponents"])
+            item = {
+                "game_id": pair["game_id"],
+                "options": pair["options"],
+                "seat": pair["seat"],
+                "opponents": opps,
+                "scores": pair.get("scores", [0.0] * (len(opps) + 1)),
+            }
+        else:
+            raise JobError("Malformed paired manifest entry: expected exactly one of opponent or opponents")
         if pair.get("mode"):
             item["mode"] = pair["mode"]
         if "expected_options" in pair:
@@ -1605,6 +1617,7 @@ class JobStore:
                     p.get("game_id") == tgt.get("game_id")
                     and p.get("seat") == tgt.get("seat")
                     and p.get("opponent") == tgt.get("opponent")
+                    and p.get("opponents") == tgt.get("opponents")
                     and p.get("options") == tgt.get("options")
                     and p.get("expected_options") == tgt.get("expected_options")
                     for p in preplay.get("pairs", [])
@@ -1864,10 +1877,11 @@ class JobStore:
         }
         try:
             if target.get("mode") == "match":
+                opp_list = list(target["opponents"]) if "opponents" in target else [target["opponent"]]
                 payload = {
                     "language": language,
                     "code": code,
-                    "opponents": [target["opponent"]],
+                    "opponents": opp_list,
                     "game_options": target["options"],
                 }
             else:
@@ -1877,7 +1891,7 @@ class JobStore:
             candidate_fault = False
             log = response.get("log")
             seat = target.get("seat")
-            if role == "candidate" and isinstance(log, dict) and type(seat) is int and seat in (0, 1):
+            if role == "candidate" and isinstance(log, dict) and type(seat) is int and seat >= 0:
                 replay.verify_identity(log, target)
                 game_id = log.get("game_id")
                 if type(game_id) is int and game_id >= 1 and replay.is_candidate_fault(log, seat):
@@ -2245,13 +2259,23 @@ class JobStore:
             sources = {"baseline": base_path, "candidate": cand_path}
             for index, pair in enumerate(plan["pairs"]):
                 order = ("baseline", "candidate") if index % 2 == 0 else ("candidate", "baseline")
-                target = {
-                    "game_id": pair["game_id"],
-                    "options": pair["options"],
-                    "seat": pair["seat"],
-                    "opponent": pair["opponent"],
-                    "scores": pair.get("scores", [0.0, 0.0]),
-                }
+                if "opponent" in pair and "opponents" not in pair:
+                    target = {
+                        "game_id": pair["game_id"],
+                        "options": pair["options"],
+                        "seat": pair["seat"],
+                        "opponent": pair["opponent"],
+                        "scores": pair.get("scores", [0.0, 0.0]),
+                    }
+                else:
+                    opps = list(pair["opponents"])
+                    target = {
+                        "game_id": pair["game_id"],
+                        "options": pair["options"],
+                        "seat": pair["seat"],
+                        "opponents": opps,
+                        "scores": pair.get("scores", [0.0] * (len(opps) + 1)),
+                    }
                 if pair.get("mode"):
                     target["mode"] = pair["mode"]
                 if "expected_options" in pair:

@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 from factory.runner import digest
-from .replay import is_candidate_fault, verify_identity
+from .replay import is_candidate_fault, pair_opponents, verify_identity
 
 
 class CandidateFault(ValueError):
@@ -27,11 +27,14 @@ def _check_plan(plan):
         raise ValueError("No pairs declared")
     originals = set()
     for pair in plan["pairs"]:
-        if (not isinstance(pair, dict) or type(pair.get("game_id")) is not int or pair["game_id"] <= 0
-                or type(pair.get("seat")) is not int or pair["seat"] not in (0, 1)
-                or type(pair.get("opponent")) is not int or not isinstance(pair.get("options"), str)
+        if not isinstance(pair, dict):
+            raise ValueError("Each pair must specify game_id, seat, opponent(s) and options")
+        opps = pair_opponents(pair)
+        if (type(pair.get("game_id")) is not int or pair["game_id"] <= 0
+                or type(pair.get("seat")) is not int or not 0 <= pair["seat"] <= len(opps)
+                or not isinstance(pair.get("options"), str)
                 or not pair["options"].strip()):
-            raise ValueError("Each pair must specify game_id, seat, opponent and options")
+            raise ValueError("Each pair must specify game_id, seat, opponent(s) and options")
         if "expected_options" in pair and (
                 not isinstance(pair["expected_options"], str) or not pair["expected_options"].strip()):
             raise ValueError("expected_options must be a non-empty string when provided")
@@ -55,7 +58,11 @@ def _read(product, plan, pair, role, used, *, preloaded=None):
     if report["sha256"] != plan[role + "_sha256"] or report["language"] not in ("Python3", "C++"):
         raise ValueError("Unexpected source or language")
     original = report["original"]
-    if (any(original[key] != pair[key] for key in ("game_id", "options", "seat", "opponent"))
+    if (any(original[key] != pair[key] for key in ("game_id", "options", "seat"))
+            or ("opponent" in original) != ("opponent" in pair)
+            or ("opponents" in original) != ("opponents" in pair)
+            or original.get("opponent") != pair.get("opponent")
+            or original.get("opponents") != pair.get("opponents")
             or original.get("expected_options") != pair.get("expected_options")):
         raise ValueError("Report refers to a different target")
     response = report["response"]
@@ -90,7 +97,11 @@ def evaluate(product, manifest, *, preloaded=None):
     fault = False
     credit = {"won": 1, "draw": 0.5, "lost": 0}
     for pair in manifest["pairs"]:
-        row = {k: pair[k] for k in ("game_id", "options", "seat", "opponent")}
+        row = {k: pair[k] for k in ("game_id", "options", "seat")}
+        if "opponent" in pair:
+            row["opponent"] = pair["opponent"]
+        else:
+            row["opponents"] = list(pair["opponents"])
         if "expected_options" in pair:
             row["expected_options"] = pair["expected_options"]
         rows.append(row)

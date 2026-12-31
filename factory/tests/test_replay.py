@@ -78,5 +78,78 @@ class ReplayInspectTests(unittest.TestCase):
             replay.inspect_log(bad)
 
 
+class MultiplayerIdentityAndFaultTests(unittest.TestCase):
+    def _make_log(self, seat=0, opp_ids=(101, 202, 303), options="seed=9", scores=None, frames=None):
+        agents = []
+        opp_iter = iter(opp_ids)
+        total = len(opp_ids) + 1
+        for idx in range(total):
+            if idx == seat:
+                agents.append({"index": idx, "me": True, "agent_id": 777})
+            else:
+                agents.append({"index": idx, "me": False, "agent_id": next(opp_iter)})
+        return {
+            "game_id": 555,
+            "game_options": options,
+            "agents": agents,
+            "scores": list(scores) if scores is not None else [10] * total,
+            "frames": list(frames) if frames is not None else [],
+        }
+
+    def test_verify_identity_supports_p2_p3_p4_and_rejects_invalid_specs(self):
+        # Legacy 2p still works.
+        replay.verify_identity(
+            self._make_log(seat=1, opp_ids=(999,)),
+            {"seat": 1, "opponent": 999, "options": "seed=9"},
+        )
+        # 3p and 4p work for every seat index 0..P-1 with exact opponent ordering.
+        for seat in range(3):
+            replay.verify_identity(
+                self._make_log(seat=seat, opp_ids=(11, 22)),
+                {"seat": seat, "opponents": [11, 22], "options": "seed=9"},
+            )
+        for seat in range(4):
+            replay.verify_identity(
+                self._make_log(seat=seat, opp_ids=(101, 202, 303)),
+                {"seat": seat, "opponents": [101, 202, 303], "options": "seed=9"},
+            )
+        # Wrong opponent order rejected.
+        with self.assertRaisesRegex(ValueError, "differ"):
+            replay.verify_identity(
+                self._make_log(seat=2, opp_ids=(101, 202, 303)),
+                {"seat": 2, "opponents": [101, 303, 202], "options": "seed=9"},
+            )
+        # Both opponent and opponents rejected.
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            replay.verify_identity(
+                self._make_log(seat=0, opp_ids=(101,)),
+                {"seat": 0, "opponent": 101, "opponents": [101], "options": "seed=9"},
+            )
+        # Bool rejected for both single and list forms.
+        with self.assertRaisesRegex(ValueError, "integer"):
+            replay.pair_opponents({"opponent": True})
+        with self.assertRaisesRegex(ValueError, "non-empty list of integer"):
+            replay.pair_opponents({"opponents": [101, False]})
+        with self.assertRaisesRegex(ValueError, "non-empty list of integer"):
+            replay.pair_opponents({"opponents": []})
+        # Missing both rejected.
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            replay.pair_opponents({"seat": 0})
+
+    def test_is_candidate_fault_supports_seats_above_one(self):
+        log_neg = self._make_log(seat=2, opp_ids=(11, 22, 33), scores=[5, 4, -1, 2])
+        self.assertTrue(replay.is_candidate_fault(log_neg, 2))
+        self.assertFalse(replay.is_candidate_fault(log_neg, 3))
+        log_err = self._make_log(
+            seat=3,
+            opp_ids=(11, 22, 33),
+            scores=[5, 4, 3, 0],
+            frames=[{"frame": 1, "agent": 3, "error": "timeout"}],
+        )
+        self.assertTrue(replay.is_candidate_fault(log_err, 3))
+        self.assertFalse(replay.is_candidate_fault(log_err, 0))
+        self.assertFalse(replay.is_candidate_fault(log_err, -1))
+
+
 if __name__ == "__main__":
     unittest.main()
