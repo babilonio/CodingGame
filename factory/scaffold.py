@@ -437,9 +437,124 @@ See [arena commands](../../../factory/README.md#offline-arena).
     return list(paths)
 
 
+def scaffold_experiment(
+    product,
+    ticket_id,
+    *,
+    env_fingerprint,
+    target_tier="Legend",
+    priority=1,
+    title=None,
+    root=Path("."),
+    dry_run=False,
+):
+    """Create validated starter experiment templates without enrolling or executing anything."""
+    from factory import campaign, job as job_mod, tickets
+
+    if not re.fullmatch("[a-z][a-z0-9_]*", product):
+        raise ValueError("Expected a lowercase product slug")
+    if not re.fullmatch(r"[A-Z][A-Z0-9]*-[0-9]+", ticket_id):
+        raise ValueError("Use a ticket ID such as ABC-001")
+    if not re.fullmatch(r"[^:]+:[0-9a-f]{64}", env_fingerprint):
+        raise ValueError("Expected env_fingerprint format '<Tier>:<64-hex-sha256>'")
+    if not isinstance(target_tier, str) or not target_tier.strip():
+        raise ValueError("target_tier must be a non-empty string")
+    root = Path(root)
+    prod_dir = root / "products" / product
+    if prod_dir.is_symlink() or not prod_dir.is_dir():
+        raise ValueError(f"Product directory not found: products/{product}")
+    exp_rel = Path("products") / product / "experiments" / ticket_id.lower().replace("-", "")
+    exp_abs = root / exp_rel
+    if exp_abs.parent.is_symlink() or exp_abs.exists() or exp_abs.is_symlink():
+        raise FileExistsError(f"Refusing to overwrite or follow links at {exp_rel}")
+
+    objective = {
+        "campaign_id": f"{product.replace('_', '-')}-{target_tier.strip().lower()}-01",
+        "product": product,
+        "connector": "codingame",
+        "goal_predicate": {
+            "target_metric": "tier",
+            "operator": "==",
+            "target_value": target_tier.strip(),
+            "require_settled": True,
+            "min_settled_samples": 1,
+        },
+        "budgets": {
+            "cost_meter": f"{ticket_id.lower()}-meter",
+            "max_cost_units": 12,
+            "max_wall_seconds": 172800,
+            "max_tickets": 12,
+            "max_external_evals": 160,
+            "max_releases": 6,
+            "max_stagnant_cycles": 3,
+        },
+        "authority": {"release_authorized": False, "rollback_authorized": False},
+    }
+    campaign.validate_objective(objective)
+
+    ticket_doc = {
+        "id": ticket_id,
+        "priority": int(priority),
+        "title": title or f"{ticket_id} candidate for {target_tier.strip()}",
+        "evidence": f"{env_fingerprint} baseline evidence pending.",
+        "criteria": "Pass local parity, sanitizer, latency, independent review, sealed matrix, and paired live screen.",
+        "replays": [],
+    }
+    tickets.validate(ticket_doc)
+
+    mod_prefix = f"products.{product}.experiments.{ticket_id.lower().replace('-', '')}"
+    gates_doc = {
+        "manifest_version": 1,
+        "env_fingerprint": env_fingerprint,
+        "gates": [
+            {"gate_id": "strategy", "kind": "verify", "runner": "factory.job", "required": True},
+            {"gate_id": "sanitizer", "kind": "sanitizer", "runner": "factory.job", "required": True},
+            {"gate_id": "parity", "kind": "custom", "runner": f"{mod_prefix}.parity", "required": True},
+            {"gate_id": "latency", "kind": "latency", "runner": f"{mod_prefix}.latency", "required": True},
+            {"gate_id": "matrix", "kind": "offline_matrix", "runner": f"{mod_prefix}.qualify", "required": True},
+            {"gate_id": "paired", "kind": "live_paired", "runner": "factory.job", "required": True},
+        ],
+    }
+    job_mod._validate_gate_manifest(gates_doc)
+
+    audit_tpl = f'''"""Phase-aware audit skeleton for {ticket_id}.
+
+Implement product-specific ledger, matrix, and seed checks before returning PASS.
+"""
+
+
+def audit(phase="auto"):
+    raise NotImplementedError(
+        "Implement product-specific pre/post-qualification checks for {ticket_id} (phase={{phase!r}})."
+    )
+
+
+if __name__ == "__main__":
+    audit()
+'''
+    files = {
+        exp_rel / "objective.template.json": _json(objective),
+        exp_rel / "ticket.template.json": _json(ticket_doc),
+        exp_rel / "gates.template.json": _json(gates_doc),
+        exp_rel / "audit.py": audit_tpl,
+    }
+    if not dry_run:
+        exp_abs.mkdir(parents=True)
+        try:
+            for rel, text in files.items():
+                dest = root / rel
+                with dest.open("x", encoding="utf-8") as stream:
+                    stream.write(text)
+        except BaseException:
+            shutil.rmtree(exp_abs)
+            raise
+    return list(files)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    new = parser.add_subparsers(required=True).add_parser("new")
+    sub = parser.add_subparsers(dest="command", required=True)
+    new = sub.add_parser("new")
     new.add_argument("slug")
     new.add_argument("--puzzle-id", required=True)
     new.add_argument("--lines", required=True, type=_parse_lines)
@@ -448,9 +563,41 @@ def main(argv=None):
     new.add_argument("--root", type=Path, default=Path("."))
     new.add_argument("--dry-run", action="store_true")
     new.add_argument("--with-reference", action="store_true")
+
+    exp = sub.add_parser("experiment")
+    exp.add_argument("product")
+    exp.add_argument("ticket_id")
+    exp.add_argument("--env-fingerprint", required=True)
+    exp.add_argument("--target-tier", default="Legend")
+    exp.add_argument("--priority", type=int, default=1)
+    exp.add_argument("--title")
+    exp.add_argument("--root", type=Path, default=Path("."))
+    exp.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     try:
-        for path in scaffold(**vars(args)):
+        if args.command == "new":
+            paths = scaffold(
+                args.slug,
+                args.puzzle_id,
+                args.lines,
+                first_ms=args.first_ms,
+                turn_ms=args.turn_ms,
+                root=args.root,
+                dry_run=args.dry_run,
+                with_reference=args.with_reference,
+            )
+        else:
+            paths = scaffold_experiment(
+                args.product,
+                args.ticket_id,
+                env_fingerprint=args.env_fingerprint,
+                target_tier=args.target_tier,
+                priority=args.priority,
+                title=args.title,
+                root=args.root,
+                dry_run=args.dry_run,
+            )
+        for path in paths:
             print(path)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

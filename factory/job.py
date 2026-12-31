@@ -8,13 +8,16 @@ import argparse
 from contextlib import closing, contextmanager, nullcontext
 import importlib
 import json
+import math
 import os
 from pathlib import Path
 import re
 import secrets
+import signal
 import sqlite3
 import subprocess
 import tempfile
+import threading
 import time
 from datetime import datetime, timezone
 from urllib.error import HTTPError
@@ -338,6 +341,82 @@ def _check_returned_limits(limits, remaining_missing):
             )
 
 
+def _validate_lease_seconds(lease_seconds):
+    if (
+        isinstance(lease_seconds, bool)
+        or not isinstance(lease_seconds, (int, float))
+        or not math.isfinite(lease_seconds)
+        or lease_seconds <= 0
+    ):
+        raise JobError("lease_seconds must be a positive finite number")
+    return float(lease_seconds)
+
+
+def _renew_lease(job, ts, lease_seconds=None):
+    dur = (
+        _validate_lease_seconds(lease_seconds)
+        if lease_seconds is not None
+        else float(job["artifacts"].get("lease_seconds", DEFAULT_LEASE_SECONDS))
+    )
+    deadline = job["created_at"] + job["budget"]["max_seconds"]
+    new_exp = ts + dur
+    job["lease_expires"] = min(new_exp, deadline) if ts <= deadline else new_exp
+    return job["lease_expires"]
+
+
+def _pace_wait_seconds(limits, remaining_missing):
+    """Return seconds to wait before launching 1 game under auto-pace, or raise on long-window shortage."""
+    if not isinstance(limits, dict):
+        raise JobError("Malformed /limits response")
+    wait = 0
+    windows = _quota_windows(limits.get("test_games"), "test_games")
+    for window in windows:
+        if (
+            not isinstance(window, dict)
+            or type(window.get("remaining")) is not int
+            or type(window.get("window_seconds")) is not int
+            or window["window_seconds"] <= 0
+        ):
+            raise JobError("Malformed test_games quota window in /limits response")
+        name = window.get("name", f"{window['window_seconds']}s")
+        reset = window.get("resets_in_seconds", 10)
+        win_s = window["window_seconds"]
+        rem = window["remaining"]
+        if win_s > 300:
+            if rem < remaining_missing:
+                raise BudgetExceeded(
+                    f"Insufficient CodinGame quota in {name}: {rem} remaining, "
+                    f"{remaining_missing} required (resets in {reset}s)"
+                )
+        elif rem < 1:
+            wait = max(wait, max(1, int(reset) + 2) if isinstance(reset, (int, float)) else 12)
+    req_rem = replay._requests_remaining(limits)
+    if req_rem is None:
+        raise JobError("Missing request quota in /limits response")
+    if req_rem < 2:
+        req_obj = limits.get("requests")
+        if not isinstance(req_obj, dict) and isinstance(limits.get("limits"), dict):
+            req_obj = limits["limits"].get("requests")
+        reset = req_obj.get("resets_in_seconds", 10) if isinstance(req_obj, dict) else 10
+        wait = max(wait, max(1, int(reset) + 2) if isinstance(reset, (int, float)) else 12)
+    return wait
+
+
+def _sleep_interruptible(seconds, should_stop, sleep_fn=time.sleep):
+    if seconds <= 0:
+        return False
+    if sleep_fn is not time.sleep:
+        sleep_fn(seconds)
+        return should_stop()
+    deadline = time.monotonic() + seconds
+    while not should_stop():
+        left = deadline - time.monotonic()
+        if left <= 0:
+            return False
+        sleep_fn(min(0.5, left))
+    return True
+
+
 def _atomic_write_json(path, payload):
     dest = Path(path)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -526,6 +605,7 @@ class JobStore:
     ):
         actor = tickets.field(actor, "Actor", 60)
         cfg = _validate_budget(budget)
+        lease_dur = _validate_lease_seconds(lease_seconds)
         meter_snapshot = None
         if meter is not None:
             if not isinstance(meter, meter_mod.CostMeter):
@@ -608,7 +688,11 @@ class JobStore:
                     ts,
                     json.dumps(cfg),
                     json.dumps(usage),
-                    json.dumps({"cost_meter": meter_snapshot} if meter_snapshot is not None else {}),
+                    json.dumps(
+                        {"cost_meter": meter_snapshot, "lease_seconds": lease_dur}
+                        if meter_snapshot is not None
+                        else {"lease_seconds": lease_dur}
+                    ),
                 ),
             )
             self._log(db, job_id, actor, "create", {"ticket": ticket_id, "base_sha": sha, "budget": cfg}, ts)
@@ -675,12 +759,15 @@ class JobStore:
             ).fetchall()
             return [self._decode(r) for r in rows]
 
-    def heartbeat(self, job_id, actor, lease_seconds=DEFAULT_LEASE_SECONDS, now=None):
+    def heartbeat(self, job_id, actor, lease_seconds=None, now=None):
         ts = time.time() if now is None else now
+        explicit_dur = _validate_lease_seconds(lease_seconds) if lease_seconds is not None else None
         with self.transaction() as db:
             job = self._get(db, job_id)
-            self._check_admissible(job, ts, actor=actor, check_lease=False)
-            job["lease_expires"] = ts + lease_seconds
+            self._check_admissible(job, ts, actor=actor, check_lease=True)
+            if explicit_dur is not None:
+                job["artifacts"]["lease_seconds"] = explicit_dur
+            _renew_lease(job, ts, explicit_dur)
             self._save(db, job, ts)
             self._log(db, job_id, actor, "heartbeat", {"lease_expires": job["lease_expires"]}, ts)
             return job
@@ -713,9 +800,10 @@ class JobStore:
             self._log(db, job_id, actor, "block", {"reason": reason}, ts)
             return job
 
-    def resume(self, job_id, actor, lease_seconds=DEFAULT_LEASE_SECONDS, now=None):
+    def resume(self, job_id, actor, lease_seconds=None, now=None):
         """Resume an interrupted or expired-lease job without duplicating external calls."""
         actor = tickets.field(actor, "Actor", 60)
+        explicit_dur = _validate_lease_seconds(lease_seconds) if lease_seconds is not None else None
         ts = time.time() if now is None else now
         stop_error = None
         with self.transaction() as db:
@@ -724,7 +812,7 @@ class JobStore:
                 raise BudgetExceeded(f"Job stopped: {job['stop_reason']}")
             if job["state"] in ("completed", "failed"):
                 raise JobError(f"Cannot resume terminal job in state {job['state']}")
-            if job["state"] == "running" and job["actor"] != actor and ts < job["lease_expires"]:
+            if job["state"] == "running" and job["actor"] != actor and ts <= job["lease_expires"]:
                 raise Conflict(f"Lease still held by {job['actor']} until {job['lease_expires']}")
             pending = db.execute(
                 "SELECT op_id, kind, op_key, payload FROM external_ops WHERE job_id=? AND state='pending'",
@@ -755,7 +843,9 @@ class JobStore:
                 job["state"] = "running"
                 job["attempt"] = next_attempt
                 job["usage"]["attempts"] = next_attempt
-                job["lease_expires"] = ts + lease_seconds
+                if explicit_dur is not None:
+                    job["artifacts"]["lease_seconds"] = explicit_dur
+                _renew_lease(job, ts, explicit_dur)
                 job["stop_reason"] = ""
                 self._save(db, job, ts)
                 self._log(db, job_id, actor, "resume", {"attempt": next_attempt, "stage": job["stage"]}, ts)
@@ -810,6 +900,8 @@ class JobStore:
                     or preplay.get("candidate_sha256") != src_sha
                 ):
                     raise JobError(f"Gate {gid!r} (live_paired) pre-play cohort freeze is incomplete or mismatched")
+                if spec.get("config_sha256") and preplay.get("raw_sha256") != spec["config_sha256"]:
+                    raise JobError(f"Gate {gid!r} (live_paired) pre-play plan digest does not match frozen manifest")
                 if not isinstance(ev, dict) or ev.get("verdict") != "PASS" or ev.get("candidate_sha256") != src_sha:
                     raise JobError(f"Gate {gid!r} (live_paired) has not passed paired evaluation")
                 if ev.get("preplay_cohort_sha256") != preplay_cohort or ev.get("rules") != env_fp:
@@ -1040,6 +1132,7 @@ class JobStore:
                     art["gate_results"] = {}
                 else:
                     art.pop("gate_results", None)
+            _renew_lease(job, ts)
             self._save(db, job, ts)
             self._log(
                 db,
@@ -1077,6 +1170,7 @@ class JobStore:
             art["gate_manifest"] = normalized
             art["gate_manifest_sha256"] = manifest_sha
             art.setdefault("gate_results", {})
+            _renew_lease(job, ts)
             self._save(db, job, ts)
             self._log(
                 db,
@@ -1178,6 +1272,7 @@ class JobStore:
             art.setdefault("gate_results", {})[gate_id] = record
             art.pop("review", None)
             art.pop("release", None)
+            _renew_lease(job, ts)
             self._save(db, job, ts)
             self._log(
                 db,
@@ -1314,6 +1409,7 @@ class JobStore:
                 }
                 job["artifacts"]["sanitizer_check"] = pending_meta
                 job["artifacts"].setdefault("candidate_history", {}).setdefault(src_sha, {})["sanitizer_check"] = pending_meta
+                _renew_lease(job, pending_ts)
                 self._save(db, job, pending_ts)
                 self._log(
                     db,
@@ -1448,6 +1544,7 @@ class JobStore:
                     {"stage": "sanitize", "verdict": san_meta["verdict"], "verify_id": verify_id, "count": san_meta["count"]},
                     ts2,
                 )
+            _renew_lease(job, ts2)
             self._save(db, job, ts2)
             return report
 
@@ -1814,6 +1911,9 @@ class JobStore:
         baseline_language=None,
         delay_seconds=1.5,
         check_limits=True,
+        auto_pace=False,
+        max_pace_wait_seconds=600.0,
+        sleep_fn=time.sleep,
         send=replay.request,
         connector=None,
         scheduler=None,
@@ -1822,19 +1922,24 @@ class JobStore:
         """Execute missing games in a predeclared paired plan in alternating order, then screen."""
         if connector is not None and send is replay.request:
             send = _connector_eval_send(connector, product.ID)
-        lock_ctx = path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
-        with lock_ctx:
+        plan_file = Path(plan_path).resolve()
+        plan_lock = path_lock(plan_file.with_suffix(plan_file.suffix + ".lock")) if not dry_run else nullcontext()
+        with plan_lock:
             return self._run_paired_plan_body(
                 job_id,
                 actor,
                 product,
-                plan_path,
+                plan_file,
                 baseline_source,
                 language=language,
                 baseline_language=baseline_language,
                 delay_seconds=delay_seconds,
                 check_limits=check_limits,
+                auto_pace=auto_pace,
+                max_pace_wait_seconds=max_pace_wait_seconds,
+                sleep_fn=sleep_fn,
                 send=send,
+                scheduler=scheduler,
                 dry_run=dry_run,
             )
 
@@ -1850,9 +1955,16 @@ class JobStore:
         baseline_language=None,
         delay_seconds=1.5,
         check_limits=True,
+        auto_pace=False,
+        max_pace_wait_seconds=600.0,
+        sleep_fn=time.sleep,
         send=replay.request,
+        scheduler=None,
         dry_run=False,
     ):
+        def _acct_lock():
+            return path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
+
         plan_file = Path(plan_path).resolve()
         raw_plan = plan_file.read_bytes()
         raw_sha = digest(raw_plan)
@@ -1867,10 +1979,50 @@ class JobStore:
             cand_sha = job["artifacts"]["candidate_source_sha256"]
             existing_preplay = job["artifacts"].get("preplay_plan")
             gate_manifest = job["artifacts"].get("gate_manifest")
+            job_created_at = job["created_at"]
+            job_max_seconds = job["budget"]["max_seconds"]
+            completed_rows = db.execute(
+                "SELECT op_key, payload FROM external_ops WHERE job_id=? AND kind='test_game' AND state='completed'",
+                (job_id,),
+            ).fetchall()
         if plan.get("baseline_sha256") != base_sha or plan.get("candidate_sha256") != cand_sha:
             raise JobError("Plan source hashes do not match baseline and frozen candidate")
         if digest(cand_path.read_bytes()) != cand_sha:
             raise JobError("Candidate source changed on disk before paired plan")
+        paired_cfg_sha = None
+        if isinstance(gate_manifest, dict):
+            for spec in gate_manifest.get("gates") or []:
+                if spec.get("kind") == "live_paired" and spec.get("config_sha256"):
+                    paired_cfg_sha = spec["config_sha256"]
+                    break
+        if existing_preplay is not None and paired_cfg_sha is not None:
+            if existing_preplay.get("raw_sha256") != paired_cfg_sha:
+                raise JobError("Pre-play plan digest does not match frozen live_paired config_sha256")
+
+        if not dry_run and existing_preplay is not None:
+            completed_by_key = {
+                row["op_key"]: json.loads(row["payload"]) for row in completed_rows
+            }
+            recovered = False
+            for pair in plan["pairs"]:
+                for role, expected_sha in (("baseline", base_sha), ("candidate", cand_sha)):
+                    cur_path = pair.get(role)
+                    if cur_path and Path(cur_path).is_file():
+                        continue
+                    op_key = f"{job_id}:game:{pair['game_id']}:{role}:{expected_sha[:12]}"
+                    payload = completed_by_key.get(op_key)
+                    if (
+                        isinstance(payload, dict)
+                        and payload.get("provenance_verified") is True
+                        and payload.get("cohort_sha256") == existing_preplay.get("cohort_sha256")
+                        and payload.get("report")
+                        and Path(payload["report"]).is_file()
+                    ):
+                        pair[role] = payload["report"]
+                        recovered = True
+            if recovered:
+                _atomic_write_json(plan_file, plan)
+
         missing = sum(
             1
             for p in plan["pairs"]
@@ -1889,6 +2041,9 @@ class JobStore:
             p.get(role) for p in plan["pairs"] for role in ("baseline", "candidate")
         ):
             raise JobError("Cannot freeze pre-play plan with pre-populated report paths")
+        if existing_preplay is None and paired_cfg_sha is not None and isinstance(plan.get("rules"), str) and plan["rules"].strip():
+            if raw_sha != paired_cfg_sha:
+                raise JobError("Paired plan raw SHA-256 does not match frozen live_paired config_sha256")
         if isinstance(plan.get("rules"), str) and plan["rules"].strip():
             if isinstance(gate_manifest, dict) and plan["rules"] != gate_manifest.get("env_fingerprint"):
                 raise JobError("Paired plan rules do not match frozen gate manifest env_fingerprint")
@@ -1900,147 +2055,227 @@ class JobStore:
                 raise JobError(
                     f"Invalid paired plan: {len(plan['pairs'])} pairs fewer than min_pairs {plan['min_pairs']}"
                 )
-        if missing > 0 and check_limits:
-            limits = send(f"/limits?puzzle={product.ID}")
-            _check_test_game_quota(limits, missing)
-        if missing > 0:
-            puzzle = send(f"/puzzles/{product.ID}")
-            rem = replay._requests_remaining(puzzle.get("limits"))
-            if rem is None:
-                raise JobError("Missing or malformed request quota in /puzzles response")
-            if rem < 2:
-                raise BudgetExceeded("Insufficient request quota to read rules fingerprint")
-            live_rules = puzzle["league"] + ":" + digest(puzzle["statement"].encode())
-            if isinstance(gate_manifest, dict) and live_rules != gate_manifest.get("env_fingerprint"):
-                raise JobError("Paired plan rules do not match frozen gate manifest env_fingerprint")
-            if isinstance(plan.get("rules"), str) and plan["rules"].strip():
-                if plan["rules"] != live_rules:
-                    raise JobError(
-                        f"Plan rules {plan['rules']} do not match live rules {live_rules}"
-                    )
-            else:
-                plan["rules"] = live_rules
-                _atomic_write_json(plan_file, plan)
-                raw_plan = plan_file.read_bytes()
-                raw_sha = digest(raw_plan)
-        try:
-            paired._check_plan(plan)
-        except ValueError as exc:
-            raise JobError(f"Invalid paired plan: {exc}") from exc
-        if len(plan["pairs"]) < plan["min_pairs"]:
-            raise JobError(
-                f"Invalid paired plan: {len(plan['pairs'])} pairs fewer than min_pairs {plan['min_pairs']}"
+
+        drain_requested = False
+        prev_handlers = {}
+        is_main = threading.current_thread() is threading.main_thread()
+
+        def _handle_drain(_signum, _frame):
+            nonlocal drain_requested
+            drain_requested = True
+
+        def _should_stop():
+            return drain_requested
+
+        def _is_paused():
+            if drain_requested:
+                return True
+            with self.transaction(write=False) as db:
+                fresh = self._get(db, job_id)
+                return bool(fresh["stop_requested"] or fresh["state"] != "running")
+
+        def _pause_result(remaining_count):
+            return (
+                {
+                    "verdict": "PAUSED",
+                    "paused": True,
+                    "remaining_games": remaining_count,
+                    "reasons": ["Paused cleanly between games"],
+                },
+                plan_file,
             )
-        if digest(base_path.read_bytes()) != base_sha:
-            raise JobError("Baseline source changed on disk before paired plan freeze")
-        if digest(cand_path.read_bytes()) != cand_sha:
-            raise JobError("Candidate source changed on disk before paired plan freeze")
-        cohort_sha = _cohort_digest(plan)
-        if existing_preplay is not None:
-            if existing_preplay.get("rules") != plan["rules"]:
-                raise JobError("Paired plan rules do not match pre-play freeze")
-            if existing_preplay.get("cohort_sha256") != cohort_sha:
-                raise JobError("Paired plan cohort does not match pre-play freeze")
-        if existing_preplay is None:
-            recorded_at_ts = time.time()
-            recorded_at = datetime.now(timezone.utc).isoformat()
-            preplay = {
-                "cohort_sha256": cohort_sha,
-                "raw_sha256": raw_sha,
-                "rules": plan["rules"],
-                "pairs": cohort_pairs,
-                "min_pairs": plan.get("min_pairs"),
-                "min_gain": plan.get("min_gain"),
-                "baseline_sha256": base_sha,
-                "candidate_sha256": cand_sha,
-                "recorded_at": recorded_at,
-                "recorded_at_ts": recorded_at_ts,
-            }
-            with self.transaction() as db:
-                job = self._get(db, job_id)
-                self._check_admissible(job, time.time(), actor=actor)
-                if (
-                    job["artifacts"].get("candidate_source_sha256") != cand_sha
-                    or Path(job["artifacts"]["candidate_source"]).resolve() != cand_path
-                ):
-                    raise JobError("Frozen candidate changed before paired plan freeze")
-                if digest(base_path.read_bytes()) != base_sha:
-                    raise JobError("Baseline source changed on disk before paired plan freeze")
-                if digest(cand_path.read_bytes()) != cand_sha:
-                    raise JobError("Candidate source changed on disk before paired plan freeze")
-                prior = job["artifacts"].get("preplay_plan")
-                if prior is not None:
-                    if prior.get("rules") != plan["rules"] or prior.get("cohort_sha256") != cohort_sha:
-                        raise JobError("Paired plan cohort does not match pre-play freeze")
+
+        def _wait_for_pace(remaining_count):
+            if not check_limits or remaining_count < 1:
+                return True
+            while True:
+                if _is_paused():
+                    return False
+                with _acct_lock():
+                    limits = send(f"/limits?puzzle={product.ID}")
+                if not auto_pace:
+                    _check_test_game_quota(limits, remaining_count)
+                    return True
+                wait_s = _pace_wait_seconds(limits, remaining_count)
+                if wait_s <= 0:
+                    return True
+                if wait_s > max_pace_wait_seconds:
+                    raise BudgetExceeded(
+                        f"Auto-pace wait {wait_s}s exceeds max_pace_wait_seconds={max_pace_wait_seconds}s"
+                    )
+                if time.time() + wait_s - job_created_at > job_max_seconds:
+                    raise BudgetExceeded("Elapsed time budget would be exceeded while auto-pacing")
+                if _sleep_interruptible(wait_s, _should_stop, sleep_fn):
+                    return False
+
+        if is_main:
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                try:
+                    prev_handlers[sig] = signal.signal(sig, _handle_drain)
+                except ValueError:
+                    pass
+        try:
+            if missing > 0 and check_limits:
+                if not _wait_for_pace(missing):
+                    return _pause_result(missing)
+            if missing > 0:
+                with _acct_lock():
+                    puzzle = send(f"/puzzles/{product.ID}")
+                rem = replay._requests_remaining(puzzle.get("limits"))
+                if rem is None:
+                    raise JobError("Missing or malformed request quota in /puzzles response")
+                if rem < 2:
+                    raise BudgetExceeded("Insufficient request quota to start and poll a test game")
+                live_rules = puzzle["league"] + ":" + digest(puzzle["statement"].encode())
+                if isinstance(gate_manifest, dict) and live_rules != gate_manifest.get("env_fingerprint"):
+                    raise JobError("Paired plan rules do not match frozen gate manifest env_fingerprint")
+                if isinstance(plan.get("rules"), str) and plan["rules"].strip():
+                    if plan["rules"] != live_rules:
+                        raise JobError(
+                            f"Plan rules {plan['rules']} do not match live rules {live_rules}"
+                        )
                 else:
-                    job["artifacts"]["preplay_plan"] = preplay
-                    job["artifacts"].setdefault("candidate_history", {}).setdefault(cand_sha, {})["preplay_plan"] = preplay
-                    self._save(db, job)
-                    self._log(
-                        db,
-                        job_id,
-                        actor,
-                        "preplay_plan",
-                        {
-                            "cohort_sha256": cohort_sha,
-                            "raw_sha256": raw_sha,
-                            "pairs": len(cohort_pairs),
-                            "rules": plan["rules"],
-                        },
-                    )
-
-        def _write_plan():
-            _atomic_write_json(plan_file, plan)
-
-        remaining_missing = missing
-        sources = {"baseline": base_path, "candidate": cand_path}
-        for index, pair in enumerate(plan["pairs"]):
-            order = ("baseline", "candidate") if index % 2 == 0 else ("candidate", "baseline")
-            target = {
-                "game_id": pair["game_id"],
-                "options": pair["options"],
-                "seat": pair["seat"],
-                "opponent": pair["opponent"],
-                "scores": pair.get("scores", [0.0, 0.0]),
-            }
-            if pair.get("mode"):
-                target["mode"] = pair["mode"]
-            for role in order:
-                if pair.get(role) and Path(pair[role]).is_file():
-                    continue
-                self.heartbeat(job_id, actor)
-                res = self.run_test_game(
-                    job_id,
-                    actor,
-                    product,
-                    target,
-                    role,
-                    sources[role],
-                    language=(baseline_language or language) if role == "baseline" else language,
-                    cohort_sha256=cohort_sha,
-                    expected_rules=plan["rules"],
-                    expected_sha256=base_sha if role == "baseline" else cand_sha,
-                    expected_sources={
-                        "baseline": (base_path, base_sha),
-                        "candidate": (cand_path, cand_sha),
-                    },
-                    send=send,
+                    plan["rules"] = live_rules
+                    _atomic_write_json(plan_file, plan)
+                    raw_plan = plan_file.read_bytes()
+                    raw_sha = digest(raw_plan)
+                    if existing_preplay is None and paired_cfg_sha is not None and raw_sha != paired_cfg_sha:
+                        raise JobError("Paired plan raw SHA-256 does not match frozen live_paired config_sha256")
+            try:
+                paired._check_plan(plan)
+            except ValueError as exc:
+                raise JobError(f"Invalid paired plan: {exc}") from exc
+            if len(plan["pairs"]) < plan["min_pairs"]:
+                raise JobError(
+                    f"Invalid paired plan: {len(plan['pairs'])} pairs fewer than min_pairs {plan['min_pairs']}"
                 )
-                if res["rules"] != plan["rules"]:
-                    self.block(
+            if digest(base_path.read_bytes()) != base_sha:
+                raise JobError("Baseline source changed on disk before paired plan freeze")
+            if digest(cand_path.read_bytes()) != cand_sha:
+                raise JobError("Candidate source changed on disk before paired plan freeze")
+            cohort_sha = _cohort_digest(plan)
+            if existing_preplay is not None:
+                if existing_preplay.get("rules") != plan["rules"]:
+                    raise JobError("Paired plan rules do not match pre-play freeze")
+                if existing_preplay.get("cohort_sha256") != cohort_sha:
+                    raise JobError("Paired plan cohort does not match pre-play freeze")
+            if existing_preplay is None:
+                recorded_at_ts = time.time()
+                recorded_at = datetime.now(timezone.utc).isoformat()
+                preplay = {
+                    "cohort_sha256": cohort_sha,
+                    "raw_sha256": raw_sha,
+                    "rules": plan["rules"],
+                    "pairs": cohort_pairs,
+                    "min_pairs": plan.get("min_pairs"),
+                    "min_gain": plan.get("min_gain"),
+                    "baseline_sha256": base_sha,
+                    "candidate_sha256": cand_sha,
+                    "recorded_at": recorded_at,
+                    "recorded_at_ts": recorded_at_ts,
+                }
+                with self.transaction() as db:
+                    job = self._get(db, job_id)
+                    self._check_admissible(job, time.time(), actor=actor)
+                    if (
+                        job["artifacts"].get("candidate_source_sha256") != cand_sha
+                        or Path(job["artifacts"]["candidate_source"]).resolve() != cand_path
+                    ):
+                        raise JobError("Frozen candidate changed before paired plan freeze")
+                    if digest(base_path.read_bytes()) != base_sha:
+                        raise JobError("Baseline source changed on disk before paired plan freeze")
+                    if digest(cand_path.read_bytes()) != cand_sha:
+                        raise JobError("Candidate source changed on disk before paired plan freeze")
+                    prior = job["artifacts"].get("preplay_plan")
+                    if prior is not None:
+                        if prior.get("rules") != plan["rules"] or prior.get("cohort_sha256") != cohort_sha:
+                            raise JobError("Paired plan cohort does not match pre-play freeze")
+                    else:
+                        job["artifacts"]["preplay_plan"] = preplay
+                        job["artifacts"].setdefault("candidate_history", {}).setdefault(cand_sha, {})["preplay_plan"] = preplay
+                        self._save(db, job)
+                        self._log(
+                            db,
+                            job_id,
+                            actor,
+                            "preplay_plan",
+                            {
+                                "cohort_sha256": cohort_sha,
+                                "raw_sha256": raw_sha,
+                                "pairs": len(cohort_pairs),
+                                "rules": plan["rules"],
+                            },
+                        )
+
+            def _write_plan():
+                _atomic_write_json(plan_file, plan)
+
+            remaining_missing = missing
+            sources = {"baseline": base_path, "candidate": cand_path}
+            for index, pair in enumerate(plan["pairs"]):
+                order = ("baseline", "candidate") if index % 2 == 0 else ("candidate", "baseline")
+                target = {
+                    "game_id": pair["game_id"],
+                    "options": pair["options"],
+                    "seat": pair["seat"],
+                    "opponent": pair["opponent"],
+                    "scores": pair.get("scores", [0.0, 0.0]),
+                }
+                if pair.get("mode"):
+                    target["mode"] = pair["mode"]
+                for role in order:
+                    if pair.get(role) and Path(pair[role]).is_file():
+                        continue
+                    if _is_paused():
+                        return _pause_result(remaining_missing)
+                    if auto_pace and check_limits:
+                        if not _wait_for_pace(remaining_missing):
+                            return _pause_result(remaining_missing)
+                    self.heartbeat(job_id, actor)
+                    res = self.run_test_game(
                         job_id,
                         actor,
-                        f"Rules changed mid-plan: {res['rules']} != {plan['rules']}",
+                        product,
+                        target,
+                        role,
+                        sources[role],
+                        language=(baseline_language or language) if role == "baseline" else language,
+                        cohort_sha256=cohort_sha,
+                        expected_rules=plan["rules"],
+                        expected_sha256=base_sha if role == "baseline" else cand_sha,
+                        expected_sources={
+                            "baseline": (base_path, base_sha),
+                            "candidate": (cand_path, cand_sha),
+                        },
+                        send=send,
+                        scheduler=scheduler,
                     )
-                    raise JobError("Rules changed during paired plan execution")
-                pair[role] = res["report_path"]
-                _write_plan()
-                remaining_missing -= 1
-                if remaining_missing > 0:
-                    _check_returned_limits(res.get("limits"), remaining_missing)
-                if delay_seconds > 0:
-                    time.sleep(delay_seconds)
-        return self.evaluate_paired(job_id, actor, product, plan_file)
+                    if res["rules"] != plan["rules"]:
+                        self.block(
+                            job_id,
+                            actor,
+                            f"Rules changed mid-plan: {res['rules']} != {plan['rules']}",
+                        )
+                        raise JobError("Rules changed during paired plan execution")
+                    pair[role] = res["report_path"]
+                    _write_plan()
+                    remaining_missing -= 1
+                    if remaining_missing > 0:
+                        if auto_pace:
+                            _pace_wait_seconds(res.get("limits"), remaining_missing)
+                        else:
+                            _check_returned_limits(res.get("limits"), remaining_missing)
+                        if delay_seconds > 0:
+                            if _sleep_interruptible(delay_seconds, _should_stop, sleep_fn):
+                                return _pause_result(remaining_missing)
+            return self.evaluate_paired(job_id, actor, product, plan_file)
+        finally:
+            if is_main:
+                for sig, prev in prev_handlers.items():
+                    try:
+                        signal.signal(sig, prev)
+                    except ValueError:
+                        pass
 
     def _verify_paired_provenance(self, db, job_id, manifest, preplay, result=None, preloaded=None):
         cohort_sha = preplay.get("cohort_sha256")
@@ -2605,6 +2840,11 @@ def main():
     st.add_argument("--cost-meter-id")
     st.add_argument("--cost-unit")
     st.add_argument("--cost-cap", type=int)
+    st.add_argument("--lease-seconds", type=float, default=DEFAULT_LEASE_SECONDS)
+
+    hb = sub.add_parser("heartbeat")
+    hb.add_argument("job_id")
+    hb.add_argument("--lease-seconds", type=float)
 
     show = sub.add_parser("status")
     show.add_argument("job_id")
@@ -2648,6 +2888,8 @@ def main():
     rp.add_argument("--connector")
     rp.add_argument("--scheduler", action="store_true")
     rp.add_argument("--delay", type=float, default=1.5)
+    rp.add_argument("--auto-pace", action="store_true")
+    rp.add_argument("--max-pace-wait", type=float, default=600.0)
     rp.add_argument("--skip-limits-check", action="store_true")
     rp.add_argument("--dry-run", action="store_true")
 
@@ -2656,12 +2898,17 @@ def main():
     rev.add_argument("--verdict", choices=["approved", "changes_requested", "rejected"], required=True)
     rev.add_argument("note")
 
+    blk = sub.add_parser("block")
+    blk.add_argument("job_id")
+    blk.add_argument("reason")
+
     stp = sub.add_parser("stop")
     stp.add_argument("job_id")
     stp.add_argument("reason")
 
     res = sub.add_parser("resume")
     res.add_argument("job_id")
+    res.add_argument("--lease-seconds", type=float)
 
     rec = sub.add_parser("reconcile")
     rec.add_argument("job_id")
@@ -2710,10 +2957,13 @@ def main():
                     "max_games": args.max_games,
                     "max_submits": args.max_submits,
                 },
+                lease_seconds=args.lease_seconds,
                 unattended=args.unattended,
                 meter=attached_meter,
             )
             print(json.dumps(job, indent=2))
+        elif args.command == "heartbeat":
+            print(json.dumps(store.heartbeat(args.job_id, args.actor, lease_seconds=args.lease_seconds), indent=2))
         elif args.command == "status":
             print(json.dumps(store.get(args.job_id), indent=2))
         elif args.command == "freeze":
@@ -2762,12 +3012,28 @@ def main():
             prod = load_product(job["product"])
             plan_to_use = args.plan
             if args.work_plan is not None:
+                if args.work_plan.resolve() == args.plan.resolve():
+                    parser.error("--work-plan must not alias the frozen plan file")
                 args.work_plan.parent.mkdir(parents=True, exist_ok=True)
                 try:
                     with args.work_plan.open("xb") as dst:
                         dst.write(args.plan.read_bytes())
                 except FileExistsError:
-                    pass
+                    orig_data = json.loads(args.plan.read_bytes())
+                    work_data = json.loads(args.work_plan.read_bytes())
+                    if (
+                        _cohort_digest(work_data) != _cohort_digest(orig_data)
+                        or work_data.get("baseline_sha256") != orig_data.get("baseline_sha256")
+                        or work_data.get("candidate_sha256") != orig_data.get("candidate_sha256")
+                        or work_data.get("min_pairs") != orig_data.get("min_pairs")
+                        or work_data.get("min_gain") != orig_data.get("min_gain")
+                        or (
+                            isinstance(orig_data.get("rules"), str)
+                            and orig_data["rules"].strip()
+                            and work_data.get("rules") != orig_data["rules"]
+                        )
+                    ):
+                        parser.error("Existing --work-plan does not match frozen plan cohort/bindings")
                 plan_to_use = args.work_plan
             conn = connector_mod.make_connector(args.connector) if args.connector else None
             sched = scheduler_mod.ResourceScheduler() if args.scheduler else None
@@ -2781,6 +3047,8 @@ def main():
                 baseline_language=args.baseline_language,
                 delay_seconds=args.delay,
                 check_limits=not args.skip_limits_check,
+                auto_pace=args.auto_pace,
+                max_pace_wait_seconds=args.max_pace_wait,
                 connector=conn,
                 scheduler=sched,
                 dry_run=args.dry_run,
@@ -2789,13 +3057,15 @@ def main():
                 print(json.dumps(out, indent=2))
             else:
                 result, path = out
-                print(json.dumps({"report": str(path), "verdict": result["verdict"], "mean_gain": result.get("mean_gain"), "reasons": result.get("reasons")}, indent=2))
+                print(json.dumps({"report": str(path), "verdict": result["verdict"], "mean_gain": result.get("mean_gain"), "paused": result.get("paused", False), "remaining_games": result.get("remaining_games"), "reasons": result.get("reasons")}, indent=2))
         elif args.command == "review":
             print(json.dumps(store.record_review(args.job_id, args.actor, args.verdict, args.note), indent=2))
+        elif args.command == "block":
+            print(json.dumps(store.block(args.job_id, args.actor, args.reason), indent=2))
         elif args.command == "stop":
             print(json.dumps(store.request_stop(args.job_id, args.actor, args.reason), indent=2))
         elif args.command == "resume":
-            print(json.dumps(store.resume(args.job_id, args.actor), indent=2))
+            print(json.dumps(store.resume(args.job_id, args.actor, lease_seconds=args.lease_seconds), indent=2))
         elif args.command == "reconcile":
             job = store.get(args.job_id)
             out = store.reconcile_job(args.job_id, args.actor, load_product(job["product"]))

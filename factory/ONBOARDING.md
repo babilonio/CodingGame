@@ -61,6 +61,18 @@ reviewer can reproduce the evidence on the frozen revision.
    the matrix, family labels, required groups, exposure definitions, resampling plan,
    gate predicates, independent controls and stopping rule. Inject known faults
    and verify each expected rejection with [the arena](README.md#offline-arena).
+
+   **Zero-history live parity.** When starting in a higher league with no valid
+   multi-turn history (for example, a stale lower-league submission crashing on
+   turn 0), capture the authoritative current-league statement and stub first,
+   build a valid current-league baseline (`bot.cpp` + `reference.py`), and record
+   local parity and live parity separately so a local `PASS` never hides unresolved
+   live parity. Include a compile-time-gated trace hook (compiled out of the
+   frozen build) and a product-owned replay-parity checker. Request independent
+   review before running a separate bounded diagnostic probe (for example, 2 games
+   on disjoint maps excluded by effective RNG identity, with recorded source
+   digest and counted against campaign and service limits). Hold on missing
+   observations or divergence.
 2. **Engine barrier.** Design the Legend search or planner around measured costs.
    Bound expansions, reserve a legal fallback and test worst-case branching under
    the actual line protocol. Iterate on development splits only. Require strict
@@ -73,10 +85,15 @@ reviewer can reproduce the evidence on the frozen revision.
 4. **Live barrier.** Confirm authority, account, rules, quota and prior submission.
    Use [factory.job](README.md#phase-33--bounded-single-ticket-job-runner) to start
    a bounded job, freeze the exact source and binary, and verify with `--sanitize`.
-   Dry-run the paired plan, then run it serially. Use one live launcher across all
-   games. Reconcile ambiguous requests before retrying. Require independent review
-   and explicit release authority. Dry-run the release, submit once and verify
-   byte-for-byte readback. Halt on mismatch. Monitor outcomes by submission ID.
+   Dry-run the paired plan, then run it serially. For `mode: "match"` plans,
+   inspect a live current-league battle's exact multiline `game_options` string
+   first, preserve exact whitespace, newlines, key order, and formatting without
+   factory normalization, and verify `verify_identity` (options, seat, opponent)
+   on a disjoint diagnostic map before full screening. Use one live launcher
+   across all games. Reconcile ambiguous requests before retrying. Require
+   independent review and explicit release authority. Dry-run the release,
+   submit once and verify byte-for-byte readback. Halt on mismatch. Monitor
+   outcomes by submission ID.
 
 ## Anti-mirage checklist
 

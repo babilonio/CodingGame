@@ -123,6 +123,13 @@ def audit_job(
 
     pre = art.get("preplay_plan")
     ev = art.get("paired_evaluation")
+    if isinstance(manifest, dict) and isinstance(pre, dict):
+        for spec in manifest.get("gates") or []:
+            if spec.get("kind") == "live_paired" and spec.get("config_sha256"):
+                _require(
+                    pre.get("raw_sha256") == spec["config_sha256"],
+                    f"Gate {spec['gate_id']!r} pre-play raw_sha256 does not match frozen config_sha256",
+                )
     plan_data = None
     report_data = None
     if isinstance(pre, dict) and isinstance(ev, dict):
@@ -205,10 +212,33 @@ def audit_job(
             "by_seat",
         ):
             _require(pub_s.get(key) == expected_s.get(key), f"Published paired-summary.json {key} mismatch")
+        if "by_option" in pub_s or "by_option" in expected_s:
+            _require(
+                pub_s.get("by_option") == expected_s.get("by_option"),
+                "Published paired-summary.json by_option mismatch",
+            )
         checks.append("published_paired_summary")
+
+    release_ready = False
+    rev = art.get("review")
+    if (
+        manifest is not None
+        and isinstance(rev, dict)
+        and rev.get("verdict") == "approved"
+        and rev.get("candidate_source_sha256") == src_sha
+        and rev.get("candidate_binary_sha256") == bin_sha
+        and rev.get("gate_manifest_sha256") == manifest_sha
+    ):
+        try:
+            store_ro = object.__new__(job_mod.JobStore)
+            store_ro._validate_gate_bundle(record, manifest, manifest_sha)
+            release_ready = True
+        except job_mod.JobError:
+            release_ready = False
 
     return {
         "verdict": "PASS",
+        "release_ready": release_ready,
         "job_id": job_id,
         "ticket_id": record["ticket_id"],
         "product": record["product"],

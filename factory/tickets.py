@@ -240,38 +240,53 @@ class Queue:
             return self._append(db, key, action, state, actor, owner, note)
 
 
+def _merge_flag(parser, top_val, sub_val, name):
+    if top_val is not None and sub_val is not None and top_val != sub_val:
+        parser.error(f"Conflicting {name} values: {top_val!r} vs {sub_val!r}")
+    return sub_val if sub_val is not None else top_val
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--product", choices=sorted(PRODUCTS))
-    parser.add_argument("--actor", default="cli")
+    parser.add_argument("--actor")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("list")
-    sub.add_parser("next", help="Claim the first queued ticket")
-    sub.add_parser("show").add_argument("id")
-    create = sub.add_parser("create")
+
+    def add_common(cmd):
+        cmd.add_argument("--product", dest="sub_product", choices=sorted(PRODUCTS), default=argparse.SUPPRESS)
+        cmd.add_argument("--actor", dest="sub_actor", default=argparse.SUPPRESS)
+        return cmd
+
+    add_common(sub.add_parser("list"))
+    add_common(sub.add_parser("next", help="Claim the first queued ticket"))
+    show = add_common(sub.add_parser("show"))
+    show.add_argument("id")
+    create = add_common(sub.add_parser("create"))
     create.add_argument("file", type=Path, help="A single JSON ticket object")
-    change = sub.add_parser("update")
+    change = add_common(sub.add_parser("update"))
     change.add_argument("id")
     change.add_argument("action", choices=sorted({"note"}.union(*TRANSITIONS.values())))
     change.add_argument("note", nargs="?", default="")
     change.add_argument("--version", type=int)
     args = parser.parse_args()
+    product = _merge_flag(parser, args.product, getattr(args, "sub_product", None), "--product")
+    actor = _merge_flag(parser, args.actor, getattr(args, "sub_actor", None), "--actor") or "cli"
     queue = Queue()
     try:
         if args.command == "list":
-            for t in queue.snapshot(args.product):
+            for t in queue.snapshot(product):
                 print(
                     f"{t['id']}  P{t['priority']}  {t['product']}  {t['state']}  {t['owner'] or '-'}  {t['title']}"
                 )
             return
         if args.command == "next":
-            print(queue.start_next(args.actor, args.product))
+            print(queue.start_next(actor, product))
         elif args.command == "create":
-            if not args.product:
+            if not product:
                 parser.error("--product is required to create a ticket")
-            print(queue.create(args.product, json.loads(args.file.read_text()), args.actor))
+            print(queue.create(product, json.loads(args.file.read_text()), actor))
         else:
-            rows = queue.snapshot(args.product, args.id)
+            rows = queue.snapshot(product, args.id)
             if not rows:
                 parser.error("Unknown ticket")
             item = rows[0]
@@ -283,7 +298,7 @@ def main():
                         item["product"],
                         args.id,
                         args.action,
-                        args.actor,
+                        actor,
                         args.note,
                         item["version"] if args.version is None else args.version,
                     )

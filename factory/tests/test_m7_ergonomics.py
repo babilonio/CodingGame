@@ -361,6 +361,8 @@ class M7ErgonomicsTests(unittest.TestCase):
                 archive_dir=root / "sync",
                 ticket_id="CR-999",
                 source_sha256=src_sha,
+                league_rules={"Silver": "Silver:silverhash", "Gold": "Gold:goldhash"},
+                jobs_db=root / "no_jobs.sqlite3",
                 connector=conn,
                 scheduler=sched,
                 export=True,
@@ -370,6 +372,10 @@ class M7ErgonomicsTests(unittest.TestCase):
             self.assertEqual(synced["completed_battles"], 3)
             self.assertEqual(synced["matched_battles"], 3)
             self.assertEqual([s["league"] for s in synced["slices"]], ["Silver", "Gold", "Legend"])
+            self.assertEqual(
+                [s["rules"] for s in synced["slices"]],
+                ["Silver:silverhash", "Gold:goldhash", "Legend:samehash"],
+            )
             self.assertEqual([s["inserted"] for s in synced["slices"]], [1, 1, 1])
 
             rep = json.loads((root / "attribution.json").read_text(encoding="utf-8"))

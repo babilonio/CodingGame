@@ -1331,6 +1331,8 @@ class TelemetryStore:
         archive_dir=None,
         ticket_id=None,
         source_sha256=None,
+        league_rules=None,
+        jobs_db=tickets.DATABASE,
         connector=None,
         scheduler=None,
         export=False,
@@ -1343,6 +1345,14 @@ class TelemetryStore:
             from factory import connector as connector_mod
 
             connector = connector_mod.make_connector("codingame")
+        explicit_rules = {}
+        for k, v in (league_rules or {}).items():
+            if not isinstance(v, str) or ":" not in v:
+                raise ValueError(f"Invalid league_rules entry for {k!r}: {v!r}")
+            lg, h = v.split(":", 1)
+            if lg != k or not h.strip():
+                raise ValueError(f"Mismatched league_rules entry: {k!r} -> {v!r}")
+            explicit_rules[k] = v
         def _lock():
             return path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
         sid = int(submission_id)
@@ -1412,11 +1422,73 @@ class TelemetryStore:
         else:
             history = [(env["tier"], start_ts)]
 
+        def _discover_rules_from_evidence(league_name):
+            found = set()
+            if jobs_db is not None and Path(jobs_db).is_file():
+                try:
+                    with closing(sqlite3.connect(f"file:{Path(jobs_db)}?mode=ro", uri=True)) as jdb:
+                        jdb.row_factory = sqlite3.Row
+                        jrows = jdb.execute(
+                            "SELECT artifacts FROM jobs WHERE product=?", (product,)
+                        ).fetchall()
+                        for jr in jrows:
+                            art = json.loads(jr["artifacts"])
+                            cand_sha = art.get("candidate_source_sha256")
+                            if rb.get("sha256") and cand_sha != rb.get("sha256"):
+                                continue
+                            gm = art.get("gate_manifest") or {}
+                            fp_val = gm.get("env_fingerprint")
+                            if isinstance(fp_val, str) and fp_val.startswith(f"{league_name}:"):
+                                found.add(fp_val)
+                            pre = art.get("preplay_plan") or {}
+                            fp_pre = pre.get("rules")
+                            if isinstance(fp_pre, str) and fp_pre.startswith(f"{league_name}:"):
+                                found.add(fp_pre)
+                except sqlite3.Error:
+                    pass
+            receipt = product_mod.RUNS / "release-receipt.json"
+            if receipt.is_file():
+                try:
+                    rc = json.loads(receipt.read_text(encoding="utf-8"))
+                    if rc.get("release_id") == sid and isinstance(rc.get("env_fingerprint"), str):
+                        if rc["env_fingerprint"].startswith(f"{league_name}:"):
+                            found.add(rc["env_fingerprint"])
+                except (OSError, ValueError):
+                    pass
+            return found
+
+        resolved_fps = []
+        for league, _since in history:
+            if league == env["tier"]:
+                fp = env["env_fingerprint"]
+                if league in explicit_rules and explicit_rules[league] != fp:
+                    raise ValueError(
+                        f"Conflicting rules for current league {league!r}: "
+                        f"explicit {explicit_rules[league]} != live {fp}"
+                    )
+            elif league in explicit_rules:
+                fp = explicit_rules[league]
+            else:
+                matches = _discover_rules_from_evidence(league)
+                if len(matches) == 1:
+                    fp = next(iter(matches))
+                elif len(matches) > 1:
+                    raise ValueError(
+                        f"Conflicting historical rules fingerprints for {league!r}: {sorted(matches)}; "
+                        f"pass --league-rules {league}:<sha256>"
+                    )
+                else:
+                    raise ValueError(
+                        f"Unresolved historical rules fingerprint for league {league!r}; "
+                        f"pass --league-rules {league}:<sha256>"
+                    )
+            resolved_fps.append(fp)
+
         slices = []
         seen = set()
         for idx, (league, since) in enumerate(history):
             until = history[idx + 1][1] if idx + 1 < len(history) else None
-            fp = f"{league}:{statement_hash}" if statement_hash else league
+            fp = resolved_fps[idx]
             gids = {}
             for gid_str, row in rows.items():
                 ended = row.get("ended_at")
@@ -1460,6 +1532,103 @@ class TelemetryStore:
         if export or out_path is not None:
             result["export"] = self.export_attribution(product, out_path=out_path, allow_shrink=allow_shrink)
         return result
+
+    def repair_rules(
+        self,
+        product,
+        submission_id,
+        old_rules,
+        new_rules,
+        *,
+        dry_run=False,
+        export=False,
+        out_path=None,
+        allow_shrink=False,
+    ):
+        """Transactionally and idempotently rewrite a misattributed slice rules fingerprint."""
+        sid = int(submission_id)
+        if not old_rules or ":" not in old_rules or not new_rules or ":" not in new_rules:
+            raise ValueError("old_rules and new_rules must be '<League>:<sha256>'")
+        old_lg = old_rules.split(":", 1)[0]
+        new_lg = new_rules.split(":", 1)[0]
+        if old_lg != new_lg:
+            raise ValueError(f"Refusing cross-league rules repair: {old_lg!r} != {new_lg!r}")
+        if old_rules == new_rules:
+            return {"product": product, "submission_id": sid, "changed": False, "already_migrated": True}
+        with self.transaction() as db:
+            old_rel = db.execute(
+                "SELECT * FROM releases WHERE product=? AND submission_id=? AND rules=?",
+                (product, sid, old_rules),
+            ).fetchone()
+            new_rel = db.execute(
+                "SELECT * FROM releases WHERE product=? AND submission_id=? AND rules=?",
+                (product, sid, new_rules),
+            ).fetchone()
+            old_cnt = db.execute(
+                "SELECT COUNT(*) FROM battles WHERE product=? AND submission_id=? AND rules=?",
+                (product, sid, old_rules),
+            ).fetchone()[0]
+            new_cnt = db.execute(
+                "SELECT COUNT(*) FROM battles WHERE product=? AND submission_id=? AND rules=?",
+                (product, sid, new_rules),
+            ).fetchone()[0]
+            if old_rel is None and old_cnt == 0:
+                if new_rel is not None:
+                    res = {
+                        "product": product,
+                        "submission_id": sid,
+                        "from_rules": old_rules,
+                        "to_rules": new_rules,
+                        "battles": new_cnt,
+                        "changed": False,
+                        "already_migrated": True,
+                    }
+                    if export or out_path is not None:
+                        res["export"] = self.export_attribution(
+                            product, out_path=out_path, allow_shrink=allow_shrink
+                        )
+                    return res
+                raise ValueError(f"No release or battles found for {product} {sid} under {old_rules}")
+            if new_rel is not None or new_cnt > 0:
+                raise ValueError(
+                    f"Target rules {new_rules} already exists for {product} {sid} (battles={new_cnt})"
+                )
+            if dry_run:
+                return {
+                    "product": product,
+                    "submission_id": sid,
+                    "from_rules": old_rules,
+                    "to_rules": new_rules,
+                    "battles": old_cnt,
+                    "dry_run": True,
+                    "changed": False,
+                }
+            db.execute(
+                "UPDATE releases SET rules=? WHERE product=? AND submission_id=? AND rules=?",
+                (new_rules, product, sid, old_rules),
+            )
+            db.execute(
+                "UPDATE battles SET rules=? WHERE product=? AND submission_id=? AND rules=?",
+                (new_rules, product, sid, old_rules),
+            )
+            after_cnt = db.execute(
+                "SELECT COUNT(*) FROM battles WHERE product=? AND submission_id=? AND rules=?",
+                (product, sid, new_rules),
+            ).fetchone()[0]
+            if after_cnt != old_cnt:
+                raise RuntimeError(f"Battle count changed during repair: {old_cnt} -> {after_cnt}")
+        res = {
+            "product": product,
+            "submission_id": sid,
+            "from_rules": old_rules,
+            "to_rules": new_rules,
+            "battles": after_cnt,
+            "changed": True,
+            "already_migrated": False,
+        }
+        if export or out_path is not None:
+            res["export"] = self.export_attribution(product, out_path=out_path, allow_shrink=allow_shrink)
+        return res
 
 
 def poll_progress(
@@ -1577,11 +1746,23 @@ def main():
     sy.add_argument("--archive-dir", type=Path)
     sy.add_argument("--ticket-id")
     sy.add_argument("--source-sha256")
+    sy.add_argument("--league-rules", action="append", default=[])
     sy.add_argument("--connector", default="codingame")
     sy.add_argument("--scheduler", action="store_true")
     sy.add_argument("--write", action="store_true")
     sy.add_argument("--out", type=Path)
     sy.add_argument("--allow-shrink", action="store_true")
+
+    rr = sub.add_parser("repair-rules")
+    rr.add_argument("product", choices=sorted(tickets.PRODUCTS))
+    rr.add_argument("submission_id", type=int)
+    rr.add_argument("--db", type=Path, default=DATABASE)
+    rr.add_argument("--from-rules", required=True)
+    rr.add_argument("--to-rules", required=True)
+    rr.add_argument("--dry-run", action="store_true")
+    rr.add_argument("--write", action="store_true")
+    rr.add_argument("--out", type=Path)
+    rr.add_argument("--allow-shrink", action="store_true")
 
     args = parser.parse_args()
     store = TelemetryStore(getattr(args, "db", DATABASE))
@@ -1603,6 +1784,14 @@ def main():
         elif args.command == "sync-submission":
             from factory import connector as connector_mod, scheduler as scheduler_mod
 
+            lr_map = {}
+            for item in args.league_rules:
+                if ":" not in item:
+                    parser.error(f"Expected LEAGUE:SHA256 for --league-rules, got {item!r}")
+                lg, _sha = item.split(":", 1)
+                if lg in lr_map and lr_map[lg] != item:
+                    parser.error(f"Conflicting --league-rules for {lg!r}")
+                lr_map[lg] = item
             conn = connector_mod.make_connector(args.connector)
             sched = scheduler_mod.ResourceScheduler() if args.scheduler else None
             out = store.sync_submission(
@@ -1612,8 +1801,20 @@ def main():
                 archive_dir=args.archive_dir,
                 ticket_id=args.ticket_id,
                 source_sha256=args.source_sha256,
+                league_rules=lr_map or None,
                 connector=conn,
                 scheduler=sched,
+                export=args.write,
+                out_path=args.out,
+                allow_shrink=args.allow_shrink,
+            )
+        elif args.command == "repair-rules":
+            out = store.repair_rules(
+                args.product,
+                args.submission_id,
+                args.from_rules,
+                args.to_rules,
+                dry_run=args.dry_run,
                 export=args.write,
                 out_path=args.out,
                 allow_shrink=args.allow_shrink,

@@ -18,7 +18,7 @@ This directory contains no game rules. Each product passes its own adapter to [t
 
 [replay.py](replay.py) supports reading a rules fingerprint and explicitly requesting one test replay. It reads a private token from `~/.config/codingame/token`. For test-game calls it prefers a separate `~/.config/codingame/play-token` if present. Keep both outside Git. Only start one test game at a time. Check the reported quota before another request.
 
-[paired.py](paired.py) screens fresh baseline and candidate reports against a plan frozen before running any games. Match source hashes, rules, game options, seats and opponents. Wins earn one point, draws half. Incomplete evidence is inconclusive. An attributable candidate fault fails. See the [manifest example](../products/code_royale/docs/paired.md). Use the chosen product’s CLI and history for both reports. The owner has granted standing authorization for ranked bot submissions. Evaluate each change and check the service limits before submitting.
+[paired.py](paired.py) screens fresh baseline and candidate reports against a plan frozen before running any games. Match source hashes, rules, game options, seats and opponents. Wins earn one point, draws half. Incomplete evidence is inconclusive. An attributable candidate fault fails. See the [manifest example](../products/code_royale/docs/paired.md). Use the chosen product’s CLI and history for both reports. Ranked bot submissions require independent review and explicit per-release authorization (`--authorized`). Evaluate each change and check the service limits before submitting.
 
 ## Add a product
 
@@ -75,7 +75,7 @@ python3 -m factory.job --actor coordinator freeze-gates <job_id> runs/code_royal
 python3 -m factory.job --actor coordinator record-gate <job_id> matrix --verdict PASS --report runs/code_royale/cr003/matrix.json
 python3 -m factory.job --actor coordinator verify <job_id> --count 5000 --seed 995 --sanitize
 python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json --baseline products/code_royale/releases/42047344.cpp --dry-run
-python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json --baseline products/code_royale/releases/42047344.cpp
+python3 -m factory.job --actor coordinator run-plan <job_id> runs/code_royale/cr003/CR-003.plan.json --work-plan runs/code_royale/cr003/CR-003.work.plan.json --baseline products/code_royale/releases/42047344.cpp --connector codingame --scheduler --delay 6.5 --auto-pace
 python3 -m factory.job --actor Reviewer review <job_id> --verdict approved "Verified diff and paired reports."
 python3 -m factory.job --actor coordinator release <job_id> --authorized --dry-run
 python3 -m factory.job --actor coordinator release <job_id> --authorized
