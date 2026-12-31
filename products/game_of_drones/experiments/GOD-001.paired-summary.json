@@ -1,0 +1,52 @@
+{
+  "verdict": "FAIL",
+  "reasons": [
+    "Mean paired gain below threshold"
+  ],
+  "complete": 12,
+  "improved": 0,
+  "unchanged": 12,
+  "worsened": 0,
+  "mean_gain": 0.0,
+  "policy": {
+    "rules": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2",
+    "baseline_sha256": "29aa018292edf2bba326c58cb0ac322515efcc73bd1afb971dfa8f72452b92e8",
+    "candidate_sha256": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+    "min_pairs": 12,
+    "min_gain": 0.125
+  },
+  "ticket_id": "GOD-001",
+  "job_id": "job-1798710789524608468-51ebebc3",
+  "cohort_sha256": "b350f24502166a373534c3f915af316e64b82ed2f41680833996dd8b97b84cb2",
+  "original_plan_sha256": "0e8b6d80da3d38e4628302a9bc93ae9f506fb7ddedcb0fe8b41ddcf18cf1c8b2",
+  "report_sha256": "ba6dd671359d945f1dc35a1658214653ccc30dd5cce5af061dd9404d2b674a89",
+  "games_used": 24,
+  "baseline": {
+    "wins": 12,
+    "draws": 0,
+    "losses": 0,
+    "faults": 0
+  },
+  "candidate": {
+    "wins": 12,
+    "draws": 0,
+    "losses": 0,
+    "faults": 0
+  },
+  "by_seat": {
+    "0": {
+      "pairs": 12,
+      "baseline_wdl": [
+        12,
+        0,
+        0
+      ],
+      "candidate_wdl": [
+        12,
+        0,
+        0
+      ],
+      "mean_gain": 0.0
+    }
+  }
+}

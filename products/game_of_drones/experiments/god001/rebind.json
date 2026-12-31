@@ -1,0 +1,45 @@
+{
+  "historical": {
+    "runs/game_of_drones/god001/calibration.json": "403305809363bc132daa234c81b3b841e758d33b3b40035c4ac2c5e3097fb9a3",
+    "runs/game_of_drones/god001/development-01/report.json": "884f66096b245495dd373f0373320af33c6954f62f76f8645fa555b41e8baadf",
+    "runs/game_of_drones/god001/development-01/manifest.json": "93d0c3d53180713787d5e87b3605e468b0fea17767ef5a7e76b652f5815f7957",
+    "runs/game_of_drones/god001/development-01/multiplayer.json": "c8596d5997db71505c265cc183d0762c554acd83a80932b9c10d5a7d55c1e735",
+    "runs/game_of_drones/god001/latency.json": "f6031c799513343901a6bdea03b7a4eb49a410628151fee5e1c829f0846f5ba5"
+  },
+  "control_files": {
+    "original": {
+      "products/game_of_drones/adapter.py": "88c4a7cd328a2e4ff0bad8a6228ef8eb05769e8f0794616ba879be1715eeefbb",
+      "products/game_of_drones/contracts.py": "99b267b54585b6b9fca979b3c03e62795f74dd49d559e357ebc773d5e5a176aa",
+      "products/game_of_drones/scenarios.py": "60e9606c9e79b2c9c7d8c15bb2268a76786400f12993dfe90d81925fe181eda0",
+      "products/game_of_drones/arena/referee.py": "5a439d2f1608e5249f3a0090b7c6210335bb31c0d088c1800c18451caf6e5ca5",
+      "products/game_of_drones/arena/panel.py": "ebc3e85155f7eaf15e097c2b8fc2d9ab819d4236afde5d9f8e105838fbf7167b",
+      "products/game_of_drones/arena/session.py": "33a6928eb1086e68dff8b4c8396bcbc916b4e28db04e437e9ee3c9834ed56699",
+      "products/game_of_drones/arena/replay_parity.py": "52194102409b40897d17b312181c4485ef402e90a52268df7d7d2363ee6ec628",
+      "products/game_of_drones/experiments/god001/panel.py": "6d209c137f9222695eac22f01235e251928b96ee02bd5cf7aca7f143cf909ab0"
+    },
+    "current": {
+      "products/game_of_drones/adapter.py": "0c454a6762fe151e6b89d562a5c914b7a660da4ae0bb10cb5b5b60bf5e61840c",
+      "products/game_of_drones/contracts.py": "99b267b54585b6b9fca979b3c03e62795f74dd49d559e357ebc773d5e5a176aa",
+      "products/game_of_drones/scenarios.py": "60e9606c9e79b2c9c7d8c15bb2268a76786400f12993dfe90d81925fe181eda0",
+      "products/game_of_drones/arena/referee.py": "5a439d2f1608e5249f3a0090b7c6210335bb31c0d088c1800c18451caf6e5ca5",
+      "products/game_of_drones/arena/panel.py": "ebc3e85155f7eaf15e097c2b8fc2d9ab819d4236afde5d9f8e105838fbf7167b",
+      "products/game_of_drones/arena/session.py": "33a6928eb1086e68dff8b4c8396bcbc916b4e28db04e437e9ee3c9834ed56699",
+      "products/game_of_drones/arena/replay_parity.py": "c964d141961cb74deb9e974ba26af8e85796cd5d0678c22a752675d069e4afdb",
+      "products/game_of_drones/experiments/god001/panel.py": "6d209c137f9222695eac22f01235e251928b96ee02bd5cf7aca7f143cf909ab0"
+    }
+  },
+  "allowed_changes": [
+    "products/game_of_drones/adapter.py",
+    "products/game_of_drones/arena/replay_parity.py",
+    "products/game_of_drones/experiments/god001/panel.py"
+  ],
+  "frozen": {
+    "products/game_of_drones/experiments/god001/candidate.cpp": "580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326",
+    "products/game_of_drones/bot.cpp": "29aa018292edf2bba326c58cb0ac322515efcc73bd1afb971dfa8f72452b92e8",
+    "build/game_of_drones/candidate": "e7110895f432313309ad5fc4e4636d211d423e60f48a70808133f5e64db3eade",
+    "build/game_of_drones/baseline": "7df160e8d67129e08a73466daf365cfc2d9abc3d67feaf0d6b00687c4a10b6d5",
+    "build/game_of_drones/diagnostic": "ed966a7179aec4351b534d845f71437135a4843b44157af290db82f5b643294d",
+    "build/game_of_drones/diagnostic.cpp": "467338519d1647d22dd556f67f549281f01bddb65b4d23ad0498d6ac86eaeca7",
+    "runs/game_of_drones/god001/splits.json": "9ecb9774764012c7b771c48923f98d32c7ddab5f18308fe48c4271c3cfaab616"
+  }
+}

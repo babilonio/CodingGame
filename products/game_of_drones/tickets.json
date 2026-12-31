@@ -1,0 +1,10 @@
+[
+  {
+    "id": "GOD-001",
+    "priority": 1,
+    "title": "Onboard Game of Drones and qualify a full P=2..4 zone-control candidate on Wood 2",
+    "evidence": "Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2 tracks the active rules statement. Live progress is unsubmitted with zero prior battles and no incumbent. Protocol: P=2..4, ID=0..P-1, D=3..11 variable output lines, Z=4..8, 4000x1800 map, zone radius 100, speed 100/round, 200 rounds, 1000/100 ms. Baseline products/game_of_drones/bot.cpp is the frozen port reference. Offline calibration, development-01, P=2..4 latency, candidate freeze and unplayed declarations are private under the product run directory; qualification-01 is reserved and unspent.",
+    "criteria": "Pass make PRODUCT=game_of_drones phase2 (port, strategy, strict compare, four mutations), sanitizer, P=2..4 latency under 50 ms p99, positive paired development gates across seats, families and strata with zero warnings/faults, and independent GLM-5.3 review of offline evidence. Independent approval is required before the two disjoint Wood 2 diagnostic match traces, before spending qualification-01 once, and before a 12-pair mode=match live screen against Boss 1424850 and top Wood 2 opponents with gain >= 0.125 and zero candidate faults. No release without independent approval, explicit authorization, live rules recheck and byte-exact readback.",
+    "replays": []
+  }
+]
