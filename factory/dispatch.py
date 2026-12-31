@@ -261,6 +261,7 @@ class WorkerDispatcher:
             raise IsolationViolation(
                 f"Reviewer {spec.worker_id!r} cannot review work implemented by the same identity"
             )
+        snapshot = job_store.review_snapshot(job)
         dispatched = self.dispatch(
             spec, runner, payload={"job": job}, meter=meter, require_meter=require_meter
         )
@@ -276,6 +277,7 @@ class WorkerDispatcher:
             verdict,
             note,
             attestation=dispatched["attestation"],
+            expected_snapshot=snapshot,
         )
         return {
             "dispatch_id": dispatched["dispatch_id"],

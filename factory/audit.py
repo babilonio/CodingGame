@@ -25,12 +25,6 @@ def _require(cond, message):
         raise AuditError(message)
 
 
-def _ro_connect(db_path: Path):
-    conn = sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
 def audit_job(
     job_id,
     *,
@@ -38,13 +32,14 @@ def audit_job(
     scheduler_db=scheduler_mod.DATABASE,
     repo_root=ROOT,
     require_no_pending=True,
+    strict_publication=False,
 ):
     """Audit a job record, its on-disk reports, paired provenance, and published summaries."""
     root = Path(repo_root).resolve()
     db_file = Path(db_path).resolve()
     _require(db_file.is_file(), f"Job database missing: {db_file}")
 
-    with _ro_connect(db_file) as db:
+    with tickets.read_only(db_file) as db:
         row = db.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
         _require(row is not None, f"Unknown job: {job_id}")
         record = job_mod.JobStore._decode(row)
@@ -75,7 +70,7 @@ def audit_job(
         )
         sched_file = Path(scheduler_db).resolve()
         if sched_file.is_file():
-            with _ro_connect(sched_file) as sdb:
+            with tickets.read_only(sched_file) as sdb:
                 sched_pending = sdb.execute(
                     "SELECT op_id, state FROM account_ops WHERE state IN ('pending','blocked_manual')"
                 ).fetchall()
@@ -136,7 +131,8 @@ def audit_job(
                 )
     plan_data = None
     report_data = None
-    if isinstance(pre, dict) and isinstance(ev, dict):
+    if ev is not None:
+        _require(isinstance(pre, dict) and isinstance(ev, dict), "Missing pre-play freeze for paired evidence")
         man_path = Path(ev["manifest"])
         rep_path = Path(ev["report"])
         _require(man_path.is_file(), f"Paired manifest missing: {man_path}")
@@ -151,9 +147,13 @@ def audit_job(
             pre.get("cohort_sha256") == ev.get("cohort_sha256") == ev.get("preplay_cohort_sha256") == job_mod._cohort_digest(plan_data),
             "Paired cohort SHA mismatch",
         )
-        store_ro = object.__new__(job_mod.JobStore)
+        store_ro = job_mod.JobStore(db_file, read_only=True)
+        _require(pre.get("rules") == ev.get("rules") == plan_data.get("rules"), "Paired rules mismatch")
+        _require(src_sha == ev.get("candidate_sha256") == plan_data.get("candidate_sha256"), "Paired source mismatch")
+        _require(all(report_data.get(k) == ev.get(k) for k in ("verdict", "complete", "mean_gain")),
+                 "Paired evaluation mismatch")
         prod_mod = job_mod.load_product(record["product"])
-        with _ro_connect(db_file) as db:
+        with tickets.read_only(db_file) as db:
             loaded = store_ro._verify_paired_provenance(db, job_id, plan_data, pre)
             recomputed = paired.evaluate(prod_mod, plan_data, preloaded=loaded)
             store_ro._verify_paired_provenance(db, job_id, plan_data, pre, recomputed, preloaded=loaded)
@@ -165,10 +165,23 @@ def audit_job(
 
     exp_dir = root / "products" / record["product"] / "experiments"
     gates_pub = exp_dir / f"{record['ticket_id']}.gates.json"
+    if strict_publication:
+        _require(manifest is not None or ev is not None, "No evidence to publish")
+        history = exp_dir.parent / "history" / "tickets.json"
+        _require(history.is_file() and record["ticket_id"] in json.loads(history.read_bytes()),
+                 "Missing published ticket history")
+        checks.append("published_ticket_history")
+        if manifest is not None:
+            _require(gates_pub.is_file(), "Missing published gates.json")
     if gates_pub.is_file() and manifest is not None:
         pub_g = json.loads(gates_pub.read_text(encoding="utf-8"))
         _require(pub_g.get("job_id") == job_id, "Published gates.json job_id mismatch")
         _require(pub_g.get("gate_manifest_sha256") == manifest_sha, "Published gates.json manifest SHA mismatch")
+        _require(pub_g.get("gate_manifest") == normalized, "Published gate manifest mismatch")
+        for key in ("ticket_id", "product"):
+            _require(pub_g.get(key) == record[key], f"Published gates.json {key} mismatch")
+        for key in ("candidate_source_sha256", "candidate_binary_sha256"):
+            _require(pub_g.get(key) == art.get(key), f"Published gates.json {key} mismatch")
         expected_results = {
             gid: {k: v for k, v in rec.items() if k != "report_path"}
             for gid, rec in (art.get("gate_results") or {}).items()
@@ -180,52 +193,60 @@ def audit_job(
             _require(pub_rev is None, "Published gates.json has unexpected review")
         else:
             _require(isinstance(pub_rev, dict), "Published gates.json missing review")
-            for key in ("reviewer", "verdict", "candidate_source_sha256", "candidate_binary_sha256", "gate_manifest_sha256"):
-                _require(pub_rev.get(key) == job_rev.get(key), f"Published gates.json review.{key} mismatch")
+            for key in ("reviewer", "verdict", "note", "time", "candidate_source_sha256",
+                        "candidate_binary_sha256", "gate_manifest_sha256", "gate_result_digests",
+                        "paired_manifest_sha256", "paired_cohort_sha256", "rules"):
+                _require(key in pub_rev and pub_rev[key] == job_rev.get(key),
+                         f"Published gates.json review.{key} mismatch")
+            if job_rev.get("verdict") == "approved":
+                verifier = job_mod.JobStore(db_file, read_only=True)
+                rules, _, digests = verifier._verify_gate_bundle(record)
+                _require(pub_rev["gate_result_digests"] == digests, "Reviewed gate digests are stale")
+                _require(pub_rev["rules"] == rules, "Reviewed rules are stale")
+                _require(pub_rev["paired_manifest_sha256"] == (ev or {}).get("manifest_sha256")
+                         and pub_rev["paired_cohort_sha256"] == (pre or {}).get("cohort_sha256"),
+                         "Reviewed paired evidence is stale")
         checks.append("published_gates")
 
     summary_pub = exp_dir / f"{record['ticket_id']}.paired-summary.json"
-    if summary_pub.is_file() and plan_data is not None and report_data is not None:
-        pub_s = json.loads(summary_pub.read_text(encoding="utf-8"))
-        group_opt = (pub_s.get("by_option") or {}).get("option") if isinstance(pub_s.get("by_option"), dict) else None
-        expected_s = publish.summarize_paired_report(
-            plan_data,
-            report_data,
-            job_record=record,
-            ticket_id=record["ticket_id"],
-            original_plan_sha256=pre.get("raw_sha256"),
-            report_sha256=ev.get("report_sha256"),
-            group_option=group_opt,
-        )
-        for key in (
-            "verdict",
-            "complete",
-            "improved",
-            "unchanged",
-            "worsened",
-            "mean_gain",
-            "policy",
-            "ticket_id",
-            "job_id",
-            "cohort_sha256",
-            "original_plan_sha256",
-            "report_sha256",
-            "games_used",
-            "baseline",
-            "candidate",
-            "by_seat",
-        ):
-            _require(pub_s.get(key) == expected_s.get(key), f"Published paired-summary.json {key} mismatch")
-        if "by_option" in pub_s or "by_option" in expected_s:
-            _require(
-                pub_s.get("by_option") == expected_s.get("by_option"),
-                "Published paired-summary.json by_option mismatch",
+    if plan_data is not None:
+        paired_pub = exp_dir / f"{record['ticket_id']}.paired.json"
+        plan_pub = exp_dir / f"{record['ticket_id']}.plan.json"
+        if strict_publication or paired_pub.exists() or plan_pub.exists():
+            expected_pair, expected_plan = publish.paired_artifacts(
+                plan_data, report_data, record["ticket_id"], record["product"])
+            for path, expected in ((paired_pub, expected_pair), (plan_pub, expected_plan)):
+                if strict_publication or path.exists():
+                    _require(path.is_file(), f"Missing published {path.name}")
+                    _require(json.loads(path.read_bytes()) == expected, f"Published {path.name} mismatch")
+                    checks.append(f"published:{path.name}")
+        readme = publish.experiment_readme(root, record)
+        text = readme.read_bytes().decode() if readme.is_file() else ""
+        marked = publish.marked_summary(text)
+        if strict_publication or marked:
+            _require(summary_pub.is_file(), "Missing published paired-summary.json")
+        if summary_pub.is_file():
+            raw_summary = summary_pub.read_bytes()
+            pub_s = json.loads(raw_summary)
+            _require(isinstance(pub_s, dict), "Invalid paired-summary.json")
+            for key in ("by_option", "by_opponent"):
+                _require(isinstance(pub_s.get(key, {}), dict), f"Invalid {key} grouping")
+            expected_s = publish.summarize_paired_report(
+                plan_data, report_data, job_record=record,
+                original_plan_sha256=pre.get("raw_sha256"), report_sha256=ev.get("report_sha256"),
+                group_option=pub_s.get("by_option", {}).get("option"),
+                group_opponent=pub_s.get("by_opponent", {}).get("opponent_id"),
             )
-        checks.append("published_paired_summary")
+            _require(pub_s == expected_s, "Published paired-summary.json mismatch")
+            checks.append("published_paired_summary")
+            if marked:
+                expected_text = publish.render_readme(text, expected_s, digest(raw_summary))
+                _require(text == expected_text, "Generated README paired summary mismatch")
+                checks.append("published_readme")
 
     release_ready = False
     try:
-        store_ro = object.__new__(job_mod.JobStore)
+        store_ro = job_mod.JobStore(db_file, read_only=True)
         store_ro._assert_release_ready(record)
         release_ready = True
     except job_mod.JobError:
@@ -251,6 +272,7 @@ def main(argv=None):
     parser.add_argument("--db", type=Path, default=tickets.DATABASE)
     parser.add_argument("--scheduler-db", type=Path, default=scheduler_mod.DATABASE)
     parser.add_argument("--allow-pending", action="store_true")
+    parser.add_argument("--strict-publication", action="store_true")
     args = parser.parse_args(argv)
     try:
         out = audit_job(
@@ -258,6 +280,7 @@ def main(argv=None):
             db_path=args.db,
             scheduler_db=args.scheduler_db,
             require_no_pending=not args.allow_pending,
+            strict_publication=args.strict_publication,
         )
         print(json.dumps(out, indent=2))
         return 0

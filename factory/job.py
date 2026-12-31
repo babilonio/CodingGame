@@ -520,8 +520,11 @@ def _continuation_key(job):
 
 
 class JobStore:
-    def __init__(self, path=DATABASE, products=tickets.PRODUCTS):
+    def __init__(self, path=DATABASE, products=tickets.PRODUCTS, *, read_only=False):
         self.path = Path(path)
+        self.read_only = read_only
+        if read_only:
+            return
         self.queue = tickets.Queue(self.path, products)
         with self.transaction() as db:
             db.execute(
@@ -568,6 +571,12 @@ class JobStore:
 
     @contextmanager
     def transaction(self, write=True):
+        if self.read_only:
+            if write:
+                raise JobError("Read-only job store")
+            with tickets.read_only(self.path) as db:
+                yield db
+            return
         with closing(sqlite3.connect(self.path, timeout=10)) as db, db:
             db.row_factory = sqlite3.Row
             db.execute("PRAGMA foreign_keys=ON")
@@ -749,17 +758,22 @@ class JobStore:
             self._log(db, job_id, actor, "create", {"ticket": ticket_id, "base_sha": sha, "budget": cfg}, ts)
         return self.get(job_id)
 
-    def get(self, job_id):
+    def get(self, job_id, *, brief=False):
         with self.transaction(write=False) as db:
             job = self._get(db, job_id)
-            job["events"] = [
-                {**dict(r), "detail": json.loads(r["detail"])}
-                for r in db.execute("SELECT * FROM job_events WHERE job_id=? ORDER BY seq DESC", (job_id,))
-            ]
-            job["external_ops"] = [
-                {**dict(r), "payload": json.loads(r["payload"])}
-                for r in db.execute("SELECT * FROM external_ops WHERE job_id=? ORDER BY created_at", (job_id,))
-            ]
+            if brief:
+                job["external_ops"] = db.execute(
+                    "SELECT kind, state FROM external_ops WHERE job_id=? AND state='pending'", (job_id,)
+                ).fetchall()
+            else:
+                job["events"] = [
+                    {**dict(r), "detail": json.loads(r["detail"])}
+                    for r in db.execute("SELECT * FROM job_events WHERE job_id=? ORDER BY seq DESC", (job_id,))
+                ]
+                job["external_ops"] = [
+                    {**dict(r), "payload": json.loads(r["payload"])}
+                    for r in db.execute("SELECT * FROM external_ops WHERE job_id=? ORDER BY created_at", (job_id,))
+                ]
         pending = [o for o in job["external_ops"] if o["state"] == "pending"]
         job["in_flight"] = {
             "games": sum(1 for o in pending if o["kind"] == "test_game"),
@@ -782,6 +796,9 @@ class JobStore:
             except (OSError, ValueError, sqlite3.Error):
                 live_meter = None
         job["live_cost_meter"] = live_meter
+        if brief:
+            job.pop("artifacts")
+            job.pop("external_ops")
         return job
 
     def pending_ops(self, *, product=None, include_stopped=False):
@@ -2064,10 +2081,12 @@ class JobStore:
         dry_run=False,
     ):
         """Execute missing games in a predeclared paired plan in alternating order, then screen."""
+        if dry_run:
+            return preview_plan(self.path, job_id, plan_path, baseline_source)
         if connector is not None and send is replay.request:
             send = _connector_eval_send(connector, product.ID)
         plan_file = Path(plan_path).resolve()
-        plan_lock = path_lock(plan_file.with_suffix(plan_file.suffix + ".lock")) if not dry_run else nullcontext()
+        plan_lock = path_lock(plan_file.with_suffix(plan_file.suffix + ".lock"))
         with plan_lock:
             return self._run_paired_plan_body(
                 job_id,
@@ -2084,7 +2103,6 @@ class JobStore:
                 sleep_fn=sleep_fn,
                 send=send,
                 scheduler=scheduler,
-                dry_run=dry_run,
             )
 
     def _run_paired_plan_body(
@@ -2104,101 +2122,26 @@ class JobStore:
         sleep_fn=time.sleep,
         send=replay.request,
         scheduler=None,
-        dry_run=False,
     ):
         def _acct_lock():
             return path_lock(scheduler.lock_path) if scheduler is not None else nullcontext()
 
         plan_file = Path(plan_path).resolve()
-        raw_plan = plan_file.read_bytes()
-        raw_sha = digest(raw_plan)
-        plan = json.loads(raw_plan)
-        cohort_pairs = _cohort_pairs(plan)
         base_path = Path(baseline_source).resolve()
-        base_sha = digest(base_path.read_bytes())
         with self.transaction(write=False) as db:
             job = self._get(db, job_id)
             self._check_admissible(job, time.time(), actor=actor)
-            cand_path = Path(job["artifacts"]["candidate_source"]).resolve()
-            cand_sha = job["artifacts"]["candidate_source_sha256"]
-            existing_preplay = job["artifacts"].get("preplay_plan")
-            gate_manifest = job["artifacts"].get("gate_manifest")
-            job_created_at = job["created_at"]
-            job_max_seconds = job["budget"]["max_seconds"]
-            completed_rows = db.execute(
-                "SELECT op_key, payload FROM external_ops WHERE job_id=? AND kind='test_game' AND state='completed'",
-                (job_id,),
-            ).fetchall()
-        if plan.get("baseline_sha256") != base_sha or plan.get("candidate_sha256") != cand_sha:
-            raise JobError("Plan source hashes do not match baseline and frozen candidate")
-        if digest(cand_path.read_bytes()) != cand_sha:
-            raise JobError("Candidate source changed on disk before paired plan")
-        paired_cfg_sha = None
-        if isinstance(gate_manifest, dict):
-            for spec in gate_manifest.get("gates") or []:
-                if spec.get("kind") == "live_paired" and spec.get("config_sha256"):
-                    paired_cfg_sha = spec["config_sha256"]
-                    break
-        if existing_preplay is not None and paired_cfg_sha is not None:
-            if existing_preplay.get("raw_sha256") != paired_cfg_sha:
-                raise JobError("Pre-play plan digest does not match frozen live_paired config_sha256")
-
-        if not dry_run and existing_preplay is not None:
-            completed_by_key = {
-                row["op_key"]: json.loads(row["payload"]) for row in completed_rows
-            }
-            recovered = False
-            for pair in plan["pairs"]:
-                for role, expected_sha in (("baseline", base_sha), ("candidate", cand_sha)):
-                    cur_path = pair.get(role)
-                    if cur_path and Path(cur_path).is_file():
-                        continue
-                    op_key = f"{job_id}:game:{pair['game_id']}:{role}:{expected_sha[:12]}"
-                    payload = completed_by_key.get(op_key)
-                    if (
-                        isinstance(payload, dict)
-                        and payload.get("provenance_verified") is True
-                        and payload.get("cohort_sha256") == existing_preplay.get("cohort_sha256")
-                        and payload.get("report")
-                        and Path(payload["report"]).is_file()
-                    ):
-                        pair[role] = payload["report"]
-                        recovered = True
-            if recovered:
-                _atomic_write_json(plan_file, plan)
-
-        missing = sum(
-            1
-            for p in plan["pairs"]
-            for r in ("baseline", "candidate")
-            if not (p.get(r) and Path(p[r]).is_file())
-        )
-        if dry_run:
-            cohort_sha = _cohort_digest(plan)
-            return {
-                "dry_run": True,
-                "missing_games": missing,
-                "pairs": len(plan["pairs"]),
-                "cohort_sha256": cohort_sha,
-            }
-        if existing_preplay is None and any(
-            p.get(role) for p in plan["pairs"] for role in ("baseline", "candidate")
-        ):
-            raise JobError("Cannot freeze pre-play plan with pre-populated report paths")
-        if existing_preplay is None and paired_cfg_sha is not None and isinstance(plan.get("rules"), str) and plan["rules"].strip():
-            if raw_sha != paired_cfg_sha:
-                raise JobError("Paired plan raw SHA-256 does not match frozen live_paired config_sha256")
-        if isinstance(plan.get("rules"), str) and plan["rules"].strip():
-            if isinstance(gate_manifest, dict) and plan["rules"] != gate_manifest.get("env_fingerprint"):
-                raise JobError("Paired plan rules do not match frozen gate manifest env_fingerprint")
-            try:
-                paired._check_plan(plan)
-            except ValueError as exc:
-                raise JobError(f"Invalid paired plan: {exc}") from exc
-            if len(plan["pairs"]) < plan["min_pairs"]:
-                raise JobError(
-                    f"Invalid paired plan: {len(plan['pairs'])} pairs fewer than min_pairs {plan['min_pairs']}"
-                )
+            plan, raw_sha, paired_cfg_sha, missing, recovered = _prepare_plan(db, job, plan_file, base_path)
+        if recovered:
+            _atomic_write_json(plan_file, plan)
+        cohort_pairs = _cohort_pairs(plan)
+        cand_path = Path(job["artifacts"]["candidate_source"]).resolve()
+        cand_sha = plan["candidate_sha256"]
+        base_sha = plan["baseline_sha256"]
+        existing_preplay = job["artifacts"].get("preplay_plan")
+        gate_manifest = job["artifacts"].get("gate_manifest")
+        job_created_at = job["created_at"]
+        job_max_seconds = job["budget"]["max_seconds"]
 
         drain_requested = False
         prev_handlers = {}
@@ -2434,6 +2377,8 @@ class JobStore:
                     pair[role] = res["report_path"]
                     _write_plan()
                     remaining_missing -= 1
+                    if _is_paused():
+                        return _pause_result(remaining_missing)
                     if remaining_missing > 0:
                         if auto_pace:
                             _pace_wait_seconds(res.get("limits"), remaining_missing, max_pace_window=max_pace_win)
@@ -2574,7 +2519,24 @@ class JobStore:
             )
         return result, report_path
 
-    def record_review(self, job_id, reviewer, verdict, note, *, attestation=None, now=None):
+    @staticmethod
+    def review_snapshot(job):
+        """Hash the evidence given to a reviewer, excluding lease and accounting churn."""
+        art = job["artifacts"]
+        fields = ("candidate_source", "candidate_binary", "candidate_source_sha256",
+                  "candidate_binary_sha256", "frozen_by", "gate_manifest", "gate_manifest_sha256",
+                  "gate_results", "strategy_check", "sanitizer_check", "preplay_plan", "paired_evaluation")
+        ev = art.get("paired_evaluation") or {}
+        evidence = [(art.get(k), art.get(k + "_sha256")) for k in ("candidate_source", "candidate_binary")]
+        evidence.extend((ev.get(k), ev.get(k + "_sha256")) for k in ("manifest", "report"))
+        evidence.extend((r.get("report_path"), r.get("report_sha256"))
+                        for r in (art.get("gate_results") or {}).values())
+        for path, expected in evidence:
+            if path and (not Path(path).is_file() or digest(Path(path).read_bytes()) != expected):
+                raise Conflict("Review evidence changed on disk")
+        return _json_sha256({key: art.get(key) for key in fields})
+
+    def record_review(self, job_id, reviewer, verdict, note, *, attestation=None, expected_snapshot=None, now=None):
         reviewer = tickets.field(reviewer, "Reviewer", 60)
         note = tickets.field(note, "Review note", 2000)
         if verdict not in ("approved", "changes_requested", "rejected"):
@@ -2593,6 +2555,8 @@ class JobStore:
             job = self._get(db, job_id)
             self._check_admissible(job, ts, check_lease=False)
             art = job["artifacts"]
+            if expected_snapshot is not None and self.review_snapshot(job) != expected_snapshot:
+                raise Conflict("Review evidence changed during dispatch")
             if reviewer in self._implementers(job):
                 raise JobError("Independent reviewer must differ from the job actor and implementer")
             src_sha = art.get("candidate_source_sha256")
@@ -3030,6 +2994,138 @@ class JobStore:
             return job
 
 
+def _prepare_plan(db, job, plan_file, baseline_source):
+    """Validate bindings and restore completed paths in memory for preview or execution."""
+    job_id = job["job_id"]
+    raw_plan = plan_file.read_bytes()
+    raw_sha = digest(raw_plan)
+    plan = json.loads(raw_plan)
+    _cohort_pairs(plan)
+    base_path = Path(baseline_source).resolve()
+    base_sha = digest(base_path.read_bytes())
+    if not job["artifacts"].get("candidate_source"):
+        raise JobError("Freeze candidate before running a paired plan")
+    cand_path = Path(job["artifacts"]["candidate_source"]).resolve()
+    cand_sha = job["artifacts"]["candidate_source_sha256"]
+    existing_preplay = job["artifacts"].get("preplay_plan")
+    gate_manifest = job["artifacts"].get("gate_manifest")
+    completed_rows = db.execute(
+        "SELECT op_key, payload FROM external_ops WHERE job_id=? AND kind='test_game' AND state='completed'",
+        (job_id,),
+    ).fetchall()
+    if plan.get("baseline_sha256") != base_sha or plan.get("candidate_sha256") != cand_sha:
+        raise JobError("Plan source hashes do not match baseline and frozen candidate")
+    if digest(cand_path.read_bytes()) != cand_sha:
+        raise JobError("Candidate source changed on disk before paired plan")
+    paired_cfg_sha = None
+    if isinstance(gate_manifest, dict):
+        for spec in gate_manifest.get("gates") or []:
+            if spec.get("kind") == "live_paired" and spec.get("config_sha256"):
+                paired_cfg_sha = spec["config_sha256"]
+                break
+    if existing_preplay is not None and paired_cfg_sha is not None:
+        if existing_preplay.get("raw_sha256") != paired_cfg_sha:
+            raise JobError("Pre-play plan digest does not match frozen live_paired config_sha256")
+
+    recovered = False
+    if existing_preplay is not None:
+        if existing_preplay.get("cohort_sha256") != _cohort_digest(plan):
+            raise JobError("Paired plan cohort does not match pre-play freeze")
+        completed_by_key = {
+            row["op_key"]: json.loads(row["payload"]) for row in completed_rows
+        }
+        for pair in plan["pairs"]:
+            for role, expected_sha in (("baseline", base_sha), ("candidate", cand_sha)):
+                cur_path = pair.get(role)
+                if cur_path and Path(cur_path).is_file():
+                    continue
+                op_key = f"{job_id}:game:{pair['game_id']}:{role}:{expected_sha[:12]}"
+                payload = completed_by_key.get(op_key)
+                if (
+                    isinstance(payload, dict)
+                    and payload.get("provenance_verified") is True
+                    and payload.get("cohort_sha256") == existing_preplay.get("cohort_sha256")
+                    and payload.get("report")
+                    and Path(payload["report"]).is_file()
+                ):
+                    pair[role] = payload["report"]
+                    recovered = True
+
+    missing = sum(
+        1
+        for p in plan["pairs"]
+        for r in ("baseline", "candidate")
+        if not (p.get(r) and Path(p[r]).is_file())
+    )
+    if existing_preplay is None and any(
+        p.get(role) for p in plan["pairs"] for role in ("baseline", "candidate")
+    ):
+        raise JobError("Cannot freeze pre-play plan with pre-populated report paths")
+    if existing_preplay is None and paired_cfg_sha is not None and isinstance(plan.get("rules"), str) and plan["rules"].strip():
+        if raw_sha != paired_cfg_sha:
+            raise JobError("Paired plan raw SHA-256 does not match frozen live_paired config_sha256")
+    if isinstance(plan.get("rules"), str) and plan["rules"].strip():
+        if isinstance(gate_manifest, dict) and plan["rules"] != gate_manifest.get("env_fingerprint"):
+            raise JobError("Paired plan rules do not match frozen gate manifest env_fingerprint")
+        try:
+            paired._check_plan(plan)
+        except ValueError as exc:
+            raise JobError(f"Invalid paired plan: {exc}") from exc
+        if len(plan["pairs"]) < plan["min_pairs"]:
+            raise JobError(
+                f"Invalid paired plan: {len(plan['pairs'])} pairs fewer than min_pairs {plan['min_pairs']}"
+            )
+
+    return plan, raw_sha, paired_cfg_sha, missing, recovered
+
+
+def preview_plan(db_path, job_id, plan_path, baseline_source=None):
+    """Read the recorded cohort without a store initializer, lease, lock or connector."""
+    with tickets.read_only(db_path) as db:
+        row = db.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        if row is None:
+            raise JobError(f"Unknown job {job_id}")
+        record = JobStore._decode(row)
+        baseline = baseline_source or load_product(record["product"]).SOURCE
+        plan, _, _, missing, _ = _prepare_plan(db, record, Path(plan_path), baseline)
+        return {"dry_run": True, "missing_games": missing, "pairs": len(plan["pairs"]),
+                "cohort_sha256": _cohort_digest(plan)}
+
+
+def _work_plan(args):
+    plan_to_use = args.plan
+    if args.work_plan is not None:
+        if (args.work_plan.resolve() == args.plan.resolve()
+                or (args.work_plan.exists() and args.work_plan.samefile(args.plan))):
+            raise JobError("--work-plan must not alias the frozen plan file")
+        if args.dry_run and not args.work_plan.exists():
+            return args.plan
+        if not args.dry_run:
+            args.work_plan.parent.mkdir(parents=True, exist_ok=True)
+        if not args.dry_run and not args.work_plan.exists():
+            raw = args.plan.read_bytes()
+            with args.work_plan.open("xb") as dst:
+                dst.write(raw)
+        else:
+            orig_data = json.loads(args.plan.read_bytes())
+            work_data = json.loads(args.work_plan.read_bytes())
+            if (
+                _cohort_digest(work_data) != _cohort_digest(orig_data)
+                or work_data.get("baseline_sha256") != orig_data.get("baseline_sha256")
+                or work_data.get("candidate_sha256") != orig_data.get("candidate_sha256")
+                or work_data.get("min_pairs") != orig_data.get("min_pairs")
+                or work_data.get("min_gain") != orig_data.get("min_gain")
+                or (
+                    isinstance(orig_data.get("rules"), str)
+                    and orig_data["rules"].strip()
+                    and work_data.get("rules") != orig_data["rules"]
+                )
+            ):
+                raise JobError("Existing --work-plan does not match frozen plan cohort/bindings")
+        plan_to_use = args.work_plan
+    return plan_to_use
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--actor", default="coordinator")
@@ -3063,6 +3159,7 @@ def main():
 
     show = sub.add_parser("status")
     show.add_argument("job_id")
+    show.add_argument("--brief", action="store_true")
 
     frz = sub.add_parser("freeze")
     frz.add_argument("job_id")
@@ -3111,7 +3208,9 @@ def main():
     rev = sub.add_parser("review")
     rev.add_argument("job_id")
     rev.add_argument("--verdict", choices=["approved", "changes_requested", "rejected"], required=True)
-    rev.add_argument("note")
+    notes = rev.add_mutually_exclusive_group(required=True)
+    notes.add_argument("note", nargs="?")
+    notes.add_argument("--note", dest="named_notes", action="append")
 
     blk = sub.add_parser("block")
     blk.add_argument("job_id")
@@ -3144,8 +3243,20 @@ def main():
     comp.add_argument("note")
 
     args = parser.parse_args()
-    store = JobStore(args.db)
+    if args.command == "review" and args.named_notes:
+        if len(args.named_notes) != 1:
+            parser.error("Provide exactly one review note")
+        args.note = args.named_notes[0]
     try:
+        if args.command == "status":
+            data = JobStore(args.db, read_only=True).get(args.job_id, brief=args.brief)
+            print(json.dumps(data, indent=None if args.brief else 2))
+            return
+        if args.command == "run-plan" and args.dry_run:
+            preview = preview_plan(args.db, args.job_id, _work_plan(args), args.baseline)
+            print(json.dumps(preview, indent=2))
+            return
+        store = JobStore(args.db)
         if args.command == "list":
             for j in store.list(args.ticket, args.product):
                 print(
@@ -3183,8 +3294,6 @@ def main():
             print(json.dumps(job, indent=2))
         elif args.command == "heartbeat":
             print(json.dumps(store.heartbeat(args.job_id, args.actor, lease_seconds=args.lease_seconds), indent=2))
-        elif args.command == "status":
-            print(json.dumps(store.get(args.job_id), indent=2))
         elif args.command == "freeze":
             print(json.dumps(store.freeze_candidate(args.job_id, args.actor, args.source, args.binary), indent=2))
         elif args.command == "freeze-gates":
@@ -3226,31 +3335,8 @@ def main():
 
             job = store.get(args.job_id)
             prod = load_product(job["product"])
-            plan_to_use = args.plan
-            if args.work_plan is not None:
-                if args.work_plan.resolve() == args.plan.resolve():
-                    parser.error("--work-plan must not alias the frozen plan file")
-                args.work_plan.parent.mkdir(parents=True, exist_ok=True)
-                try:
-                    with args.work_plan.open("xb") as dst:
-                        dst.write(args.plan.read_bytes())
-                except FileExistsError:
-                    orig_data = json.loads(args.plan.read_bytes())
-                    work_data = json.loads(args.work_plan.read_bytes())
-                    if (
-                        _cohort_digest(work_data) != _cohort_digest(orig_data)
-                        or work_data.get("baseline_sha256") != orig_data.get("baseline_sha256")
-                        or work_data.get("candidate_sha256") != orig_data.get("candidate_sha256")
-                        or work_data.get("min_pairs") != orig_data.get("min_pairs")
-                        or work_data.get("min_gain") != orig_data.get("min_gain")
-                        or (
-                            isinstance(orig_data.get("rules"), str)
-                            and orig_data["rules"].strip()
-                            and work_data.get("rules") != orig_data["rules"]
-                        )
-                    ):
-                        parser.error("Existing --work-plan does not match frozen plan cohort/bindings")
-                plan_to_use = args.work_plan
+            store._check_admissible(job, time.time(), actor=args.actor)
+            plan_to_use = _work_plan(args)
             conn = connector_mod.make_connector(args.connector) if args.connector else None
             sched = scheduler_mod.ResourceScheduler() if args.scheduler else None
             out = store.run_paired_plan(
@@ -3267,13 +3353,9 @@ def main():
                 max_pace_wait_seconds=args.max_pace_wait,
                 connector=conn,
                 scheduler=sched,
-                dry_run=args.dry_run,
             )
-            if args.dry_run:
-                print(json.dumps(out, indent=2))
-            else:
-                result, path = out
-                print(json.dumps({"report": str(path), "verdict": result["verdict"], "mean_gain": result.get("mean_gain"), "paused": result.get("paused", False), "remaining_games": result.get("remaining_games"), "reasons": result.get("reasons")}, indent=2))
+            result, path = out
+            print(json.dumps({"report": str(path), "verdict": result["verdict"], "mean_gain": result.get("mean_gain"), "paused": result.get("paused", False), "remaining_games": result.get("remaining_games"), "reasons": result.get("reasons")}, indent=2))
         elif args.command == "review":
             print(json.dumps(store.record_review(args.job_id, args.actor, args.verdict, args.note), indent=2))
         elif args.command == "block":
@@ -3306,7 +3388,7 @@ def main():
             print(json.dumps(out, indent=2))
         elif args.command == "complete":
             print(json.dumps(store.complete(args.job_id, args.actor, args.note), indent=2))
-    except (OSError, ValueError, RuntimeError) as exc:
+    except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
         parser.error(str(exc))
 
 

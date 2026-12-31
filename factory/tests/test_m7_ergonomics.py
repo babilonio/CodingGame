@@ -183,13 +183,17 @@ class M7ErgonomicsTests(unittest.TestCase):
                 },
             ],
         }
-        summary = publish.summarize_paired_report(plan, report, ticket_id="T-1", group_option="shipsPerPlayer")
+        summary = publish.summarize_paired_report(plan, report, ticket_id="T-1", group_option="shipsPerPlayer", group_opponent=1)
         self.assertEqual(summary["baseline"], {"wins": 1, "draws": 0, "losses": 1, "faults": 0})
         self.assertEqual(summary["candidate"], {"wins": 2, "draws": 0, "losses": 0, "faults": 0})
         self.assertEqual(summary["by_seat"]["0"], {"pairs": 1, "baseline_wdl": [0, 0, 1], "candidate_wdl": [1, 0, 0], "mean_gain": 1.0})
         self.assertEqual(summary["by_seat"]["1"], {"pairs": 1, "baseline_wdl": [1, 0, 0], "candidate_wdl": [1, 0, 0], "mean_gain": 0.0})
         self.assertEqual(summary["by_option"]["groups"]["1"]["mean_gain"], 1.0)
         self.assertEqual(summary["by_option"]["groups"]["3"]["mean_gain"], 0.0)
+
+        groups = summary["by_opponent"]["groups"]
+        self.assertEqual(groups["present"]["mean_gain"], 1.0)
+        self.assertEqual(groups["absent"]["mean_gain"], 0.0)
 
         # Reject mismatched pair identity.
         bad_report = dict(report, pairs=[dict(report["pairs"][0], seat=1), report["pairs"][1]])

@@ -1068,7 +1068,7 @@ class TelemetryStore:
             "stopped_reason": stopped_reason,
         }
 
-    def attribution_report(self, product, *, rules=None, env_fingerprint=None, league=None):
+    def attribution_report(self, product, *, rules=None, env_fingerprint=None, league=None, submission_id=None, brief=False):
         """Aggregate per-release, per-context metrics and rules-matched deltas without raw logs or nicknames."""
         filter_rules = _resolve_context(rules=rules, env_fingerprint=env_fingerprint)
         filter_key = _context_key(filter_rules) if filter_rules is not None else None
@@ -1223,6 +1223,12 @@ class TelemetryStore:
                 entry["delta_vs_previous"] = delta
             if rules_val:
                 last_by_rules[rules_val] = entry
+            if submission_id is not None and sid != submission_id:
+                continue
+            if brief:
+                entry = {k: entry[k] for k in ("submission_id", "ticket_id", "rules", "league", "league_rank",
+                                              "league_total", "rank", "total", "score", "boss_score", "in_progress",
+                                              "percentage", "battles", "wins", "draws", "losses", "win_rate")}
             entries.append(entry)
         return {"product": product, "releases": entries}
 
@@ -1236,6 +1242,7 @@ class TelemetryStore:
         rules=None,
         env_fingerprint=None,
         league=None,
+        submission_id=None,
     ):
         root = Path(repo_root).resolve()
         dest = (
@@ -1243,11 +1250,11 @@ class TelemetryStore:
             if out_path is not None
             else root / "products" / product / "history" / "attribution.json"
         )
-        if rules is None and env_fingerprint is None and league is None:
+        if rules is None and env_fingerprint is None and league is None and submission_id is None:
             report = self.attribution_report(product)
         else:
             report = self.attribution_report(
-                product, rules=rules, env_fingerprint=env_fingerprint, league=league
+                product, rules=rules, env_fingerprint=env_fingerprint, league=league, submission_id=submission_id
             )
         dest.parent.mkdir(parents=True, exist_ok=True)
         with path_lock(dest):
@@ -1742,6 +1749,38 @@ def poll_progress(
     }
 
 
+def live_status(product, connector, save_rules=None):
+    """Project connector responses onto public status fields. Never return raw responses."""
+    env = connector.get_env(product.ID)
+    progress = connector.get_progress(product.ID)
+    limits = connector.get_limits(product.ID)
+    status = {"product": product.ID, "tier": env["tier"], "env_fingerprint": env["env_fingerprint"]}
+    status["progress"] = {
+        key: progress[key] for key in ("release_id", "tier", "in_progress", "percentage", "score", "rank",
+                                       "total", "tier_rank", "tier_total", "boss_score")
+        if key in progress and type(progress[key]) in (str, int, float, bool, type(None))
+    }
+    quota = {}
+    for key in ("requests", "test_games", "submits"):
+        windows = limits.get(key)
+        if isinstance(windows, dict):
+            windows = [windows]
+        if isinstance(windows, list):
+            quota[key] = [{k: w[k] for k in ("remaining", "limit", "window_seconds", "resets_in_seconds")
+                           if type(w.get(k)) in (int, float)} for w in windows if isinstance(w, dict)]
+    status["limits"] = quota
+    if save_rules is not None:
+        statement = env["statement"]
+        sha = digest(statement.encode())
+        if env["env_fingerprint"] != f"{env['tier']}:{sha}":
+            raise ValueError("Statement does not match environment fingerprint")
+        path = Path(save_rules) / f"rules-{digest(env['env_fingerprint'].encode())}.json"
+        _atomic_write_json(path, {"env_fingerprint": env["env_fingerprint"],
+                                  "tier": env["tier"], "statement": statement})
+        status["rules_file"] = str(path)
+    return status
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1762,7 +1801,14 @@ def main():
     ing.add_argument("--max-pages", type=int, default=10)
     ing.add_argument("--min-requests", type=int, default=4)
 
+    status = sub.add_parser("status")
+    status.add_argument("product", choices=sorted(tickets.PRODUCTS))
+    status.add_argument("--connector", default="codingame")
+    status.add_argument("--save-rules", type=Path)
+
     rep = sub.add_parser("report")
+    rep.add_argument("--brief", action="store_true")
+    rep.add_argument("--submission-id", type=int)
     rep.add_argument("product", choices=sorted(tickets.PRODUCTS))
     rep.add_argument("--db", type=Path, default=DATABASE)
     rep.add_argument("--rules")
@@ -1808,8 +1854,17 @@ def main():
     rr.add_argument("--allow-shrink", action="store_true")
 
     args = parser.parse_args()
-    store = TelemetryStore(getattr(args, "db", DATABASE))
     try:
+        if args.command == "status":
+            from factory import connector as connector_mod
+
+            out = live_status(_load_product(args.product), connector_mod.make_connector(args.connector), args.save_rules)
+            print(json.dumps(out, indent=2))
+            return
+        if args.command == "report" and args.brief and (args.write or args.out):
+            parser.error("--brief is for stdout only, omit it when exporting attribution")
+        if args.command != "poll":
+            store = TelemetryStore(args.db)
         if args.command == "poll":
             from factory import connector as connector_mod, scheduler as scheduler_mod
 
@@ -1903,15 +1958,18 @@ def main():
                     rules=args.rules,
                     env_fingerprint=args.env_fingerprint,
                     league=args.league,
+                    submission_id=args.submission_id,
                 )
             else:
                 out = store.attribution_report(
                     args.product,
+                    brief=args.brief,
                     rules=args.rules,
                     env_fingerprint=args.env_fingerprint,
                     league=args.league,
+                    submission_id=args.submission_id,
                 )
-        print(json.dumps(out, indent=2))
+        print(json.dumps(out, indent=None if getattr(args, "brief", False) else 2))
     except (OSError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))
 

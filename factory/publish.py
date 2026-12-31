@@ -46,9 +46,12 @@ class HygieneError(ValueError):
 
 
 def _atomic_write_json(path, payload):
+    return _atomic_write_text(path, json.dumps(payload, indent=2, allow_nan=False) + "\n")
+
+
+def _atomic_write_text(path, text):
     dest = Path(path)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(payload, indent=2, allow_nan=False) + "\n"
     tmp_path = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -386,20 +389,8 @@ def _sanitize_side(side, *, expected_players=2):
     return out
 
 
-def _sanitize_paired_objects(
-    product_mod,
-    plan,
-    report,
-    *,
-    ticket_id,
-    out_paired,
-    out_plan,
-    product=None,
-    repo_root=ROOT,
-):
-    """Write redacted paired evaluation and relative plan files from already-loaded objects."""
-    root = Path(repo_root).resolve()
-    prod_name = product or product_mod.RUNS.name
+def paired_artifacts(plan, report, ticket_id, prod_name):
+    """Derive both public documents without writing files or reading credentials."""
     if report.get("verdict") not in ("PASS", "FAIL", "INCONCLUSIVE"):
         raise HygieneError("Paired report has invalid verdict")
     policy = report.get("policy")
@@ -517,6 +508,24 @@ def _sanitize_paired_objects(
         "pairs": clean_plan_pairs,
     }
 
+    return clean_paired, clean_plan
+
+
+def _sanitize_paired_objects(
+    product_mod,
+    plan,
+    report,
+    *,
+    ticket_id,
+    out_paired,
+    out_plan,
+    product=None,
+    repo_root=ROOT,
+):
+    """Write redacted paired evaluation and relative plan files from already-loaded objects."""
+    root = Path(repo_root).resolve()
+    prod_name = product or product_mod.RUNS.name
+    clean_paired, clean_plan = paired_artifacts(plan, report, ticket_id, prod_name)
     secrets = _load_live_secrets()
     for dest, payload in ((out_paired, clean_paired), (out_plan, clean_plan)):
         rel = _rel_posix(dest, root)
@@ -529,7 +538,7 @@ def _sanitize_paired_objects(
     return {
         "paired_path": str(out_paired),
         "plan_path": str(out_plan),
-        "pairs": len(clean_pairs),
+        "pairs": len(clean_paired["pairs"]),
         "verdict": clean_paired["verdict"],
     }
 
@@ -809,6 +818,7 @@ def summarize_paired_report(
     original_plan_sha256=None,
     report_sha256=None,
     group_option=None,
+    group_opponent=None,
 ):
     """Build a sanitized aggregate paired summary directly from verified plan and report data."""
     plan_pairs = plan_data.get("pairs")
@@ -820,11 +830,17 @@ def summarize_paired_report(
 
     by_seat_rows = {}
     by_opt_rows = {}
+    by_opponent = {}
+    if group_opponent is not None and type(group_opponent) is not int:
+        raise HygieneError("Opponent ID must be an integer")
     for orig, row in zip(plan_pairs, report_pairs, strict=True):
         if orig.get("game_id") != row.get("game_id") or orig.get("seat") != row.get("seat"):
             raise HygieneError("Plan and paired report pair identity mismatch")
         seat_key = str(orig["seat"])
         by_seat_rows.setdefault(seat_key, []).append(row)
+        if group_opponent is not None:
+            present = group_opponent in replay.pair_opponents(orig)
+            by_opponent.setdefault("present" if present else "absent", []).append(row)
         if group_option:
             opts = _parse_options_map(orig.get("options"))
             if group_option not in opts:
@@ -841,7 +857,8 @@ def summarize_paired_report(
             "pairs": len(rows),
             "baseline_wdl": _pair_wdl(rows, "baseline"),
             "candidate_wdl": _pair_wdl(rows, "candidate"),
-            "mean_gain": sum(r["gain"] for r in rows) / len(rows),
+            "mean_gain": (sum(r["gain"] for r in rows) / len(rows)
+                          if all(r.get("gain") is not None for r in rows) else None),
         }
 
     art = (job_record or {}).get("artifacts") or {}
@@ -875,10 +892,76 @@ def summarize_paired_report(
             "option": group_option,
             "groups": {k: _group_stats(v) for k, v in sorted(by_opt_rows.items())},
         }
+    if group_opponent is not None:
+        summary["by_opponent"] = {
+            "opponent_id": group_opponent,
+            "groups": {k: _group_stats(v) for k, v in sorted(by_opponent.items())},
+        }
     return summary
 
 
-def publish_paired_summary(job_id, *, db_path=tickets.DATABASE, out_path=None, group_option=None, repo_root=ROOT):
+SUMMARY_BEGIN = "<!-- factory:paired-summary:v1 BEGIN -->"
+SUMMARY_END = "<!-- factory:paired-summary:v1 END -->"
+
+
+def experiment_readme(root, record):
+    slug = record["ticket_id"].lower().replace("-", "")
+    return root / "products" / record["product"] / "experiments" / slug / "README.md"
+
+
+def marked_summary(text):
+    if SUMMARY_BEGIN not in text and SUMMARY_END not in text:
+        return False
+    if (text.count(SUMMARY_BEGIN) != 1 or text.count(SUMMARY_END) != 1
+            or text.index(SUMMARY_BEGIN) > text.index(SUMMARY_END)):
+        raise HygieneError("Invalid paired-summary README markers")
+    return True
+
+
+def render_readme(text, summary, summary_sha):
+    """Replace only the delimited block, preserving all other prose verbatim."""
+    if not marked_summary(text):
+        return text
+    def format_gain(value):
+        return "unavailable" if value is None else f"{value:+.6f}"
+
+    lines = [SUMMARY_BEGIN, "", "### Paired results", "",
+             f"{summary['verdict']} · {summary['complete']} complete pairs · "
+             f"mean gain {format_gain(summary['mean_gain'])}", "",
+             "| Role | Wins | Draws | Losses | Faults |", "| --- | ---: | ---: | ---: | ---: |"]
+    for role in ("baseline", "candidate"):
+        counts = summary[role]
+        lines.append(f"| {role.title()} | {counts['wins']} | {counts['draws']} | "
+                     f"{counts['losses']} | {counts['faults']} |")
+    lines += ["", "| Group | Pairs | Baseline W/D/L | Candidate W/D/L | Mean gain |",
+              "| --- | ---: | ---: | ---: | ---: |"]
+    groups = [("Seat", summary["by_seat"])]
+    if "by_option" in summary:
+        groups.append((summary["by_option"]["option"], summary["by_option"]["groups"]))
+    if "by_opponent" in summary:
+        groups.append((f"Opponent {summary['by_opponent']['opponent_id']}", summary["by_opponent"]["groups"]))
+    for label, rows in groups:
+        for key, row in rows.items():
+            name = f"{label} {key}".replace("|", r"\|").replace("<", "&lt;").replace("\n", " ")
+            base = "/".join(map(str, row["baseline_wdl"]))
+            cand = "/".join(map(str, row["candidate_wdl"]))
+            lines.append(f"| {name} | {row['pairs']} | {base} | {cand} | {format_gain(row['mean_gain'])} |")
+    lines += ["", "### Evidence digests", "", "| Scope | Evidence | SHA-256 |", "| --- | --- | --- |"]
+    for scope, label, sha in (
+        ("Revision-bound", "Frozen baseline source", summary["policy"]["baseline_sha256"]),
+        ("Revision-bound", "Frozen candidate source", summary["policy"]["candidate_sha256"]),
+        ("Current tracked", f"{summary['ticket_id']}.paired-summary.json", summary_sha),
+        ("Private", "Original plan", summary["original_plan_sha256"]),
+        ("Private", "Paired report", summary["report_sha256"]),
+    ):
+        if not isinstance(sha, str) or not SHA256_RE.fullmatch(sha):
+            raise HygieneError(f"Missing digest for {label}")
+        lines.append(f"| {scope} | {label} | `{sha}` |")
+    lines += ["", SUMMARY_END]
+    return text.split(SUMMARY_BEGIN)[0] + "\n".join(lines) + text.split(SUMMARY_END)[1]
+
+
+def publish_paired_summary(job_id, *, db_path=tickets.DATABASE, out_path=None, group_option=None, group_opponent=None, repo_root=ROOT):
     """Verify a job's paired artifacts and write a sanitized aggregate paired summary."""
     root = Path(repo_root).resolve()
     record = _publication_record(db_path, job_id, root)
@@ -911,6 +994,7 @@ def publish_paired_summary(job_id, *, db_path=tickets.DATABASE, out_path=None, g
         original_plan_sha256=preplay.get("raw_sha256") if isinstance(preplay, dict) else None,
         report_sha256=report_sha,
         group_option=group_option,
+        group_opponent=group_opponent,
     )
     dest = Path(out_path) if out_path is not None else (
         root / "products" / record["product"] / "experiments" / f"{record['ticket_id']}.paired-summary.json"
@@ -920,7 +1004,18 @@ def publish_paired_summary(job_id, *, db_path=tickets.DATABASE, out_path=None, g
     issues = _check_text_hygiene(rel, text, secrets=_load_live_secrets(), forbidden_names=())
     if issues:
         raise HygieneError("Sanitized paired summary failed hygiene:\n- " + "\n- ".join(issues))
-    _atomic_write_json(dest, summary)
+    readme = experiment_readme(root, record)
+    with path_lock(readme):
+        original = readme.read_bytes().decode() if out_path is None and readme.is_file() else ""
+        updated = render_readme(original, summary, digest(text.encode()))
+        if updated != original:
+            issues = _check_text_hygiene(_rel_posix(readme, root), updated,
+                                         secrets=_load_live_secrets(), forbidden_names=())
+            if issues:
+                raise HygieneError("Generated README failed hygiene")
+        _atomic_write_json(dest, summary)
+        if updated != original:
+            _atomic_write_text(readme, updated)
     return {"path": str(dest), "verdict": summary["verdict"], "mean_gain": summary["mean_gain"]}
 
 
@@ -963,6 +1058,7 @@ def main():
     ps.add_argument("--db", type=Path, default=tickets.DATABASE)
     ps.add_argument("--out", type=Path)
     ps.add_argument("--group-option")
+    ps.add_argument("--group-opponent", type=int)
 
     args = parser.parse_args()
     try:
@@ -1006,6 +1102,7 @@ def main():
                 db_path=args.db,
                 out_path=args.out,
                 group_option=args.group_option,
+                group_opponent=args.group_opponent,
             )
         print(json.dumps(out, indent=2))
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:

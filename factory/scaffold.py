@@ -537,6 +537,8 @@ if __name__ == "__main__":
         exp_rel / "ticket.template.json": _json(ticket_doc),
         exp_rel / "gates.template.json": _json(gates_doc),
         exp_rel / "audit.py": audit_tpl,
+        exp_rel / "README.md": (f"# {ticket_id}\n\n<!-- factory:paired-summary:v1 BEGIN -->\n"
+                                "<!-- factory:paired-summary:v1 END -->\n"),
     }
     if not dry_run:
         exp_abs.mkdir(parents=True)

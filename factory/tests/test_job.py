@@ -2657,7 +2657,8 @@ class JobTests(unittest.TestCase):
         import subprocess
 
         db_path = self.root / "verify_cli.sqlite3"
-        src = job.ROOT / "products" / "game_of_drones" / "bot.cpp"
+        src = self.root / "bot.cpp"
+        src.write_bytes((job.ROOT / "products" / "game_of_drones" / "bot.cpp").read_bytes())
         real_bin = self.root / "god_bot"
         subprocess.run(["g++", "-std=c++17", "-O2", str(src), "-o", str(real_bin)], check=True)
         tstore = support.isolated_store(self.root, "game_of_drones", db_path)

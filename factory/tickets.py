@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 import re
 import sqlite3
-import time
 import tempfile
+import time
 
 from factory.runner import path_lock
 
@@ -344,7 +344,8 @@ class Queue:
                 )
             if action != "note":
                 if action not in TRANSITIONS[state]:
-                    raise Conflict("Action unavailable in this state.")
+                    available = ", ".join([*TRANSITIONS[state], "note"])
+                    raise Conflict(f"Action unavailable in state {state}. Available actions: {available}")
                 state = TRANSITIONS[state][action]
                 if action == "start":
                     owner = field(actor, "Actor", 60)

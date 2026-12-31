@@ -496,11 +496,11 @@ class M8HardeningTests(unittest.TestCase):
             (root / "products" / "demo_game").mkdir(parents=True)
             fp = "Gold:" + "a" * 64
             dry = scaffold.scaffold_experiment("demo_game", "DG-001", env_fingerprint=fp, root=root, dry_run=True)
-            self.assertEqual(len(dry), 4)
+            self.assertEqual(len(dry), 5)
             self.assertFalse((root / "products" / "demo_game" / "experiments" / "dg001").exists())
 
             written = scaffold.scaffold_experiment("demo_game", "DG-001", env_fingerprint=fp, root=root)
-            self.assertEqual(len(written), 4)
+            self.assertEqual(len(written), 5)
             with self.assertRaises(FileExistsError):
                 scaffold.scaffold_experiment("demo_game", "DG-001", env_fingerprint=fp, root=root)
             audit_py = root / "products" / "demo_game" / "experiments" / "dg001" / "audit.py"

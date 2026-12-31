@@ -23,10 +23,18 @@ def cli(db_path, module="job"):
         raise ValueError("Expected a private database and job or tickets CLI")
     bootstrap = (
         "import sys; from pathlib import Path; from factory import tickets, job; "
+        "from factory.tests.support import private_product; "
         "tickets.ROOT = Path(sys.argv.pop(1)); "
+        "job.load_product = private_product; "
         f"{module}.main()"
     )
     return [sys.executable, "-B", "-c", bootstrap, str(root), "--db", str(db_path)]
+
+
+def private_product(name, load=job.load_product):
+    product = load(name)
+    product.RUNS = tickets.ROOT / "runs" / name
+    return product
 
 
 class FakeProduct:
