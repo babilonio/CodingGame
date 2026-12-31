@@ -1,0 +1,35 @@
+{
+  "verdict": "PASS",
+  "rules": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+  "plan_v2_sha256": "150e47f84a36819fee114961589af2dcc4cdcb7900af0a7ac3a4b4747f814fa1",
+  "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+  "baseline_source_sha256": "f1472c3f0f0651522cd91b5965fa8bcc2d7b73461eb46fdb373b161f3c42e89e",
+  "incumbent_submission_present": false,
+  "total_live_games_verified": 13,
+  "screen_v2_completed_pairs": 5,
+  "screen_v2_baseline_wdl": [
+    5,
+    0,
+    0
+  ],
+  "screen_v2_candidate_wdl": [
+    6,
+    0,
+    0
+  ],
+  "screen_v2_candidate_opponent_dq_wins": 1,
+  "diagnostic_probe_candidate_wdl": [
+    2,
+    0,
+    0
+  ],
+  "total_candidate_wdl": [
+    8,
+    0,
+    0
+  ],
+  "unique_top_opponents_beaten_by_candidate": 6,
+  "candidate_faults": 0,
+  "superseded_job_id": "job-1798704121547176286-65cd8d79",
+  "reason": "Zero live incumbent exists in Wood 3. Local baseline won 5/5 against Wood 3 Boss and top 4 live opponents (ceiling-saturated screen), while the frozen candidate won 8/8 across all 6 top Wood 3 opponents (5 clean screen wins, 1 opponent DQ on PICK 7, 2 traced diagnostic probe wins) with 0 candidate faults and +0.575521 sealed gain."
+}

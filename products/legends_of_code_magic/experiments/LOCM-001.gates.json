@@ -1,0 +1,160 @@
+{
+  "ticket_id": "LOCM-001",
+  "job_id": "job-1798706309997978170-2e86b58a",
+  "product": "legends_of_code_magic",
+  "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+  "candidate_binary_sha256": "3c9d35cd768eff9fe1dca19c296f0091c163a5cc04b19afd8c5e8ca352a14d59",
+  "gate_manifest": {
+    "manifest_version": 1,
+    "env_fingerprint": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+    "gates": [
+      {
+        "gate_id": "strategy",
+        "kind": "verify",
+        "required": true,
+        "runner": "factory.job verify --count 5000"
+      },
+      {
+        "gate_id": "sanitizer",
+        "kind": "sanitizer",
+        "required": true,
+        "runner": "factory.job verify --sanitize --sanitize-count 1000"
+      },
+      {
+        "gate_id": "parity",
+        "kind": "custom",
+        "required": true,
+        "runner": "arena.oracle Java state and outcome differential"
+      },
+      {
+        "gate_id": "latency",
+        "kind": "latency",
+        "required": true,
+        "runner": "arena.panel development, entire games and process startup"
+      },
+      {
+        "gate_id": "live-parity",
+        "kind": "custom",
+        "required": true,
+        "runner": "Independent diagnostic approval and arena.replay_parity on two distinct traced games",
+        "config_sha256": "8050382dda0f0e1eb834b046fb60952de7d8bfca46a92ccb60825696b94b1ce2"
+      },
+      {
+        "gate_id": "qualification",
+        "kind": "offline_matrix",
+        "required": true,
+        "runner": "Independent review then arena.panel qualify once",
+        "config_sha256": "8025fa51b7dc95f7e932a89ced2d4ee8977097bcce2955ad95808e2618bcc56f"
+      },
+      {
+        "gate_id": "live-bootstrap",
+        "kind": "custom",
+        "required": true,
+        "runner": "Zero-incumbent Wood 3 live opponent sweep (Boss + ranks 1-5, 0 candidate faults)",
+        "config_sha256": "150e47f84a36819fee114961589af2dcc4cdcb7900af0a7ac3a4b4747f814fa1"
+      }
+    ]
+  },
+  "gate_manifest_sha256": "f2e93ffeb4df17605045b3f058b32f33c93f3cc942d2c539797064e2fde9f7eb",
+  "gate_results": {
+    "latency": {
+      "gate_id": "latency",
+      "kind": "latency",
+      "verdict": "PASS",
+      "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+      "candidate_binary_sha256": "3c9d35cd768eff9fe1dca19c296f0091c163a5cc04b19afd8c5e8ca352a14d59",
+      "env_fingerprint": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+      "gate_manifest_sha256": "f2e93ffeb4df17605045b3f058b32f33c93f3cc942d2c539797064e2fde9f7eb",
+      "config_sha256": null,
+      "report_sha256": "817d60e7b24a7f3f6f76a01ace678000e71fdc4c645b5814e04c3e1e2ae5801b",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798706319.4762368,
+      "metadata": {}
+    },
+    "live-bootstrap": {
+      "gate_id": "live-bootstrap",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+      "candidate_binary_sha256": "3c9d35cd768eff9fe1dca19c296f0091c163a5cc04b19afd8c5e8ca352a14d59",
+      "env_fingerprint": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+      "gate_manifest_sha256": "f2e93ffeb4df17605045b3f058b32f33c93f3cc942d2c539797064e2fde9f7eb",
+      "config_sha256": "150e47f84a36819fee114961589af2dcc4cdcb7900af0a7ac3a4b4747f814fa1",
+      "report_sha256": "4f10ec5472ded541639ec6b764679c29b55cb35316da9b6cc3d4775e86cf02f6",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798706319.6928701,
+      "metadata": {}
+    },
+    "live-parity": {
+      "gate_id": "live-parity",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+      "candidate_binary_sha256": "3c9d35cd768eff9fe1dca19c296f0091c163a5cc04b19afd8c5e8ca352a14d59",
+      "env_fingerprint": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+      "gate_manifest_sha256": "f2e93ffeb4df17605045b3f058b32f33c93f3cc942d2c539797064e2fde9f7eb",
+      "config_sha256": "8050382dda0f0e1eb834b046fb60952de7d8bfca46a92ccb60825696b94b1ce2",
+      "report_sha256": "f3adfb17843b2fd8fa6cb235c68c8b5f2eb4f555f17eddc464b1483ea5682a9f",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798706319.5487242,
+      "metadata": {}
+    },
+    "parity": {
+      "gate_id": "parity",
+      "kind": "custom",
+      "verdict": "PASS",
+      "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+      "candidate_binary_sha256": "3c9d35cd768eff9fe1dca19c296f0091c163a5cc04b19afd8c5e8ca352a14d59",
+      "env_fingerprint": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+      "gate_manifest_sha256": "f2e93ffeb4df17605045b3f058b32f33c93f3cc942d2c539797064e2fde9f7eb",
+      "config_sha256": null,
+      "report_sha256": "c91173275f1f974b8e51cb2468b774729eea9790c86dd3351863d8c3d8528fbc",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798706319.4040945,
+      "metadata": {}
+    },
+    "qualification": {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "verdict": "PASS",
+      "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+      "candidate_binary_sha256": "3c9d35cd768eff9fe1dca19c296f0091c163a5cc04b19afd8c5e8ca352a14d59",
+      "env_fingerprint": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+      "gate_manifest_sha256": "f2e93ffeb4df17605045b3f058b32f33c93f3cc942d2c539797064e2fde9f7eb",
+      "config_sha256": "8025fa51b7dc95f7e932a89ced2d4ee8977097bcce2955ad95808e2618bcc56f",
+      "report_sha256": "e74f19daf2ef4dd48b0512c47b24e4807fc3d0a1f1e647c98d9fe2c2305d7846",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798706319.6190884,
+      "metadata": {}
+    },
+    "sanitizer": {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "verdict": "PASS",
+      "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+      "candidate_binary_sha256": "3c9d35cd768eff9fe1dca19c296f0091c163a5cc04b19afd8c5e8ca352a14d59",
+      "env_fingerprint": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+      "gate_manifest_sha256": "f2e93ffeb4df17605045b3f058b32f33c93f3cc942d2c539797064e2fde9f7eb",
+      "config_sha256": null,
+      "report_sha256": "a95c12960685a44d0564f703d0e9842426efc76e413e4521ec782c8b7fad84e3",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798706329.000963,
+      "metadata": {}
+    },
+    "strategy": {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "verdict": "PASS",
+      "candidate_source_sha256": "b42364357fd38933bdd1cd9fc0532a384f146df87cc9d52512e9c97e82c482a3",
+      "candidate_binary_sha256": "3c9d35cd768eff9fe1dca19c296f0091c163a5cc04b19afd8c5e8ca352a14d59",
+      "env_fingerprint": "Wood 3:25d6b6ee50b1f868f2adbb9381265aa71f7b43193fa312bde51683f6bf377f45",
+      "gate_manifest_sha256": "f2e93ffeb4df17605045b3f058b32f33c93f3cc942d2c539797064e2fde9f7eb",
+      "config_sha256": null,
+      "report_sha256": "fdf2a810ffa185ebe8094d4ba277b9ccbfeda89ee1d3e646c865fa9f3e160b99",
+      "recorded_by": "astra-implementation",
+      "recorded_at": 1798706319.2572134,
+      "metadata": {}
+    }
+  },
+  "review": null
+}
