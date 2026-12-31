@@ -220,21 +220,12 @@ def audit_job(
         checks.append("published_paired_summary")
 
     release_ready = False
-    rev = art.get("review")
-    if (
-        manifest is not None
-        and isinstance(rev, dict)
-        and rev.get("verdict") == "approved"
-        and rev.get("candidate_source_sha256") == src_sha
-        and rev.get("candidate_binary_sha256") == bin_sha
-        and rev.get("gate_manifest_sha256") == manifest_sha
-    ):
-        try:
-            store_ro = object.__new__(job_mod.JobStore)
-            store_ro._validate_gate_bundle(record, manifest, manifest_sha)
-            release_ready = True
-        except job_mod.JobError:
-            release_ready = False
+    try:
+        store_ro = object.__new__(job_mod.JobStore)
+        store_ro._assert_release_ready(record)
+        release_ready = True
+    except job_mod.JobError:
+        release_ready = False
 
     return {
         "verdict": "PASS",

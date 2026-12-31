@@ -541,6 +541,11 @@ class M8HardeningTests(unittest.TestCase):
             self.assertEqual(res["verdict"], "PASS")
             self.assertFalse(res["release_ready"])
 
+            store.record_review(jid, "reviewer", "approved", "ok")
+            res_after = audit.audit_job(jid, db_path=db_path, scheduler_db=sched_db, repo_root=root)
+            self.assertEqual(res_after["verdict"], "PASS")
+            self.assertTrue(res_after["release_ready"])
+
     def test_expected_options_verify_identity_and_paired_roundtrip(self):
         sent_opts = "draftChoicesSeed=1\nshufflePlayer0Seed=2\nseed=100\nshufflePlayer1Seed=3"
         server_opts = "seed=100\nshufflePlayer0Seed=2\ndraftChoicesSeed=1\nshufflePlayer1Seed=3"
