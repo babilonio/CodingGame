@@ -1,0 +1,22 @@
+{
+  "files": {
+    "adapter.py": "84c396e8aafa118b11e074a0222d01679539920659feff2203f5bc36f8af4e28",
+    "contracts.py": "633f8e33a72d35620f4b778e5d4f3e68ed34cd9d20b07472f67d4ded5b51952b",
+    "scenarios.py": "4018c5e96b6128e0dea43c6a3f433ae89348235bfd2bcf1b44925c71356258f0",
+    "arena/panel.py": "8b6eb972ee47ad02128fb90dad41ff46d226ba66b5c4dc0b5304a9dbe6fe68a0",
+    "arena/replay_parity.py": "575e4c51b7f51dc246f0b14071c9950ab15b23cf5aef68b78e8d4ecf770649ce",
+    "experiments/locm002/evidence.py": "514184aa9fb0e39d33ae1948955600dfbab7f1c134615bbd69922f906a2633bc",
+    "experiments/locm002/Oracle.java": "e07bbddc058ae6abb6920702dd15acb35ef008aa9df00adbe4449468550e19ce",
+    "experiments/locm002/gates.json": "5b601c858604274c58d37cfe0b5f23695773a1532ac27362852bdf20c97c45de",
+    "experiments/locm002/ticket.json": "e5e0566efbe59e6924e7d7f991fccee17460e56e51dfb51abce8161fa59729ec",
+    "experiments/locm002/development.json": "59e0683e05da220a43ca0674c6c23137642370b2cddb8aecf6e120ee1d0fe3a7",
+    "experiments/locm002/audit.py": "92853396d68bfacb0e4a8a63c716b63afc9bc0398125e23db255a1ab79ca23a8"
+  },
+  "reports": {
+    "strategy": "33613da9b4b8caf1cde0eda69b5f8c308eb78926c1dabe24a74f911c4ada1778",
+    "sanitizer": "a0a2b86888712c8bf814927619fca1de5732ad76607882408af3d4a015c72657",
+    "wood2-parity": "5453d669ff161ba24f3e492d7975a2a9dfad6ad5a3f774fa731ab891f975702b",
+    "full-rules-oracle": "e618769bb5f751ae761b57ca2f4f050dd5f6c66494c9b306ed50439d1005594b",
+    "latency": "59e0683e05da220a43ca0674c6c23137642370b2cddb8aecf6e120ee1d0fe3a7"
+  }
+}

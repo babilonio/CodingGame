@@ -1,0 +1,50 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Wood 2:486c66af697f86825baef8ccedcf52c496373a9df39820af3fbee0e7648d600b",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "required": true,
+      "runner": "factory.job verify --count 5000"
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "required": true,
+      "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000"
+    },
+    {
+      "gate_id": "wood2-parity",
+      "kind": "custom",
+      "required": true,
+      "runner": "locm002.evidence ranked archive and Java comparison"
+    },
+    {
+      "gate_id": "full-rules-oracle",
+      "kind": "custom",
+      "required": true,
+      "runner": "locm002.evidence 160-card Java comparison"
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "required": true,
+      "runner": "locm002.panel development-02 and full-02"
+    },
+    {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "required": true,
+      "runner": "Independent review then locm002.panel qualification-02 once",
+      "config_sha256": "ba4af6dff24575906bf1f01d48026f1aa06280386fcc4acd5f4ede5ee9c723f6"
+    },
+    {
+      "gate_id": "live-paired",
+      "kind": "live_paired",
+      "required": true,
+      "runner": "factory.job run-plan with private work copy after independent approval",
+      "config_sha256": "4fdbcbde2e44f5221bba5e7eb8789011296c3fa7f870e61973daabdee3037eb0"
+    }
+  ]
+}

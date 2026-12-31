@@ -4,6 +4,7 @@ from itertools import combinations
 from pathlib import Path
 import json
 import secrets
+import subprocess
 
 from factory import arena
 from factory.runner import digest
@@ -70,6 +71,8 @@ def verify_splits():
 
 
 def build(names):
+    if "baseline" in names:
+        require(SOURCE.read_bytes() == archived(SOURCE), "rebuild Wood 3 at the LOCM-001 release revision")
     for name in names:
         arena.build_strict(SOURCES[name], BUILD/name)
 
@@ -133,12 +136,24 @@ def matrix(seeds):
                             required_strata=SPEC["required_strata"], row_validator=clean)
 
 
-def bindings():
+def archived(path):
+    # Shared product files migrated after release. Resolve their original
+    # bytes from the immutable release tree, still checked against both reports.
+    rev = "1a79d935172d7f63817b72dbc116d68317ed3a9a"
+    return subprocess.check_output(["git", "show", f"{rev}:{path.relative_to(HERE.parents[1])}"])
+
+
+def bindings(*, historical=False):
     result = {}
     arena.check_source_size(SOURCES["candidate"])
     for label, src in SOURCES.items():
         exe = BUILD / label
-        sha = arena.compute_cpp_manifest(src)["sha256"]
+        manifest = arena.compute_cpp_manifest(src)
+        sha = manifest.pop("sha256")
+        if historical and label == "baseline":
+            key, = manifest["files"]
+            manifest["files"][key] = digest(archived(src))
+            sha = digest(arena._encode(manifest))
         result[label] = digest(exe.read_bytes())
         require(json.loads((BUILD/(label+".sha256")).read_text()) ==
                 dict(manifest_sha256=sha, sha256=result[label]), "build binding")
@@ -146,7 +161,8 @@ def bindings():
     for path in [SPLITS, HERE/"arena/arena_spec.json", RUNS/"calibration.json",
                  *sorted((HERE/"arena").glob("*.py")), HERE/"arena/Oracle.java",
                  HERE/"contracts.py", HERE/"adapter.py", HERE/"scenarios.py", HERE/"reference.py"]:
-        result[path.name] = digest(path.read_bytes())
+        migrated = path.name in {"panel.py", "adapter.py", "contracts.py", "reference.py"}
+        result[path.name] = digest(archived(path) if historical and migrated else path.read_bytes())
     return result
 
 
@@ -240,7 +256,7 @@ def audit(name=DEV):
     data, ledger = verify_splits()
     require({"calibration", name} <= set(ledger.entries), "missing ledger")
     print(check_calibration(data["calibration"]))
-    result = recompute(name, data[name], bindings())
+    result = recompute(name, data[name], bindings(historical=True))
     raw = (RUNS/f"{name}.json").read_bytes()
     saved = expected = json.loads(raw)
     if name == DEV and result["inputs"] != saved["inputs"]:

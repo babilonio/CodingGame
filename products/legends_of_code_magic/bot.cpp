@@ -5,7 +5,8 @@
 #include <vector>
 
 struct Card {
-    int id, loc, cost, attack, defense;
+    int id, loc, cost, attack, defense, type;
+    std::string keys;
     int score() const { return 3 * attack + 2 * defense - 4 * cost; }
 };
 
@@ -22,8 +23,12 @@ std::string decide(int mana, std::vector<Card> cards) {
         if (c.loc != 1) continue;
         --space;
         int target = -1;
+        bool guarded = std::any_of(cards.begin(), cards.end(), [](const Card& e) {
+            return e.loc == -1 && e.keys[3] == 'G';
+        });
+        if (guarded) continue;
         for (Card& e : cards) {
-            if (e.loc == -1 && e.defense <= c.attack && e.attack < c.defense) {
+            if (e.loc == -1 && e.keys[5] != 'W' && e.defense <= c.attack && e.attack < c.defense) {
                 target = e.id;
                 e.loc = -2;
                 break;
@@ -33,7 +38,7 @@ std::string decide(int mana, std::vector<Card> cards) {
     }
     std::stable_sort(cards.begin(), cards.end(), [](Card a, Card b) { return a.cost > b.cost; });
     for (const Card& c : cards) {
-        if (c.loc == 0 && c.cost <= mana && space) {
+        if (c.loc == 0 && !c.type && c.cost <= mana && space) {
             out += "SUMMON " + std::to_string(c.id) + ";";
             mana -= c.cost;
             --space;
@@ -59,9 +64,9 @@ int main() {
         std::istringstream(line) >> n;
         std::vector<Card> cards(n);
         for (Card& c : cards) {
-            int number, type;
+            int number;
             std::getline(std::cin, line);
-            std::istringstream(line) >> number >> c.id >> c.loc >> type >> c.cost >> c.attack >> c.defense;
+            std::istringstream(line) >> number >> c.id >> c.loc >> c.type >> c.cost >> c.attack >> c.defense >> c.keys;
         }
         std::cout << decide(mana, cards) << '\n';
         std::cout.flush();
