@@ -8,7 +8,9 @@ Active rules fingerprint:
 `Wood 2:b01a914a040e4dfd6ad8cf901e6e896d2b9194d7207cf957a08f4cea9cd341d2`.
 Campaign `god-gold-01` targets **settled Gold** (`tier == Gold`,
 `require_settled: true`, `min_settled_samples: 1`), with release and
-rollback authority false. Zero submissions or pushes have been performed.
+rollback authority false on the campaign spec (per-release authorization was
+granted separately after GLM-5.3's `APPROVE_RELEASE` review). Sections below
+preserve the historical pre-release audit record.
 
 **Released as CodinGame submission `42161909` — `GOAL_REACHED`: settled Gold `#71 / 1,116` (global `#293 / 4,746`, score `26.09` vs boss `31.66`).** GLM-5.3 recorded `APPROVE_RELEASE` on `job-1798713648428535756-89738b0a`; `source_sha256 == readback_sha256 == 580ea1e2eebf4a29849a014ca7851722b6d4f856934cc3c9aab4cf508df51326` (verified). Across `390` archived battles spanning Wood 2 → Wood 1 → Bronze → Silver → Gold, `GOD-001` finished `327-0-63` (`83.85%` 1st-place overall) with `0` candidate faults: Wood 2 `27-0-0`, Wood 1 `53-0-0`, Bronze `89-0-1`, Silver `106-0-4` (`#1 / 1,647`, `28.74 / 20.59`), Gold `52-0-58` (`#71 / 1,116`, `26.09 / 31.66`).
 
