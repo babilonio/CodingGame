@@ -6,7 +6,14 @@ The goal is a 100% settled Legend submission. The account entered Gold on 7 Dece
 
 ## Ranked submission 42157394
 
-CodinGame readback matched the [released C++ source](releases/42157394.cpp) byte for byte. The [sealed qualification](experiments/MPR-001.qualification.json) passed. At the user’s request, the coordinator paused the live screen between games after 16 of 24 results and submitted immediately. The [gate record](experiments/MPR-001.gates.json) has no paired verdict or final release review. Ranking was in progress at handoff.
+**Settled 100% in Legend `#989 / 3,128`** (Global **`#989 / 238,051`**, rating **`27.52`**); campaign `mpr-legend-01` = **`GOAL_REACHED`**.
+
+| Slice | Interval (UTC) | Record | WR | Seats (0 / 1) | Avg turns | Faults |
+| --- | --- | --- | ---: | --- | ---: | ---: |
+| Gold | `2026-12-30T23:43:41Z`–`2026-12-31T01:11:36Z` | **50W–0L–0D** | 100.0% | `25–0` / `25–0` | 112.62 | 0.0% |
+| Legend | `2026-12-31T01:11:36Z` onward | **127W–95L–0D** | 57.2% | `66–45` / `61–50` | 234.85 | 0.0% |
+
+CodinGame readback matched the [released C++ source](releases/42157394.cpp) byte for byte (`1cfbe1b905ee`). The [sealed qualification](experiments/MPR-001.qualification.json) passed (`288W–0L`, gain `+0.8125`). At the user’s request, the coordinator paused the live screen between games after 16 of 24 results and submitted immediately, so the [gate record](experiments/MPR-001.gates.json) has no paired verdict or final release review. See [attribution](history/attribution.json), [arena snapshot](history/arena.json), and [ticket history](history/tickets.json).
 
 ## Gold v1
 

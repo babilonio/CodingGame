@@ -1,10 +1,11 @@
 # Agent handoff · Game bot factory
 
-**Ranked bots as of 30 December 2026**
+**Ranked bots as of 31 December 2026**
 
 - [Troll Farm TF-004](products/troll_farm/experiments/TF-004.md) reached **Legend #138 / 344** (global #138 / 2,324, rating 17.98). Submission `42117105` played 121 Silver, 140 Gold and 160 Legend battles. It passed both promotion bosses without a code change.
 - [Code Royale CR-015](products/code_royale/experiments/cr015/README.md) reached **Legend #111 / 154** (global **#111 / 6,381**, Legend rating `20.45`, **`54W–54L–2D`** across 110 Legend battles). Submission `42147867` cleared 46/46 sealed qualification (`92,160` games), passed its live paired screen (`+0.143`, 0 faults), went **`58W–31L–1D`** (`0.0%` early deaths, `25.62` vs. Empress Boss `25.02`) in 90 Gold battles, and promoted to Legend. See [Code Royale Status & Playbook](products/code_royale/STATUS.md).
 - [Coders of the Caribbean COTC-002](products/coders_of_the_caribbean/README.md) reached **Legend #112 / 220** (global **#112 / 5,137**, Legend rating `25.48`, **`60W–51L–2D`**, `53.1%` WR across 113 Legend battles). Submission `42155157` cleared Silver #1 (`101W–7L–2D`, `36.55` vs. `30.88` boss), Gold #1 (`77W–31L–2D`, `22.39` vs. `21.17` boss), and promoted to Legend with **0.0% faults** across all 333 games (`2/12` attempts, `32/160` evals, `2/6` releases; `cotc-legend-01` = `GOAL_REACHED`).
+- [Mad Pod Racing MPR-001](products/mad_pod_racing/README.md) reached **Legend #989 / 3,128** (global **#989 / 238,051**, Legend rating `27.52`, **`127W–95L–0D`**, `57.2%` WR across 222 Legend battles). Submission `42157394` swept sealed qualification (`288W–0L`, `+0.8125`), went **`50W–0L–0D`** (`100.0%` WR) in Gold to promote directly to Legend, and recorded **0.0% faults** across all 272 battles (`mpr-legend-01` = `GOAL_REACHED`).
 
 [Factory Atlas (interactive guide)](docs/factory-atlas/index.html) · [Factory specification](factory/SPEC.md) · [Plan and coverage](factory/IMPLEMENTATION_PLAN.md) · [Operating commands](factory/README.md) · [Project history](factory/portal/public/story.md)
 
@@ -43,6 +44,7 @@
 | Troll Farm (older) | [42045743.cpp](products/troll_farm/releases/42045743.cpp) · TF-001 (settled) | Silver #288 / 724 (Global `#1,085 / 2,323`), rating `12.16`, Boss 4 `19.79`, `68W–56L` across 124 archived battles · [TF-001.md](products/troll_farm/experiments/TF-001.md) | Exact readback match (`0a8b83cb7c03`). |
 | [Coders of the Caribbean](products/coders_of_the_caribbean/README.md) | [42155157.cpp](products/coders_of_the_caribbean/releases/42155157.cpp) · **COTC-002** (settled) | **Legend #112 / 220** (Global `#112 / 5,137`), rating `25.48`, **`60W–51L–2D`** in Legend (113 battles) after **Gold #1** (`77W–31L–2D`, `22.39` vs. `21.17` boss) and **Silver #1** (`101W–7L–2D`, `36.55` vs. `30.88` boss), `0.0%` faults · [Attribution](products/coders_of_the_caribbean/history/attribution.json) | Exact readback match (`a17180499cad`). |
 | Coders of the Caribbean (prior) | [42154895.cpp](products/coders_of_the_caribbean/releases/42154895.cpp) · **COTC-001** (settled) | Silver #1 / 1,417 (Global `#349 / 5,137`), rating `32.76`, Boss `30.66`, **`89W–19L–2D`** (`80.9%` WR), `0.0%` faults · [COTC-001.paired-summary.json](products/coders_of_the_caribbean/experiments/COTC-001.paired-summary.json) | Exact readback match (`62f6740f31d3`). |
+| [Mad Pod Racing](products/mad_pod_racing/README.md) | [42157394.cpp](products/mad_pod_racing/releases/42157394.cpp) · **MPR-001** (settled) | **Legend #989 / 3,128** (Global `#989 / 238,051`), rating `27.52`, **`127W–95L–0D`** (`57.2%` WR) in Legend after **`50W–0L–0D`** (`100.0%` WR) in Gold, `0.0%` faults · [Attribution](products/mad_pod_racing/history/attribution.json) · [Arena](products/mad_pod_racing/history/arena.json) | Keep frozen [bot.cpp](products/mad_pod_racing/bot.cpp) (`d2bae21b3a1b`); exact readback match (`1cfbe1b905ee`). |
 
 Verify exact released sources offline:
 
@@ -61,10 +63,11 @@ python3 -m products.troll_farm.experiments.tf001
 cmp build/troll_farm/tf001.cpp products/troll_farm/releases/42045743.cpp
 cmp products/coders_of_the_caribbean/experiments/cotc001/candidate.cpp products/coders_of_the_caribbean/releases/42154895.cpp
 cmp products/coders_of_the_caribbean/experiments/cotc002/candidate.cpp products/coders_of_the_caribbean/releases/42155157.cpp
-sha256sum products/code_royale/bot.cpp products/code_royale/releases/*.cpp products/troll_farm/bot.cpp products/troll_farm/releases/*.cpp products/coders_of_the_caribbean/releases/*.cpp legacy/code_royale.py
+cmp products/mad_pod_racing/experiments/mpr001/candidate.cpp products/mad_pod_racing/releases/42157394.cpp
+sha256sum products/code_royale/bot.cpp products/code_royale/releases/*.cpp products/troll_farm/bot.cpp products/troll_farm/releases/*.cpp products/coders_of_the_caribbean/releases/*.cpp products/mad_pod_racing/bot.cpp products/mad_pod_racing/releases/*.cpp legacy/code_royale.py
 ```
 
-Expected SHA-256 prefixes: `c08e5e0bb52e` (`code_royale/bot.cpp`), `b3af6832ea1c` (`42047344.cpp`), `f922371ba8dc` (`42051591.cpp`), `57f0450c6c6b` (`42109100.cpp`), `35cd81c66f0b` (`42109365.cpp`), `e0d0402d2847` (`troll_farm/bot.cpp`), `0a8b83cb7c03` (`42045743.cpp`), `ef817df25110` (`42115749.cpp`), `772e0fedae5b` (`42117105.cpp`), `62f6740f31d3` (`42154895.cpp`), `a17180499cad` (`42155157.cpp`), and `8001828a4332` (`legacy/code_royale.py`).
+Expected SHA-256 prefixes: `c08e5e0bb52e` (`code_royale/bot.cpp`), `b3af6832ea1c` (`42047344.cpp`), `f922371ba8dc` (`42051591.cpp`), `57f0450c6c6b` (`42109100.cpp`), `35cd81c66f0b` (`42109365.cpp`), `e0d0402d2847` (`troll_farm/bot.cpp`), `0a8b83cb7c03` (`42045743.cpp`), `ef817df25110` (`42115749.cpp`), `772e0fedae5b` (`42117105.cpp`), `62f6740f31d3` (`42154895.cpp`), `a17180499cad` (`42155157.cpp`), `d2bae21b3a1b` (`mad_pod_racing/bot.cpp`), `1cfbe1b905ee` (`42157394.cpp`), and `8001828a4332` (`legacy/code_royale.py`).
 
 ## Continuing the work
 

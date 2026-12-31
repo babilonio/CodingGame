@@ -47,6 +47,30 @@
       "note": "User authorized immediate release before final review. Sealed qualification passed. Two diagnostic games were separate. Paired screen paused between games after 16 of 24, no verdict. Ranked submission 42157394 verified by scheduler readback. Do not resubmit.",
       "run": null,
       "sha": null
+    },
+    {
+      "seq": 97,
+      "ticket": "MPR-001",
+      "time": 1798702815.7151437,
+      "action": "review",
+      "state": "review",
+      "actor": "astra-implementation",
+      "owner": "astra-implementation",
+      "note": "Submission 42157394 settled 100% in Legend #989/3128 (Global #989/238051, rating 27.52): Gold 50W-0L-0D (100.0%), Legend 127W-95L-0D (57.2%), 0.0% faults across 272 battles. Campaign mpr-legend-01 GOAL_REACHED.",
+      "run": null,
+      "sha": null
+    },
+    {
+      "seq": 98,
+      "ticket": "MPR-001",
+      "time": 1798702815.7649493,
+      "action": "complete",
+      "state": "done",
+      "actor": "coordinator",
+      "owner": "astra-implementation",
+      "note": "Closed after settled Legend #989/3128 telemetry sync; user authorized immediate release at 16/24 screen games.",
+      "run": null,
+      "sha": null
     }
   ]
 }
