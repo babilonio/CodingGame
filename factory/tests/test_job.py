@@ -2655,30 +2655,13 @@ class JobTests(unittest.TestCase):
     def test_verify_cli_stdout_is_strict_json_and_persists_sanitizer_metadata(self):
         import subprocess, sys
 
-        cpp_src = self.root / "echo_ok.cpp"
-        cpp_src.write_text(
-            "#include <iostream>\n#include <string>\n"
-            "int main(){ std::string s; while (std::getline(std::cin, s)) { "
-            "std::cout << \"0\\n\" << std::flush; } }\n"
-        )
-        bin_path = self.root / "echo_ok"
-        subprocess.run(["g++", "-std=c++17", "-O2", str(cpp_src), "-o", str(bin_path)], check=True)
-        # Re-point demo product source/binary onto the real runnable bot inside a temp DB.
         db_path = self.root / "verify_cli.sqlite3"
-        tfile = self.root / "t_ver.json"
-        tfile.write_text(json.dumps({"id": "CR-900", "priority": 1, "title": "CLI JSON", "evidence": "e", "criteria": "c", "replays": []}))
-        # Use scaffolded-like real product: mad_pod_racing or game_of_drones baseline!
         src = job.ROOT / "products" / "game_of_drones" / "bot.cpp"
         real_bin = self.root / "god_bot"
         subprocess.run(["g++", "-std=c++17", "-O2", str(src), "-o", str(real_bin)], check=True)
-        subprocess.run(
-            [sys.executable, "-B", "-m", "factory.tickets", "--db", str(db_path), "list"],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        tstore = job.JobStore(db_path)
-        created = tstore.start("GOD-001", "impl", base_sha="a" * 40)
+        tstore = job.JobStore(db_path, ["game_of_drones"])
+        tstore.queue.create("game_of_drones", _ticket_spec("GOD-999"), "factory")
+        created = tstore.start("GOD-999", "impl", base_sha="a" * 40)
         jid = created["job_id"]
         tstore.freeze_candidate(jid, "impl", src, real_bin)
 
