@@ -1,6 +1,6 @@
 # LOCM-003 · Silver-Loss Forensics & Offline Full-Rules Upgrade
 
-**Offline engine frozen in `99ee45a`.** At handoff, the 512 qualification layouts were reserved. The subsequent Gold job `job-1798715674623949705-588cecb6` passed sealed qualification and the 12-pair live screen with the same source. The factory audit below reports current review and release status.
+**Released as CodinGame submission `42162209` — `GOAL_REACHED`: settled Legend `#36 / 253` (global `#36 / 3,517`, score `24.51`).** Offline engine frozen in `99ee45a`; Gold job `job-1798715674623949705-588cecb6` passed sealed qualification, the 12-pair live screen, and Kimi 3.1 Pro final `APPROVE_RELEASE` review (0 findings) with the exact same source.
 
 | Artifact | Value |
 | --- | --- |
@@ -150,6 +150,15 @@ Generated programmatically in [LOCM-003.paired-summary.json](../LOCM-003.paired-
 | **Seat 1** | `6` | `3-0-3` | **`5-0-1`** | **`+0.333`** |
 
 `4` improved, `7` unchanged, `1` worsened (`min_gain: +0.125`, verdict `PASS`, `0` candidate faults, `0` baseline faults).
+
+## Live release outcome (`42162209`, `GOAL_REACHED`)
+
+Authorized release verified with exact readback (`source_sha256 == readback_sha256 == f7425da3c6089a63eee74ad62bba2abe87c4b86cef616a5fbebdf47dd8ba5cc9`). All `480 / 480` battles synced into private telemetry and exported in [attribution.json](../../history/attribution.json).
+
+| League | Rules | Rank | Score / Boss | Battles | W-D-L | Seat 0 / Seat 1 |
+| --- | --- | --- | --- | ---: | --- | --- |
+| Gold | `Gold:6adb864b…` | `1 / 309` | `27.17 / 24.53` | `220` | `174-0-46` (`79.09%`, `+17.27 pp` vs `LOCM-002`) | `95-15` (`86.36%`) / `79-31` (`71.82%`) |
+| **Legend** | `Legend:6adb864b…` | **`36 / 253`** (`36 / 3,517` global) | **`24.51 / —`** | `260` | **`153-0-107` (`58.85%`)** | `90-40` (`69.23%`) / `63-67` (`48.46%`) |
 
 ## Read-only audit commands for Kimi 3.1 Pro
 

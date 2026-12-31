@@ -141,5 +141,25 @@
       "metadata": {}
     }
   },
-  "review": null
+  "review": {
+    "reviewer": "kimi-3.1-pro-review",
+    "verdict": "approved",
+    "note": "LOCM-003 final Gold release review approved at 2faba9f0; qualification-03 2902/4096 vs 1684/4096 (+29.74 pp) and 12-pair Gold live screen 10-0-2 vs 7-0-5 (+0.250), 0 faults",
+    "time": 1798716632.9589443,
+    "candidate_source_sha256": "f7425da3c6089a63eee74ad62bba2abe87c4b86cef616a5fbebdf47dd8ba5cc9",
+    "candidate_binary_sha256": "91539c9b8a5d35747be2eee18f4bc74e5c0cfe814c53f3a96d0f62d69a6e333e",
+    "gate_manifest_sha256": "61b35cc40b0325973c1385a18600a7a9043b47d5e2fe382de50f463c79ed34bf",
+    "gate_result_digests": {
+      "strategy": "18117701e4b88c18afda9bad6d616a9653fddd0e02ceb2011d975911845a4e00",
+      "sanitizer": "408b96a31196eabf2874da5dfdbd427130a3bf681b692bc6f302134c8fc2ff35",
+      "ranked-parity": "e486763606cf7a9dec7a01ead1c8e2839c7eb98aa21311745a4b4133d79994a1",
+      "full-rules-oracle": "e486763606cf7a9dec7a01ead1c8e2839c7eb98aa21311745a4b4133d79994a1",
+      "latency": "d5d32de5c19b532569ef9f6f628011df5f3333c38e174d9f8c1be4832f32a83e",
+      "qualification": "f9d3472fe6896a3129d02b17a81b306957be269b64243aca86162c6dc4f05212",
+      "live-paired": "88e575ea0a8b04bff053a26b70c4a3defde788685c048caebad0145d51855e89"
+    },
+    "paired_manifest_sha256": "2028bc645177b67a1712545dfe662d2252a9b99de0811dac313bffca1e48b1ea",
+    "paired_cohort_sha256": "9c4cdaccffa530784a292c195aaf3aaf7599d31b98b361871d59ef1fade8f080",
+    "rules": "Gold:6adb864b86ad76caedfa5a8e3c56338d3e552605ebd0c0ed7cc102a26df611cd"
+  }
 }
