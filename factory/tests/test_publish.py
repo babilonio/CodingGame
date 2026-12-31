@@ -722,26 +722,44 @@ class PublishTests(unittest.TestCase):
 
         histories = sorted((publish.ROOT / "products").glob("*/history/tickets.json"))
         self.assertGreaterEqual(len(histories), 1)
-        seen_seq = {}
+        expected = {}
         for path in histories:
             data = json.loads(path.read_text(encoding="utf-8"))
+            product_seen = set()
             for tid, events in data.items():
+                prev = 0
                 for ev in events:
                     seq = ev["seq"]
+                    self.assertGreater(
+                        seq,
+                        prev,
+                        f"Non-monotonic ticket seq in {path.name}:{tid}: {seq} <= {prev}",
+                    )
                     self.assertNotIn(
                         seq,
-                        seen_seq,
-                        f"Global ticket seq collision {seq}: {seen_seq.get(seq)} vs {path.name}:{tid}",
+                        product_seen,
+                        f"Intra-product ticket seq collision {seq} in {path.parent.parent.name}:{tid}",
                     )
-                    seen_seq[seq] = f"{path.parent.parent.name}:{tid}"
+                    product_seen.add(seq)
+                    prev = seq
+                if events:
+                    expected[tid] = (len(events), events[-1]["state"])
 
         with tempfile.TemporaryDirectory(prefix="cg-all-restore-") as tmpdir:
             q = tickets_mod.Queue(Path(tmpdir) / "all.sqlite3")
             snap = q.snapshot()
-            restored_ids = {item["id"] for item in snap}
-            for path in histories:
-                data = json.loads(path.read_text(encoding="utf-8"))
-                self.assertTrue(set(data).issubset(restored_ids))
+            restored = {item["id"]: item for item in snap}
+            self.assertTrue(set(expected).issubset(restored))
+            global_seen = set()
+            for item in snap:
+                if item["id"] in expected:
+                    exp_count, exp_state = expected[item["id"]]
+                    self.assertEqual(len(item["events"]), exp_count)
+                    self.assertEqual(item["state"], exp_state)
+                for ev in item["events"]:
+                    seq = ev["seq"]
+                    self.assertNotIn(seq, global_seen, f"Restored global seq collision: {seq}")
+                    global_seen.add(seq)
 
     def test_multiplayer_sanitize_paired_summary_and_hygiene(self):
         plan = {

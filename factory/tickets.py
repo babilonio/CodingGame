@@ -97,10 +97,55 @@ class Queue:
                 if history:
                     raise ValueError(f"Unknown ticket in {archive}")
 
-            # Preserve the global event sequence before assigning IDs to new seeds.
-            for product, item, events in sorted(
-                seeds, key=lambda row: row[2][0]["seq"] if row[2] else float("inf")
-            ):
+            # Preserve the global event sequence before assigning IDs to new seeds,
+            # remapping only cross-product seq collisions above the archived maximum.
+            ordered = sorted(
+                seeds,
+                key=lambda row: (
+                    row[2][0]["seq"]
+                    if row[2] and isinstance(row[2][0].get("seq"), int) and not isinstance(row[2][0].get("seq"), bool)
+                    else float("inf"),
+                    row[0],
+                    row[1]["id"],
+                ),
+            )
+            taken = set()
+            next_seq = (
+                max(
+                    (
+                        event["seq"]
+                        for _, _, evs in ordered
+                        if evs
+                        for event in evs
+                        if isinstance(event.get("seq"), int) and not isinstance(event.get("seq"), bool)
+                    ),
+                    default=0,
+                )
+                + 1
+            )
+            for product, item, events in ordered:
+                if events is not None:
+                    rebased = []
+                    prev_orig = 0
+                    prev_assigned = 0
+                    for event in events:
+                        orig = event.get("seq")
+                        if (
+                            not isinstance(orig, int)
+                            or isinstance(orig, bool)
+                            or orig <= prev_orig
+                        ):
+                            raise ValueError(f"Invalid event history for {item['id']}")
+                        if orig not in taken and orig > prev_assigned:
+                            assigned = orig
+                        else:
+                            assigned = max(next_seq, prev_assigned + 1)
+                            next_seq = assigned + 1
+                        taken.add(assigned)
+                        prev_orig = orig
+                        prev_assigned = assigned
+                        rebased.append({**event, "seq": assigned})
+                    events = rebased
                 self._create(db, product, item, "factory", seed=True, events=events)
 
     @contextmanager

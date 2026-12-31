@@ -127,6 +127,82 @@ class TicketTests(unittest.TestCase):
         self.assertEqual(self.open().snapshot(key="A-1")[0]["state"], "done")
         self.assertEqual(len(self.open().snapshot(key="A-1")[0]["events"]), 4)
 
+    def test_published_events_remap_cross_product_seq_collision(self):
+        for product, key in [("one", "A-1"), ("two", "B-1")]:
+            folder = self.root / "products" / product
+            (folder / "history").mkdir(parents=True)
+            (folder / "tickets.json").write_text(json.dumps([spec(key)]))
+            events = [
+                {
+                    "seq": 100,
+                    "ticket": key,
+                    "time": 1.0,
+                    "action": "create",
+                    "state": "queued",
+                    "actor": "tester",
+                    "owner": None,
+                    "note": "",
+                    "run": None,
+                    "sha": None,
+                },
+                {
+                    "seq": 101,
+                    "ticket": key,
+                    "time": 2.0,
+                    "action": "start",
+                    "state": "active",
+                    "actor": "tester",
+                    "owner": "tester",
+                    "note": "",
+                    "run": None,
+                    "sha": None,
+                },
+            ]
+            (folder / "history" / "tickets.json").write_text(json.dumps({key: events}))
+        self.path = self.root / "colliding" / "db"
+        queue = self.open()
+        a_item = queue.snapshot(key="A-1")[0]
+        b_item = queue.snapshot(key="B-1")[0]
+        self.assertEqual(a_item["state"], "active")
+        self.assertEqual(b_item["state"], "active")
+        self.assertEqual([e["seq"] for e in a_item["events"]], [101, 100])
+        self.assertEqual([e["seq"] for e in b_item["events"]], [103, 102])
+        queue.update("two", "B-1", "review", "tester", "Ready")
+        self.assertEqual(self.open().snapshot(key="B-1")[0]["state"], "review")
+
+        bad = self.root / "products" / "one" / "history" / "tickets.json"
+        for seqs in ([200, 200], [201, 200]):
+            bad_events = [
+                {
+                    "seq": seqs[0],
+                    "ticket": "A-1",
+                    "time": 1.0,
+                    "action": "create",
+                    "state": "queued",
+                    "actor": "tester",
+                    "owner": None,
+                    "note": "",
+                    "run": None,
+                    "sha": None,
+                },
+                {
+                    "seq": seqs[1],
+                    "ticket": "A-1",
+                    "time": 2.0,
+                    "action": "start",
+                    "state": "active",
+                    "actor": "tester",
+                    "owner": "tester",
+                    "note": "",
+                    "run": None,
+                    "sha": None,
+                },
+            ]
+            bad.write_text(json.dumps({"A-1": bad_events}))
+            self.path = self.root / f"bad-{seqs[0]}-{seqs[1]}" / "db"
+            with self.assertRaises(ValueError):
+                self.open()
+
     def test_cli_db_flag_before_and_after_subcommand(self):
         import subprocess, sys
 
