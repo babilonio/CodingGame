@@ -1,4 +1,4 @@
-"""Factory bindings for Wood 3 Code of Kutulu."""
+"""Wood 3 strategy contract and full-league Code of Kutulu replay validation."""
 import json
 import math
 from pathlib import Path
@@ -70,7 +70,24 @@ def _validate_summary(frame, seat):
             raise ValueError("Replay summary reports candidate seat fault")
 
 
+_BATTLE_ACTION = re.compile(r"(WAIT|PLAN|LIGHT|YELL|MOVE -?[0-9]+ -?[0-9]+)(?: .*)?")
+
+
+def _battle_action(output):
+    if not isinstance(output, str) or len(output.splitlines()) != 1:
+        raise ValueError("Missing or multiline player stdout")
+    match = _BATTLE_ACTION.fullmatch(output.splitlines()[0])
+    if not match:
+        raise ValueError("Invalid battle action")
+    command, *coords = match[1].split()
+    if any(not -(2**31) <= int(n) < 2**31 for n in coords):
+        raise ValueError("Invalid MOVE coordinate")
+    return command
+
+
 def _validate_frames(log, scores, seat):
+    if log.get("fail_cause"):
+        raise ValueError("Replay recorded a referee failure")
     if type(seat) is not int or not 0 <= seat < 4:
         raise ValueError("Invalid replay seat")
     frames = log.get("frames")
@@ -79,9 +96,9 @@ def _validate_frames(log, scores, seat):
     if not isinstance(frames[0], dict) or frames[0].get("frame") != 0 or "agent" in frames[0]:
         raise ValueError("Expected initial display frame")
     _validate_summary(frames[0], seat)
-    turns = max(scores) + 1
-    if not 1 <= turns <= 250:
-        raise ValueError("Replay turn count outside Wood 3 bounds")
+    turns = min(200, max(scores)) + 1
+    if max(scores) > 450 or turns < 1:
+        raise ValueError("Replay turn count outside game bounds")
     obs_counts = [0, 0, 0, 0]
     for index, frame in enumerate(frames[1:], start=1):
         if not isinstance(frame, dict):
@@ -98,10 +115,21 @@ def _validate_frames(log, scores, seat):
             output = frame.get("stdout")
             if not isinstance(output, str) or not output.strip():
                 raise ValueError("Missing player stdout")
-            responses(output.splitlines(), 1)
+            _battle_action(output)
+    # A sole survivor may time out after all scored players have died.
+    # Require explicit timeout evidence for any such extension.
+    for player in range(4):
+        if scores[player] == -1 and obs_counts[player] > turns:
+            last = next(f for f in reversed(frames) if f.get("agent") == player)
+            timeout = any(isinstance(tip, dict) and tip.get("text") == f"${player} timeout!"
+                          for tip in log.get("tooltips", []))
+            if obs_counts[player] > 201 or not (last.get("timeout") or
+                    (timeout and not last.get("stdout"))):
+                raise ValueError("Invalid disqualified opponent frame count")
+            turns = obs_counts[player]
     for player in range(4):
         if scores[player] >= 0:
-            if obs_counts[player] != scores[player] + 1:
+            if obs_counts[player] != min(200, scores[player]) + 1:
                 raise ValueError("Replay frame count contradicts final scores")
         else:
             if player == seat:
@@ -113,7 +141,7 @@ def _validate_frames(log, scores, seat):
     actual = [frame["agent"] for frame in frames[1:]]
     if len(frames) != len(expected) + 1 or actual != expected:
         raise ValueError("Replay frame sequence contradicts round-robin schedule")
-    if obs_counts[seat] != scores[seat] + 1:
+    if obs_counts[seat] != min(200, scores[seat]) + 1:
         raise ValueError("Candidate frame count contradicts candidate score")
     return turns
 
@@ -171,18 +199,22 @@ def analyze_battle(log, seat):
     if not isinstance(agents, list) or len(agents) != 4:
         raise ValueError("Expected a 4-player log")
     scores = _scores(log, seat)
+    _validate_frames(log, scores, seat)
     turns_played = moves = waits = 0
+    casts = {"plans": 0, "lights": 0, "yells": 0}
     for frame in log.get("frames") or []:
         if isinstance(frame, dict) and frame.get("agent") == seat:
             output = frame.get("stdout")
             if not isinstance(output, str) or not output.strip():
                 raise ValueError("Missing player stdout")
-            action, = responses(output.splitlines(), 1)
+            action = _battle_action(output)
             turns_played += 1
-            if action[0].startswith("MOVE"):
+            if action == "MOVE":
                 moves += 1
-            else:
+            elif action == "WAIT":
                 waits += 1
+            else:
+                casts[action.lower()+"s"] += 1
     best_other = max(scores[other] for other in range(4) if other != seat)
     own = scores[seat]
     ranking = _validate_ranking(log, scores)
@@ -190,6 +222,7 @@ def analyze_battle(log, seat):
         "turns": turns_played,
         "moves": moves,
         "waits": waits,
+        **casts,
         "own_score": own,
         "best_opponent": best_other,
         "result": "won" if own > best_other else ("draw" if own == best_other else "lost"),

@@ -1,0 +1,8 @@
+{
+  "id": "COK-003",
+  "priority": 1,
+  "title": "Code of Kutulu full-rules search toward settled Legend",
+  "evidence": "42165847 settled Bronze 2/680 with 25 wins, 4 draws and 51 losses. Incumbent has no active skills. Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+  "criteria": "Check archived Bronze and Wood 1 replay parity. Freeze C++17 source, executable, gates and 12-pair Bronze plan. Require 5000 strategy and 1000 sanitized cases, latency, replay parity and disjoint development-03 evidence before independent gemini-4-neon-review review. Keep qualification-03 unspent and all external operations disabled at handoff.",
+  "replays": []
+}

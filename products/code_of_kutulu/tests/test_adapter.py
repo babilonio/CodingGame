@@ -81,11 +81,25 @@ class SummarizeTests(unittest.TestCase):
         summary = adapter.summarize(log, self._original())
         self.assertEqual(summary["result"], "won")
 
-    def test_own_seat_plan_stdout_fails_closed(self):
-        log = self._log()
-        log["frames"][1]["stdout"] = "PLAN"
-        with self.assertRaises(ValueError):
-            adapter.summarize(log, self._original())
+    def test_full_rules_own_actions(self):
+        for command in ("PLAN", "LIGHT", "YELL", "WAIT", "MOVE 0 1"):
+            for message in ("", " take cover"):
+                log = self._log()
+                log["frames"][1]["stdout"] = command + message
+                adapter.summarize(log, self._original())
+                metrics = adapter.analyze_battle(log, 0)
+                self.assertEqual(metrics[command.split()[0].lower()+"s"], 1 + (command == "WAIT"))
+
+    def test_invalid_full_rules_actions_and_faults(self):
+        for update in [{"stdout": s} for s in ("PLAN!", "LIGHTER", "yell", "YELL;MOVE",
+                       "MOVE 1", "MOVE 2147483648 0", "LIGHT\nWAIT", "PL AN")] + [
+                           {"error": "failed"}, {"timeout": True}, {"summary": "Invalid effect from $0"}]:
+            log = self._log()
+            log["frames"][1].update(update)
+            with self.assertRaises(ValueError):
+                adapter.summarize(log, self._original())
+            with self.assertRaises(ValueError):
+                adapter.analyze_battle(log, 0)
 
     def test_own_seat_missing_stdout_fails_closed(self):
         for value in (None, "", "   "):
@@ -161,6 +175,19 @@ class SummarizeTests(unittest.TestCase):
         self.assertEqual((metrics["turns"], metrics["moves"], metrics["waits"]), (3, 0, 3))
         self.assertEqual(metrics["scores"], [2, 2, 2, -1])
         self.assertEqual(metrics["best_opponent"], 2)
+
+    def test_last_survivor_timeout_after_scored_players(self):
+        log = self._log()
+        log["scores"] = [0, 0, 0, -1]
+        log["frames"][-1] = {"frame": 5, "agent": 3}
+        log["tooltips"] = [{"frame": 5, "text": "$3 timeout!"}]
+        self.assertEqual(adapter.summarize(log, self._original())["turns"], 2)
+        self.assertEqual(adapter.analyze_battle(log, 0)["turns"], 1)
+
+    def test_bonus_sanity_at_turn_cap(self):
+        log = self._dq_log([200, 200, 0, 0], [201, 201, 1, 1])
+        log["scores"][0] += 42
+        self.assertEqual(adapter.summarize(log, self._original())["turns"], 201)
 
     def test_opponent_dq_turn_zero_passes(self):
         for counts, missing in (([2, 1, 1, 0], ()), ([2, 1, 1, 1], {(3, 0)})):

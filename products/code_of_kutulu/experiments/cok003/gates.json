@@ -1,0 +1,53 @@
+{
+  "manifest_version": 1,
+  "env_fingerprint": "Bronze:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+  "gates": [
+    {
+      "gate_id": "strategy",
+      "kind": "verify",
+      "runner": "factory.job verify --count 5000",
+      "required": true
+    },
+    {
+      "gate_id": "sanitizer",
+      "kind": "sanitizer",
+      "runner": "factory.job verify --count 5000 --sanitize --sanitize-count 1000",
+      "required": true
+    },
+    {
+      "gate_id": "latency",
+      "kind": "latency",
+      "runner": "products.code_of_kutulu.experiments.cok003.latency",
+      "required": true,
+      "config_sha256": "6d67780e2eceaa6bee70354f7331758960c88d7e62bb9008d796b2b6857b2e99"
+    },
+    {
+      "gate_id": "bronze-parity",
+      "kind": "custom",
+      "runner": "products.code_of_kutulu.experiments.cok003.parity",
+      "required": true,
+      "config_sha256": "8fe04dccd04179e489bddf295ef90f59400eea9ea222d39623b06ae5d9633ff2"
+    },
+    {
+      "gate_id": "development-03",
+      "kind": "offline_matrix",
+      "runner": "products.code_of_kutulu.experiments.cok003.panel development-03",
+      "required": true,
+      "config_sha256": "3ad0eb5005a72725768271589bdca3aeba5ea33d9d01e0e38dae2fa3b1647549"
+    },
+    {
+      "gate_id": "qualification",
+      "kind": "offline_matrix",
+      "runner": "products.code_of_kutulu.experiments.cok003.qualify --review <independent approval>",
+      "required": true,
+      "config_sha256": "76a1102f3e533664586ab4b597592f639578b23ab62df9c9e702f6c3bbe57b8d"
+    },
+    {
+      "gate_id": "live-paired",
+      "kind": "live_paired",
+      "runner": "factory.job run-plan --work-plan <copy> (12 Bronze pairs)",
+      "required": true,
+      "config_sha256": "806d440db517a95633757020f10f51b67fb1a55217a93cc512700f6bf45eb0b8"
+    }
+  ]
+}
