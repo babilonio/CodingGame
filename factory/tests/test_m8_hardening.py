@@ -244,6 +244,47 @@ class M8HardeningTests(unittest.TestCase):
                     job2["job_id"], "impl", prod, plan2, base_src, auto_pace=True, sleep_fn=lambda _s: None, send=short_900
                 )
 
+    def test_b2_auto_pace_honors_max_pace_wait_window_threshold(self):
+        self.assertEqual(
+            job_mod._pace_wait_seconds(
+                {
+                    "test_games": [{"name": "test_games_15m", "window_seconds": 900, "remaining": 0, "resets_in_seconds": 600}],
+                    "requests": {"remaining": 100, "resets_in_seconds": 30},
+                },
+                60,
+                max_pace_window=960,
+            ),
+            602,
+        )
+        self.assertEqual(
+            job_mod._pace_wait_seconds(
+                {
+                    "test_games": [{"name": "test_games_15m", "window_seconds": 900, "remaining": 30, "resets_in_seconds": 0}],
+                    "requests": {"remaining": 100, "resets_in_seconds": 30},
+                },
+                60,
+                max_pace_window=960,
+            ),
+            0,
+        )
+        with self.assertRaisesRegex(job_mod.BudgetExceeded, "test_games_1h"):
+            job_mod._pace_wait_seconds(
+                {
+                    "test_games": [{"name": "test_games_1h", "window_seconds": 3600, "remaining": 40, "resets_in_seconds": 1200}],
+                    "requests": {"remaining": 100, "resets_in_seconds": 30},
+                },
+                60,
+                max_pace_window=960,
+            )
+        with self.assertRaisesRegex(job_mod.BudgetExceeded, "test_games_15m"):
+            job_mod._pace_wait_seconds(
+                {
+                    "test_games": [{"name": "test_games_15m", "window_seconds": 900, "remaining": 5, "resets_in_seconds": 600}],
+                    "requests": {"remaining": 100, "resets_in_seconds": 30},
+                },
+                60,
+            )
+
     def test_b3_lock_released_during_delay_pause_and_recovery(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -365,7 +365,7 @@ def _renew_lease(job, ts, lease_seconds=None):
     return job["lease_expires"]
 
 
-def _pace_wait_seconds(limits, remaining_missing):
+def _pace_wait_seconds(limits, remaining_missing, *, max_pace_window=300):
     """Return seconds to wait before launching 1 game under auto-pace, or raise on long-window shortage."""
     if not isinstance(limits, dict):
         raise JobError("Malformed /limits response")
@@ -383,7 +383,7 @@ def _pace_wait_seconds(limits, remaining_missing):
         reset = window.get("resets_in_seconds", 10)
         win_s = window["window_seconds"]
         rem = window["remaining"]
-        if win_s > 300:
+        if win_s > max_pace_window:
             if rem < remaining_missing:
                 raise BudgetExceeded(
                     f"Insufficient CodinGame quota in {name}: {rem} remaining, "
@@ -2130,6 +2130,8 @@ class JobStore:
                 plan_file,
             )
 
+        max_pace_win = max(300, int(max_pace_wait_seconds))
+
         def _wait_for_pace(remaining_count):
             if not check_limits or remaining_count < 1:
                 return True
@@ -2141,7 +2143,7 @@ class JobStore:
                 if not auto_pace:
                     _check_test_game_quota(limits, remaining_count)
                     return True
-                wait_s = _pace_wait_seconds(limits, remaining_count)
+                wait_s = _pace_wait_seconds(limits, remaining_count, max_pace_window=max_pace_win)
                 if wait_s <= 0:
                     return True
                 if wait_s > max_pace_wait_seconds:
@@ -2319,7 +2321,7 @@ class JobStore:
                     remaining_missing -= 1
                     if remaining_missing > 0:
                         if auto_pace:
-                            _pace_wait_seconds(res.get("limits"), remaining_missing)
+                            _pace_wait_seconds(res.get("limits"), remaining_missing, max_pace_window=max_pace_win)
                         else:
                             _check_returned_limits(res.get("limits"), remaining_missing)
                         if delay_seconds > 0:
