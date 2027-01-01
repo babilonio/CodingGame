@@ -390,6 +390,7 @@
       "in_progress": false,
       "percentage": 100,
       "interval_start_utc": "2026-12-31T23:02:46.531Z",
+      "interval_end_utc": "2027-01-01T00:02:51.474Z",
       "battles": 90,
       "wins": 73,
       "losses": 15,
@@ -447,6 +448,82 @@
         "turns": 90,
         "waits": 90,
         "yells": 90
+      },
+      "endings": {},
+      "delta_vs_previous": null
+    },
+    {
+      "submission_id": 42166104,
+      "ticket_id": "COK-003",
+      "source_sha256": "8062cfbd219ef37d235b805c4ff4a3f2c3349c12b204cd51e7a434bab323381b",
+      "rules": "Gold:3afc7c32bb34967000dd2c330404fed1cd6790380ff50fb34d0eeae8dc2845c2",
+      "league": "Gold",
+      "league_rank": 1,
+      "league_total": 445,
+      "rank": 167,
+      "total": 2481,
+      "score": 27.86,
+      "boss_score": 26.32,
+      "in_progress": false,
+      "percentage": 100,
+      "interval_start_utc": "2027-01-01T00:02:51.474Z",
+      "battles": 100,
+      "wins": 52,
+      "losses": 42,
+      "draws": 6,
+      "win_rate": 0.52,
+      "avg_turns": 106.57,
+      "by_seat": {
+        "0": {
+          "battles": 28,
+          "wins": 11,
+          "losses": 14,
+          "draws": 3,
+          "win_rate": 0.3929
+        },
+        "1": {
+          "battles": 32,
+          "wins": 18,
+          "losses": 14,
+          "draws": 0,
+          "win_rate": 0.5625
+        },
+        "2": {
+          "battles": 21,
+          "wins": 13,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.619
+        },
+        "3": {
+          "battles": 19,
+          "wins": 10,
+          "losses": 6,
+          "draws": 3,
+          "win_rate": 0.5263
+        }
+      },
+      "metrics": {
+        "best_opponent": 110.3,
+        "lights": 1.97,
+        "moves": 81.63,
+        "own_rank": 1.83,
+        "own_score": 107.5,
+        "plans": 2.03,
+        "turns": 106.57,
+        "waits": 19.33,
+        "yells": 1.61
+      },
+      "metric_samples": {
+        "best_opponent": 100,
+        "lights": 100,
+        "moves": 100,
+        "own_rank": 100,
+        "own_score": 100,
+        "plans": 100,
+        "turns": 100,
+        "waits": 100,
+        "yells": 100
       },
       "endings": {},
       "delta_vs_previous": null
