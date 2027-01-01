@@ -194,12 +194,13 @@ def check(
             raise ValueError(f"turn {index}: candidate {first[index]} differs from {other} {second[index]}")
         matcher = getattr(product, "match_candidate_decision", None)
         if mode == "strategy" and not strict_expected and callable(matcher):
-            for label, _data, expected in product.strategy_cases():
-                actual = report["candidate"]["cases"][label]["decision"]
-                if expected is not None and not matcher(label, expected, actual):
-                    raise ValueError(
-                        f"{label}: essential decision {expected} not matched by {actual}"
-                    )
+            for run in ("candidate", other):
+                for label, _data, expected in product.strategy_cases():
+                    actual = report[run]["cases"][label]["decision"]
+                    if expected is not None and not matcher(label, expected, actual):
+                        raise ValueError(
+                            f"{label}: essential decision {expected} not matched by {actual}"
+                        )
         try:
             if holdout is not None:
                 report["stage"] = "holdout"

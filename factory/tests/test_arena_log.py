@@ -120,7 +120,7 @@ class ArenaLogTests(unittest.TestCase):
                         "ranking": [1, 0],
                         "agents": [
                             {"index": 0, "me": False, "agent_id": -2},
-                            {"index": 1, "me": True, "agent_id": 7},
+                            {"index": 1, "me": True, "agent_id": -1},
                         ],
                     },
                 }
@@ -138,8 +138,8 @@ class ArenaLogTests(unittest.TestCase):
             self.assertEqual(recorded["league"]["league_history"][1]["league"], "Gold")
             self.assertEqual(recorded["test_games"][0]["wins"], 1)
             self.assertEqual(recorded["test_games"][0]["sha256"], WW002_SHA)
-            self.assertEqual(recorded["test_games"][0]["opponent"], "Boss")
-            self.assertEqual(recorded["test_games"][0]["league"], "Gold")
+            self.assertEqual(recorded["test_games"][0]["opponent"], "default bot")
+            self.assertEqual(recorded["test_games"][0]["league"], "unknown")
             again = arena_log.import_online(
                 "wondev_woman", request_fn=fake_request, test_game_ids=[99],
                 submission_id=42166538, source=WW002, root=root)
@@ -176,3 +176,116 @@ class ArenaLogTests(unittest.TestCase):
             ]), 0)
             self.assertEqual(arena_log.main(["--root", str(root), "show", "wondev_woman"]), 0)
             self.assertEqual(arena_log.load("wondev_woman", root)["leagues"][0]["rank"], 23)
+
+    def test_outcome_draw_multiplayer_and_fail_cause(self):
+        draw = {
+            "agents": [
+                {"index": 0, "me": True, "agent_id": -1},
+                {"index": 1, "me": False, "agent_id": 789},
+            ],
+            "scores": [19, 19],
+            "ranking": [0, 1],
+        }
+        self.assertEqual(arena_log._outcome_from_log(draw)[:3], (0, 0, 1))
+        seat1 = dict(draw, agents=[
+            {"index": 0, "me": False, "agent_id": 789},
+            {"index": 1, "me": True, "agent_id": -1},
+        ])
+        self.assertEqual(arena_log._outcome_from_log(seat1)[:3], (0, 0, 1))
+        multi = {
+            "agents": [
+                {"index": 0, "me": False, "agent_id": 1},
+                {"index": 1, "me": True, "agent_id": -1},
+                {"index": 2, "me": False, "agent_id": 2},
+            ],
+            "scores": [5, 10, 7],
+            "ranking": [1, 2, 0],
+        }
+        self.assertEqual(arena_log._outcome_from_log(multi)[:3], (1, 0, 0))
+        ours_fail = {
+            "agents": draw["agents"],
+            "scores": [-1, 1],
+            "ranking": [1, 0],
+            "fail_cause": "TIMEOUT",
+        }
+        self.assertEqual(arena_log._outcome_from_log(ours_fail)[:3], (0, 1, 0))
+        opp_fail = {
+            "agents": draw["agents"],
+            "scores": [1, -1],
+            "ranking": [0, 1],
+            "fail_cause": "TIMEOUT",
+            "frames": [{"frame": 3, "agent": 1, "error": "timeout"}],
+        }
+        self.assertEqual(arena_log._outcome_from_log(opp_fail)[:3], (1, 0, 0))
+        with self.assertRaises(arena_log.ArenaLogError):
+            arena_log._outcome_from_log({
+                "agents": draw["agents"],
+                "scores": [1, 0],
+                "fail_cause": "UNKNOWN",
+            })
+
+    def test_import_saved_silver_series_and_source_mismatch(self):
+        ww001 = "products/wondev_woman/experiments/ww001/candidate.cpp"
+        series = {
+            WW002: [(1, 0), (1, 0), (1, 0), (1, 0), (1, 0), (1, 0), (0, 1), (19, 19)],
+            ww001: [(1, 0)] * 8,
+        }
+
+        def make_request(path, payload=None):
+            if payload is not None:
+                raise AssertionError("online import must not POST")
+            if path.endswith("/progress"):
+                return {
+                    "submission_id": 42166538,
+                    "league": "Silver",
+                    "league_boss": {"name": "LundenBoss", "agent_id": 4242, "score": 19.62},
+                }
+            game_id = int(path.rsplit("/", 1)[-1])
+            source = WW002 if game_id < 200 else ww001
+            scores = series[source][game_id % 100]
+            ranking = [0, 1] if scores[0] >= scores[1] else [1, 0]
+            return {
+                "test_game_id": game_id,
+                "status": "done",
+                "log": {
+                    "game_id": 957865507 if scores == (19, 19) else game_id,
+                    "league": "Silver",
+                    "scores": list(scores),
+                    "ranking": ranking,
+                    "agents": [
+                        {"index": 0, "me": True, "agent_id": -1},
+                        {"index": 1, "me": False, "agent_id": 4242},
+                    ],
+                },
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _copy_source(root)
+            ww001_dir = root / "products/wondev_woman/experiments/ww001"
+            ww001_dir.mkdir(parents=True)
+            (ww001_dir / "candidate.cpp").write_text(
+                (ROOT / ww001).read_text(encoding="utf-8"), encoding="utf-8")
+            ww002_ids = list(range(100, 108))
+            ww001_ids = list(range(200, 208))
+            first = arena_log.import_online(
+                "wondev_woman", request_fn=make_request, test_game_ids=ww002_ids,
+                source=WW002, root=root)
+            second = arena_log.import_online(
+                "wondev_woman", request_fn=make_request, test_game_ids=ww001_ids,
+                source=ww001, root=root)
+            ww002_rows = [row for row in arena_log.load("wondev_woman", root)["test_games"]
+                          if row["source"] == WW002]
+            ww001_rows = [row for row in arena_log.load("wondev_woman", root)["test_games"]
+                          if row["source"] == ww001]
+            self.assertEqual(sum(row["wins"] for row in ww002_rows), 6)
+            self.assertEqual(sum(row["losses"] for row in ww002_rows), 1)
+            self.assertEqual(sum(row["draws"] for row in ww002_rows), 1)
+            self.assertEqual(sum(row["wins"] for row in ww001_rows), 8)
+            self.assertEqual(first["test_games"][0]["opponent"], "LundenBoss")
+            self.assertEqual(first["test_games"][-1]["draws"], 1)
+            self.assertEqual(second["test_games"][0]["league"], "Silver")
+            with self.assertRaises(arena_log.ArenaLogError):
+                arena_log.import_online(
+                    "wondev_woman", request_fn=make_request, test_game_ids=[100],
+                    source=ww001, root=root)
