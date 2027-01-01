@@ -1,0 +1,22 @@
+{
+  "name": "Wondev Woman",
+  "id": "wondev-woman",
+  "icon": "code",
+  "port": "Compare the deterministic greedy C++ baseline with frozen Python decisions.",
+  "strategy": "Check legal-action parsing, scoring choices, fog views and repeated decisions.",
+  "mutations": "Omit flushing, emit an illegal command, drop the score bonus or reverse greedy ties.",
+  "protocol": "Read size, unit count, grid, unit coordinates and legal actions. Flush one MOVE&BUILD or PUSH&BUILD line.",
+  "scenarios": "Gold openings, Wood one-unit openings, immediate scores and fog-hidden enemies.",
+  "evidence": {
+    "title": "Gold candidate, offline only",
+    "note": "Local referee and self-play only. Live CodinGame arena was not run from this environment.",
+    "links": [
+      ["Guide", "README.md"],
+      ["Gold candidate", "experiments/ww001/README.md"]
+    ],
+    "metrics": [
+      ["Lines per turn", "1"],
+      ["First / turn budget", "1000 / 50 ms"]
+    ]
+  }
+}

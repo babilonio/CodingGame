@@ -1,0 +1,22 @@
+{
+  "layouts": {
+    "L1": "a",
+    "L2": "b"
+  },
+  "required_strata": [
+    "a",
+    "b"
+  ],
+  "seats": [
+    0,
+    1
+  ],
+  "profiles": [
+    "default"
+  ],
+  "opponents": {
+    "v1": "A",
+    "v2": "B"
+  },
+  "metrics": {}
+}

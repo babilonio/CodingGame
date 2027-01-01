@@ -1,0 +1,51 @@
+"""Factory bindings for Wondev Woman."""
+import json
+from pathlib import Path
+
+from factory.replay import two_player_summary
+from .contracts import LINES, check_action, parse_case, responses, split_input
+from .scenarios import batches, examples, sequence, strategy_cases
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+ID = "wondev-woman"
+SOURCE = HERE / "bot.cpp"
+REFERENCE = HERE / "reference.py"
+CANDIDATE = ROOT / "build" / HERE.name / "bot"
+RUNS = ROOT / "runs" / HERE.name
+HISTORY = json.loads((HERE / "history.json").read_text())
+FIRST_MS, TURN_MS = 1000, 50
+
+MUTATIONS = [
+    ("missing flush", "std::cout.flush();", "", "turn 0: Response deadline"),
+    ("illegal syntax", "std::cout << best << '\\n';  // ACTION_LINE",
+     "std::cout << \"JUMP\" << '\\n';  // ACTION_LINE", "turn 0: Invalid response"),
+    ("score bonus", "value += 1000;  // SCORE_BONUS", "value -= 1000;  // SCORE_BONUS",
+     "score-now: expected"),
+    ("greedy compare", "if (value > best_score) {  // GREEDY_CMP",
+     "if (value >= best_score) {  // GREEDY_CMP", "gold-open: expected"),
+]
+
+
+def check_result(log, turns):
+    if any(type(n) not in (int, float) or n < 0 for n in log["scores"]):
+        raise ValueError("Invalid Wondev Woman scores")
+
+
+def summarize(log, original):
+    return two_player_summary(log, original, 400, responses, check_result)
+
+
+def analyze_battle(log, seat):
+    if type(seat) is not int or seat not in (0, 1):
+        raise ValueError("Invalid seat")
+    turns = pushes = faults = 0
+    for frame in log.get("frames", []):
+        if frame.get("agent") == seat:
+            if "error" in frame or not frame.get("stdout"):
+                faults += 1
+                continue
+            action = frame["stdout"].splitlines()[0]
+            turns += 1
+            pushes += action.startswith("PUSH&BUILD")
+    return dict(turns=turns, pushes=pushes, faults=faults)
