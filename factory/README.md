@@ -20,6 +20,14 @@ This directory contains no game rules. Each product passes its own adapter to [t
 
 [replay.py](replay.py) supports reading a rules fingerprint and explicitly requesting one test replay. It reads a private token from `~/.config/codingame/token`. For test-game calls it prefers a separate `~/.config/codingame/play-token` if present. Keep both outside Git. Only start one test game at a time. Check the reported quota before another request.
 
+[arena_log.py](arena_log.py) appends reviewable live evidence to `products/<product>/history/arena-log.json`: submissions, league progression and boss test games. Manual CLI updates stay offline. `--online` reads progress or completed test-game results and never submits ranked code.
+
+```sh
+python3 -B -m factory.arena_log show wondev_woman
+python3 -B -m factory.arena_log append-league wondev_woman --league Gold --rank 23 --league-size 520 --score 26.02
+python3 -B -m factory.arena_log import wondev_woman --online
+```
+
 [paired.py](paired.py) screens fresh baseline and candidate reports against a plan frozen before running any games. Match source hashes, rules, game options, seats and opponents. Wins earn one point, draws half. Incomplete evidence is inconclusive. An attributable candidate fault fails. See the [manifest example](../products/code_royale/docs/paired.md). Use the chosen product’s CLI and history for both reports. Ranked bot submissions require independent review and explicit per-release authorization (`--authorized`). Evaluate each change and check the service limits before submitting.
 
 ## Add a product
@@ -42,8 +50,15 @@ Create `products/<name>/` with a self-contained `bot.cpp`, an adapter, an entry 
 | `sequence()`, `batches(count, seed)` | Supply a protected multi-turn example and reproducible sessions, with a separate map per session |
 | `split_input`, `responses`, `check_action`, `parse_case` | Parse input, validate syntax and state, and check private fixtures (optional `parse_batch(output, turns, geometry)` overrides batch grouping) |
 | `MUTATIONS`, `summarize`, `analyze_battle` | Define deliberate defects, validate replay results and extract compact per-battle telemetry metrics |
+| `candidate.json` (optional) | Declares the current release candidate source and SHA-256. Port checks stay on `bot.cpp`. |
+| `check_release_candidate(source, binary)` (optional) | Product legality, latency and self-play checks for the declared candidate. |
 
-Run `make PRODUCT=<name> phase2` and then `make check-all`. The paired evaluator accepts two-player and ordered multiplayer targets.
+Run `make PRODUCT=<name> phase2` and then `make check-all`. If a product declares
+`candidate.json`, also run `make PRODUCT=<name> candidate`. Candidate strategy
+checks still require legal orders and turn deadlines. They do not require the
+frozen baseline's expected decisions or bit-identical repeats, because a search
+candidate can choose different legal moves. `check-all` reports every product
+and exits non-zero if any product failed. The paired evaluator accepts two-player and ordered multiplayer targets.
 The `test` and `test-product` targets also run explicitly declared offline experiment
 modules through [experiment_tests.py](experiment_tests.py).
 

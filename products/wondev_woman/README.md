@@ -10,15 +10,24 @@ grid, own units, enemy units (`-1 -1` when hidden) and the legal-action list.
 Reply with one action line within 1000 ms on turn 0 and 50 ms afterwards.
 
 [bot.cpp](bot.cpp) is the deterministic greedy baseline and the C++17 port of
-[reference.py](reference.py). [WW-001](experiments/ww001/candidate.cpp) is the
-first search candidate. The factory import of the live Bronze submission is
-[WW-002](experiments/ww002/candidate.cpp).
+[reference.py](reference.py). Port, baseline strategy and baseline mutations stay
+on that file. [candidate.json](candidate.json) declares the current release
+candidate, [WW-002](experiments/ww002/candidate.cpp). `make PRODUCT=wondev_woman candidate`
+checks that file for legal orders, deadlines, self-play and latency. Greedy
+mutation anchors do not apply to WW-002 and are skipped. [WW-001](experiments/ww001/candidate.cpp)
+stays frozen.
+
+Live arena evidence is in [history/arena-log.json](history/arena-log.json).
+Submission `42166538` was sent directly through the API, outside the factory job
+runner and without independent review. It reached Gold rank 23/520.
 
 ```sh
 make PRODUCT=wondev_woman test-product
+make PRODUCT=wondev_woman candidate
 python3 -m products.wondev_woman check --mode port
 python3 -m products.wondev_woman check --mode strategy
 python3 -m products.wondev_woman mutations
+python3 -B -m factory.arena_log show wondev_woman
 python3 -B -m products.wondev_woman.experiments.ww002.evaluate
 python3 -B -m products.wondev_woman.experiments.ww002.latency
 ```

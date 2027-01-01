@@ -88,19 +88,19 @@ def _single(product, path, data, record):
     return decision
 
 
-def _check_program(product, path, mode, batches, report):
+def _check_program(product, path, mode, batches, report, strict_expected=True):
     cases = product.strategy_cases() if mode == "strategy" else product.examples()
     for label, data, expected in cases:
         entry = report["cases"][label] = {}
         decision = _single(product, path, data, entry)
         entry["decision"] = decision
-        if expected is not None and decision != expected:
+        if strict_expected and expected is not None and decision != expected:
             raise ValueError(f"{label}: expected {expected}, received {decision}")
     geometry, inputs, expected = product.sequence()
     report["sequence"] = {}
     actual = _session(product, path, geometry, inputs, report["sequence"])
     report["sequence"]["decisions"] = actual
-    if actual != expected:
+    if strict_expected and actual != expected:
         raise ValueError(f"sequence: expected {expected}, received {actual}")
     results = []
     report["batches"] = []
@@ -139,13 +139,17 @@ def check(
     holdout_candidate_sha=None,
     mutation=None,
     candidate_metadata=None,
+    strict_expected=True,
 ):
     """Port checks compare both programs. Strategy checks repeat the same candidate."""
     if mode not in ("port", "strategy") or not 1 <= count <= 100000:
         raise ValueError("Invalid mode or turn count")
+    if type(strict_expected) is not bool:
+        raise ValueError("strict_expected must be boolean")
     report = {"kind": "interactive", "product": product.ID, "mode": mode, "count": count, "seed": seed,
               "python": sys.version.split()[0], "first_ms_limit": product.FIRST_MS,
-              "turn_ms_limit": product.TURN_MS, "verdict": "INCONCLUSIVE"}
+              "turn_ms_limit": product.TURN_MS, "verdict": "INCONCLUSIVE",
+              "strict_expected": strict_expected}
     if mutation:
         report["mutation"] = mutation
     try:
@@ -171,17 +175,18 @@ def check(
         for label, path in programs.items():
             report["stage"] = label
             try:
-                results.append(_check_program(product, path, mode, batches, report[label]))
+                results.append(_check_program(product, path, mode, batches, report[label],
+                                              strict_expected=strict_expected))
             finally:
                 if digest(path.read_bytes()) != report[label]["sha256"]:
                     raise OSError(f"{label} changed during validation")
         report["stage"] = "comparison"
-        if mode == "strategy":
+        if mode == "strategy" and strict_expected:
             for name, case in report["candidate"]["cases"].items():
                 if case["decision"] != report[other]["cases"][name]["decision"]:
                     raise ValueError(f"{name}: candidate changed its decision on repeat")
         first, second = results
-        if first != second:
+        if first != second and (mode == "port" or strict_expected):
             index = next(i for i, (a, b) in enumerate(zip(first, second)) if a != b)
             raise ValueError(f"turn {index}: candidate {first[index]} differs from {other} {second[index]}")
         try:

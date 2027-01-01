@@ -18,11 +18,13 @@ The imported bytes match SHA-256
 - Move generation no longer copies the whole state, timeout checks run every
   128 nodes, iterative deepening goes to depth 12, and Voronoi ignores height 4.
 
-## Live record supplied with the import
+## Live record
 
-The same submission climbed Wood 3, Wood 2, Wood 1 and Bronze at league rank 1.
-At import it was still in Bronze, about 14% of battles played, score 19.54
-versus the Bronze boss at 19.69. Those live results were not reproduced here.
+Submission `42166538` was sent directly through the CodinGame API, outside the
+factory job runner and without independent review. Recorded league results are
+in [history/arena-log.json](../../history/arena-log.json): Wood 3 through Silver
+at rank 1, then Gold rank 23/520, score 26.02, not eligible. Silver test games
+against LundenBoss finished 6W–1L–1D for this file and 8W–0L for WW-001.
 
 ## Local factory results
 

@@ -24,6 +24,12 @@ class CampaignAndPlannerTests(unittest.TestCase):
             "camp-m", unit="units", cap=50, db_path=self.root / "runs" / "meters.sqlite3"
         )
 
+    def test_campaign_store_list_does_not_break_annotations(self):
+        self.assertEqual(self.cstore.list(), [])
+        created = self.cstore.create(self._base_objective("camp-ann"))
+        self.assertEqual(self.cstore.list("demo")[0]["campaign_id"], created["campaign_id"])
+        self.assertEqual(self.cstore.events("camp-ann")[0]["action"], "create")
+
     def test_lesson_store_and_ticket_planner_ranking_and_dedup(self):
         lessons = planner.LessonStore(self.root / "lessons.json")
         lessons.add("L-GLOBAL", scope="global", category="perf", summary="Flush output every turn")

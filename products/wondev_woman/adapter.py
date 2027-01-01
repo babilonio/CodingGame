@@ -36,6 +36,11 @@ def summarize(log, original):
     return two_player_summary(log, original, 400, responses, check_result)
 
 
+def check_release_candidate(source, binary):
+    from .candidate_checks import check_release_candidate as check
+    return check(source, binary)
+
+
 def analyze_battle(log, seat):
     if type(seat) is not int or seat not in (0, 1):
         raise ValueError("Invalid seat")

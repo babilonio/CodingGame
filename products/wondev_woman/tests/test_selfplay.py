@@ -6,8 +6,8 @@ import unittest
 from products.wondev_woman.arena.session import play
 
 ROOT = Path(__file__).resolve().parents[3]
-CANDIDATE_SRC = ROOT / "products/wondev_woman/experiments/ww001/candidate.cpp"
-CANDIDATE_BIN = ROOT / "build/wondev_woman/candidate"
+CANDIDATE_SRC = ROOT / "products/wondev_woman/experiments/ww002/candidate.cpp"
+CANDIDATE_BIN = ROOT / "build/wondev_woman/release"
 BASELINE_BIN = ROOT / "build/wondev_woman/bot"
 
 

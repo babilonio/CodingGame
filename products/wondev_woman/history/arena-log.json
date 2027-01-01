@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "product": "wondev_woman",
+  "submissions": [
+    {
+      "submission_id": 42166538,
+      "source": "products/wondev_woman/experiments/ww002/candidate.cpp",
+      "sha256": "40d1cbd3061a3834a89cc971e1cd68d0a89cdd33a87176e59a9380bc47555f55",
+      "language": "C++",
+      "league": "Wood 3",
+      "date": "2027-01-01",
+      "channel": "api-direct",
+      "factory_job": false,
+      "independent_review": false,
+      "notes": "Submitted directly via the CodinGame API outside the factory job runner and without independent review."
+    }
+  ],
+  "leagues": [
+    {
+      "league": "Wood 3",
+      "rank": 1,
+      "score": 18.92,
+      "boss": "TreBoss",
+      "boss_score": 8.87,
+      "promoted_at": "2027-01-01T01:36:00+01:00",
+      "timezone": "CET",
+      "submission_id": 42166538
+    },
+    {
+      "league": "Wood 2",
+      "rank": 1,
+      "score": 30.16,
+      "boss": "MaruBoss",
+      "boss_score": 21.83,
+      "promoted_at": "2027-01-01T01:48:00+01:00",
+      "timezone": "CET",
+      "submission_id": 42166538
+    },
+    {
+      "league": "Wood 1",
+      "rank": 1,
+      "score": 29.44,
+      "boss": "AntioBoss",
+      "boss_score": 17.97,
+      "promoted_at": "2027-01-01T02:02:00+01:00",
+      "timezone": "CET",
+      "submission_id": 42166538
+    },
+    {
+      "league": "Bronze",
+      "rank": 1,
+      "league_size": 276,
+      "percentage": 100,
+      "score": 29.29,
+      "boss": "HyppolyBoss",
+      "boss_score": 19.46,
+      "promoted_at": "2027-01-01T03:02:52+01:00",
+      "timezone": "CET",
+      "submission_id": 42166538,
+      "notes": "Promoted to Silver."
+    },
+    {
+      "league": "Silver",
+      "rank": 1,
+      "league_size": 318,
+      "score": 31.06,
+      "boss": "LundenBoss",
+      "boss_score": 19.62,
+      "battles": 220,
+      "wins": 213,
+      "losses": 6,
+      "draws": 1,
+      "boss_wins": 32,
+      "boss_losses": 2,
+      "faults": "one ranked loss by timeout",
+      "promoted_at": "2027-01-01T04:55:00+01:00",
+      "timezone": "CET",
+      "submission_id": 42166538,
+      "notes": "Promoted to Gold."
+    },
+    {
+      "league": "Gold",
+      "rank": 23,
+      "league_size": 520,
+      "score": 26.02,
+      "global_rank": 155,
+      "global_size": 2161,
+      "boss": "WonderBoss",
+      "boss_rank": 1,
+      "boss_score": 30.74,
+      "eligible": false,
+      "observed_at": "2027-01-01T05:02:00+01:00",
+      "timezone": "CET",
+      "submission_id": 42166538,
+      "notes": "Not eligible for promotion."
+    }
+  ],
+  "test_games": [
+    {
+      "source": "products/wondev_woman/experiments/ww002/candidate.cpp",
+      "sha256": "40d1cbd3061a3834a89cc971e1cd68d0a89cdd33a87176e59a9380bc47555f55",
+      "opponent": "LundenBoss",
+      "league": "Silver",
+      "games": 8,
+      "seats": 4,
+      "wins": 6,
+      "losses": 1,
+      "draws": 1,
+      "timeouts": 0,
+      "crashes": 0,
+      "invalid_actions": 0,
+      "notes": "Eight games on the same cases, four per seat. Weakness: runs out of legal moves while leading. Drawn game led 19-0, then the boss scored 19 unopposed."
+    },
+    {
+      "source": "products/wondev_woman/experiments/ww001/candidate.cpp",
+      "sha256": "d6b414e870dab6290d5f476c8bbc6df907ee4577bee3a4eb3f5f9b037a9525ef",
+      "opponent": "LundenBoss",
+      "league": "Silver",
+      "games": 8,
+      "seats": 4,
+      "wins": 8,
+      "losses": 0,
+      "draws": 0,
+      "timeouts": 0,
+      "crashes": 0,
+      "invalid_actions": 0,
+      "notes": "Eight games on the same cases as WW-002, four per seat. No timeouts, crashes or invalid actions."
+    }
+  ]
+}

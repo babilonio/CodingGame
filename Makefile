@@ -9,7 +9,7 @@ endif
 BOT := build/$(PRODUCT)/bot
 CLI := $(PYTHON) -m products.$(PRODUCT)
 
-.PHONY: all build test test-product verify verify-port strategy mutations benchmark history phase2 check-all
+.PHONY: all build test test-product verify verify-port strategy mutations benchmark history phase2 candidate check-all
 all: verify
 build: $(BOT)
 
@@ -43,5 +43,29 @@ history:
 	$(CLI) history
 
 phase2: verify strategy mutations
+candidate: build
+	$(PYTHON) -B -m factory.candidate check $(PRODUCT)
 check-all:
-	@set -e; for product in $(PRODUCTS); do $(MAKE) PRODUCT=$$product phase2; done
+	@status=0; \
+	for product in $(PRODUCTS); do \
+	  echo "==> $$product phase2"; \
+	  if $(MAKE) PRODUCT=$$product phase2; then \
+	    echo "PASS $$product phase2"; \
+	  else \
+	    echo "FAIL $$product phase2"; \
+	    status=1; \
+	  fi; \
+	  if [ -f products/$$product/candidate.json ]; then \
+	    echo "==> $$product candidate"; \
+	    if $(MAKE) PRODUCT=$$product candidate; then \
+	      echo "PASS $$product candidate"; \
+	    else \
+	      echo "FAIL $$product candidate"; \
+	      status=1; \
+	    fi; \
+	  fi; \
+	done; \
+	if [ $$status -ne 0 ]; then \
+	  echo "check-all: one or more products failed"; \
+	fi; \
+	exit $$status
