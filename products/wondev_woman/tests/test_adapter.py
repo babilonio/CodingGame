@@ -26,9 +26,10 @@ class AdapterTests(unittest.TestCase):
     def test_batch_is_reproducible(self):
         self.assertEqual(list(adapter.batches(12, 3)), list(adapter.batches(12, 3)))
 
-    def test_release_candidate_manifest_points_at_ww002(self):
+    def test_release_candidate_manifest_points_at_ww008(self):
         manifest = json.loads((HERE / "candidate.json").read_text())
-        self.assertEqual(manifest["source"], "experiments/ww002/candidate.cpp")
+        self.assertEqual(manifest["id"], "WW-008")
+        self.assertEqual(manifest["source"], "experiments/ww008/candidate.cpp")
         info = resolve("wondev_woman")
         self.assertEqual(info["sha256"], manifest["sha256"])
         self.assertTrue(callable(adapter.check_release_candidate))

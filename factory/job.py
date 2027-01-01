@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener
 
-from factory import checks, meter as meter_mod, paired, replay, tickets
+from factory import candidate as candidate_mod, checks, meter as meter_mod, paired, replay, tickets
 from factory.runner import digest, path_lock, save_report_with_digest
 
 RESERVED_OP_KEYS = frozenset(
@@ -156,6 +156,20 @@ def load_product(name):
     if name not in tickets.PRODUCTS:
         raise JobError(f"Unknown product: {name}")
     return importlib.import_module(f"products.{name}.adapter")
+
+
+def _verify_strict_expected(product_name, source):
+    """Use candidate-aware strategy checks when the frozen source is not bot.cpp."""
+    try:
+        info = candidate_mod.resolve(product_name)
+    except (candidate_mod.CandidateError, OSError, ValueError):
+        return True
+    if not info.get("declared"):
+        return True
+    baseline = Path(ROOT) / "products" / product_name / "bot.cpp"
+    if Path(source).resolve() == baseline.resolve():
+        return True
+    return bool(info["strict_expected"])
 
 
 def _new_id(prefix):
@@ -1397,6 +1411,7 @@ class JobStore:
             if digest(binary.read_bytes()) != bin_sha:
                 raise JobError("Candidate binary changed after freeze")
             prod = product or load_product(job["product"])
+            product_name = job["product"]
         with self.transaction() as db:
             job = self._get(db, job_id)
             self._check_admissible(job, ts, actor=actor)
@@ -1413,7 +1428,10 @@ class JobStore:
             self._save(db, job, ts)
             self._log(db, job_id, actor, "stage", {"stage": "verify", "verdict": "PENDING", "verify_id": verify_id}, ts)
         try:
-            report = checks.check(prod, binary, "strategy", count, seed, holdout=holdout)
+            report = checks.check(
+                prod, binary, "strategy", count, seed, holdout=holdout,
+                strict_expected=_verify_strict_expected(product_name, source),
+            )
         except BaseException as exc:
             err_ts = time.time() if now is None else now
             superseded = None
@@ -1541,6 +1559,7 @@ class JobStore:
                         holdout=holdout,
                         holdout_candidate_sha=bin_sha if holdout is not None else None,
                         candidate_metadata=build_metadata,
+                        strict_expected=_verify_strict_expected(product_name, source),
                     )
                     san_meta = {
                         "verdict": san_report["verdict"],

@@ -30,16 +30,24 @@ class ArenaLogTests(unittest.TestCase):
         self.assertFalse(submission["factory_job"])
         self.assertFalse(submission["independent_review"])
         self.assertIn("without independent review", submission["notes"])
-        leagues = {row["league"]: row for row in data["leagues"]}
-        self.assertEqual(leagues["Wood 3"]["boss"], "TreBoss")
-        self.assertEqual(leagues["Bronze"]["league_size"], 276)
-        self.assertEqual(leagues["Silver"]["wins"], 213)
-        self.assertEqual(leagues["Gold"]["rank"], 23)
-        self.assertFalse(leagues["Gold"]["eligible"])
-        tests = {row["sha256"]: row for row in data["test_games"]}
-        self.assertEqual(tests[WW002_SHA]["wins"], 6)
-        self.assertEqual(tests[WW002_SHA]["draws"], 1)
-        self.assertIn("19-0", tests[WW002_SHA]["notes"])
+        leagues = {(row["league"], row.get("submission_id")): row for row in data["leagues"]}
+        self.assertEqual(leagues[("Wood 3", 42166538)]["boss"], "TreBoss")
+        self.assertEqual(leagues[("Bronze", 42166538)]["league_size"], 276)
+        self.assertEqual(leagues[("Silver", 42166538)]["wins"], 213)
+        self.assertEqual(leagues[("Gold", 42166538)]["rank"], 23)
+        self.assertFalse(leagues[("Gold", 42166538)]["eligible"])
+        self.assertEqual(data["submissions"][1]["submission_id"], 42170479)
+        self.assertEqual(leagues[("Gold", 42170479)]["rank"], 26)
+        self.assertFalse(leagues[("Gold", 42170479)]["eligible"])
+        silver = next(row for row in data["test_games"]
+                      if row["sha256"] == WW002_SHA and row.get("league") == "Silver")
+        self.assertEqual(silver["wins"], 6)
+        self.assertEqual(silver["draws"], 1)
+        self.assertIn("19-0", silver["notes"])
+        gold_ww008 = next(row for row in data["test_games"]
+                          if row.get("league") == "Gold" and row["sha256"] != WW002_SHA)
+        self.assertEqual(gold_ww008["wins"], 3)
+        self.assertEqual(gold_ww008["losses"], 7)
 
     def test_append_and_reject_digest_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:

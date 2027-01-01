@@ -13,6 +13,18 @@
       "factory_job": false,
       "independent_review": false,
       "notes": "Submitted directly via the CodinGame API outside the factory job runner and without independent review."
+    },
+    {
+      "submission_id": 42170479,
+      "source": "products/wondev_woman/experiments/ww008/candidate.cpp",
+      "sha256": "726586f4e2aa9d53f7eb5633d6dc33b7473baa6c3bb2e658a6d1e0910763ce6f",
+      "language": "C++",
+      "league": "Gold",
+      "date": "2027-01-01T15:25:09+01:00",
+      "channel": "factory-job-runner",
+      "factory_job": true,
+      "independent_review": true,
+      "notes": "Released by factory.job job-1798812613715148196-371fc439. Readback SHA matches frozen source. Replaces WW-002 submission 42166538."
     }
   ],
   "leagues": [
@@ -93,6 +105,27 @@
       "timezone": "CET",
       "submission_id": 42166538,
       "notes": "Not eligible for promotion."
+    },
+    {
+      "league": "Gold",
+      "rank": 26,
+      "league_size": 520,
+      "score": 25.66,
+      "boss": "WonderBoss",
+      "boss_score": 30.74,
+      "boss_rank": 1,
+      "global_rank": 158,
+      "global_size": 2163,
+      "percentage": 100.0,
+      "observed_at": "2027-01-01T15:36:00+01:00",
+      "timezone": "CET",
+      "eligible": false,
+      "battles": 220,
+      "wins": 124,
+      "losses": 92,
+      "draws": 4,
+      "notes": "WW-008 submission 42170479 settled at 100%: Gold rank 26/520, score 25.66 vs WonderBoss 30.74. Not eligible for Legend. Previous WW-002 was Gold 23/520, 26.02.",
+      "submission_id": 42170479
     }
   ],
   "test_games": [
@@ -125,6 +158,36 @@
       "crashes": 0,
       "invalid_actions": 0,
       "notes": "Eight games on the same cases as WW-002, four per seat. No timeouts, crashes or invalid actions."
+    },
+    {
+      "sha256": "726586f4e2aa9d53f7eb5633d6dc33b7473baa6c3bb2e658a6d1e0910763ce6f",
+      "source": "products/wondev_woman/experiments/ww008/candidate.cpp",
+      "wins": 3,
+      "losses": 7,
+      "draws": 0,
+      "opponent": "WonderBoss",
+      "league": "Gold",
+      "games": 10,
+      "seats": 2,
+      "timeouts": 0,
+      "crashes": 0,
+      "invalid_actions": 0,
+      "notes": "Ten Gold test games on the same cases as WW-002, eight as seat 0 and two as seat 1. Two of the three wins followed a WonderBoss ACCEPT-DEFEAT. Close losses included 9-10, 12-13, 16-17 and 24-25."
+    },
+    {
+      "sha256": "40d1cbd3061a3834a89cc971e1cd68d0a89cdd33a87176e59a9380bc47555f55",
+      "source": "products/wondev_woman/experiments/ww002/candidate.cpp",
+      "wins": 3,
+      "losses": 7,
+      "draws": 0,
+      "opponent": "WonderBoss",
+      "league": "Gold",
+      "games": 10,
+      "seats": 2,
+      "timeouts": 2,
+      "crashes": 0,
+      "invalid_actions": 0,
+      "notes": "Ten Gold test games on the same cases as WW-008. Two of the three wins followed WonderBoss timeouts."
     }
   ]
 }
