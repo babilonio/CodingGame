@@ -3208,9 +3208,8 @@ def main():
     rev = sub.add_parser("review")
     rev.add_argument("job_id")
     rev.add_argument("--verdict", choices=["approved", "changes_requested", "rejected"], required=True)
-    notes = rev.add_mutually_exclusive_group(required=True)
-    notes.add_argument("note", nargs="?")
-    notes.add_argument("--note", dest="named_notes", action="append")
+    rev.add_argument("note", nargs="?")
+    rev.add_argument("--note", dest="named_notes", action="append")
 
     blk = sub.add_parser("block")
     blk.add_argument("job_id")
@@ -3242,11 +3241,24 @@ def main():
     comp.add_argument("job_id")
     comp.add_argument("note")
 
-    args = parser.parse_args()
-    if args.command == "review" and args.named_notes:
-        if len(args.named_notes) != 1:
+    args, unknown = parser.parse_known_args()
+    if unknown:
+        if (args.command == "review" and len(unknown) == 1
+                and not unknown[0].startswith("-")
+                and args.note is None and not args.named_notes):
+            args.note = unknown[0]
+        else:
+            parser.error("unrecognized arguments: " + " ".join(unknown))
+    if args.command == "review":
+        named = args.named_notes or []
+        if args.note is not None and named:
             parser.error("Provide exactly one review note")
-        args.note = args.named_notes[0]
+        if named:
+            if len(named) != 1:
+                parser.error("Provide exactly one review note")
+            args.note = named[0]
+        if args.note is None:
+            parser.error("Provide exactly one review note")
     try:
         if args.command == "status":
             data = JobStore(args.db, read_only=True).get(args.job_id, brief=args.brief)

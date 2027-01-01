@@ -10,6 +10,7 @@ Start with a game to see how it plays. Open the factory to see how we test it.
 | [factory/](factory/) | Shared Python tools for running bots, comparing versions and checking evidence | [Pipeline and adapter guide](factory/README.md) |
 | [products/code_royale/](products/code_royale/) | Code Royale C++ bot, strategy rules, map, examples and tests | [Guide](products/code_royale/README.md) · [Bot](products/code_royale/bot.cpp) |
 | [products/troll_farm/](products/troll_farm/) | Troll Farm C++ bot, league rules, decision examples, replay history and tests | [Ranked version](products/troll_farm/experiments/TF-004.md) · [Baseline](products/troll_farm/bot.cpp) |
+| [products/wondev_woman/](products/wondev_woman/) | Wondev Woman C++ bot, local referee, release candidate and arena log | [Guide](products/wondev_woman/README.md) · [WW-002](products/wondev_woman/experiments/ww002/candidate.cpp) |
 
 ## Explore the portal
 
@@ -67,9 +68,10 @@ Use `python3 -m factory.tickets list` for the queue across both games. [Queue op
 Use Linux, Python 3.10 or later, Git, GNU Make and a C++17 compiler. The checks use the Python standard library. Run from this directory. Use trusted candidates because they inherit your local permissions.
 
 ```sh
-make check-all                       # Phase 2 for every product
+make check-all                       # Phase 2 for every product; reports all failures
 make PRODUCT=troll_farm phase2       # One product only
 make PRODUCT=code_royale phase2
+make PRODUCT=wondev_woman candidate  # Checks the declared release candidate
 ```
 
 All Make targets work offline. Select a product with `PRODUCT=`. The default remains `code_royale`. Executables go in `build/<product>/` and private evidence in `runs/<product>/`. Existing reports under `runs/` remain untouched. Git ignores both output directories.
@@ -82,6 +84,7 @@ All Make targets work offline. Select a product with `PRODUCT=`. The default rem
 | Phase 2 | `make strategy` | Protected decisions, legal orders, multi-turn behavior and repeatability |
 | Phase 2 | `make mutations` | A passing control and four disposable defects rejected for specific reasons |
 | Phase 2 | `make phase2` | Verification, strategy and mutation checks together |
+| Candidate | `make candidate` | Strategy, applicable mutations, latency and self-play on the declared release candidate |
 
 For a quick walkthrough, run these commands.
 

@@ -6,6 +6,8 @@ environment connector and global resource scheduler. Contains zero game rules.
 Run `python3 -m factory.campaign --help`.
 """
 
+from __future__ import annotations
+
 import argparse
 from contextlib import closing, contextmanager
 import json

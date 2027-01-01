@@ -25,6 +25,21 @@ MUTATIONS = [
     ("greedy compare", "if (value > best_score) {  // GREEDY_CMP",
      "if (value >= best_score) {  // GREEDY_CMP", "gold-open: expected"),
 ]
+CANDIDATE_MUTATIONS = [
+    ("missing flush", "std::cout << chosen << '\\n' << std::flush;",
+     "std::cout << chosen << '\\n';", "turn 0: Response deadline"),
+    ("illegal syntax", "std::cout << chosen << '\\n' << std::flush;",
+     "std::cout << \"JUMP\" << '\\n' << std::flush;", "turn 0: Invalid response"),
+]
+
+
+def match_candidate_decision(label, expected, actual):
+    """Keep the scoring move; allow a different build direction."""
+    if label != "score-now" or expected is None:
+        return True
+    want = expected[0].split()
+    got = actual[0].split()
+    return len(want) >= 3 and len(got) >= 3 and got[:3] == want[:3]
 
 
 def check_result(log, turns):
@@ -34,6 +49,11 @@ def check_result(log, turns):
 
 def summarize(log, original):
     return two_player_summary(log, original, 400, responses, check_result)
+
+
+def check_release_candidate(source, binary):
+    from .candidate_checks import check_release_candidate as check
+    return check(source, binary)
 
 
 def analyze_battle(log, seat):

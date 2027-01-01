@@ -22,7 +22,14 @@ credentials, online launchers or access to the qualification holdout.
    python3 -m factory.scaffold experiment demo DEMO-001 --env-fingerprint "$FINGERPRINT" --target-tier Gold --dry-run
    make PRODUCT=demo test-product
    make PRODUCT=demo phase2
+   make PRODUCT=demo candidate
    ```
+
+   `phase2` checks the frozen `bot.cpp` port. When the submitted bot differs from
+   that baseline, declare it in `products/<name>/candidate.json` with `source` and
+   `sha256`, then run `make PRODUCT=<name> candidate`. That target checks legal
+   orders, deadlines, candidate mutations and any product latency or self-play hook
+   against the declared file.
 
    `scaffold experiment` creates objective, ticket and gate templates, a marked README and an unimplemented `audit.py`. Enroll tickets, build the paired plan and run approved qualification separately. See [Product implementation contracts](PRODUCT_CONTRACTS.md) when wiring `gates.json`, `plan.json`, latency budgets, publication hygiene, or product-local `--db` paths.
 

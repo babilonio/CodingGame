@@ -9,7 +9,7 @@ endif
 BOT := build/$(PRODUCT)/bot
 CLI := $(PYTHON) -m products.$(PRODUCT)
 
-.PHONY: all build test test-product verify verify-port strategy mutations benchmark history phase2 check-all
+.PHONY: all build test test-product verify verify-port strategy mutations benchmark history phase2 candidate check-all
 all: verify
 build: $(BOT)
 
@@ -43,5 +43,7 @@ history:
 	$(CLI) history
 
 phase2: verify strategy mutations
+candidate: build
+	$(PYTHON) -B -m factory.candidate check $(PRODUCT)
 check-all:
-	@set -e; for product in $(PRODUCTS); do $(MAKE) PRODUCT=$$product phase2; done
+	$(PYTHON) -B -m factory.check_all

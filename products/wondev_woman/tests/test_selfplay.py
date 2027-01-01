@@ -3,11 +3,12 @@ from pathlib import Path
 import subprocess
 import unittest
 
+from factory.candidate import resolve
 from products.wondev_woman.arena.session import play
 
 ROOT = Path(__file__).resolve().parents[3]
-CANDIDATE_SRC = ROOT / "products/wondev_woman/experiments/ww001/candidate.cpp"
-CANDIDATE_BIN = ROOT / "build/wondev_woman/candidate"
+CANDIDATE_SRC = resolve("wondev_woman")["source"]
+CANDIDATE_BIN = ROOT / "build/wondev_woman/release"
 BASELINE_BIN = ROOT / "build/wondev_woman/bot"
 
 
