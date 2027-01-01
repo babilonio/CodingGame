@@ -178,6 +178,12 @@ class AuditTests(unittest.TestCase):
         for notes in (["reviewed"], ["--note", "reviewed"]):
             result = json.loads(subprocess.check_output([*review, *notes]))
             self.assertEqual(result["artifacts"]["review"]["note"], "reviewed")
+        unknown = subprocess.run([*review, "--unknown"], capture_output=True)
+        self.assertNotEqual(unknown.returncode, 0)
+        self.assertIn(b"unrecognized arguments: --unknown", unknown.stderr)
+        empty = subprocess.run([*review, "--note", ""], capture_output=True)
+        self.assertNotEqual(empty.returncode, 0)
+        self.assertIn(b"Review note requires 1", empty.stderr)
 
     def test_status_whitelist_and_telemetry_filters(self):
         conn = Mock()

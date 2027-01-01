@@ -26,7 +26,10 @@ This directory contains no game rules. Each product passes its own adapter to [t
 python3 -B -m factory.arena_log show wondev_woman
 python3 -B -m factory.arena_log append-league wondev_woman --league Gold --rank 23 --league-size 520 --score 26.02
 python3 -B -m factory.arena_log import wondev_woman --online --source products/wondev_woman/experiments/ww002/candidate.cpp
+python3 -B -m factory.arena_log import wondev_woman --online --source products/wondev_woman/experiments/ww002/candidate.cpp --test-game 99 --league Silver
 ```
+
+`--league` labels imported test games when the game log does not include a league. Without it, those games are recorded as `unknown`.
 
 [paired.py](paired.py) screens fresh baseline and candidate reports against a plan frozen before running any games. Match source hashes, rules, game options, seats and opponents. Wins earn one point, draws half. Incomplete evidence is inconclusive. An attributable candidate fault fails. See the [manifest example](../products/code_royale/docs/paired.md). Use the chosen product’s CLI and history for both reports. Ranked bot submissions require independent review and explicit per-release authorization (`--authorized`). Evaluate each change and check the service limits before submitting.
 

@@ -3244,19 +3244,20 @@ def main():
     args, unknown = parser.parse_known_args()
     if unknown:
         if (args.command == "review" and len(unknown) == 1
+                and not unknown[0].startswith("-")
                 and args.note is None and not args.named_notes):
             args.note = unknown[0]
         else:
             parser.error("unrecognized arguments: " + " ".join(unknown))
     if args.command == "review":
         named = args.named_notes or []
-        if args.note and named:
+        if args.note is not None and named:
             parser.error("Provide exactly one review note")
         if named:
             if len(named) != 1:
                 parser.error("Provide exactly one review note")
             args.note = named[0]
-        if not args.note:
+        if args.note is None:
             parser.error("Provide exactly one review note")
     try:
         if args.command == "status":
