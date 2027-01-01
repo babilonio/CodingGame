@@ -21,6 +21,10 @@ stay frozen.
 Live arena evidence is in [history/arena-log.json](history/arena-log.json).
 Submission `42166538` was sent directly through the API, outside the factory job
 runner and without independent review. It reached Gold rank 23/520.
+WW-008 submission `42170479` was released by the factory job runner and settled
+at Gold rank 26/520, score 25.66. See [WW-008 live notes](experiments/ww008/LIVE.md).
+[WW-010](experiments/ww010/README.md) fixes extracted lock positions but is not
+clearly stronger on the opponent pool.
 
 ```sh
 make PRODUCT=wondev_woman test-product
@@ -33,8 +37,7 @@ python3 -B -m products.wondev_woman.experiments.ww008.evaluate
 python3 -B -m products.wondev_woman.experiments.ww002.latency
 ```
 
-The factory-imported live source remains
-`products/wondev_woman/experiments/ww002/candidate.cpp`. Submit
-`products/wondev_woman/experiments/ww008/candidate.cpp` only after the owner
-runs boss test games. Do not submit WW-003, WW-004, WW-005, WW-006, WW-007 or
-WW-009.
+The live WW-008 source is
+`products/wondev_woman/experiments/ww008/candidate.cpp`. Do not submit WW-010
+until a later candidate is clearly better on the pool evaluation. Do not submit
+WW-003 through WW-007 or WW-009.

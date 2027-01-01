@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from factory import candidate
+from factory.job import _verify_strict_expected
 from factory.tickets import ROOT
 from products.wondev_woman import adapter as wondev
 
@@ -21,6 +22,13 @@ class CandidateManifestTests(unittest.TestCase):
         self.assertEqual(info["source"], ROOT / "products/wondev_woman" / manifest["source"])
         self.assertFalse(info["strict_expected"])
         self.assertEqual(info["binary"], ROOT / "build/wondev_woman/release")
+
+    def test_job_verify_uses_candidate_aware_checks(self):
+        source = ROOT / "products/wondev_woman/experiments/ww008/candidate.cpp"
+        baseline = ROOT / "products/wondev_woman/bot.cpp"
+        self.assertFalse(_verify_strict_expected("wondev_woman", source))
+        self.assertTrue(_verify_strict_expected("wondev_woman", baseline))
+        self.assertTrue(_verify_strict_expected("code_royale", ROOT / "products/code_royale/bot.cpp"))
 
     def test_undeclared_product_keeps_baseline(self):
         info = candidate.resolve("code_royale")

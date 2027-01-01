@@ -1,0 +1,16 @@
+{
+  "candidate": "ww010",
+  "eval_nodes": 0,
+  "league": "gold",
+  "note": "Time-bounded qualification after the 8000-node plan finished 15-16-1 vs WW-008. Release play stays time-bounded.",
+  "opponents": ["greedy", "boss", "ww002", "ww008"],
+  "rng_seed": 20270101,
+  "seed_end": 111,
+  "seed_start": 96,
+  "seats": [0, 1],
+  "sha256": {
+    "ww002": "40d1cbd3061a3834a89cc971e1cd68d0a89cdd33a87176e59a9380bc47555f55",
+    "ww008": "726586f4e2aa9d53f7eb5633d6dc33b7473baa6c3bb2e658a6d1e0910763ce6f",
+    "ww010": "6d91f03765d3a93e772285d93205e6469c8a0be6f78b0ed960c532149c73cc4f"
+  }
+}
