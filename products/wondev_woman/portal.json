@@ -14,7 +14,8 @@
       ["Guide", "README.md"],
       ["WW-001 candidate", "experiments/ww001/README.md"],
       ["WW-002 import", "experiments/ww002/README.md"],
-      ["WW-003 rejected", "experiments/ww003/README.md"]
+      ["WW-003 rejected", "experiments/ww003/README.md"],
+      ["WW-008 candidate", "experiments/ww008/README.md"]
     ],
     "metrics": [
       ["Lines per turn", "1"],

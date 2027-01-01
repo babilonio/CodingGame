@@ -12,12 +12,13 @@ from products.wondev_woman import adapter as wondev
 
 
 class CandidateManifestTests(unittest.TestCase):
-    def test_wondev_woman_declares_ww002(self):
+    def test_wondev_woman_declares_release_candidate(self):
+        manifest = json.loads((ROOT / "products/wondev_woman/candidate.json").read_text())
         info = candidate.resolve("wondev_woman")
         self.assertTrue(info["declared"])
-        self.assertEqual(info["id"], "WW-002")
-        self.assertEqual(info["sha256"], "40d1cbd3061a3834a89cc971e1cd68d0a89cdd33a87176e59a9380bc47555f55")
-        self.assertEqual(info["source"], ROOT / "products/wondev_woman/experiments/ww002/candidate.cpp")
+        self.assertEqual(info["id"], manifest["id"])
+        self.assertEqual(info["sha256"], manifest["sha256"])
+        self.assertEqual(info["source"], ROOT / "products/wondev_woman" / manifest["source"])
         self.assertFalse(info["strict_expected"])
         self.assertEqual(info["binary"], ROOT / "build/wondev_woman/release")
 
