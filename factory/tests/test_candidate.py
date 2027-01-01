@@ -4,9 +4,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from factory import candidate
 from factory.tickets import ROOT
+from products.wondev_woman import adapter as wondev
 
 
 class CandidateManifestTests(unittest.TestCase):
@@ -26,7 +28,7 @@ class CandidateManifestTests(unittest.TestCase):
         self.assertTrue(info["strict_expected"])
         self.assertEqual(info["binary"], ROOT / "build/code_royale/bot")
 
-    def test_rejects_path_escape_and_digest_mismatch(self):
+    def test_rejects_path_escape_missing_digest_and_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             product = root / "products" / "code_royale"
@@ -38,11 +40,15 @@ class CandidateManifestTests(unittest.TestCase):
             }), encoding="utf-8")
             with self.assertRaises(candidate.CandidateError):
                 candidate.resolve("code_royale", root=root)
-            outside = root / "secret.cpp"
-            outside.write_text("int main(){return 0;}\n", encoding="utf-8")
             (product / "experiments").mkdir()
             source = product / "experiments" / "candidate.cpp"
             source.write_text("int main(){return 1;}\n", encoding="utf-8")
+            (product / "candidate.json").write_text(json.dumps({
+                "id": "DEMO",
+                "source": "experiments/candidate.cpp",
+            }), encoding="utf-8")
+            with self.assertRaises(candidate.CandidateError):
+                candidate.resolve("code_royale", root=root)
             (product / "candidate.json").write_text(json.dumps({
                 "id": "DEMO",
                 "source": "experiments/candidate.cpp",
@@ -50,3 +56,35 @@ class CandidateManifestTests(unittest.TestCase):
             }), encoding="utf-8")
             with self.assertRaises(candidate.CandidateError):
                 candidate.resolve("code_royale", root=root)
+
+    def test_essential_score_move_allows_build_direction(self):
+        expected = ("MOVE&BUILD 0 E W",)
+        self.assertTrue(wondev.match_candidate_decision(
+            "score-now", expected, ("MOVE&BUILD 0 E SW",)))
+        self.assertFalse(wondev.match_candidate_decision(
+            "score-now", expected, ("MOVE&BUILD 0 N SW",)))
+        self.assertTrue(wondev.match_candidate_decision(
+            "gold-open", ("PUSH&BUILD 0 NE E",), ("MOVE&BUILD 0 SE SW",)))
+
+    def test_check_product_requires_candidate_mutations(self):
+        info = {
+            "product": "wondev_woman",
+            "declared": True,
+            "id": "WW-002",
+            "source": ROOT / "products/wondev_woman/experiments/ww002/candidate.cpp",
+            "sha256": "40d1cbd3061a3834a89cc971e1cd68d0a89cdd33a87176e59a9380bc47555f55",
+            "binary": ROOT / "build/wondev_woman/release",
+            "strict_expected": False,
+        }
+        with patch.object(candidate, "resolve", return_value=info), \
+             patch.object(candidate, "compile_candidate", return_value=info["binary"]), \
+             patch.object(candidate, "load_adapter", return_value=wondev), \
+             patch("factory.candidate.check") as check_mock, \
+             patch("factory.candidate.mutate") as mutate_mock, \
+             patch.object(wondev, "check_release_candidate"):
+            candidate.check_product("wondev_woman")
+            check_mock.assert_called()
+            kwargs = mutate_mock.call_args.kwargs
+            self.assertEqual(kwargs["mutations"], wondev.CANDIDATE_MUTATIONS)
+            self.assertTrue(kwargs["require_applied"])
+            self.assertFalse(kwargs["strict_expected"])

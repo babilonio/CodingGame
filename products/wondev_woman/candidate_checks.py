@@ -79,4 +79,9 @@ def check_release_candidate(source, binary):
     wood = play(3, [str(binary), None], league="wood")
     if wood["faults"] != [0, 0]:
         raise RuntimeError(f"candidate wood protocol faults: {wood['faults']}")
+    times = wood["times"][0]
+    if times and times[0] >= 1000:
+        raise RuntimeError("candidate wood first-turn deadline exceeded")
+    if len(times) > 1 and max(times[1:]) >= 50:
+        raise RuntimeError(f"candidate wood later-turn max {max(times[1:]):.1f} ms")
     print("PASS candidate wood legality")

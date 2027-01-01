@@ -13,9 +13,9 @@ Reply with one action line within 1000 ms on turn 0 and 50 ms afterwards.
 [reference.py](reference.py). Port, baseline strategy and baseline mutations stay
 on that file. [candidate.json](candidate.json) declares the current release
 candidate, [WW-002](experiments/ww002/candidate.cpp). `make PRODUCT=wondev_woman candidate`
-checks that file for legal orders, deadlines, self-play and latency. Greedy
-mutation anchors do not apply to WW-002 and are skipped. [WW-001](experiments/ww001/candidate.cpp)
-stays frozen.
+checks that file for legal orders, deadlines, the score-now essential move,
+candidate flush/illegal-output mutations, self-play and latency.
+[WW-001](experiments/ww001/candidate.cpp) stays frozen.
 
 Live arena evidence is in [history/arena-log.json](history/arena-log.json).
 Submission `42166538` was sent directly through the API, outside the factory job

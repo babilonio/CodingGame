@@ -12,9 +12,11 @@ import argparse
 from datetime import datetime, timezone
 from importlib import import_module
 import json
+import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 
 from factory.runner import digest
 from factory.tickets import PRODUCTS, ROOT
@@ -22,6 +24,7 @@ from factory.tickets import PRODUCTS, ROOT
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 LOG_NAME = "arena-log.json"
 SCHEMA_VERSION = 1
+ZERO_SHA = "0" * 64
 
 
 class ArenaLogError(ValueError):
@@ -56,6 +59,28 @@ def load(product, root=ROOT):
     return data
 
 
+def _require_str(value, name):
+    if not isinstance(value, str) or not value.strip() or value == "None":
+        raise ArenaLogError(f"{name} must be a non-empty string")
+    return value
+
+
+def _optional_number(value, name):
+    if value is None:
+        return None
+    if type(value) is bool or type(value) not in (int, float):
+        raise ArenaLogError(f"{name} must be numeric")
+    return value
+
+
+def _optional_int(value, name):
+    if value is None:
+        return None
+    if type(value) is not int:
+        raise ArenaLogError(f"{name} must be an integer")
+    return value
+
+
 def validate_log(data, product):
     if not isinstance(data, dict):
         raise ArenaLogError("arena log must be a JSON object")
@@ -66,8 +91,68 @@ def validate_log(data, product):
     for key in ("submissions", "leagues", "test_games"):
         if not isinstance(data.get(key), list):
             raise ArenaLogError(f"arena-log {key} must be a list")
+    seen_ids = set()
+    for entry in data["submissions"]:
+        _validate_submission(entry)
+        sid = entry["submission_id"]
+        if sid in seen_ids:
+            raise ArenaLogError(f"duplicate submission_id {sid}")
+        seen_ids.add(sid)
+    for entry in data["leagues"]:
+        _validate_league(entry)
+    for entry in data["test_games"]:
+        _validate_test_games(entry)
     _reject_private(data)
     return data
+
+
+def _validate_submission(entry):
+    if not isinstance(entry, dict):
+        raise ArenaLogError("submission entry must be an object")
+    if type(entry.get("submission_id")) is not int or entry["submission_id"] <= 0:
+        raise ArenaLogError("submission_id must be a positive integer")
+    _require_str(entry.get("source"), "source")
+    _require_sha(entry.get("sha256"))
+    _require_str(entry.get("language"), "language")
+    _require_str(entry.get("league"), "league")
+    _require_str(entry.get("date"), "date")
+
+
+def _validate_league(entry):
+    if not isinstance(entry, dict):
+        raise ArenaLogError("league entry must be an object")
+    _require_str(entry.get("league"), "league")
+    for key in ("rank", "league_size", "boss_rank", "global_rank", "global_size",
+                "battles", "wins", "losses", "draws", "boss_wins", "boss_losses",
+                "boss_draws", "submission_id"):
+        _optional_int(entry.get(key), key)
+    for key in ("score", "boss_score", "percentage"):
+        _optional_number(entry.get(key), key)
+    if "eligible" in entry and type(entry["eligible"]) is not bool:
+        raise ArenaLogError("eligible must be boolean")
+    if "league_history" in entry and not isinstance(entry["league_history"], list):
+        raise ArenaLogError("league_history must be a list")
+
+
+def _validate_test_games(entry):
+    if not isinstance(entry, dict):
+        raise ArenaLogError("test-game entry must be an object")
+    _require_sha(entry.get("sha256"))
+    if entry["sha256"] == ZERO_SHA:
+        raise ArenaLogError("test-game sha256 must be computed from a source file")
+    for key in ("wins", "losses", "draws"):
+        if type(entry.get(key)) is not int or entry[key] < 0:
+            raise ArenaLogError(f"{key} must be a non-negative integer")
+    games = entry.get("games")
+    if games is not None:
+        if type(games) is not int or games < 0:
+            raise ArenaLogError("games must be a non-negative integer")
+        if entry["wins"] + entry["losses"] + entry["draws"] != games:
+            raise ArenaLogError("wins+losses+draws must equal games")
+    if "league" in entry:
+        _require_str(entry.get("league"), "league")
+    if "source" in entry:
+        _require_str(entry.get("source"), "source")
 
 
 def _reject_private(node):
@@ -89,7 +174,20 @@ def save(product, data, root=ROOT):
     validate_log(data, product)
     path = log_path(product, root)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    text = json.dumps(data, indent=2, allow_nan=False) + "\n"
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent,
+            prefix=f".{path.name}.", suffix=".tmp", delete=False,
+        ) as tmp:
+            tmp_path = Path(tmp.name)
+            tmp.write(text)
+        os.replace(tmp_path, path)
+    except BaseException:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+        raise
     return path
 
 
@@ -129,32 +227,41 @@ def append_submission(product, entry, root=ROOT):
     for key in ("channel", "factory_job", "independent_review", "notes"):
         if key in entry and entry[key] is not None:
             recorded[key] = entry[key]
-    if recorded["submission_id"] <= 0:
-        raise ArenaLogError("submission_id must be positive")
+    if any(row["submission_id"] == recorded["submission_id"] for row in data["submissions"]):
+        raise ArenaLogError(f"duplicate submission_id {recorded['submission_id']}")
     data["submissions"].append(recorded)
     save(product, data, root)
     return recorded
 
 
-def append_league(product, entry, root=ROOT):
-    data = load(product, root)
+def _league_record(entry):
     recorded = {"league": str(entry["league"])}
     for key in (
         "rank", "league_size", "score", "boss", "boss_score", "boss_rank",
         "global_rank", "global_size", "percentage", "promoted_at", "observed_at",
         "timezone", "eligible", "battles", "wins", "losses", "draws",
         "boss_wins", "boss_losses", "boss_draws", "faults", "notes",
-        "submission_id",
+        "submission_id", "league_history", "import_key",
     ):
         if key in entry and entry[key] is not None:
             recorded[key] = entry[key]
+    _validate_league(recorded)
+    return recorded
+
+
+def append_league(product, entry, root=ROOT):
+    data = load(product, root)
+    recorded = _league_record(entry)
+    if recorded.get("import_key") and any(
+        row.get("import_key") == recorded["import_key"] for row in data["leagues"]
+    ):
+        return recorded
     data["leagues"].append(recorded)
     save(product, data, root)
     return recorded
 
 
-def append_test_games(product, entry, root=ROOT):
-    data = load(product, root)
+def _test_game_record(entry, root=ROOT):
     sha = entry.get("sha256")
     source = entry.get("source")
     if source:
@@ -163,24 +270,33 @@ def append_test_games(product, entry, root=ROOT):
             raise ArenaLogError("supplied sha256 does not match the source file")
         sha = computed
     else:
-        sha = _require_sha(sha)
-        source = None
+        raise ArenaLogError("test-game entries require a source file path")
     recorded = {
         "sha256": sha,
+        "source": source,
         "wins": int(entry["wins"]),
         "losses": int(entry["losses"]),
         "draws": int(entry.get("draws", 0)),
     }
-    if source:
-        recorded["source"] = source
     for key in (
         "opponent", "league", "games", "seats", "seeds", "timeouts", "crashes",
-        "invalid_actions", "notes", "test_game_ids",
+        "invalid_actions", "notes", "test_game_ids", "import_key",
     ):
         if key in entry and entry[key] is not None:
             recorded[key] = entry[key]
-    if min(recorded["wins"], recorded["losses"], recorded["draws"]) < 0:
-        raise ArenaLogError("test-game counts must be non-negative")
+    if "games" not in recorded:
+        recorded["games"] = recorded["wins"] + recorded["losses"] + recorded["draws"]
+    _validate_test_games(recorded)
+    return recorded
+
+
+def append_test_games(product, entry, root=ROOT):
+    data = load(product, root)
+    recorded = _test_game_record(entry, root)
+    if recorded.get("import_key") and any(
+        row.get("import_key") == recorded["import_key"] for row in data["test_games"]
+    ):
+        return recorded
     data["test_games"].append(recorded)
     save(product, data, root)
     return recorded
@@ -191,6 +307,22 @@ def _puzzle_id(product):
     return adapter.ID
 
 
+def _as_number(value, name):
+    if value is None:
+        return None
+    if type(value) is bool:
+        raise ArenaLogError(f"{name} must be numeric")
+    if type(value) in (int, float):
+        return value
+    if isinstance(value, str):
+        try:
+            number = float(value)
+        except ValueError as exc:
+            raise ArenaLogError(f"{name} must be numeric") from exc
+        return int(number) if number.is_integer() and "." not in value else number
+    raise ArenaLogError(f"{name} must be numeric")
+
+
 def _boss_fields(progress):
     raw = progress.get("raw") if isinstance(progress.get("raw"), dict) else progress
     boss = None
@@ -198,80 +330,176 @@ def _boss_fields(progress):
         boss = raw.get("league_boss") or raw.get("boss")
     name = score = rank = None
     if isinstance(boss, dict):
-        name = boss.get("pseudo") or boss.get("name") or boss.get("nickname")
-        score = boss.get("score")
+        name = boss.get("name") or boss.get("pseudo")
+        score = _as_number(boss.get("score"), "boss_score") if boss.get("score") is not None else None
         rank = boss.get("rank") or boss.get("league_rank")
-    if score is None and isinstance(progress, dict):
-        score = progress.get("boss_score")
-    # League boss labels are arena fixtures, not player nicknames. Drop values
-    # that look like private handles only when they contain whitespace emails.
+    if score is None and isinstance(progress, dict) and progress.get("boss_score") is not None:
+        score = _as_number(progress.get("boss_score"), "boss_score")
     if isinstance(name, str) and ("@" in name or name.startswith("http")):
         name = None
     return name, score, rank
 
 
-def import_online(product, *, request_fn=None, test_game_ids=(), submission_id=None, root=ROOT):
-    """Read progress and optional completed test games. Never submit or start a game."""
-    if request_fn is None:
-        from factory.replay import request as request_fn
-    puzzle = _puzzle_id(product)
-    progress = request_fn(f"/puzzles/{puzzle}/progress")
-    if not isinstance(progress, dict):
-        raise ArenaLogError("progress response must be a JSON object")
+def _sanitize_history(history):
+    if history is None:
+        return None
+    if not isinstance(history, list):
+        raise ArenaLogError("league_history must be a list")
+    cleaned = []
+    for item in history:
+        if not isinstance(item, dict) or not isinstance(item.get("league"), str):
+            raise ArenaLogError("league_history entries need a league name")
+        row = {"league": item["league"]}
+        if isinstance(item.get("entered_at"), str):
+            row["entered_at"] = item["entered_at"]
+        cleaned.append(row)
+    return cleaned
+
+
+def _progress_entry(progress, submission_id=None):
+    if not isinstance(progress, dict) or not progress:
+        raise ArenaLogError("progress response must be a non-empty JSON object")
+    league = progress.get("league") or progress.get("tier")
+    if not isinstance(league, str) or not league.strip():
+        raise ArenaLogError("progress response is missing league")
     live_id = progress.get("submission_id") or progress.get("release_id")
     if submission_id is not None and live_id is not None and int(live_id) != int(submission_id):
         raise ArenaLogError(f"live submission {live_id} does not match {submission_id}")
     boss, boss_score, boss_rank = _boss_fields(progress)
-    league_entry = {
-        "league": progress.get("league") or progress.get("tier"),
+    recorded = {
+        "league": league,
         "rank": progress.get("league_rank", progress.get("tier_rank")),
         "league_size": progress.get("league_total", progress.get("tier_total")),
-        "score": progress.get("score"),
+        "score": _as_number(progress.get("score"), "score") if progress.get("score") is not None else None,
         "boss": boss,
         "boss_score": boss_score,
         "boss_rank": boss_rank,
         "global_rank": progress.get("rank"),
         "global_size": progress.get("total"),
-        "percentage": progress.get("percentage"),
+        "percentage": _as_number(progress.get("percentage"), "percentage")
+        if progress.get("percentage") is not None else None,
+        "eligible": progress.get("eligible_for_promotion", progress.get("eligible")),
+        "league_history": _sanitize_history(progress.get("league_history")),
         "observed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "submission_id": int(live_id) if live_id is not None else submission_id,
         "notes": "Imported from CodinGame progress; no submission was made.",
     }
-    recorded = {"league": append_league(product, league_entry, root), "test_games": []}
-    for game_id in test_game_ids:
-        result = request_fn(f"/test-games/{int(game_id)}")
-        recorded["test_games"].append(_record_test_game(product, result, root=root))
+    key_parts = [
+        recorded.get("submission_id"), recorded["league"], recorded.get("rank"),
+        recorded.get("score"), recorded.get("percentage"), recorded.get("eligible"),
+    ]
+    recorded["import_key"] = digest(json.dumps(key_parts, separators=(",", ":")).encode())
     return recorded
 
 
-def _record_test_game(product, result, root=ROOT):
+def _our_agent(agents):
+    if not isinstance(agents, list) or not agents:
+        raise ArenaLogError("test-game log is missing agents")
+    ours = [agent for agent in agents if isinstance(agent, dict) and agent.get("me") is True]
+    if len(ours) != 1 or type(ours[0].get("index")) is not int:
+        raise ArenaLogError("test-game log must identify exactly one own agent")
+    return ours[0]
+
+
+def _outcome_from_log(log):
+    agents = log.get("agents")
+    ours = _our_agent(agents)
+    seat = ours["index"]
+    scores = log.get("scores")
+    ranking = log.get("ranking")
+    if "fail_cause" in log:
+        return 0, 1, 0, seat, agents
+    if isinstance(ranking, list) and ranking and all(type(item) is int for item in ranking):
+        if seat >= len(ranking):
+            raise ArenaLogError("own seat is missing from ranking")
+        ours_rank = ranking[seat]
+        best = min(ranking)
+        tied = ranking.count(ours_rank) > 1
+        return int(ours_rank == best and not tied), int(ours_rank != best), int(tied), seat, agents
+    if not isinstance(scores, list) or seat >= len(scores):
+        raise ArenaLogError("completed test game is missing scores")
+    mine = scores[seat]
+    others = [score for index, score in enumerate(scores) if index != seat]
+    if type(mine) not in (int, float) or any(type(score) not in (int, float) for score in others):
+        raise ArenaLogError("test-game scores must be numeric")
+    best_other = max(others) if others else mine
+    return int(mine > best_other), int(mine < best_other), int(mine == best_other), seat, agents
+
+
+def _opponent_label(agents, seat):
+    others = [agent for agent in agents if isinstance(agent, dict) and agent.get("index") != seat]
+    if not others:
+        return "Opponent"
+    other = others[0]
+    agent_id = other.get("agent_id")
+    if type(agent_id) is int and agent_id < 0:
+        return "Boss"
+    if type(agent_id) is int:
+        return str(agent_id)
+    return "Opponent"
+
+
+def _parse_test_game(result, *, source, league, root=ROOT):
     if not isinstance(result, dict):
         raise ArenaLogError("test-game response must be a JSON object")
-    if result.get("done") is False:
+    status = result.get("status")
+    if status in ("running", "pending"):
         raise ArenaLogError("test game is still running")
-    scores = result.get("scores")
-    if not isinstance(scores, list) or len(scores) < 2:
-        raise ArenaLogError("completed test game is missing scores")
-    mine, theirs = scores[0], scores[1]
-    wins = int(mine > theirs)
-    losses = int(mine < theirs)
-    draws = int(mine == theirs)
+    if status == "failed":
+        raise ArenaLogError(result.get("failure") or "test game failed")
+    if status != "done":
+        raise ArenaLogError("test-game response is missing done status")
+    log = result.get("log")
+    if not isinstance(log, dict):
+        raise ArenaLogError("completed test game is missing log")
+    wins, losses, draws, seat, agents = _outcome_from_log(log)
     notes = []
-    if result.get("timeout"):
-        notes.append("timeout")
-    entry = {
-        "sha256": result.get("sha256") or ("0" * 64),
+    if log.get("fail_cause"):
+        notes.append(str(log["fail_cause"]))
+    game_id = log.get("game_id") or result.get("test_game_id")
+    source_rel, sha = _source_digest(source, root)
+    return {
+        "source": source_rel,
+        "sha256": sha,
         "wins": wins,
         "losses": losses,
         "draws": draws,
         "games": 1,
-        "test_game_ids": [result.get("game_id") or result.get("id")],
+        "opponent": _opponent_label(agents, seat),
+        "league": league,
+        "test_game_ids": [game_id],
+        "import_key": f"test-game:{result.get('test_game_id') or game_id}",
         "notes": "; ".join(notes) if notes else "Imported completed test-game result; no game was started.",
     }
-    if not SHA256_RE.fullmatch(str(entry["sha256"])):
-        entry["sha256"] = "0" * 64
-        entry["notes"] += " Source digest was not present on the test-game payload."
-    return append_test_games(product, entry, root)
+
+
+def import_online(product, *, request_fn=None, test_game_ids=(), submission_id=None,
+                  source=None, root=ROOT):
+    """Read progress and optional completed test games. Never submit or start a game."""
+    if request_fn is None:
+        from factory.replay import request as request_fn
+    if test_game_ids and not source:
+        raise ArenaLogError("online test-game import requires --source")
+    puzzle = _puzzle_id(product)
+    progress = request_fn(f"/puzzles/{puzzle}/progress")
+    league_entry = _progress_entry(progress, submission_id)
+    parsed_games = []
+    for game_id in test_game_ids:
+        result = request_fn(f"/test-games/{int(game_id)}")
+        parsed_games.append(_parse_test_game(
+            result, source=source, league=league_entry["league"], root=root))
+    data = load(product, root)
+    recorded_league = _league_record(league_entry)
+    if not any(row.get("import_key") == recorded_league.get("import_key") for row in data["leagues"]):
+        data["leagues"].append(recorded_league)
+    recorded_games = []
+    for entry in parsed_games:
+        recorded = _test_game_record(entry, root)
+        recorded_games.append(recorded)
+        if not any(row.get("import_key") == recorded.get("import_key") for row in data["test_games"]):
+            data["test_games"].append(recorded)
+    save(product, data, root)
+    return {"league": recorded_league, "test_games": recorded_games}
 
 
 def main(argv=None):
@@ -319,7 +547,7 @@ def main(argv=None):
     league.add_argument("--submission-id", type=int)
     games = sub.add_parser("append-test-games")
     games.add_argument("product", choices=sorted(PRODUCTS))
-    games.add_argument("--source")
+    games.add_argument("--source", required=True)
     games.add_argument("--sha256")
     games.add_argument("--wins", type=int, required=True)
     games.add_argument("--losses", type=int, required=True)
@@ -336,6 +564,7 @@ def main(argv=None):
     online.add_argument("product", choices=sorted(PRODUCTS))
     online.add_argument("--online", action="store_true", required=True)
     online.add_argument("--submission-id", type=int)
+    online.add_argument("--source")
     online.add_argument("--test-game", type=int, action="append", default=[])
     args = parser.parse_args(argv)
     root = args.root
@@ -390,8 +619,6 @@ def main(argv=None):
             print(json.dumps(append_league(args.product, entry, root), indent=2))
             return 0
         if args.command == "append-test-games":
-            if not args.source and not args.sha256:
-                raise ArenaLogError("append-test-games requires --source or --sha256")
             entry = {
                 "source": args.source,
                 "sha256": args.sha256,
@@ -413,6 +640,7 @@ def main(argv=None):
             args.product,
             test_game_ids=args.test_game,
             submission_id=args.submission_id,
+            source=args.source,
             root=root,
         )
         print(json.dumps(recorded, indent=2))

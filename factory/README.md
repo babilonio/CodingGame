@@ -25,7 +25,7 @@ This directory contains no game rules. Each product passes its own adapter to [t
 ```sh
 python3 -B -m factory.arena_log show wondev_woman
 python3 -B -m factory.arena_log append-league wondev_woman --league Gold --rank 23 --league-size 520 --score 26.02
-python3 -B -m factory.arena_log import wondev_woman --online
+python3 -B -m factory.arena_log import wondev_woman --online --source products/wondev_woman/experiments/ww002/candidate.cpp
 ```
 
 [paired.py](paired.py) screens fresh baseline and candidate reports against a plan frozen before running any games. Match source hashes, rules, game options, seats and opponents. Wins earn one point, draws half. Incomplete evidence is inconclusive. An attributable candidate fault fails. See the [manifest example](../products/code_royale/docs/paired.md). Use the chosen product’s CLI and history for both reports. Ranked bot submissions require independent review and explicit per-release authorization (`--authorized`). Evaluate each change and check the service limits before submitting.
@@ -55,9 +55,11 @@ Create `products/<name>/` with a self-contained `bot.cpp`, an adapter, an entry 
 
 Run `make PRODUCT=<name> phase2` and then `make check-all`. If a product declares
 `candidate.json`, also run `make PRODUCT=<name> candidate`. Candidate strategy
-checks still require legal orders and turn deadlines. They do not require the
-frozen baseline's expected decisions or bit-identical repeats, because a search
-candidate can choose different legal moves. `check-all` reports every product
+checks still require legal orders, turn deadlines and any product essential
+decision, such as taking an immediate score. They do not require the frozen
+baseline's full expected action or bit-identical repeats. Candidate mutations
+must run and be detected; a zero-mutation candidate check fails unless the
+product opts out. `check-all` reports every product, prints a closing summary
 and exits non-zero if any product failed. The paired evaluator accepts two-player and ordered multiplayer targets.
 The `test` and `test-product` targets also run explicitly declared offline experiment
 modules through [experiment_tests.py](experiment_tests.py).

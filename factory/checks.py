@@ -175,8 +175,11 @@ def check(
         for label, path in programs.items():
             report["stage"] = label
             try:
-                results.append(_check_program(product, path, mode, batches, report[label],
-                                              strict_expected=strict_expected))
+                if strict_expected:
+                    results.append(_check_program(product, path, mode, batches, report[label]))
+                else:
+                    results.append(_check_program(product, path, mode, batches, report[label],
+                                                  strict_expected=False))
             finally:
                 if digest(path.read_bytes()) != report[label]["sha256"]:
                     raise OSError(f"{label} changed during validation")
@@ -189,6 +192,14 @@ def check(
         if first != second and (mode == "port" or strict_expected):
             index = next(i for i, (a, b) in enumerate(zip(first, second)) if a != b)
             raise ValueError(f"turn {index}: candidate {first[index]} differs from {other} {second[index]}")
+        matcher = getattr(product, "match_candidate_decision", None)
+        if mode == "strategy" and not strict_expected and callable(matcher):
+            for label, _data, expected in product.strategy_cases():
+                actual = report["candidate"]["cases"][label]["decision"]
+                if expected is not None and not matcher(label, expected, actual):
+                    raise ValueError(
+                        f"{label}: essential decision {expected} not matched by {actual}"
+                    )
         try:
             if holdout is not None:
                 report["stage"] = "holdout"

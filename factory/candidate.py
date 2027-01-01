@@ -70,7 +70,7 @@ def resolve(product, root=ROOT):
             raise CandidateError(f"candidate.json has unsupported keys: {sorted(extra)}")
         source = _safe_source(product_dir, data.get("source"))
         expected = data.get("sha256")
-        if expected is not None and (
+        if (
             not isinstance(expected, str) or len(expected) != SHA256_LEN
             or any(c not in "0123456789abcdef" for c in expected)
         ):
@@ -80,7 +80,7 @@ def resolve(product, root=ROOT):
             raise CandidateError("candidate.json id must be a non-empty string")
         declared = True
     sha = digest(source.read_bytes())
-    if expected is not None and sha != expected:
+    if declared and sha != expected:
         raise CandidateError(f"candidate source digest {sha} does not match declared {expected}")
     binary = Path(root) / "build" / product / ("release" if declared else "bot")
     return {
@@ -114,8 +114,16 @@ def check_product(product, *, count=1000, seed=42, root=ROOT):
     binary = compile_candidate(info)
     print(f"Release candidate {info['id']}: {info['source'].relative_to(root)} sha256 {info['sha256']}")
     check(adapter, binary, "strategy", count, seed, strict_expected=info["strict_expected"])
+    mutations = None
+    require_applied = False
+    if info["declared"]:
+        mutations = getattr(adapter, "CANDIDATE_MUTATIONS", None)
+        require_applied = not getattr(adapter, "ALLOW_NO_CANDIDATE_MUTATIONS", False)
+        if mutations is None:
+            mutations = adapter.MUTATIONS
     mutate(adapter, source=info["source"], binary=binary,
-           strict_expected=info["strict_expected"], allow_skip=info["declared"])
+           strict_expected=info["strict_expected"], mutations=mutations,
+           require_applied=require_applied)
     hook = getattr(adapter, "check_release_candidate", None)
     if callable(hook):
         hook(info["source"], binary)
