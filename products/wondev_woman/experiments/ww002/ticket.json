@@ -1,0 +1,8 @@
+{
+  "id": "WW-002",
+  "priority": 1,
+  "title": "Import the externally submitted Wood/Bronze Wondev Woman bot into the factory",
+  "evidence": "Submission 42166538 is byte-identical to experiments/ww002/candidate.cpp (SHA-256 40d1cbd3061a3834a89cc971e1cd68d0a89cdd33a87176e59a9380bc47555f55, 24483 bytes). It was edited outside the factory after WW-001 and climbed Wood 3, Wood 2, Wood 1 and Bronze at league rank 1. Bronze progress at import time was about 14% of battles, score 19.54 versus the Bronze boss 19.69. Live CodinGame games are not rerun from this environment.",
+  "criteria": "Keep WW-001 frozen. Record v1 as the next experiment, pass product port/strategy/mutation checks, unit tests, sanitizer builds, latency under 1000/50 ms, and local self-play versus the greedy baseline and WW-001 with zero faults. A later candidate replaces v1 only if the same factory evaluation shows a strict improvement.",
+  "replays": []
+}

@@ -22,6 +22,8 @@ DIAMOND = "3 0;2 1;3 1;4 1;1 2;2 2;3 2;4 2;5 2;0 3;1 3;2 3;3 3;4 3;5 3;6 3;1 4;2
 
 LEAGUES = {
     "wood": dict(units=1, push=False, fog=False, win_on_max=True),
+    "wood2": dict(units=1, push=False, fog=False, win_on_max=False),
+    "wood1": dict(units=2, push=True, fog=False, win_on_max=False),
     "gold": dict(units=2, push=True, fog=True, win_on_max=False),
 }
 

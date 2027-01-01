@@ -25,12 +25,14 @@ def play(seed, commands, *, league="gold", first_ms=1000, turn_ms=50):
     faults = [0, 0]
     with ExitStack() as stack:
         bots = [None, None]
-        for seat, cmd in enumerate(commands):
-            if cmd is None:
-                continue
+
+        def launch(seat):
+            cmd = commands[seat]
+            if cmd is None or bots[seat] is not None:
+                return
             geometry = game.init_text()
 
-            def validator(lines, request, geometry=geometry, game=game, seat=seat):
+            def validator(lines, request, geometry=geometry):
                 turn = request[len(geometry):] if request.startswith(geometry) else request
                 return check_action(lines, turn, geometry)
 
@@ -39,9 +41,11 @@ def play(seed, commands, *, league="gold", first_ms=1000, turn_ms=50):
                 expected_lines=1, validator=validator,
                 first_turn_ms=first_ms, turn_ms=turn_ms,
             ))
+
         try:
             while not game.done:
                 seat = game.to_move
+                launch(seat)
                 request = game.request(seat, first=not started[seat])
                 started[seat] = True
                 t0 = perf_counter()

@@ -10,14 +10,18 @@ grid, own units, enemy units (`-1 -1` when hidden) and the legal-action list.
 Reply with one action line within 1000 ms on turn 0 and 50 ms afterwards.
 
 [bot.cpp](bot.cpp) is the deterministic greedy baseline and the C++17 port of
-[reference.py](reference.py). The Gold search bot is the standalone
-[candidate.cpp](experiments/ww001/candidate.cpp).
+[reference.py](reference.py). [WW-001](experiments/ww001/candidate.cpp) is the
+first search candidate. The factory import of the live Bronze submission is
+[WW-002](experiments/ww002/candidate.cpp).
 
 ```sh
-make PRODUCT=wondev_woman phase2
-python3 -B -m unittest discover -s products/wondev_woman/tests -v
-g++ -std=c++17 -O2 products/wondev_woman/experiments/ww001/candidate.cpp -o build/wondev_woman/candidate
+make PRODUCT=wondev_woman test-product
+python3 -m products.wondev_woman check --mode port
+python3 -m products.wondev_woman check --mode strategy
+python3 -m products.wondev_woman mutations
+python3 -B -m products.wondev_woman.experiments.ww002.evaluate
+python3 -B -m products.wondev_woman.experiments.ww002.latency
 ```
 
-Paste `products/wondev_woman/experiments/ww001/candidate.cpp` into the CodinGame
-IDE to submit the Gold bot.
+The factory-imported live source is
+`products/wondev_woman/experiments/ww002/candidate.cpp`. Do not submit WW-003.

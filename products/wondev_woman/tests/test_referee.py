@@ -25,6 +25,13 @@ class RefereeTests(unittest.TestCase):
         wood = Game(4, "wood")
         self.assertEqual(wood.units_per_player, 1)
         self.assertFalse(wood.can_push or wood.fog)
+        wood2 = Game(4, "wood2")
+        self.assertEqual(wood2.units_per_player, 1)
+        self.assertFalse(wood2.can_push or wood2.fog or wood2.win_on_max)
+        wood1 = Game(4, "wood1")
+        self.assertEqual(wood1.units_per_player, 2)
+        self.assertTrue(wood1.can_push)
+        self.assertFalse(wood1.fog)
 
     def test_push_direction_rules(self):
         self.assertTrue(valid_push_direction("N", "NE"))
